@@ -2,8 +2,17 @@
 // ---- 10_track.js
 // Circuito: trazado, elevación, zonas y altura del terreno (CPU puro, sin GPU).
 // Convenciones: X este, Z sur, Y arriba. Sentido horario. s = distancia longitudinal (m), d = desviación lateral (m, + derecha).
-const TRACK_BUILDER_CFG = (typeof window !== 'undefined' && window.__CFG_WORLD_TRACK_BUILDER)
-  || (typeof require === 'function' ? (() => { try { return require('../config/world/track-builder.json'); } catch { return {}; } })() : {});
+const TRACK_BUILDER_CFG =
+  (typeof window !== "undefined" && window.__CFG_WORLD_TRACK_BUILDER) ||
+  (typeof require === "function"
+    ? (() => {
+        try {
+          return require("../config/world/track-builder.json");
+        } catch {
+          return {};
+        }
+      })()
+    : {});
 const _tbC = TRACK_BUILDER_CFG.TRK || {};
 const TRK = {
   spec: null,
@@ -390,11 +399,16 @@ function trackBuild(spec) {
     }
 
     // Las 4 escapatorias urbanas oficiales cerradas al fondo con Tecpro:
-    const vRunoffs = _tbC.vegasRunoffs ? _tbC.vegasRunoffs.value : [
-      ['R', 80, 160, 21.0, 12], ['L', 1880, 2010, 21.0, 12], ['R', 3280, 3420, 21.0, 12], ['R', 5000, 5180, 22.0, 14]
-    ];
+    const vRunoffs = _tbC.vegasRunoffs
+      ? _tbC.vegasRunoffs.value
+      : [
+          ["R", 80, 160, 21.0, 12],
+          ["L", 1880, 2010, 21.0, 12],
+          ["R", 3280, 3420, 21.0, 12],
+          ["R", 5000, 5180, 22.0, 14],
+        ];
     for (const [sd, s0, s1, w, mg] of vRunoffs) {
-      mark(sd === 'L' ? TRK.barL : TRK.barR, s0, s1, w, mg);
+      mark(sd === "L" ? TRK.barL : TRK.barR, s0, s1, w, mg);
     }
   } else {
     // Barreras: estándar a 8.5 m del borde; tras la grava; limitadas en lado interior

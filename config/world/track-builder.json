@@ -29,6 +29,20 @@
       "undulation": [0.0065, 3.1, -1.7, 4, 14, 60, 320],
       "hills": [0.0011, 7.7, 2.2, 5, 120, 380, 1700],
       "desc": "Parámetros fBm de relieve base [freq, offX, offZ, octaves, amp, smoothMinR, smoothMaxR]"
+    },
+    "vegasRunoffs": {
+      "value": [
+        ["R", 80, 160, 21.0, 12],
+        ["L", 1880, 2010, 21.0, 12],
+        ["R", 3280, 3420, 21.0, 12],
+        ["R", 5000, 5180, 22.0, 14]
+      ],
+      "desc": "Escapatorias urbanas de Las Vegas [lado(L/R), s0, s1, anchuraBar, margen]"
+    },
+    "naturalHeight": {
+      "undulation": [0.0065, 3.1, -1.7, 4, 14, 60, 320],
+      "hills": [0.0011, 7.7, 2.2, 5, 120, 380, 1700],
+      "desc": "Parámetros fBm de relieve base [freq, offX, offZ, octaves, amp, smoothMinR, smoothMaxR]"
     }
   }
 }

@@ -1,7 +1,16 @@
 "use strict";
 // ---- 90_main.js
-const MAIN_CFG = (typeof window !== 'undefined' && window.__CFG_GAME_CORE_MAIN)
-  || (typeof require === 'function' ? (() => { try { return require('../../config/game/core/main.json'); } catch { return {}; } })() : {});
+const MAIN_CFG =
+  (typeof window !== "undefined" && window.__CFG_GAME_CORE_MAIN) ||
+  (typeof require === "function"
+    ? (() => {
+        try {
+          return require("../../config/game/core/main.json");
+        } catch {
+          return {};
+        }
+      })()
+    : {});
 const _mnC = MAIN_CFG.loading || {};
 // Inicialización, bucle principal y API de captura.
 const msgEl = document.getElementById("msg");

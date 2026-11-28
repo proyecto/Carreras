@@ -335,15 +335,9 @@ const PaddockProps = {
         : [0.02, 0.02, 0.022];
       const lCol = gCfg.lightColor ? gCfg.lightColor.value : [1.0, 0.02, 0.01];
       const lSegs = gCfg.lightSegs ? gCfg.lightSegs.value : 16;
-      const lOut = gCfg.lightOuterCyl
-        ? gCfg.lightOuterCyl.value
-        : [0.185, 0.2, 0.195];
-      const lIn = gCfg.lightInnerCyl
-        ? gCfg.lightInnerCyl.value
-        : [0.17, 0.2, 0.18];
-      const lLens = gCfg.lightLensCyl
-        ? gCfg.lightLensCyl.value
-        : [0.165, 0.04, 0.145];
+      const lOut = gCfg.lightOuterCyl ? gCfg.lightOuterCyl.value : [0.185, 0.2, 0.195];
+      const lIn = gCfg.lightInnerCyl ? gCfg.lightInnerCyl.value : [0.17, 0.2, 0.18];
+      const lLens = gCfg.lightLensCyl ? gCfg.lightLensCyl.value : [0.165, 0.04, 0.145];
       for (let k = 0; k < lCnt; k++) {
         for (const y of lRowsY) {
           mb.push(

@@ -238,69 +238,37 @@
       }
       reg("boxes", 1536, 0, 512, 128);
 
-      const brCfg = ATLAS_CFG.brands || {};
-      let brands;
-      if (isVegas) {
-        brands = brCfg.vegas || [
-          ["HEINEKEN 0.0", "#007A33", "#ffffff", 0],
-          ["TAG HEUER", "#0d0f12", "#00d2be", 1],
-          ["ARAMCO", "#002044", "#00A3E0", 3],
-          ["DHL", "#D40511", "#FFCC00", 4],
-          ["PIRELLI", "#D52B1E", "#FFD100", 6],
-          ["ROLEX", "#004d30", "#c8a85c", 5],
-          ["CAESARS PALACE", "#221230", "#e5c158", 3],
-          ["BELLAGIO", "#0e1e36", "#e5c158", 2],
-          ["MGM GRAND", "#0a2e1d", "#e5c158", 0],
-          ["WYNN LAS VEGAS", "#45131b", "#f5d688", 1],
-          ["LVMH", "#141416", "#f5f5f5", 5],
-          ["F1 LAS VEGAS", "#e10600", "#ffffff", 4],
-        ];
-      } else if (trackId === "nurburgring-gp") {
-        brands = brCfg["nurburgring-gp"] || [
-          ["BILSTEIN", "#005bac", "#ffd000", 0],
-          ["ADAC", "#ffcc00", "#111111", 1],
-          ["RAVENOL", "#003087", "#ffd100", 3],
-          ["BBS", "#15171c", "#c8c8c8", 6],
-          ["MICHELIN", "#002060", "#ffea00", 2],
-          ["DEKRA", "#008754", "#ffffff", 4],
-          ["TOTAL ENERGIES", "#da291c", "#ffffff", 5],
-          ["RECARO", "#16181d", "#e30613", 0],
-          ["H&R SPRINGS", "#16181d", "#ed1c24", 1],
-          ["ROWE MOTOR OIL", "#002f6c", "#ff6600", 3],
-          ["PUMA MOTORSPORT", "#111111", "#ffffff", 2],
-          ["BOSCH", "#e2001a", "#ffffff", 4],
-        ];
-      } else if (trackId === "spa-francorchamps") {
-        brands = brCfg["spa-francorchamps"] || [
-          ["ROLEX", "#004d30", "#c8a85c", 5],
-          ["TOTAL ENERGIES", "#da291c", "#ffffff", 2],
-          ["PIRELLI", "#D52B1E", "#FFD100", 6],
-          ["MOOBLUZ", "#0c1e38", "#ffffff", 3],
-          ["DHL", "#D40511", "#FFCC00", 4],
-          ["ARAMCO", "#002044", "#00A3E0", 1],
-          ["SPA-FRANCORCHAMPS", "#162238", "#dfba60", 0],
-          ["TAG HEUER", "#0d0f12", "#00d2be", 1],
-          ["HEINEKEN 0.0", "#007A33", "#ffffff", 0],
-          ["MICHELIN", "#002060", "#ffea00", 2],
-          ["AWS", "#1b2432", "#ff9900", 5],
-          ["LIQUI MOLY", "#003e7e", "#e30613", 3],
-        ];
-      } else {
-        brands = brCfg.default || [
-          ["PIRELLI", "#D52B1E", "#FFD100", 6],
-          ["TAG HEUER", "#0d0f12", "#00d2be", 1],
-          ["ARAMCO", "#002044", "#00A3E0", 3],
-          ["DHL", "#D40511", "#FFCC00", 4],
-          ["MICHELIN", "#002060", "#ffea00", 2],
-          ["ROLEX", "#004d30", "#c8a85c", 5],
-          ["TOTAL ENERGIES", "#da291c", "#ffffff", 2],
-          ["BILSTEIN", "#005bac", "#ffd000", 0],
-          ["BOSCH", "#e2001a", "#ffffff", 4],
-          ["BBS", "#15171c", "#c8c8c8", 6],
-          ["PUMA", "#111111", "#ffffff", 1],
-          ["HEINEKEN 0.0", "#007A33", "#ffffff", 0],
-        ];
-      }
+    const brCfg = ATLAS_CFG.brands || {};
+    let brands;
+    if (isVegas) {
+      brands = brCfg.vegas || [
+        ['HEINEKEN 0.0', '#007A33', '#ffffff', 0], ['TAG HEUER', '#0d0f12', '#00d2be', 1], ['ARAMCO', '#002044', '#00A3E0', 3],
+        ['DHL', '#D40511', '#FFCC00', 4], ['PIRELLI', '#D52B1E', '#FFD100', 6], ['ROLEX', '#004d30', '#c8a85c', 5],
+        ['CAESARS PALACE', '#221230', '#e5c158', 3], ['BELLAGIO', '#0e1e36', '#e5c158', 2], ['MGM GRAND', '#0a2e1d', '#e5c158', 0],
+        ['WYNN LAS VEGAS', '#45131b', '#f5d688', 1], ['LVMH', '#141416', '#f5f5f5', 5], ['F1 LAS VEGAS', '#e10600', '#ffffff', 4]
+      ];
+    } else if (trackId === 'nurburgring-gp') {
+      brands = brCfg['nurburgring-gp'] || [
+        ['BILSTEIN', '#005bac', '#ffd000', 0], ['ADAC', '#ffcc00', '#111111', 1], ['RAVENOL', '#003087', '#ffd100', 3],
+        ['BBS', '#15171c', '#c8c8c8', 6], ['MICHELIN', '#002060', '#ffea00', 2], ['DEKRA', '#008754', '#ffffff', 4],
+        ['TOTAL ENERGIES', '#da291c', '#ffffff', 5], ['RECARO', '#16181d', '#e30613', 0], ['H&R SPRINGS', '#16181d', '#ed1c24', 1],
+        ['ROWE MOTOR OIL', '#002f6c', '#ff6600', 3], ['PUMA MOTORSPORT', '#111111', '#ffffff', 2], ['BOSCH', '#e2001a', '#ffffff', 4]
+      ];
+    } else if (trackId === 'spa-francorchamps') {
+      brands = brCfg['spa-francorchamps'] || [
+        ['ROLEX', '#004d30', '#c8a85c', 5], ['TOTAL ENERGIES', '#da291c', '#ffffff', 2], ['PIRELLI', '#D52B1E', '#FFD100', 6],
+        ['MOOBLUZ', '#0c1e38', '#ffffff', 3], ['DHL', '#D40511', '#FFCC00', 4], ['ARAMCO', '#002044', '#00A3E0', 1],
+        ['SPA-FRANCORCHAMPS', '#162238', '#dfba60', 0], ['TAG HEUER', '#0d0f12', '#00d2be', 1], ['HEINEKEN 0.0', '#007A33', '#ffffff', 0],
+        ['MICHELIN', '#002060', '#ffea00', 2], ['AWS', '#1b2432', '#ff9900', 5], ['LIQUI MOLY', '#003e7e', '#e30613', 3]
+      ];
+    } else {
+      brands = brCfg.default || [
+        ['PIRELLI', '#D52B1E', '#FFD100', 6], ['TAG HEUER', '#0d0f12', '#00d2be', 1], ['ARAMCO', '#002044', '#00A3E0', 3],
+        ['DHL', '#D40511', '#FFCC00', 4], ['MICHELIN', '#002060', '#ffea00', 2], ['ROLEX', '#004d30', '#c8a85c', 5],
+        ['TOTAL ENERGIES', '#da291c', '#ffffff', 2], ['BILSTEIN', '#005bac', '#ffd000', 0], ['BOSCH', '#e2001a', '#ffffff', 4],
+        ['BBS', '#15171c', '#c8c8c8', 6], ['PUMA', '#111111', '#ffffff', 1], ['HEINEKEN 0.0', '#007A33', '#ffffff', 0]
+      ];
+    }
 
       const brLay = brCfg.layout || {
         tileW: 512,
