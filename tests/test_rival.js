@@ -437,9 +437,11 @@ function runRivalTestSuite() {
 
   // C) Clonación de modelo en grid con aislamiento de slots cuando el rival usa el mismo modelo que el jugador
   const gameSrc =
-    fs.readFileSync(path.join(root, "game/controls.js"), "utf8") +
+    fs.readFileSync(path.join(root, "game/core/controls.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game/game.js"), "utf8");
+    fs.readFileSync(path.join(root, "game/core/game-grid.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/core/game.js"), "utf8");
   let cloneCarFn;
   const gameModuleCtx = vm.createContext({
     Float64Array,

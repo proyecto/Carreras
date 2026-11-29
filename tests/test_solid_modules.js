@@ -17,9 +17,9 @@ const {
   ChaseCameraStrategy,
   BonnetCameraStrategy,
   TvCameraStrategy,
-} = require("../game/camera-system.js");
+} = require("../game/core/camera-system.js");
 const { GridManager } = require("../game/grid-manager.js");
-const { HudComponents } = require("../game/hud-components.js");
+const { HudComponents } = require("../game/hud/hud-components.js");
 
 let totalAsserts = 0;
 function testAssert(condition, message) {

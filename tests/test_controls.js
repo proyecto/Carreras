@@ -25,7 +25,7 @@ function runControlsTestSuite() {
     "utf-8",
   );
   const gameCode = fs.readFileSync(
-    path.join(root, "game", "controls.js"),
+    path.join(root, "game", "core", "controls.js"),
     "utf-8",
   );
 
@@ -81,6 +81,7 @@ function runControlsTestSuite() {
         delete mockStorage[k];
       },
     },
+    require,
   };
 
   vm.createContext(ctx);
