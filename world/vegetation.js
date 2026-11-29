@@ -53,8 +53,17 @@ function vegArchetypes() {
 
 // ---- 33_veg_c_sys.js
 // Vegetación — distribución de instancias, impostores precomputados en inicialización y renderizado (malla cercana, impostor lejano).
-const WORLD_VEG_CFG = (typeof window !== 'undefined' && window.__CFG_WORLD_VEGETATION)
-  || (typeof require === 'function' ? (() => { try { return require('../config/world/vegetation.json'); } catch { return {}; } })() : {});
+const WORLD_VEG_CFG =
+  (typeof window !== "undefined" && window.__CFG_WORLD_VEGETATION) ||
+  (typeof require === "function"
+    ? (() => {
+        try {
+          return require("../config/world/vegetation.json");
+        } catch {
+          return {};
+        }
+      })()
+    : {});
 const _wvC = WORLD_VEG_CFG.VEG || {};
 const VEG = {
   on: true,
@@ -860,4 +869,3 @@ queueMicrotask(() =>
     if (typeof grassBuild === "function") grassBuild();
   }),
 );
-

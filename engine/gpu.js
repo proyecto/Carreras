@@ -51,6 +51,11 @@ const G = {
   canvas: null,
 };
 
+/**
+ * Inicializa el adaptador y dispositivo WebGPU, solicita extensiones y límites,
+ * y configura el canvas principal con la resolución y DPR adecuados.
+ * @returns {Promise<void>}
+ */
 async function gpuInit() {
   if (!navigator.gpu)
     throw new Error(
@@ -113,22 +118,40 @@ async function gpuInit() {
   );
   const wB = _gpuInitCfg.widthBounds
     ? _gpuInitCfg.widthBounds.value
-    : [320, 5120];
+    : [320, 1920];
   const hB = _gpuInitCfg.heightBounds
     ? _gpuInitCfg.heightBounds.value
-    : [180, 2880];
+    : [180, 1080];
   G.W = res.length === 2 ? +res[0] : Math.round(innerWidth * dpr);
   G.H = res.length === 2 ? +res[1] : Math.round(innerHeight * dpr);
-  G.W = clamp(G.W & ~1, wB[0], wB[1]);
-  G.H = clamp(G.H & ~1, hB[0], hB[1]);
+  const maxPx = 1920 * 1080;
+  if (res.length !== 2 && G.W * G.H > maxPx) {
+    const sc = Math.sqrt(maxPx / (G.W * G.H));
+    G.W = Math.round(G.W * sc);
+    G.H = Math.round(G.H * sc);
+  }
+  G.W = Math.max(wB[0], G.W & ~1);
+  G.H = Math.max(hB[0], G.H & ~1);
   G.canvas.width = G.W;
   G.canvas.height = G.H;
+  G.canvas.style.width = "100%";
+  G.canvas.style.height = "100%";
   G.ctx = G.canvas.getContext("webgpu");
   G.fmt = navigator.gpu.getPreferredCanvasFormat();
   G.ctx.configure({ device: G.dev, format: G.fmt, alphaMode: "opaque" });
 }
 
+/** Flags abreviados de uso de textura WebGPU (GPUTextureUsage). */
 const TU = { RT: 0x10, TB: 0x04, CS: 0x01, CD: 0x02, ST: 0x08 };
+/**
+ * Crea una textura 2D en GPU con valores por defecto seguros.
+ * @param {number} w - Ancho en píxeles
+ * @param {number} h - Alto en píxeles
+ * @param {GPUTextureFormat} format - Formato de píxel WebGPU
+ * @param {number} [usage] - Máscara de uso (por defecto RT | TB)
+ * @param {object} [extra] - Propiedades adicionales del descriptor
+ * @returns {GPUTexture}
+ */
 function mkTex(w, h, format, usage, extra) {
   const d = {
     size: [w, h, 1],
@@ -139,6 +162,13 @@ function mkTex(w, h, format, usage, extra) {
   if (extra) Object.assign(d, extra);
   return G.dev.createTexture(d);
 }
+/**
+ * Crea un buffer GPU alineado a 4 bytes y opcionalmente sube datos iniciales.
+ * @param {number} size - Tamaño en bytes
+ * @param {number} usage - Flags GPUBufferUsage
+ * @param {ArrayBufferView} [data] - Datos iniciales opcionales
+ * @returns {GPUBuffer}
+ */
 function mkBuf(size, usage, data) {
   const b = G.dev.createBuffer({
     size: (size + 3) & ~3,

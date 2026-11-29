@@ -7,7 +7,7 @@
     "maxBufferSize": { "value": 1073741824, "desc": "Tamaño máximo de buffer GPU solicitado (1 GB)" },
     "maxTextureDimension2D": { "value": 8192, "desc": "Dimensión máxima de textura 2D solicitada" },
     "maxDpr": { "value": 1.0, "desc": "Tope de devicePixelRatio para el canvas WebGPU" },
-    "widthBounds": { "value": [320, 5120], "desc": "Ancho mínimo y máximo del canvas [minW, maxW] (px)" },
-    "heightBounds": { "value": [180, 2880], "desc": "Alto mínimo y máximo del canvas [minH, maxH] (px)" }
+    "widthBounds": { "value": [320, 1920], "desc": "Ancho mínimo y máximo del framebuffer interno [minW, maxW] (px)" },
+    "heightBounds": { "value": [180, 1080], "desc": "Alto mínimo y máximo del framebuffer interno [minH, maxH] (px)" }
   }
 }
