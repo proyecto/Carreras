@@ -142,7 +142,20 @@ function uiInit() {
   }
   UI.b0.onclick = async () => {
     if (!GAME.ready) {
-      saveSelection();
+      saveSelection(UI.selCar, UI.selTrack, {
+        rival: UI.selRival,
+        rivalCar: UI.selRivalCar,
+        rivalCount: UI.selRivalCount,
+        totalLaps: UI.selTotalLaps,
+      });
+      if (typeof window !== "undefined") {
+        window.__activeCarEntry = null;
+        window.__rivalCarEntries = null;
+        window.__rivalEnabled = UI.selRival;
+        window.__rivalCount = UI.selRivalCount;
+        window.__rivalCarId = UI.selRivalCar || null;
+        window.__totalLaps = UI.selTotalLaps;
+      }
       UI.el.style.display = "none";
       if (typeof bootSimulation === "function") {
         await bootSimulation(true);

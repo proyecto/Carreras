@@ -1,0 +1,113 @@
+{
+  "id": "lexus_rfc_gt3_2019",
+  "name": "Lexus RC F GT3 2019",
+  "brand": "Lexus",
+  "class": "race",
+  "subtitle": "Lexus · Race · RWD",
+  "specs": "1300kg · 540bhp · 600Nm · 280+km/h · RWD",
+  "rawSpecs": {
+    "bhp": "540bhp",
+    "torque": "600Nm",
+    "weight": "1300kg",
+    "topspeed": "280+km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "2.41千克/马力",
+    "range": "220"
+  },
+  "accent": "#31316b",
+  "skin": "emil_frey114_end",
+  "hubs": [
+    [
+      1.3686,
+      0.3403,
+      -0.86
+    ],
+    [
+      1.3686,
+      0.3404,
+      0.86
+    ],
+    [
+      -1.3614,
+      0.3481,
+      -0.85
+    ],
+    [
+      -1.3613,
+      0.3481,
+      0.85
+    ]
+  ],
+  "wheelR": 0.3525,
+  "wheelbase": 2.73,
+  "trackF": 1.72,
+  "trackR": 1.7,
+  "cockpitCam": [
+    -0.216,
+    1.003,
+    -0.403
+  ],
+  "physics": {
+    "m": 1370.0,
+    "Izz": 2745.7,
+    "L": 2.73,
+    "a": 1.343,
+    "b": 1.387,
+    "tw": 1.72,
+    "h": 0.43,
+    "R": 0.3525,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      3.828,
+      3.01,
+      2.458,
+      2.058,
+      1.766,
+      1.49
+    ],
+    "final": 2.302,
+    "rev": 3.391,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 380.0,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 7.7,
+    "torqueDropRpm": 7.45,
+    "shiftUpRpm": 7238,
+    "shiftDownRpm": 4774,
+    "revLimitRpm": 7700,
+    "maxRpm": 7950,
+    "idleRpm": 2100
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 8.0,
+    "redlineRpm": 7.7
+  },
+  "sound": {
+    "cylinders": 8,
+    "redline": 7700,
+    "idleRpm": 2100,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.15,
+    "gearWhine": 0.45
+  },
+  "model": "cars/models/lexus_rfc_gt3_2019_part01.glb",
+  "models": [
+    "cars/models/lexus_rfc_gt3_2019_part01.glb"
+  ],
+  "textureCount": 81,
+  "meshCount": 11
+}

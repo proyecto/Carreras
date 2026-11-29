@@ -1,0 +1,112 @@
+{
+  "id": "trr_gt3_aston_martin_vantage_gt3_evo",
+  "name": "Aston Martin Vantage GT3 EVO",
+  "brand": "Aston Martin",
+  "class": "TRRGT3",
+  "subtitle": "Aston Martin · Trrgt3 · RWD",
+  "specs": "--kg · 549 bhp · 660 Nm · --km/h · RWD",
+  "rawSpecs": {
+    "bhp": "549 bhp",
+    "torque": "660 Nm",
+    "weight": "--kg",
+    "topspeed": "--km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "2.08 kg/hp"
+  },
+  "accent": "#545454",
+  "skin": "027 The Heart Of Racing",
+  "hubs": [
+    [
+      1.3895,
+      0.3462,
+      -0.828
+    ],
+    [
+      1.3895,
+      0.3462,
+      0.8261
+    ],
+    [
+      -1.3717,
+      0.3439,
+      -0.821
+    ],
+    [
+      -1.3717,
+      0.3439,
+      0.8202
+    ]
+  ],
+  "wheelR": 0.3475,
+  "wheelbase": 2.765,
+  "trackF": 1.654,
+  "trackR": 1.641,
+  "cockpitCam": [
+    -0.503,
+    0.977,
+    -0.37
+  ],
+  "physics": {
+    "m": 1290.0,
+    "Izz": 2652.1,
+    "L": 2.765,
+    "a": 1.424,
+    "b": 1.341,
+    "tw": 1.684,
+    "h": 0.43,
+    "R": 0.3475,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      2.263,
+      1.765,
+      1.438,
+      1.176,
+      1.0,
+      0.864
+    ],
+    "final": 3.772,
+    "rev": 2.263,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 432.3,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 7.13,
+    "torqueDropRpm": 6.95,
+    "shiftUpRpm": 6768,
+    "shiftDownRpm": 4464,
+    "revLimitRpm": 7200,
+    "maxRpm": 7450,
+    "idleRpm": 1885
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 7.5,
+    "redlineRpm": 7.2
+  },
+  "sound": {
+    "cylinders": 8,
+    "redline": 7200,
+    "idleRpm": 1885,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.15,
+    "gearWhine": 0.45
+  },
+  "model": "cars/models/trr_gt3_aston_martin_vantage_gt3_evo_part01.glb",
+  "models": [
+    "cars/models/trr_gt3_aston_martin_vantage_gt3_evo_part01.glb"
+  ],
+  "textureCount": 82,
+  "meshCount": 16
+}

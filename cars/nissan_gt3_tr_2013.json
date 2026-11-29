@@ -1,0 +1,113 @@
+{
+  "id": "nissan_gt3_tr_2013",
+  "name": "Nissan GT-R GT3 TR 2013",
+  "brand": "Nissan",
+  "class": "race",
+  "subtitle": "Nissan · Race · RWD",
+  "specs": "1250 kg · 600 bhp · 694 Nm · 280+km/h · RWD",
+  "rawSpecs": {
+    "bhp": "600 bhp",
+    "torque": "694 Nm",
+    "weight": "1250 kg",
+    "topspeed": "280+km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "2.17kg/hp",
+    "range": 190
+  },
+  "accent": "#212021",
+  "skin": "01_Nissan_6",
+  "hubs": [
+    [
+      1.4368,
+      0.3107,
+      -0.8687
+    ],
+    [
+      1.4368,
+      0.3107,
+      0.8687
+    ],
+    [
+      -1.3433,
+      0.317,
+      -0.8527
+    ],
+    [
+      -1.3433,
+      0.317,
+      0.8527
+    ]
+  ],
+  "wheelR": 0.345,
+  "wheelbase": 2.78,
+  "trackF": 1.737,
+  "trackR": 1.705,
+  "cockpitCam": [
+    -0.354,
+    1.03,
+    -0.371
+  ],
+  "physics": {
+    "m": 1225.0,
+    "Izz": 2545.9,
+    "L": 2.78,
+    "a": 1.237,
+    "b": 1.543,
+    "tw": 1.68,
+    "h": 0.43,
+    "R": 0.345,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      3.154,
+      2.28,
+      1.762,
+      1.375,
+      1.133,
+      0.941
+    ],
+    "final": 3.429,
+    "rev": 3.818,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 240.9,
+    "torquePeak": 445.7,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 6.9,
+    "torqueDropRpm": 6.75,
+    "shiftUpRpm": 6580,
+    "shiftDownRpm": 4340,
+    "revLimitRpm": 7000,
+    "maxRpm": 7250,
+    "idleRpm": 2100
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 7.5,
+    "redlineRpm": 7.0
+  },
+  "sound": {
+    "cylinders": 6,
+    "redline": 7000,
+    "idleRpm": 2100,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "cars/models/nissan_gt3_tr_2013_part01.glb",
+  "models": [
+    "cars/models/nissan_gt3_tr_2013_part01.glb"
+  ],
+  "textureCount": 86,
+  "meshCount": 16
+}

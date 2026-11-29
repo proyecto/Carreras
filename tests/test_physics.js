@@ -95,8 +95,8 @@ function runPhysicsTestSuite() {
     let hasShiftedUp = false;
     let nanDetected = false;
 
-    // FASE 1: Aceleración a fondo (4 segundos = 480 pasos) sobre relieve 3D real
-    for (let step = 0; step < 480; step++) {
+    // FASE 1: Aceleración a fondo (6 segundos = 720 pasos) sobre relieve 3D real
+    for (let step = 0; step < 720; step++) {
       ctx.vehicleStep(K_W);
       if (VEH.gear > 1) hasShiftedUp = true;
       if (VEH.rpm > maxRpm) maxRpm = VEH.rpm;

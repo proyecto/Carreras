@@ -21,12 +21,10 @@ function loadSelection() {
 function saveSelection(carId, trackId, extra = {}) {
   try {
     const cur = loadSelection();
-    const merged = Object.assign(
-      {},
-      cur,
-      { car: carId, track: trackId },
-      extra,
-    );
+    const patch = {};
+    if (carId) patch.car = carId;
+    if (trackId) patch.track = trackId;
+    const merged = Object.assign({}, cur, patch, extra);
     localStorage.setItem(SEL_KEY, JSON.stringify(merged));
   } catch (e) {
     /* almacenamiento local no disponible */

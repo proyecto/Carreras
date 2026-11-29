@@ -59,7 +59,9 @@ async function bootSimulation(autoDrive) {
       (typeof window !== "undefined" && window.CAR_MANIFEST) || [];
     const saved = GAME.ui ? loadSelection() : {};
     const reqCarId =
-      (typeof Q !== "undefined" ? Q.get("car") : null) || saved.car;
+      (typeof UI !== "undefined" && UI.selCar) ||
+      (typeof Q !== "undefined" ? Q.get("car") : null) ||
+      saved.car;
     const activeCarEntry =
       (typeof window !== "undefined" && window.__activeCarEntry) ||
       (reqCarId && carManifest.find((c) => c.id === reqCarId)) ||
@@ -148,7 +150,9 @@ async function bootSimulation(autoDrive) {
     const trackManifest =
       (typeof window !== "undefined" && window.TRACK_MANIFEST) || [];
     const reqTrackId =
-      (typeof Q !== "undefined" ? Q.get("track") : null) || saved.track;
+      (typeof UI !== "undefined" && UI.selTrack) ||
+      (typeof Q !== "undefined" ? Q.get("track") : null) ||
+      saved.track;
     const activeTrackEntry =
       (typeof window !== "undefined" && window.__activeTrackEntry) ||
       (reqTrackId && trackManifest.find((t) => t.id === reqTrackId)) ||

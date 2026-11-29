@@ -1,0 +1,112 @@
+{
+  "id": "9nepe_porsche_992_gt3_r_evo",
+  "name": "Porsche 992 GT3 R EVO",
+  "brand": "Porsche",
+  "class": "race",
+  "subtitle": "Porsche · Race · RWD",
+  "specs": "1310 kg · 565 bhp · 500 Nm · --km/h · RWD",
+  "rawSpecs": {
+    "bhp": "565 bhp",
+    "torque": "500 Nm",
+    "weight": "1310 kg",
+    "topspeed": "--km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "2.32 kg/hp"
+  },
+  "accent": "#1457d1",
+  "skin": "HERBERTH 12H MUGELLO 2026",
+  "hubs": [
+    [
+      1.278,
+      0.3339,
+      -0.8546
+    ],
+    [
+      1.278,
+      0.3339,
+      0.8546
+    ],
+    [
+      -1.2418,
+      0.327,
+      -0.8558
+    ],
+    [
+      -1.2418,
+      0.327,
+      0.8557
+    ]
+  ],
+  "wheelR": 0.345,
+  "wheelbase": 2.517,
+  "trackF": 1.709,
+  "trackR": 1.712,
+  "cockpitCam": [
+    -0.157,
+    0.942,
+    -0.3
+  ],
+  "physics": {
+    "m": 1385.0,
+    "Izz": 2359.5,
+    "L": 2.517,
+    "a": 1.472,
+    "b": 1.045,
+    "tw": 1.71,
+    "h": 0.43,
+    "R": 0.345,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      2.867,
+      2.222,
+      1.8,
+      1.5,
+      1.28,
+      1.115
+    ],
+    "final": 3.786,
+    "rev": 3.55,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 274.3,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 9.66,
+    "torqueDropRpm": 9.15,
+    "shiftUpRpm": 8836,
+    "shiftDownRpm": 5828,
+    "revLimitRpm": 9400,
+    "maxRpm": 9650,
+    "idleRpm": 1800
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 10.0,
+    "redlineRpm": 9.4
+  },
+  "sound": {
+    "cylinders": 6,
+    "redline": 9400,
+    "idleRpm": 1800,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "cars/models/9nepe_porsche_992_gt3_r_evo_part01.glb",
+  "models": [
+    "cars/models/9nepe_porsche_992_gt3_r_evo_part01.glb"
+  ],
+  "textureCount": 95,
+  "meshCount": 15
+}
