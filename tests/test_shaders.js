@@ -1,7 +1,6 @@
 "use strict";
 // ---- test_shaders.js
-// Verificación integral de módulos y pipelines de shaders WGSL.
-// Comprueba resolución de includes, preprocesador wgslPP y balance de llaves.
+// Verificación integral de módulos y pipelines de shaders WGSL (núcleo, iluminación, post, coches y circuitos AC).
 
 const fs = require("fs");
 const vm = require("vm");
@@ -41,21 +40,29 @@ function runShaderTests() {
     },
     G: { dev: { createBindGroupLayout: (o) => o } },
   });
+  ctx.globalThis = ctx;
 
   const files = [
     "shaders/core.js",
+    "shaders/sky.js",
+    "shaders/shadow-fog.js",
     "shaders/lighting.js",
     "shaders/post.js",
+    "shaders/world-track.js",
+    "shaders/world-props.js",
     "shaders/world.js",
     "shaders/vegetation.js",
     "shaders/glass.js",
+    "shaders/car.js",
     "engine/math.js",
     "engine/gpu.js",
     "engine/mesh.js",
     "engine/renderer.js",
     "engine/forward.js",
+    "engine/glb-parser.js",
     "engine/car-factory.js",
-    "world/track-glb.js",
+    "engine/track-factory.js",
+    "engine/scene-glb.js",
   ];
 
   let code = "";
@@ -103,30 +110,48 @@ function runShaderTests() {
       },
     },
     {
-      name: "__fam_glb_track (GBUF)",
+      name: "__fam_ac_track (GBUF)",
       defs: { PASS_GBUF: "" },
-      key: "__fam_glb_track",
+      key: "__fam_ac_track",
       setup: () => {
-        ctx.WGSL["__fam_glb_track"] =
-          "#include common\n#include gbuf\n#include mat_glb_track\n#include entry\n";
+        ctx.WGSL["__fam_ac_track"] =
+          "#include common\n#include gbuf\n#include mat_ac_track\n#include entry\n";
       },
     },
     {
-      name: "__fam_glb_track (Shadow)",
+      name: "__fam_ac_track (Shadow)",
       defs: { PASS_SHADOW: "" },
-      key: "__fam_glb_track",
+      key: "__fam_ac_track",
       setup: () => {
-        ctx.WGSL["__fam_glb_track"] =
-          "#include common\n#include gbuf\n#include mat_glb_track\n#include entry\n";
+        ctx.WGSL["__fam_ac_track"] =
+          "#include common\n#include gbuf\n#include mat_ac_track\n#include entry\n";
       },
     },
     {
-      name: "__fam_propsDS (GBUF)",
-      defs: { PASS_GBUF: "" },
-      key: "__fam_propsDS",
+      name: "__fam_ac_track_alpha (GBUF)",
+      defs: { PASS_GBUF: "", ALPHA: "" },
+      key: "__fam_ac_track_alpha",
       setup: () => {
-        ctx.WGSL["__fam_propsDS"] =
-          "#include common\n#include gbuf\n#include mat_props\n#include entry\n";
+        ctx.WGSL["__fam_ac_track_alpha"] =
+          "#include common\n#include gbuf\n#include mat_ac_track_alpha\n#include entry\n";
+      },
+    },
+    {
+      name: "__fam_ac_track_alpha (Shadow)",
+      defs: { PASS_SHADOW: "", ALPHA: "" },
+      key: "__fam_ac_track_alpha",
+      setup: () => {
+        ctx.WGSL["__fam_ac_track_alpha"] =
+          "#include common\n#include gbuf\n#include mat_ac_track_alpha\n#include entry\n";
+      },
+    },
+    {
+      name: "__fam_ac_track (CUBE)",
+      defs: { PASS_CUBE: "" },
+      key: "__fam_ac_track",
+      setup: () => {
+        ctx.WGSL["__fam_ac_track"] =
+          "#include common\n#include gbuf\n#include mat_ac_track\n#include entry\n";
       },
     },
     {
@@ -139,12 +164,12 @@ function runShaderTests() {
       },
     },
     {
-      name: "__fam_car (CUBE)",
+      name: "__fam_car_default (CUBE)",
       defs: { PASS_CUBE: "" },
-      key: "__fam_car",
+      key: "__fam_car_default",
       setup: () => {
-        ctx.WGSL["__fam_car"] =
-          "#include common\n#include gbuf\n#include mesh_vert\nfn surf(in: V2F, ff: bool) -> Surface { var s: Surface; s.albedo = in.col.rgb; s.normal = in.nrm.xyz; s.rough = 0.5; s.metal = 0.0; return s; }\n#include entry\n";
+        ctx.WGSL["__fam_car_default"] =
+          "#include common\n#include gbuf\n#include mat_car_default\n#include entry\n";
       },
     },
   ];
@@ -163,7 +188,6 @@ function runShaderTests() {
       `Pipeline ${p.name} generó código WGSL válido`,
     );
 
-    // Comprobar balance de llaves
     let braces = 0;
     for (const c of wgsl) {
       if (c === "{") braces++;
@@ -173,8 +197,6 @@ function runShaderTests() {
       braces === 0,
       `Pipeline ${p.name} tiene llaves balanceadas ({}) [balance=${braces}]`,
     );
-
-    // Comprobar que no hay restos de etiquetas #include sin procesar
     assert(
       !wgsl.includes("#include"),
       `Pipeline ${p.name} resolvió todos los #include`,
@@ -185,7 +207,7 @@ function runShaderTests() {
     );
 
     console.log(
-      `  ✓ Pipeline ${p.name.padEnd(20)} [${wgsl.split("\n").length} líneas | braces OK]`,
+      `  ✓ Pipeline ${p.name.padEnd(28)} [${wgsl.split("\n").length} líneas | braces OK]`,
     );
   }
 

@@ -91,6 +91,9 @@ async function skyInit(progress) {
     R.sunCol[0] = Math.max(sc[0] * 1.5, 0.01);
     R.sunCol[1] = Math.max(sc[1] * 1.5, 0.01);
     R.sunCol[2] = Math.max(sc[2] * 1.5, 0.01);
+    if (typeof TRK !== "undefined" && TRK && Number.isFinite(TRK.minY)) {
+      R.fog[2] = TRK.minY;
+    }
   }
   // Ruido
   const nb = mkPost("noisebake", {}, ["rgba8unorm"]);

@@ -41,7 +41,29 @@ class AssetWorkerPool {
   _run(type, url) {
     this._init();
     if (this.workers.length === 0) {
-      return fetch(url).then(r => type === 'json' ? r.json().then(data => ({ data })) : r.arrayBuffer().then(buf => ({ buf })));
+      return fetch(url).then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} al cargar ${url}`);
+        if (type === 'json') return { data: await r.json() };
+        const buf = await r.arrayBuffer();
+        if (type === 'glb') {
+          const dv = new DataView(buf);
+          let offset = 12, gltf = null, binOffset = 0, binLength = 0;
+          while (offset + 8 <= buf.byteLength) {
+            const chunkLen = dv.getUint32(offset, true);
+            const chunkType = dv.getUint32(offset + 4, true);
+            const dataStart = offset + 8;
+            if (chunkType === 0x4E4F534A) {
+              gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, dataStart, chunkLen)));
+            } else if (chunkType === 0x004E4942) {
+              binOffset = dataStart;
+              binLength = chunkLen;
+            }
+            offset = dataStart + chunkLen;
+          }
+          return { gltf, buf, binOffset, binLength };
+        }
+        return { buf };
+      });
     }
     const id = this._nextId++;
     const w = this.workers[this._rr++ % this.workers.length];

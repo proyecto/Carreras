@@ -62,15 +62,16 @@ const I18N = {
     }
 
     if (typeof require === "function" && typeof window === "undefined") {
-      I18N.loadLocale("es");
-      I18N.loadLocale("en");
+      I18N.ready = Promise.all([I18N.loadLocale("es"), I18N.loadLocale("en")]);
+      return I18N.ready;
     } else {
-      Promise.all([
+      I18N.ready = Promise.all([
         I18N.loadLocale(I18N.lang),
         I18N.loadLocale(I18N.lang === "es" ? "en" : "es"),
       ]).then(() => {
         if (typeof document !== "undefined" && document.body) I18N.updateDOM();
       });
+      return I18N.ready;
     }
   },
 
@@ -125,9 +126,15 @@ const I18N = {
   carSpecs(c) {
     if (!c) return "";
     const dict = I18N.locales[I18N.lang] || I18N.locales.en || {};
-    return (
-      (dict.cars && dict.cars[c.id] && dict.cars[c.id].specs) || c.specs || ""
-    );
+    const localized = dict.cars && dict.cars[c.id] && dict.cars[c.id].specs;
+    if (localized) return localized;
+    if (typeof c.specs === "string") return c.specs;
+    if (c.specs && typeof c.specs === "object") {
+      return [c.specs.weight, c.specs.bhp, c.specs.torque, c.specs.topspeed]
+        .filter(Boolean)
+        .join(" · ");
+    }
+    return "";
   },
 
   trackName(t) {

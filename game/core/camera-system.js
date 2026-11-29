@@ -142,6 +142,10 @@ class TvCameraStrategy {
       bd = 1e9;
     const n = gs.tvN,
       TV = gs.tvData;
+    if (!n || n <= 0) {
+      new ChaseCameraStrategy().update(gs, veh, dt, q, lb);
+      return;
+    }
 
     for (let i = 0; i < n; i++) {
       let d = TV[i * 4] - veh.s;

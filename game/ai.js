@@ -19,7 +19,13 @@ function aiBuild() {
   const N = TRK.N,
     ds = TRK.ds,
     hw = TRK.hw,
-    lim = hw - (_aiC.trackMargin ? _aiC.trackMargin.value : 2.0);
+    margin = _aiC.trackMargin ? _aiC.trackMargin.value : 1.65;
+  const limL = new Float64Array(N),
+    limR = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    limL[i] = -Math.max(1.2, (TRK.barL ? TRK.barL[i] : hw + 0.65) - margin);
+    limR[i] = Math.max(1.2, (TRK.barR ? TRK.barR[i] : hw + 0.65) - margin);
+  }
   const o = new Float64Array(N),
     px = new Float64Array(N),
     pz = new Float64Array(N);
@@ -27,54 +33,61 @@ function aiBuild() {
     px[i] = TRK.x[i] - TRK.tz[i] * o[i];
     pz[i] = TRK.z[i] + TRK.tx[i] * o[i];
   };
-  for (let i = 0; i < N; i++) upd(i);
-  // Minimiza la curvatura (energía de 2ª diferencia) mediante descenso de gradiente
-  for (const k of [16, 8, 4]) {
-    const M = Math.floor(N / k),
-      id = new Int32Array(M),
-      oo = new Float64Array(M),
-      qx = new Float64Array(M),
-      qz = new Float64Array(M),
-      dx = new Float64Array(M),
-      dz = new Float64Array(M);
-    for (let j = 0; j < M; j++) {
-      id[j] = Math.round((j * N) / M) % N;
-      oo[j] = o[id[j]];
-    }
-    const iters = k === 16 ? 9000 : k === 8 ? 3000 : 800;
-    for (let it = 0; it < iters; it++) {
-      for (let j = 0; j < M; j++) {
-        const i = id[j];
-        qx[j] = TRK.x[i] - TRK.tz[i] * oo[j];
-        qz[j] = TRK.z[i] + TRK.tx[i] * oo[j];
-      }
-      for (let j = 0; j < M; j++) {
-        const a = (j - 1 + M) % M,
-          b = (j + 1) % M;
-        dx[j] = qx[a] - 2 * qx[j] + qx[b];
-        dz[j] = qz[a] - 2 * qz[j] + qz[b];
-      }
-      for (let j = 0; j < M; j++) {
-        const a = (j - 1 + M) % M,
-          b = (j + 1) % M,
-          i = id[j];
-        const gx = dx[a] - 2 * dx[j] + dx[b],
-          gz = dz[a] - 2 * dz[j] + dz[b];
-        oo[j] = clamp(
-          oo[j] - 0.05 * (gx * -TRK.tz[i] + gz * TRK.tx[i]),
-          -lim,
-          lim,
-        );
-      }
-    }
+  if (TRK.aiLine && TRK.aiLine.length === N) {
     for (let i = 0; i < N; i++) {
-      const u = (i * M) / N,
-        j = Math.floor(u) % M,
-        f = u - Math.floor(u);
-      o[i] = oo[j] + (oo[(j + 1) % M] - oo[j]) * f;
+      o[i] = clamp(TRK.aiLine[i], limL[i], limR[i]);
+      upd(i);
     }
+  } else {
+    for (let i = 0; i < N; i++) upd(i);
+    // Minimiza la curvatura (energía de 2ª diferencia) mediante descenso de gradiente
+    for (const k of [16, 8, 4]) {
+      const M = Math.max(4, Math.floor(N / k)),
+        id = new Int32Array(M),
+        oo = new Float64Array(M),
+        qx = new Float64Array(M),
+        qz = new Float64Array(M),
+        dx = new Float64Array(M),
+        dz = new Float64Array(M);
+      for (let j = 0; j < M; j++) {
+        id[j] = Math.round((j * N) / M) % N;
+        oo[j] = o[id[j]];
+      }
+      const iters = k === 16 ? 9000 : k === 8 ? 3000 : 800;
+      for (let it = 0; it < iters; it++) {
+        for (let j = 0; j < M; j++) {
+          const i = id[j];
+          qx[j] = TRK.x[i] - TRK.tz[i] * oo[j];
+          qz[j] = TRK.z[i] + TRK.tx[i] * oo[j];
+        }
+        for (let j = 0; j < M; j++) {
+          const a = (j - 1 + M) % M,
+            b = (j + 1) % M;
+          dx[j] = qx[a] - 2 * qx[j] + qx[b];
+          dz[j] = qz[a] - 2 * qz[j] + qz[b];
+        }
+        for (let j = 0; j < M; j++) {
+          const a = (j - 1 + M) % M,
+            b = (j + 1) % M,
+            i = id[j];
+          const gx = dx[a] - 2 * dx[j] + dx[b],
+            gz = dz[a] - 2 * dz[j] + dz[b];
+          oo[j] = clamp(
+            oo[j] - 0.05 * (gx * -TRK.tz[i] + gz * TRK.tx[i]),
+            limL[i],
+            limR[i],
+          );
+        }
+      }
+      for (let i = 0; i < N; i++) {
+        const u = (i * M) / N,
+          j = Math.floor(u) % M,
+          f = u - Math.floor(u);
+        o[i] = clamp(oo[j] + (oo[(j + 1) % M] - oo[j]) * f, limL[i], limR[i]);
+      }
+    }
+    for (let i = 0; i < N; i++) upd(i);
   }
-  for (let i = 0; i < N; i++) upd(i);
   // Suaviza y almacena
   const line = (AI.line = new Float32Array(N)),
     kl = (AI.kline = new Float32Array(N)),
@@ -87,7 +100,7 @@ function aiBuild() {
       s += o[(i + q + N) % N] * g;
       w += g;
     }
-    line[i] = s / w;
+    line[i] = clamp(s / w, limL[i], limR[i]);
   }
   for (let i = 0; i < N; i++) {
     o[i] = line[i];
@@ -130,6 +143,7 @@ function aiBuild() {
 const _ai = new Float64Array(5);
 // Determina las entradas de control en función del estado actual del vehículo
 function aiKeys(t, veh = VEH) {
+  if (!TRK || !TRK.N || !AI.line) return 0;
   const V = veh,
     N = TRK.N,
     ds = TRK.ds;
@@ -152,7 +166,9 @@ function aiKeys(t, veh = VEH) {
       // Si el jugador va por la trazada ideal, el rival busca el hueco por el lado contrario
       const pD = VEH.d;
       const side = pD > targetD ? -1.8 : 1.8;
-      targetD = clamp(targetD + side, -TRK.hw + 2.0, TRK.hw - 2.0);
+      const maxL = Math.max(1.2, (TRK.barL ? TRK.barL[ia] : TRK.hw) - 1.55);
+      const maxR = Math.max(1.2, (TRK.barR ? TRK.barR[ia] : TRK.hw) - 1.55);
+      targetD = clamp(targetD + side, -maxL, maxR);
 
       // Si está muy cerca (< 5.5m) y el rival va más rápido, modula acelerador/freno
       if (sDiff < 5.5 && speed > Math.hypot(VEH.vx, VEH.vy) + 1.2) {

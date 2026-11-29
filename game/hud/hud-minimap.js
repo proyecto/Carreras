@@ -116,8 +116,9 @@ function hudDrawMinimap() {
     const cName = cInfo ? cInfo.name || cInfo.id || "Curva" : "Recta";
     let cDir = cInfo && cInfo.dir ? cInfo.dir : 0;
     if (!cDir && cInfo && trk.k) {
+      const stepDs = trk.ds || 1;
       const sMid = Math.floor(
-        ((cInfo.s0 !== undefined ? cInfo.s0 : cInfo.s) || 0) % trk.N,
+        (((cInfo.s0 !== undefined ? cInfo.s0 : cInfo.s) || 0) / stepDs) % trk.N,
       );
       const kVal = trk.k[sMid < 0 ? sMid + trk.N : sMid] || 0;
       if (Math.abs(kVal) > 0.001) cDir = kVal > 0 ? 1 : -1;
@@ -165,8 +166,9 @@ function hudDrawMinimap() {
 
     // Proyección de la carretera delante del coche
     if (trk.N > 2 && trk.x && trk.z) {
-      const i0 = ((Math.floor(curM) % trk.N) + trk.N) % trk.N;
-      const i1 = (i0 + 4) % trk.N;
+      const stepDs = trk.ds || 1;
+      const i0 = ((Math.floor(curM / stepDs) % trk.N) + trk.N) % trk.N;
+      const i1 = (i0 + Math.max(1, Math.round(12 / stepDs))) % trk.N;
       const fx = trk.x[i1] - trk.x[i0],
         fz = trk.z[i1] - trk.z[i0];
       const fLen = Math.hypot(fx, fz) || 1;
@@ -178,13 +180,13 @@ function hudDrawMinimap() {
         z0 = trk.z[i0];
 
       m.beginPath();
-      for (let ds = 0; ds <= 180; ds += 4) {
-        const idx = (i0 + ds) % trk.N;
+      for (let distM = 0; distM <= 180; distM += 6) {
+        const idx = (i0 + Math.round(distM / stepDs)) % trk.N;
         const dx = trk.x[idx] - x0,
           dz = trk.z[idx] - z0;
         const px = rcx + (dx * rx + dz * rz) * rScale;
         const py = rcy - (dx * ux + dz * uz) * rScale;
-        if (ds === 0) m.moveTo(px, py);
+        if (distM === 0) m.moveTo(px, py);
         else m.lineTo(px, py);
       }
       m.lineCap = "round";
@@ -288,8 +290,9 @@ function hudDrawMinimap() {
     apexDist = 0,
     apexK = 0;
   if (trk.k) {
+    const stepDs = trk.ds || 1;
     for (let ds = 15; ds < lookAhead; ds += 5) {
-      let sIdx = (curS + ds) % trk.N;
+      let sIdx = Math.floor((curS + ds) / stepDs) % trk.N;
       if (sIdx < 0) sIdx += trk.N;
       const k = trk.k[sIdx];
       const absK = Math.abs(k);

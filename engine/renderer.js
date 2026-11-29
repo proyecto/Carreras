@@ -413,7 +413,7 @@ class MeshSet {
     let set = false;
     for (let i = 0; i < this.items.length; i++) {
       const it = this.items[i];
-      if (!it.on) continue;
+      if (!it.on || !it.count) continue;
       if (ctx.isMirror) {
         if (!(it.flags & 1)) continue;
         if (R.isPlayerSlot && R.isPlayerSlot(it.slot)) continue;
@@ -609,6 +609,33 @@ function rendererInit() {
   R.bgl0 = bg[0];
   R.bgl1 = bg[1];
   R.bgl2 = bg[2];
+  if (typeof TRK === "undefined") {
+    globalThis.TRK = { cx: 0, cz: 0, L: 1000, N: 0, hw: 7, ds: 5, startS: 0, startD: 0, barL: [8], barR: [8], k: [0], bank: [0], slope: [0], x: [0], z: [0], y: [0], tx: [0], tz: [1], stand: { s0: -75, s1: 75, d0: -15.5, d1: -36 }, pit: { s0: -100, s1: 190, wallD: 7.6 } };
+  }
+  if (typeof trackPos === "undefined") {
+    globalThis.trackPos = (s, d, out) => { out[0] = d || 0; out[1] = 0; out[2] = s || 0; out[3] = 0; out[4] = 1; return out; };
+  }
+  if (typeof trackLocateQ === "undefined") {
+    globalThis.trackLocateQ = (hint, q) => { if (q) { q[2] = q[1] || 0; q[3] = q[0] || 0; q[4] = 0; q[5] = 0; } };
+  }
+  if (typeof hfAtQ === "undefined") {
+    globalThis.hfAtQ = (out) => { if (out) { out[6] = 0; out[7] = 0; out[8] = 0; } };
+  }
+  if (typeof zoneAtQ === "undefined") {
+    globalThis.zoneAtQ = () => 0;
+  }
+  if (typeof ZONE === "undefined") {
+    globalThis.ZONE = { ASPHALT: 0, KERB: 1, GRASS: 2, GRAVEL: 3, ROUGH: 4 };
+  }
+  if (typeof APRON === "undefined") globalThis.APRON = 2.6;
+  if (typeof KERB_W === "undefined") globalThis.KERB_W = 1.3;
+  if (typeof WM === "undefined") {
+    globalThis.WM = {
+      x0: -500, z0: -500, sx: 1000, sz: 1000,
+      height: mkTex(1, 1, "r32float", TU.TB | TU.CD),
+      zone: mkTex(1, 1, "rgba8unorm", TU.TB | TU.CD),
+    };
+  }
   R.globBG = dev.createBindGroup({
     layout: bg[0],
     entries: [

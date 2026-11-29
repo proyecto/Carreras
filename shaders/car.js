@@ -1,6 +1,6 @@
 if (typeof WGSL !== "undefined") {
   WGSL["mat_car_default"] =
-    `// Material PBR estándar universal para carrocerías y piezas de coches
+    `// Material PBR universal de alta fidelidad para carrocerías, carbono, llantas, frenos y ópticas
 #include mesh_vert
 @group(3) @binding(0) var tAtlas: texture_2d<f32>;
 
@@ -9,71 +9,91 @@ fn surf(in: V2F, ff: bool) -> Surface {
   if (!ff) { s.normal = -s.normal; }
 
   let id = matId(in.mat);
+  let rghIn = matA(in.mat);
+  let metIn = matB(in.mat);
+  let coatIn = matC(in.mat);
+  let hasPbr = (rghIn + metIn + coatIn) > 0.005;
   let p = in.ext.xyz;
   let uv = in.uv;
-
   let tx = textureSample(tAtlas, sLin, uv);
+  let hasAtlas = (abs(tx.r - tx.g) + abs(tx.g - tx.b)) > 0.01 || tx.r > 0.25;
+  let baseCol = select(in.col.rgb, tx.rgb * in.col.rgb, hasAtlas);
 
   if (id == 10u) {
-    // Espejo retrovisor físico (interior / laterales): inclinar ligeramente para apuntar al horizonte
-    s.normal = normalize(s.normal + vec3f(0.0, -0.13, 0.0));
-    s.albedo = vec3f(0.82, 0.85, 0.88);
-    s.rough = 0.04;
-    s.metal = 0.96;
+    // Espejo retrovisor físico
+    s.normal = normalize(s.normal + vec3f(0.0, -0.10, 0.0));
+    s.albedo = vec3f(0.84, 0.87, 0.90);
+    s.rough = 0.035;
+    s.metal = 0.97;
   } else if (id == 8u || id == 16u || id == 43u) {
-    // Carrocería principal, paneles exteriores y vinilos/decoración
-    s.albedo = tx.rgb;
-    s.metal = 0.08;
-    s.rough = 0.18;
-    s.coat = 0.90;
-    s.ao = smoothstep(0.05, 0.45, p.y) * 0.35 + 0.65;
+    // Pintura multicapa metálica con barniz Clearcoat
+    let flake = textureSample(tNoise, sLin, p.xz * 42.0 + p.xy * 31.0).rgb - 0.5;
+    s.normal = normalize(s.normal + flake * 0.012);
+    s.albedo = baseCol;
+    s.metal = select(0.18, metIn, hasPbr);
+    s.rough = select(0.16, max(0.05, rghIn), hasPbr);
+    s.coat = select(0.92, coatIn, hasPbr);
+    s.ao = smoothstep(-0.02, 0.36, p.y) * 0.32 + 0.68;
   } else if (id == 4u) {
-    // Neumáticos de competición slick / goma de rodadura
-    s.albedo = vec3f(0.05, 0.05, 0.055);
+    // Neumático slick / semi-slick de competición
+    let tread = textureSample(tNoise, sLin, uv * 18.0).r;
+    s.albedo = in.col.rgb * (0.85 + 0.30 * tread);
     s.metal = 0.02;
-    s.rough = 0.72;
-    s.ao = 0.90;
+    s.rough = select(0.74, max(0.45, rghIn), hasPbr);
+    s.ao = 0.88;
   } else if (id == 2u) {
-    // Llantas de competición forjadas
-    s.albedo = vec3f(0.18, 0.18, 0.20);
-    s.metal = 0.85;
-    s.rough = 0.22;
-    s.coat = 0.45;
+    // Llantas forjadas center-lock
+    s.albedo = select(vec3f(0.16, 0.17, 0.19), in.col.rgb, hasPbr);
+    s.metal = select(0.86, metIn, hasPbr);
+    s.rough = select(0.23, max(0.08, rghIn), hasPbr);
+    s.coat = select(0.45, coatIn, hasPbr);
   } else if (id == 0u) {
-    // Discos de freno cerámicos perforados / fundición
-    s.albedo = vec3f(0.25, 0.25, 0.26);
-    s.metal = 0.80;
-    s.rough = 0.28;
+    // Discos de freno ventilados y perforados PCCB
+    let rad = length(p.xy);
+    let groove = 0.88 + 0.12 * sin(rad * 260.0);
+    s.albedo = select(vec3f(0.28, 0.29, 0.31), in.col.rgb, hasPbr) * groove;
+    s.metal = 0.84;
+    s.rough = 0.26;
   } else if (id == 1u) {
-    // Pinzas de freno de alto rendimiento
-    s.albedo = vec3f(0.85, 0.12, 0.12);
-    s.metal = 0.55;
+    // Pinzas de freno Porsche PCCB / competición
+    s.albedo = select(vec3f(0.85, 0.58, 0.02), in.col.rgb, hasPbr);
+    s.metal = 0.42;
     s.rough = 0.20;
-    s.coat = 0.80;
+    s.coat = 0.86;
   } else if (id == 9u || id == 25u) {
-    // Fibra de carbono expuesta (splitters, difusores, alerones, cockpit)
-    s.albedo = vec3f(0.04, 0.04, 0.045);
-    s.metal = 0.10;
-    s.rough = 0.65;
-    s.coat = 0.0;
+    // Fibra de carbono tejida (twill 2x2) con laca brillante
+    let cw = fract((p.x + p.z) * 95.0);
+    let weave = mix(0.78, 1.22, smoothstep(0.25, 0.75, abs(cw - 0.5) * 2.0));
+    s.albedo = select(vec3f(0.032, 0.034, 0.039), in.col.rgb, hasPbr) * weave;
+    s.metal = 0.14;
+    s.rough = select(0.30, max(0.10, rghIn), hasPbr);
+    s.coat = select(0.70, coatIn, hasPbr);
   } else if (id == 47u) {
-    // Ópticas y faros LED frontales (DRL / luces de cruce)
-    s.albedo = vec3f(0.95, 0.95, 1.0);
-    s.emissive = 0.95;
+    // Ópticas frontales LED Matrix / DRL
+    s.albedo = vec3f(0.95, 0.97, 1.0);
+    s.emissive = 0.92;
   } else if (id == 48u) {
-    // Pilotos y luces de freno traseras LED
-    s.albedo = vec3f(0.95, 0.05, 0.05);
-    s.emissive = 0.85;
+    // Barra trasera LED Porsche + luz de freno reactiva (O.p0.x = freno activo)
+    let brk = sat(O.p0.x);
+    s.albedo = mix(vec3f(0.72, 0.02, 0.02), vec3f(1.0, 0.06, 0.04), brk);
+    s.emissive = mix(0.42, 1.0, brk);
+    s.coat = 0.80;
   } else if (id == 5u || id == 6u) {
-    // Salidas de escape de titanio / acero inoxidable
-    s.albedo = vec3f(0.85, 0.75, 0.45);
-    s.metal = 0.92;
-    s.rough = 0.15;
+    // Titanio de escapes / cromo y metales mecanizados
+    s.albedo = select(vec3f(0.62, 0.56, 0.44), in.col.rgb, hasPbr);
+    s.metal = select(0.90, metIn, hasPbr);
+    s.rough = select(0.18, max(0.06, rghIn), hasPbr);
+  } else if (id == 14u) {
+    // Cinturones de competición y costuras interiores
+    s.albedo = in.col.rgb;
+    s.metal = 0.04;
+    s.rough = 0.62;
   } else {
-    // Piezas mecánicas, motor, transmisión, chasis e interiores
-    s.albedo = vec3f(0.06, 0.06, 0.065);
-    s.metal = 0.20;
-    s.rough = 0.45;
+    // Alcántara, cuero, salpicadero y plásticos técnicos
+    s.albedo = select(vec3f(0.036, 0.037, 0.042), in.col.rgb, hasPbr);
+    s.metal = select(0.08, metIn, hasPbr);
+    s.rough = select(0.55, max(0.15, rghIn), hasPbr);
+    s.ao = smoothstep(-0.05, 0.40, p.y) * 0.25 + 0.75;
   }
 
   return s;

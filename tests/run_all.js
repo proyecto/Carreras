@@ -6,6 +6,7 @@ const { runPhysicsTestSuite } = require("./test_physics");
 const { runShaderTests } = require("./test_shaders");
 const { runControlsTestSuite } = require("./test_controls");
 const { runRivalTestSuite } = require("./test_rival");
+const { runAcE2ETestSuite } = require("./test_ac_e2e");
 const { totalAsserts: patternsAsserts } = require("./test_patterns");
 const { totalAsserts: networkAsserts } = require("./test_network");
 const { totalAsserts: solidAsserts } = require("./test_solid_modules");
@@ -19,59 +20,65 @@ const t0 = Date.now();
 let totalPassed = 0;
 let totalFailed = 0;
 
-try {
-  const shadersRes = runShaderTests();
-  totalPassed += shadersRes.asserts;
+(async () => {
+  try {
+    const shadersRes = runShaderTests();
+    totalPassed += shadersRes.asserts;
 
-  const carsRes = runCarsTestSuite();
-  totalPassed += carsRes.passed;
-  totalFailed += carsRes.failed;
+    const carsRes = runCarsTestSuite();
+    totalPassed += carsRes.passed;
+    totalFailed += carsRes.failed;
 
-  const carFactoryRes = runCarFactoryTestSuite();
-  totalPassed += carFactoryRes.passed;
-  totalFailed += carFactoryRes.failed;
+    const carFactoryRes = runCarFactoryTestSuite();
+    totalPassed += carFactoryRes.passed;
+    totalFailed += carFactoryRes.failed;
 
-  const tracksRes = runTracksTestSuite();
-  totalPassed += tracksRes.passed;
-  totalFailed += tracksRes.failed;
+    const tracksRes = runTracksTestSuite();
+    totalPassed += tracksRes.passed;
+    totalFailed += tracksRes.failed;
 
-  const physicsRes = runPhysicsTestSuite();
-  totalPassed += physicsRes.passed;
-  totalFailed += physicsRes.failed;
+    const physicsRes = runPhysicsTestSuite();
+    totalPassed += physicsRes.passed;
+    totalFailed += physicsRes.failed;
 
-  const controlsRes = runControlsTestSuite();
-  totalPassed += controlsRes.passed;
-  totalFailed += controlsRes.failed;
+    const controlsRes = runControlsTestSuite();
+    totalPassed += controlsRes.passed;
+    totalFailed += controlsRes.failed;
 
-  const rivalRes = runRivalTestSuite();
-  totalPassed += rivalRes.passed;
-  totalFailed += rivalRes.failed;
+    const rivalRes = runRivalTestSuite();
+    totalPassed += rivalRes.passed;
+    totalFailed += rivalRes.failed;
 
-  totalPassed += patternsAsserts;
-  totalPassed += networkAsserts;
-  totalPassed += solidAsserts;
-} catch (err) {
-  console.error("\n❌ ERROR CRÍTICO DURANTE LA EJECUCIÓN DE PRUEBAS:\n", err);
-  process.exit(1);
-}
+    const e2eRes = await runAcE2ETestSuite();
+    totalPassed += e2eRes.passed;
+    totalFailed += e2eRes.failed;
 
-const dt = ((Date.now() - t0) / 1000).toFixed(2);
+    totalPassed += patternsAsserts;
+    totalPassed += networkAsserts;
+    totalPassed += solidAsserts;
+  } catch (err) {
+    console.error("\n❌ ERROR CRÍTICO DURANTE LA EJECUCIÓN DE PRUEBAS:\n", err);
+    process.exit(1);
+  }
 
-console.log(
-  "\n================================================================",
-);
-if (totalFailed === 0) {
+  const dt = ((Date.now() - t0) / 1000).toFixed(2);
+
   console.log(
-    `  ✅ TODAS LAS PRUEBAS SUPERADAS: ${totalPassed} asserts en ${dt} s`,
+    "\n================================================================",
   );
-  console.log("  Estado del proyecto: 100% SÓLIDO Y ESTABLE");
-} else {
+  if (totalFailed === 0) {
+    console.log(
+      `  ✅ TODAS LAS PRUEBAS SUPERADAS: ${totalPassed} asserts en ${dt} s`,
+    );
+    console.log("  Estado del proyecto: 100% SÓLIDO Y ESTABLE");
+  } else {
+    console.log(
+      `  ❌ SE ENCONTRARON FALLOS: ${totalFailed} de ${totalPassed + totalFailed} asserts fallaron en ${dt} s`,
+    );
+  }
   console.log(
-    `  ❌ SE ENCONTRARON FALLOS: ${totalFailed} de ${totalPassed + totalFailed} asserts fallaron en ${dt} s`,
+    "================================================================\n",
   );
-}
-console.log(
-  "================================================================\n",
-);
 
-process.exit(totalFailed > 0 ? 1 : 0);
+  process.exit(totalFailed > 0 ? 1 : 0);
+})();

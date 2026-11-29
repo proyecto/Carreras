@@ -13,6 +13,7 @@
       ".webp": "image/webp",
       ".svg": "image/svg+xml",
       ".glb": "model/gltf-binary",
+      ".dds": "application/octet-stream",
       ".wasm": "application/wasm",
       ".ico": "image/x-icon"
     }

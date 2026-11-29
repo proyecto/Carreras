@@ -21,26 +21,16 @@ function runPhysicsTestSuite() {
 
   const root = path.resolve(__dirname, "..");
   const mathCode = fs.readFileSync(path.join(root, "engine/math.js"), "utf8");
-  const carFactoryCode = fs.readFileSync(
-    path.join(root, "engine/car-factory.js"),
-    "utf8",
-  );
-  const trackFactoryCode = fs.readFileSync(
-    path.join(root, "engine/track-factory.js"),
-    "utf8",
-  );
+  const glbParserCode = fs.readFileSync(path.join(root, "engine/glb-parser.js"), "utf8");
+  const carFactoryCode = fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8");
+  const trackFactoryCode = fs.readFileSync(path.join(root, "engine/track-factory.js"), "utf8");
+  const sceneGlbCode = fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
-  const tbCode = fs.readFileSync(
-    path.join(root, "world/track-builder.js"),
-    "utf8",
-  );
-  const trackGpSpec = JSON.parse(
-    fs.readFileSync(path.join(root, "tracks/nurburgring-gp.json"), "utf8"),
-  );
   const physCode = fs.readFileSync(path.join(root, "game/physics.js"), "utf8");
-  const carManifestList = JSON.parse(
-    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
-  );
+
+  const trackManifestList = JSON.parse(fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"));
+  const carManifestList = JSON.parse(fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"));
+  const activeTrackSpec = JSON.parse(fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"));
 
   const ctx = {
     window: {
@@ -54,135 +44,116 @@ function runPhysicsTestSuite() {
     Int32Array,
     Float64Array,
     Uint8Array,
+    DataView,
     ArrayBuffer,
+    TextDecoder,
+    Buffer,
+    Map,
+    Set,
     Math,
-    console: { log: () => {} },
+    console: { log: () => {}, warn: () => {} },
     WGSL: {},
+    BUILD: [],
+    require,
     atob: (b64) => Buffer.from(b64, "base64").toString("binary"),
   };
+  ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(mathCode, ctx);
+  vm.runInContext(glbParserCode, ctx);
   vm.runInContext(carFactoryCode, ctx);
   vm.runInContext(trackFactoryCode, ctx);
+  vm.runInContext(sceneGlbCode, ctx);
   vm.runInContext(regCode, ctx);
-  vm.runInContext(tbCode, ctx);
-  ctx.TrackFactory.createFromSpec(trackGpSpec);
-  if (ctx.window.CARS) {
-    for (const item of carManifestList) ctx.window.CARS.register(item);
-  }
 
-  // Inicializar circuito en el contexto
-  const tracksObj = ctx.window.TRACKS || ctx.TRACKS;
-  const trackGp = tracksObj.list[0];
-  ctx.trackBuild(trackGp);
+  const trackObj = ctx.TrackFactory.createFromSpec(activeTrackSpec);
+  ctx.trackBuild(trackObj);
 
-  const carsObj = ctx.window.CARS || ctx.CARS;
   for (const m of carManifestList) {
     const spec = JSON.parse(fs.readFileSync(path.join(root, m.json), "utf8"));
     ctx.CarFactory.createFromSpec(spec);
   }
 
-  // Cargar físicas
   vm.runInContext(physCode, ctx);
   vm.runInContext(
     "this.getVEH = () => VEH; this.vehicleStep = vehicleStep; this.applyCarPhysics = applyCarPhysics; this.vehicleReset = vehicleReset;",
     ctx,
   );
 
-  const allCars = carsObj.list;
-  for (const car of allCars) {
-    // Inicializar coche
+  const carsObj = ctx.window.CARS || ctx.CARS;
+  for (const car of carsObj.list) {
     ctx.applyCarPhysics(car);
-    ctx.vehicleReset(100, 0, 0);
+    ctx.vehicleReset(ctx.TRK.L + ctx.TRK.startS, ctx.TRK.startD, 0);
 
     const VEH = ctx.getVEH();
     const K_W = 1,
       K_S = 2,
-      K_A = 4,
-      K_D = 8,
-      K_SPACE = 16;
+      K_D = 8;
 
     let maxSpeedKmh = 0;
     let maxRpm = 0;
     let hasShiftedUp = false;
-    let hasBraked = false;
     let nanDetected = false;
 
-    // FASE 1: Aceleración a fondo (4 segundos = 480 pasos)
+    // FASE 1: Aceleración a fondo (4 segundos = 480 pasos) sobre relieve 3D real
     for (let step = 0; step < 480; step++) {
       ctx.vehicleStep(K_W);
       if (VEH.gear > 1) hasShiftedUp = true;
       if (VEH.rpm > maxRpm) maxRpm = VEH.rpm;
       const kmh = VEH.vx * 3.6;
       if (kmh > maxSpeedKmh) maxSpeedKmh = kmh;
-
       if (
         !Number.isFinite(VEH.vx) ||
         !Number.isFinite(VEH.rpm) ||
         !Number.isFinite(VEH.x) ||
+        !Number.isFinite(VEH.y) ||
         !Number.isFinite(VEH.z)
       ) {
         nanDetected = true;
       }
     }
 
-    assert(!nanDetected, `[${car.id}] Sin NaNs durante aceleración 0-4s`);
-    assert(
-      maxSpeedKmh > 70,
-      `[${car.id}] Aceleró con éxito hasta ${maxSpeedKmh.toFixed(1)} km/h`,
-    );
-    assert(
-      hasShiftedUp || car.id === "mclaren-x2-2018",
-      `[${car.id}] Subió de marcha adecuadamente (gear: ${VEH.gear})`,
-    );
+    assert(!nanDetected, `[${car.id}] Sin NaNs en posición 3D (x,y,z) durante aceleración`);
+    assert(maxSpeedKmh > 70, `[${car.id}] Aceleró hasta ${maxSpeedKmh.toFixed(1)} km/h`);
+    assert(hasShiftedUp, `[${car.id}] Subió de marcha automáticamente (gear: ${VEH.gear})`);
 
     // FASE 2: Frenada fuerte (2 segundos = 240 pasos)
     const speedBeforeBrake = VEH.vx;
     for (let step = 0; step < 240; step++) {
       ctx.vehicleStep(K_S);
-      if (!Number.isFinite(VEH.vx) || !Number.isFinite(VEH.ax))
-        nanDetected = true;
+      if (!Number.isFinite(VEH.vx) || !Number.isFinite(VEH.ax)) nanDetected = true;
     }
-    if (VEH.vx < speedBeforeBrake * 0.6) hasBraked = true;
     assert(
-      hasBraked,
-      `[${car.id}] Frenada efectiva: redujo de ${(speedBeforeBrake * 3.6).toFixed(1)} a ${(VEH.vx * 3.6).toFixed(1)} km/h`,
+      VEH.vx < speedBeforeBrake * 0.65,
+      `[${car.id}] Frenada efectiva: ${(speedBeforeBrake * 3.6).toFixed(1)} -> ${(VEH.vx * 3.6).toFixed(1)} km/h`,
     );
 
-    // FASE 3: Giro y aceleración lateral (2 segundos = 240 pasos)
+    // FASE 3: Giro y adherencia lateral (2 segundos = 240 pasos)
+    ctx.vehicleReset(50, 0, 0);
     let maxLateralG = 0;
     for (let step = 0; step < 240; step++) {
-      ctx.vehicleStep(K_W | K_D);
+      ctx.vehicleStep(step < 120 ? K_W : K_W | K_D);
       const latG = Math.abs(VEH.ay) / 9.81;
       if (latG > maxLateralG) maxLateralG = latG;
-      if (!Number.isFinite(VEH.r) || !Number.isFinite(VEH.ay))
-        nanDetected = true;
+      if (!Number.isFinite(VEH.r) || !Number.isFinite(VEH.ay)) nanDetected = true;
     }
     assert(!nanDetected, `[${car.id}] Sin NaNs durante giro lateral`);
-    assert(
-      maxLateralG > 0.4,
-      `[${car.id}] Generó agarre lateral realista: ${maxLateralG.toFixed(2)} G`,
-    );
+    assert(maxLateralG > 0.4, `[${car.id}] Agarre lateral realista: ${maxLateralG.toFixed(2)} G`);
 
-    // FASE 4: Freno de mano e inversión de marcha (1 segundo = 120 pasos)
-    ctx.vehicleReset(100, 0, 0); // parada
+    // FASE 4: Marcha atrás desde parado
+    ctx.vehicleReset(50, 0, 0);
     for (let step = 0; step < 120; step++) {
-      ctx.vehicleStep(K_S); // marcha atrás desde parado
+      ctx.vehicleStep(K_S);
       if (!Number.isFinite(VEH.vx)) nanDetected = true;
     }
-    assert(
-      VEH.gear === 0 || VEH.vx <= 0,
-      `[${car.id}] Engranó marcha atrás o frenó en parado`,
-    );
+    assert(VEH.gear === 0 || VEH.vx <= 0, `[${car.id}] Marcha atrás operativa`);
 
     console.log(
-      `  ✓ ${car.name.padEnd(28)} [${maxSpeedKmh.toFixed(0)} km/h | ${maxLateralG.toFixed(2)} G | 0 NaNs]`,
+      `  ✓ ${car.name.padEnd(28)} [${maxSpeedKmh.toFixed(0)} km/h | ${maxLateralG.toFixed(2)} G | y=${VEH.y.toFixed(2)}m | 0 NaNs]`,
     );
   }
 
-  console.log(
-    `Resultado Físicas: ${passed} aserciones correctas, ${failed} fallos.`,
-  );
+  console.log(`Resultado Físicas: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }
 

@@ -43,9 +43,18 @@ class GridManager {
       r.lastLapTime = -1;
       r.bestLapTime = -1;
       if (typeof vehicleReset === "function") {
+        let dSpawn = playerStartD + r.dd;
+        if (trk && trk.barL && trk.barR && trk.N > 0 && trk.L > 0) {
+          const sGrid =
+            (((trk.L + (playerStartS || 0) + r.ds) % trk.L) + trk.L) % trk.L;
+          const idxG = Math.floor(sGrid / (trk.ds || 3.0)) % trk.N;
+          const minD = -(trk.barL[idxG] - 1.5);
+          const maxD = trk.barR[idxG] - 1.5;
+          if (minD < maxD) dSpawn = Math.max(minD, Math.min(maxD, dSpawn));
+        }
         vehicleReset(
           trk.L + playerStartS + r.ds,
-          playerStartD + r.dd,
+          dSpawn,
           0,
           r.veh,
           r.vin,

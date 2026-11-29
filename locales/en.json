@@ -74,6 +74,7 @@
   "tag_bench": "Benchmark: 60 s scripted lap · Esc cancels",
   "tag_replay": "Replay lap · R takes the wheel · Esc menu",
   "tag_pose": "Pose {n} · {name} · 1 to {total} switch · Esc resumes driving",
+  "hud_player_name": "YOU",
   "hud_timer_labels": [
     "LAP",
     "LAST",
@@ -242,9 +243,19 @@
       "name": "Porsche 911 GT3 R Rennsport",
       "subtitle": "Limited Rennsport Edition · 4.2L Boxer 6 Atmospheric · 620 HP · RWD",
       "specs": "1240 kg · 620 HP · 6-speed seq · RWD · Laguna Seca Rennsport Reunion"
+    },
+    "cky_porsche992_gt3rs_2023": {
+      "name": "Porsche 911 GT3 RS (992)",
+      "subtitle": "2023 Porsche 992 GT3 RS · 4.0L Flat-6 Naturally Aspirated 9000 RPM · DRS · RWD",
+      "specs": "1360 kg · 525 bhp · 488 Nm · 7-speed PDK · Active DRS Aero · RWD"
     }
   },
   "tracks": {
+    "monaco_gp22": {
+      "name": "2022 Monaco F1 Grand Prix",
+      "subtitle": "Circuit de Monaco · Monte Carlo",
+      "specs": "3.289 km · 14 turns · Sainte Dévote, Casino, Grand Hotel Hairpin, Tunnel & Swimming Pool"
+    },
     "nurburgring-gp": {
       "name": "Nürburgring GP",
       "subtitle": "GP-Strecke",

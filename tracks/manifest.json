@@ -1,0 +1,10 @@
+[
+  {
+    "id": "monaco_gp22",
+    "name": "2022 Monaco F1 Grand Prix",
+    "subtitle": "Circuit de Monaco",
+    "specs": "3.287 km · 14 curvas · Monte Carlo · Monaco",
+    "json": "tracks/monaco_gp22.json",
+    "active": true
+  }
+]

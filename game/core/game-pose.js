@@ -300,6 +300,11 @@ function gameCamera() {
       bd = 1e9;
     const n = GS.tvN,
       TV = GS.tvData;
+    if (!n || n <= 0) {
+      GS.cam = 0;
+      gameCamera();
+      return;
+    }
     // Selecciona la cámara más conveniente siguiendo el avance del coche
     for (let i = 0; i < n; i++) {
       let d = TV[i * 4] - V.s;

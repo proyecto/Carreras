@@ -12,6 +12,21 @@ const GAME_GRID_CFG =
       })()
     : {});
 const _ggC = GAME_GRID_CFG.poseRival || {};
+function resetAllGridClones() {
+  if (typeof CARS !== "undefined" && Array.isArray(CARS.list)) {
+    for (const m of CARS.list) {
+      if (m && m._gridClones) {
+        for (const k of Object.keys(m._gridClones)) {
+          const cl = m._gridClones[k];
+          if (cl && Array.isArray(cl._clonedItems)) {
+            for (const it of cl._clonedItems) it.on = false;
+          }
+        }
+      }
+    }
+  }
+}
+
 function cloneCarModelForGrid(baseModel, instanceIndex) {
   if (!baseModel) return null;
   const isPlayerCar =
@@ -21,8 +36,19 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
         (CARS.active && baseModel.id === CARS.active.id)));
   if (!isPlayerCar && (!instanceIndex || instanceIndex === 0)) return baseModel;
 
+  const cacheKey = String(instanceIndex || 0);
+  if (!baseModel._gridClones) baseModel._gridClones = {};
+  if (baseModel._gridClones[cacheKey]) {
+    const cached = baseModel._gridClones[cacheKey];
+    if (Array.isArray(cached._clonedItems)) {
+      for (const it of cached._clonedItems) it.on = true;
+    }
+    return cached;
+  }
+
   const inst = Object.create(baseModel);
   inst.id = `${baseModel.id}_inst${instanceIndex}`;
+  inst._clonedItems = [];
   if (typeof objSlot === "function") {
     inst.slotBody = objSlot();
     inst.slotWheel = [objSlot(), objSlot(), objSlot(), objSlot()];
@@ -37,7 +63,7 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
     for (let i = 0; i < len; i++) {
       const it = items[i];
       if (it.slot === baseModel.slotBody) {
-        items.push({
+        const cIt = {
           vb: it.vb,
           ib: it.ib,
           count: it.count,
@@ -50,11 +76,13 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
           maxDist: it.maxDist,
           wc: new Float32Array(3),
           on: true,
-        });
+        };
+        items.push(cIt);
+        inst._clonedItems.push(cIt);
       } else if (baseModel.slotWheel) {
         for (let w = 0; w < 4; w++) {
           if (it.slot === baseModel.slotWheel[w]) {
-            items.push({
+            const cIt = {
               vb: it.vb,
               ib: it.ib,
               count: it.count,
@@ -67,7 +95,9 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
               maxDist: it.maxDist,
               wc: new Float32Array(3),
               on: true,
-            });
+            };
+            items.push(cIt);
+            inst._clonedItems.push(cIt);
             break;
           }
         }
@@ -81,7 +111,7 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
     for (let i = 0; i < len; i++) {
       const it = items[i];
       if (it.slot === baseModel.slotBody) {
-        items.push({
+        const cIt = {
           vb: it.vb,
           ib: it.ib,
           count: it.count,
@@ -94,10 +124,14 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
           maxDist: it.maxDist,
           wc: new Float32Array(3),
           on: true,
-        });
+        };
+        items.push(cIt);
+        inst._clonedItems.push(cIt);
       }
     }
   }
+
+  baseModel._gridClones[cacheKey] = inst;
 
   inst.place = function (body, spin, susp) {
     const steer = inst.inp[0];

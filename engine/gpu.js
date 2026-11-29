@@ -162,6 +162,10 @@ function mkTex(w, h, format, usage, extra) {
     mipLevelCount: 1,
   };
   if (extra) Object.assign(d, extra);
+  // WebGPU exige mipLevelCount <= 1 + floor(log2(max(w, h))): se recorta para cualquier tamaño
+  const maxMips = 1 + Math.floor(Math.log2(Math.max(1, w, h)));
+  if (!(d.mipLevelCount >= 1)) d.mipLevelCount = 1;
+  if (d.mipLevelCount > maxMips) d.mipLevelCount = maxMips;
   return G.dev.createTexture(d);
 }
 /**

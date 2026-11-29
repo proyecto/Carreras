@@ -80,7 +80,11 @@ const CarFactory = {
       : 40,
   ) {
     if (typeof mkTex !== "function") return null;
-    const mips = _cfCfg.atlasMipLevels ? _cfCfg.atlasMipLevels.value : 7;
+    const reqMips = _cfCfg.atlasMipLevels ? _cfCfg.atlasMipLevels.value : 7;
+    const mips = Math.max(
+      1,
+      Math.min(reqMips, 1 + Math.floor(Math.log2(Math.max(1, W, H)))),
+    );
     const tex = mkTex(W, H, "rgba8unorm-srgb", TU.RT | TU.TB | TU.CD, {
       mipLevelCount: mips,
     });
@@ -181,11 +185,25 @@ const CarFactory = {
       autoRegister = true,
     } = config;
 
+    const glbParts =
+      (Array.isArray(config.glbParts) && config.glbParts.length
+        ? config.glbParts
+        : null) ||
+      (config.model &&
+      typeof config.model === "object" &&
+      Array.isArray(config.model.glbParts)
+        ? config.model.glbParts
+        : null) ||
+      (Array.isArray(config.models) && config.models.length
+        ? config.models
+        : null);
     const glbUrl =
       config.glbUrl ||
       (typeof config.model === "string" && config.model.endsWith(".glb")
         ? config.model
-        : null);
+        : glbParts && glbParts.length === 1
+          ? glbParts[0]
+          : null);
     const textureUrl =
       config.textureUrl ||
       (typeof config.texture === "string" && !config.texture.startsWith("data:")
@@ -193,18 +211,28 @@ const CarFactory = {
         : null);
 
     let bodyV = config.bodyV || null;
+    let bodyC = config.bodyC || null;
+    let bodyM = config.bodyM || null;
     let bodyI = config.bodyI || null;
     let glassV = config.glassV || null;
+    let glassC = config.glassC || null;
     let glassI = config.glassI || null;
     let wheelV = config.wheelV || null;
+    let wheelC = config.wheelC || null;
+    let wheelM = config.wheelM || null;
     let wheelI = config.wheelI || null;
 
     if (config.model && typeof config.model === "object") {
       if (!bodyV && config.model.bodyV) bodyV = config.model.bodyV;
+      if (!bodyC && config.model.bodyC) bodyC = config.model.bodyC;
+      if (!bodyM && config.model.bodyM) bodyM = config.model.bodyM;
       if (!bodyI && config.model.bodyI) bodyI = config.model.bodyI;
       if (!glassV && config.model.glassV) glassV = config.model.glassV;
+      if (!glassC && config.model.glassC) glassC = config.model.glassC;
       if (!glassI && config.model.glassI) glassI = config.model.glassI;
       if (!wheelV && config.model.wheelV) wheelV = config.model.wheelV;
+      if (!wheelC && config.model.wheelC) wheelC = config.model.wheelC;
+      if (!wheelM && config.model.wheelM) wheelM = config.model.wheelM;
       if (!wheelI && config.model.wheelI) wheelI = config.model.wheelI;
     }
 
@@ -271,20 +299,28 @@ const CarFactory = {
     );
 
     CAR.build = async function () {
-      if (glbUrl && (!bodyV || !bodyI)) {
+      if ((!bodyV || !bodyI) && (glbParts || glbUrl)) {
         try {
-          const glbData = await CarFactory.loadGLB(glbUrl);
+          const glbData =
+            glbParts && glbParts.length > 1
+              ? await CarFactory.loadGLBParts(glbParts)
+              : await CarFactory.loadGLB(glbUrl || glbParts[0]);
           if (glbData) {
             bodyV = glbData.bodyV;
+            bodyC = glbData.bodyC || null;
+            bodyM = glbData.bodyM || null;
             bodyI = glbData.bodyI;
             glassV = glbData.glassV;
+            glassC = glbData.glassC || null;
             glassI = glbData.glassI;
             wheelV = glbData.wheelV;
+            wheelC = glbData.wheelC || null;
+            wheelM = glbData.wheelM || null;
             wheelI = glbData.wheelI;
           }
         } catch (err) {
           console.warn(
-            `[CarFactory] Advertencia al cargar GLB (${glbUrl}):`,
+            `[CarFactory] Advertencia al cargar GLB (${glbUrl || glbParts}):`,
             err,
           );
         }
@@ -305,9 +341,21 @@ const CarFactory = {
       const set = (CAR.set = new MeshSet(fam));
       const glass = (CAR.glass = new GlassSet());
 
-      const mb = new MeshBuilder(1 << 19);
-      const gl = new MeshBuilder(1 << 15);
-      const w = new MeshBuilder(1 << 15);
+      const estBodyV =
+        bodyV && bodyV.length
+          ? Math.max(4096, Math.ceil(bodyV.length / 9))
+          : 1 << 14;
+      const estGlassV =
+        glassV && glassV.length
+          ? Math.max(1024, Math.ceil(glassV.length / 9))
+          : 1 << 11;
+      const estWheelV =
+        wheelV && wheelV.length
+          ? Math.max(2048, Math.ceil(wheelV.length / 9))
+          : 1 << 13;
+      const mb = new MeshBuilder(estBodyV);
+      const gl = new MeshBuilder(estGlassV);
+      const w = new MeshBuilder(estWheelV);
 
       // Subida de carrocería principal
       if (bodyV && bodyI) {
@@ -316,17 +364,29 @@ const CarFactory = {
         const bI =
           typeof bodyI === "string" ? CarFactory.b64ToU32(bodyI) : bodyI;
         const nbV = bV.length / 9;
+        const hasBC = bodyC && bodyC.length >= nbV * 4;
+        const hasBM = bodyM && bodyM.length >= nbV * 3;
         for (let i = 0; i < nbV; i++) {
-          mb.mat(bV[i * 9 + 8]);
+          const i9 = i * 9;
+          if (hasBM) {
+            const i3 = i * 3;
+            mb.mat(bV[i9 + 8], bodyM[i3], bodyM[i3 + 1], bodyM[i3 + 2]);
+          } else {
+            mb.mat(bV[i9 + 8]);
+          }
+          if (hasBC) {
+            const i4 = i * 4;
+            mb.color(bodyC[i4], bodyC[i4 + 1], bodyC[i4 + 2], bodyC[i4 + 3]);
+          }
           mb.v(
-            bV[i * 9],
-            bV[i * 9 + 1],
-            bV[i * 9 + 2],
-            bV[i * 9 + 3],
-            bV[i * 9 + 4],
-            bV[i * 9 + 5],
-            bV[i * 9 + 6],
-            bV[i * 9 + 7],
+            bV[i9],
+            bV[i9 + 1],
+            bV[i9 + 2],
+            bV[i9 + 3],
+            bV[i9 + 4],
+            bV[i9 + 5],
+            bV[i9 + 6],
+            bV[i9 + 7],
           );
         }
         for (let i = 0; i < bI.length; i += 3)
@@ -340,9 +400,19 @@ const CarFactory = {
         const gI =
           typeof glassI === "string" ? CarFactory.b64ToU32(glassI) : glassI;
         const ngV = gV.length / 9;
+        const hasGC = glassC && glassC.length >= ngV * 4;
         for (let i = 0; i < ngV; i++) {
           const mat = gV[i * 9 + 8];
           gl.mat(mat === 18 ? 1 : 0); // 1 = lente de faro, 0 = cristal estándar
+          if (hasGC) {
+            const i4 = i * 4;
+            gl.color(
+              glassC[i4],
+              glassC[i4 + 1],
+              glassC[i4 + 2],
+              glassC[i4 + 3],
+            );
+          }
           gl.v(
             gV[i * 9],
             gV[i * 9 + 1],
@@ -365,17 +435,29 @@ const CarFactory = {
         const wI =
           typeof wheelI === "string" ? CarFactory.b64ToU32(wheelI) : wheelI;
         const nwV = wV.length / 9;
+        const hasWC = wheelC && wheelC.length >= nwV * 4;
+        const hasWM = wheelM && wheelM.length >= nwV * 3;
         for (let i = 0; i < nwV; i++) {
-          w.mat(wV[i * 9 + 8]);
+          const i9 = i * 9;
+          if (hasWM) {
+            const i3 = i * 3;
+            w.mat(wV[i9 + 8], wheelM[i3], wheelM[i3 + 1], wheelM[i3 + 2]);
+          } else {
+            w.mat(wV[i9 + 8]);
+          }
+          if (hasWC) {
+            const i4 = i * 4;
+            w.color(wheelC[i4], wheelC[i4 + 1], wheelC[i4 + 2], wheelC[i4 + 3]);
+          }
           w.v(
-            wV[i * 9],
-            wV[i * 9 + 1],
-            wV[i * 9 + 2],
-            wV[i * 9 + 3],
-            wV[i * 9 + 4],
-            wV[i * 9 + 5],
-            wV[i * 9 + 6],
-            wV[i * 9 + 7],
+            wV[i9],
+            wV[i9 + 1],
+            wV[i9 + 2],
+            wV[i9 + 3],
+            wV[i9 + 4],
+            wV[i9 + 5],
+            wV[i9 + 6],
+            wV[i9 + 7],
           );
         }
         for (let i = 0; i < wI.length; i += 3)
@@ -388,18 +470,25 @@ const CarFactory = {
       }
 
       CAR.tris = mb.ni / 3 + gl.ni / 3;
-      set.add(mb.upload(), CAR.slotBody, 3);
+      if (mb.ni > 0) {
+        set.add(mb.upload(), CAR.slotBody, 3);
+      }
 
       if (gl.ni > 0) {
         glass.add_(gl.upload(), CAR.slotBody);
         R.transparents.push(glass);
       }
 
-      const wm = w.upload();
-      CAR.tris += 4 * (w.ni / 3);
-      for (let i = 0; i < 4; i++) set.add(wm, CAR.slotWheel[i], 3);
+      if (w.ni > 0) {
+        const wm = w.upload();
+        CAR.tris += 4 * (w.ni / 3);
+        for (let i = 0; i < 4; i++) set.add(wm, CAR.slotWheel[i], 3);
+      }
 
-      const tex = CarFactory.createAtlasTexture(atlasB64 || textureUrl);
+      const hasExtAtlas = !!(atlasB64 || textureUrl);
+      const tex = hasExtAtlas
+        ? CarFactory.createAtlasTexture(atlasB64 || textureUrl)
+        : CarFactory.createAtlasTexture(null, 4, 4, 40);
       R.drawables.push({
         draw(pass, ctx) {
           if (ctx.kind === KIND.SHADOW && ctx.cascade === 3) return;
@@ -497,21 +586,34 @@ const CarFactory = {
     }
 
     let glbUrl = null;
+    let glbParts =
+      Array.isArray(spec.models) && spec.models.length ? spec.models : null;
     let bodyV = null,
+      bodyC = null,
+      bodyM = null,
       bodyI = null,
       glassV = null,
+      glassC = null,
       glassI = null,
       wheelV = null,
+      wheelC = null,
+      wheelM = null,
       wheelI = null;
     if (typeof spec.model === "string") {
       if (spec.model.endsWith(".glb")) glbUrl = spec.model;
     } else if (spec.model && typeof spec.model === "object") {
       glbUrl = spec.model.glbUrl || null;
+      if (Array.isArray(spec.model.glbParts)) glbParts = spec.model.glbParts;
       bodyV = spec.model.bodyV || null;
+      bodyC = spec.model.bodyC || null;
+      bodyM = spec.model.bodyM || null;
       bodyI = spec.model.bodyI || null;
       glassV = spec.model.glassV || null;
+      glassC = spec.model.glassC || null;
       glassI = spec.model.glassI || null;
       wheelV = spec.model.wheelV || null;
+      wheelC = spec.model.wheelC || null;
+      wheelM = spec.model.wheelM || null;
       wheelI = spec.model.wheelI || null;
     }
 
@@ -563,13 +665,21 @@ const CarFactory = {
       atlasB64,
       textureUrl,
       glbUrl,
+      glbParts,
+      sound: spec.sound || null,
       model: spec.model,
+      models: spec.models || null,
       texture: spec.texture,
       bodyV,
+      bodyC,
+      bodyM,
       bodyI,
       glassV,
+      glassC,
       glassI,
       wheelV,
+      wheelC,
+      wheelM,
       wheelI,
       autoRegister: spec.autoRegister !== false,
     };
@@ -627,6 +737,12 @@ const CarFactory = {
     return CarFactory.parseGLB(buf);
   },
 
+  async loadGLBParts(urls) {
+    if (!Array.isArray(urls) || !urls.length) return null;
+    const loaded = await Promise.all(urls.map((u) => CarFactory.loadGLB(u)));
+    return GLBParser.mergeParts(loaded);
+  },
+
   /**
    * Carga asíncrona de una especificación JSON de vehículo.
    * Soporta ejecución isomórfica en navegador (fetch) y Node.js (fs).
@@ -671,17 +787,40 @@ const CarFactory = {
       spec = await res.json();
     }
 
-    if (
-      spec.model &&
-      typeof spec.model === "string" &&
-      spec.model.endsWith(".glb")
+    const partsList =
+      (spec.model &&
+        typeof spec.model === "object" &&
+        Array.isArray(spec.model.glbParts) &&
+        spec.model.glbParts) ||
+      (Array.isArray(spec.models) && spec.models.length > 1
+        ? spec.models
+        : null);
+
+    if (partsList && partsList.length > 0) {
+      try {
+        spec.model = await CarFactory.loadGLBParts(partsList);
+      } catch (err) {
+        console.warn(
+          `[CarFactory] Advertencia: No se pudieron precargar las partes GLB:`,
+          err,
+        );
+      }
+    } else if (
+      (spec.model &&
+        typeof spec.model === "string" &&
+        spec.model.endsWith(".glb")) ||
+      (Array.isArray(spec.models) && spec.models.length === 1)
     ) {
-      const glbPath =
-        spec.model.startsWith("http") || spec.model.startsWith("/")
+      const rawModelUrl =
+        typeof spec.model === "string" && spec.model.endsWith(".glb")
           ? spec.model
+          : spec.models[0];
+      const glbPath =
+        rawModelUrl.startsWith("http") || rawModelUrl.startsWith("/")
+          ? rawModelUrl
           : url.includes("://")
-            ? new URL(spec.model, url).href
-            : spec.model;
+            ? new URL(rawModelUrl, url).href
+            : rawModelUrl;
       try {
         const glbData = await CarFactory.loadGLB(glbPath);
         spec.model = glbData;

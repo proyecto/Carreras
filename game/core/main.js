@@ -463,7 +463,7 @@ window.__cap = {
   R,
   G,
   GAME,
-  TRK,
+  TRK: typeof TRK !== "undefined" ? TRK : null,
   GS,
   VEH,
   FX,

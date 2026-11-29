@@ -360,7 +360,7 @@ const HudCornerAdvisory = {
         let first = true;
         for (let p = 0; p < nPts; p++) {
           const dsDist = p * sampleStep - 15;
-          let sIdx = (Math.floor(curTrackS) + dsDist) % trk.N;
+          let sIdx = Math.round((curTrackS + dsDist) / ds) % trk.N;
           if (sIdx < 0) sIdx += trk.N;
           const dx = trk.x[sIdx] - carX,
             dz = trk.z[sIdx] - carZ;
@@ -377,7 +377,7 @@ const HudCornerAdvisory = {
         }
         for (let p = nPts - 1; p >= 0; p--) {
           const dsDist = p * sampleStep - 15;
-          let sIdx = (Math.floor(curTrackS) + dsDist) % trk.N;
+          let sIdx = Math.round((curTrackS + dsDist) / ds) % trk.N;
           if (sIdx < 0) sIdx += trk.N;
           const dx = trk.x[sIdx] - carX,
             dz = trk.z[sIdx] - carZ;
@@ -398,7 +398,7 @@ const HudCornerAdvisory = {
         m.beginPath();
         for (let p = 0; p < nPts; p++) {
           const dsDist = p * sampleStep - 15;
-          let sIdx = (Math.floor(curTrackS) + dsDist) % trk.N;
+          let sIdx = Math.round((curTrackS + dsDist) / ds) % trk.N;
           if (sIdx < 0) sIdx += trk.N;
           const dx = trk.x[sIdx] - carX,
             dz = trk.z[sIdx] - carZ;
@@ -432,7 +432,7 @@ const HudCornerAdvisory = {
           let dApex = (cornerS - curTrackS + trk.L) % trk.L;
           if (dApex > trk.L * 0.5) dApex -= trk.L;
           if (dApex >= -15 && dApex <= 165) {
-            let sApexIdx = Math.round(cornerS) % trk.N;
+            let sApexIdx = Math.round(cornerS / ds) % trk.N;
             if (sApexIdx < 0) sApexIdx += trk.N;
             const dx = trk.x[sApexIdx] - carX,
               dz = trk.z[sApexIdx] - carZ;

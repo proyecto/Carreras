@@ -1,0 +1,11 @@
+[
+  {
+    "id": "cky_porsche992_gt3rs_2023",
+    "name": "Porsche 911 GT3 RS (992)",
+    "subtitle": "Porsche · Track · RWD",
+    "specs": "1360 kg · 525 bhp · 488 Nm · 296 km/h · RWD",
+    "accent": "#1047c9",
+    "json": "cars/cky_porsche992_gt3rs_2023.json",
+    "active": true
+  }
+]

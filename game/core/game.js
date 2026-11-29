@@ -212,9 +212,8 @@ function gameInit() {
       GS.tvData[o + 1] = c.x;
       GS.tvData[o + 2] = c.y;
       GS.tvData[o + 3] = c.z;
-      // Recta de meta: cámara junto al muro de boxes
-      // orientada hacia el semáforo
-      if (GS.tvN === 1) {
+      // Recta de meta: cámara junto al muro de boxes (solo para cámaras anónimas procedurales)
+      if (GS.tvN === 1 && !c.name) {
         trackPos(TRK.L - 95, 5.9, q);
         GS.tvData[o] = TRK.L - 95;
         GS.tvData[o + 1] = q[0];
@@ -241,15 +240,17 @@ function gameInit() {
       [1548, -1, 5.5],
     ];
     const p = new Float64Array(5);
-    for (const [s, side, h] of st) {
-      const i = Math.round(s / TRK.ds) % TRK.N,
-        bar = side < 0 ? TRK.barL[i] : TRK.barR[i];
-      trackPos(s, side * (bar + 2.2), p);
-      const o = GS.tvN++ * 4;
-      GS.tvData[o] = s;
-      GS.tvData[o + 1] = p[0];
-      GS.tvData[o + 2] = Math.max(hfAt(p[0], p[2]), p[1]) + h;
-      GS.tvData[o + 3] = p[2];
+    if (TRK.N > 0 && TRK.barL && TRK.barR && typeof trackPos === "function") {
+      for (const [s, side, h] of st) {
+        const i = Math.round(s / TRK.ds) % TRK.N,
+          bar = side < 0 ? TRK.barL[i] : TRK.barR[i];
+        trackPos(s, side * (bar + 2.2), p);
+        const o = GS.tvN++ * 4;
+        GS.tvData[o] = s;
+        GS.tvData[o + 1] = p[0];
+        GS.tvData[o + 2] = Math.max(typeof hfAt === "function" ? hfAt(p[0], p[2]) : p[1], p[1]) + h;
+        GS.tvData[o + 3] = p[2];
+      }
     }
   }
   // Colisiones con guardarraíles
@@ -377,6 +378,7 @@ async function gamePrewarm() {
   return worst;
 }
 function gameRestart() {
+  if (typeof resetAllGridClones === "function") resetAllGridClones();
   const V = VEH;
   V.lapS = 0;
   V.offCount = 0;
@@ -476,7 +478,21 @@ function gameRestart() {
         rModel && rModel.accent ? rModel.accent : colors[k % colors.length];
 
       const ds = -(k + 1) * 8.0;
-      const dd = (k % 2 === 0 ? 1 : -1) * Math.min(3.2, (TRK.hw || 6) * 0.45);
+      const poleD = TRK.startD || 0;
+      const laneOff =
+        Math.abs(poleD) > 0.8
+          ? Math.abs(poleD)
+          : Math.min(3.2, (TRK.hw || 6) * 0.45);
+      const poleSign = poleD < -0.1 ? -1 : 1;
+      let targetD = (k % 2 === 0 ? -poleSign : poleSign) * laneOff;
+      if (TRK.barL && TRK.barR && TRK.N > 0 && TRK.L > 0) {
+        const sGrid = (((TRK.L + (TRK.startS || 0) + ds) % TRK.L) + TRK.L) % TRK.L;
+        const idxG = Math.floor(sGrid / (TRK.ds || 3.0)) % TRK.N;
+        const minD = -(TRK.barL[idxG] - 1.5);
+        const maxD = TRK.barR[idxG] - 1.5;
+        if (minD < maxD) targetD = Math.max(minD, Math.min(maxD, targetD));
+      }
+      const dd = targetD - poleD;
 
       rivals.push({
         veh,
@@ -612,8 +628,19 @@ function gameStep() {
   // Control de salida en parrilla con semáforo FIA (delegado en RaceDirector si está disponible)
   if (typeof raceDirectorInstance !== "undefined") {
     const raceVehs = [VEH];
-    if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {
-      raceVehs.push(VEH_RIVAL);
+    if (GAME.rivalEnabled !== false) {
+      if (
+        typeof gridManagerInstance !== "undefined" &&
+        gridManagerInstance.rivals &&
+        gridManagerInstance.rivals.length
+      ) {
+        for (let i = 0; i < gridManagerInstance.rivals.length; i++) {
+          if (gridManagerInstance.rivals[i].veh)
+            raceVehs.push(gridManagerInstance.rivals[i].veh);
+        }
+      } else if (typeof VEH_RIVAL !== "undefined") {
+        raceVehs.push(VEH_RIVAL);
+      }
     }
     raceDirectorInstance.step(1 / 120, raceVehs);
   } else if (RACE_START.active) {

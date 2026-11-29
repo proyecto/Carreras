@@ -51,7 +51,8 @@ function uiUpdateLapsDOM() {
 
 function uiRerollRival(applyChanged = true) {
   const manifest = (typeof window !== "undefined" && window.CAR_MANIFEST) || [];
-  const pool = manifest.filter((c) => c.id !== UI.selCar);
+  const otherPool = manifest.filter((c) => c.id !== UI.selCar);
+  const pool = otherPool.length > 0 ? otherPool : manifest;
   if (pool.length === 0) return;
   const candidates = pool.filter((c) => c.id !== UI.selRivalCar);
   const pickFrom = candidates.length > 0 ? candidates : pool;

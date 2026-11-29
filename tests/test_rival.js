@@ -31,11 +31,14 @@ function runRivalTestSuite() {
   );
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
   const tbCode = fs.readFileSync(
-    path.join(root, "world/track-builder.js"),
+    path.join(root, "engine/scene-glb.js"),
     "utf8",
   );
+  const trackManifestList = JSON.parse(
+    fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
+  );
   const trackGpSpec = JSON.parse(
-    fs.readFileSync(path.join(root, "tracks/nurburgring-gp.json"), "utf8"),
+    fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
   );
   const physCode = fs.readFileSync(path.join(root, "game/physics.js"), "utf8");
   const aiCode = fs.readFileSync(path.join(root, "game/ai.js"), "utf8");
@@ -55,19 +58,24 @@ function runRivalTestSuite() {
     Int32Array,
     Float64Array,
     Uint8Array,
+    DataView,
     ArrayBuffer,
+    TextDecoder,
+    Map,
+    Set,
     Math,
-    console: { log: () => {} },
+    console: { log: () => {}, warn: () => {} },
     WGSL: {},
+    BUILD: [],
     atob: (b64) => Buffer.from(b64, "base64").toString("binary"),
   };
+  ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(mathCode, ctx);
   vm.runInContext(carFactoryCode, ctx);
   vm.runInContext(trackFactoryCode, ctx);
   vm.runInContext(regCode, ctx);
   vm.runInContext(tbCode, ctx);
-  vm.runInContext("this.TRK = TRK; this.trackBuild = trackBuild;", ctx);
   ctx.TrackFactory.createFromSpec(trackGpSpec);
   if (ctx.window.CARS) {
     for (const item of carManifestList) ctx.window.CARS.register(item);
@@ -113,11 +121,13 @@ function runRivalTestSuite() {
   );
 
   const TRK = ctx.TRK;
-  // 1. Verificación de posición en parrilla
-  ctx.vehicleReset(TRK.L + trackGp.startS, trackGp.startD, 0, VEH);
+  // 1. Verificación de posición en parrilla escalonada F1
+  const poleD = trackGp.startD || 0;
+  const p2D = Math.abs(poleD) > 0.8 ? -poleD : poleD + 3.2;
+  ctx.vehicleReset(TRK.L + trackGp.startS, poleD, 0, VEH);
   ctx.vehicleReset(
     TRK.L + trackGp.startS - 8.0,
-    trackGp.startD + 3.2,
+    p2D,
     0,
     VEH_RIVAL,
     VIN_RIVAL,
@@ -128,8 +138,8 @@ function runRivalTestSuite() {
     `Parrilla de salida: Rival situado en P2 (8m detrás del jugador)`,
   );
   assert(
-    Math.abs(VEH_RIVAL.d - (trackGp.startD + 3.2)) < 0.1,
-    `Parrilla de salida: Rival con desplazamiento lateral de parrilla (+3.2m)`,
+    Math.abs(VEH_RIVAL.d - p2D) < 0.1,
+    `Parrilla de salida: Rival en carril escalonado opuesto (${p2D.toFixed(2)}m)`,
   );
 
   // 2. Simulación de carrera durante 4 segundos (480 pasos a 120 Hz)
@@ -210,22 +220,25 @@ function runRivalTestSuite() {
     "IA genera máscara de teclas válida en situación de adelantamiento",
   );
 
-  // 5. Verificación de selección de modelo real al azar para el rival
+  // 5. Verificación de selección de modelo real al azar para el rival (multimarca o copa monomarca)
   const manifest = ctx.window.CAR_MANIFEST || [];
   assert(
-    manifest.length >= 15,
-    `Catálogo de modelos reales completo (${manifest.length} modelos disponibles)`,
+    manifest.length >= 1,
+    `Catálogo de modelos reales cargado (${manifest.length} modelos disponibles)`,
   );
-  const playerCarId = "ford-mustang-gt3-2024";
+  const playerCarId = manifest[0].id;
   const availableRivals = manifest.filter((c) => c.id !== playerCarId);
+  const rivalPool = availableRivals.length > 0 ? availableRivals : manifest;
   assert(
-    availableRivals.length === manifest.length - 1,
-    "Pool de rivales excluye el coche del jugador",
+    manifest.length === 1
+      ? rivalPool.length === 1
+      : availableRivals.length === manifest.length - 1,
+    "Pool de rivales gestiona correctamente parrilla multimarca o copa monomarca",
   );
   const randomRival =
-    availableRivals[Math.floor(Math.random() * availableRivals.length)];
+    rivalPool[Math.floor(Math.random() * rivalPool.length)];
   assert(
-    !!randomRival && randomRival.id !== playerCarId,
+    !!randomRival && !!randomRival.id,
     `Selección aleatoria de rival válida: ${randomRival.name}`,
   );
   carsObj.selectRival(randomRival.id);

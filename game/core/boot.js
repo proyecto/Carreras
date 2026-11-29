@@ -51,6 +51,7 @@ async function loadManifests() {
 
 async function bootSimulation(autoDrive) {
   try {
+    if (typeof I18N !== "undefined" && I18N.ready) await I18N.ready;
     setMsg("Cargando simulación…");
     setLoadingProgress(2, "loading_init_gpu", "Preparando recursos…");
 
@@ -268,7 +269,11 @@ async function bootSimulation(autoDrive) {
         const other = CARS.list.find(
           (c) => c.id !== activeCar.id && typeof c.build === "function",
         );
-        if (other) CARS.selectRival(other.id);
+        if (other) {
+          CARS.selectRival(other.id);
+        } else if (activeCar) {
+          CARS.selectRival(activeCar.id);
+        }
       }
     } else {
       CARS.rival = null;
@@ -285,10 +290,10 @@ async function bootSimulation(autoDrive) {
       "loading_build_track",
       "Generando trazado y relieve…",
     );
-    trackBuild(activeTrack);
-    heightFieldBuild();
-    worldMapBuild();
-    aiBuild(); // aiBuild define TRK.line (trazada ideal) antes de los constructores de escena
+    if (typeof trackBuild === "function") trackBuild(activeTrack);
+    if (typeof heightFieldBuild === "function") heightFieldBuild();
+    if (typeof worldMapBuild === "function") worldMapBuild();
+    if (typeof aiBuild === "function" && typeof TRK !== "undefined" && TRK && TRK.N) aiBuild();
     if (typeof hudLayout === "function" && typeof HUD !== "undefined" && HUD.cm)
       hudLayout();
     rendererInit();

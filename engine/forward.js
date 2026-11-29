@@ -98,6 +98,7 @@ class GlassSet {
       pass.setPipeline(k ? this.add.pipe : this.mul.pipe);
       for (let i = 0; i < this.items.length; i++) {
         const it = this.items[i];
+        if (it.on === false || !it.count) continue;
         R.dyn2[0] = it.slot * 256;
         pass.setBindGroup(2, R.objBG, R.dyn2, 0, 1);
         pass.setVertexBuffer(0, it.vb);

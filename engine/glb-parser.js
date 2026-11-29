@@ -1,26 +1,92 @@
 "use strict";
-// Parser binario GLB 2.0 (Adapter a formato de mallas del motor)
+// Parser binario GLB 2.0 de cero asignaciones dinámicas (TypedArrays directos + soporte multiparte y PBR)
 const GLBParser = {
+  _classifyPrim(nodeName, mat) {
+    const nn = nodeName || "";
+    const mn = (mat && mat.name) || "";
+    const pbr = (mat && mat.pbrMetallicRoughness) || {};
+    const bcf = pbr.baseColorFactor || [0.8, 0.8, 0.8, 1.0];
+    const extras = (mat && mat.extras) || {};
+
+    const isWheelNode = /^wheel_|wheel|llanta|rueda/i.test(nn);
+    const isGlassNode =
+      /^glass_|glass|cristal|window/i.test(nn) ||
+      (mat && mat.alphaMode === "BLEND" && !isWheelNode);
+
+    let matId = extras.matId !== undefined ? extras.matId : -1;
+    if (matId < 0) {
+      matId = 8;
+      if (/mirror|retrovisor|espejo/i.test(nn) || /mirror|retrovisor|espejo/i.test(mn)) {
+        matId = 10;
+      } else if (isGlassNode || /glass|cristal|window|windshield/i.test(mn)) {
+        matId = /head|light|lens|faro/i.test(mn) ? 18 : 0;
+      } else if (isWheelNode || /wheel|rim|tire|tyre|llanta|neumatico/i.test(mn)) {
+        matId = /tire|tyre|neumatico/i.test(mn) ? 4 : 2;
+      } else if (/carbon/i.test(mn)) {
+        matId = 9;
+      } else if (/taillight|rearlight|red_noalpha|stoplight/i.test(mn)) {
+        matId = 48;
+      } else if (/light|headlight|faro/i.test(mn)) {
+        matId = 47;
+      } else if (/caliper/i.test(mn)) {
+        matId = 1;
+      } else if (/brake|disc/i.test(mn)) {
+        matId = 0;
+      }
+    }
+
+    const role = isWheelNode
+      ? "wheel"
+      : isGlassNode || /glass|cristal|windscreen/i.test(mn)
+        ? "glass"
+        : "body";
+
+    const rough = pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.35;
+    const metal = pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.15;
+    const coat = extras.coat !== undefined ? extras.coat : matId === 8 ? 0.92 : 0.0;
+
+    return {
+      role,
+      matId,
+      col: [
+        bcf[0] !== undefined ? bcf[0] : 0.8,
+        bcf[1] !== undefined ? bcf[1] : 0.8,
+        bcf[2] !== undefined ? bcf[2] : 0.8,
+        bcf[3] !== undefined ? bcf[3] : 1.0,
+      ],
+      roughB: Math.max(0, Math.min(255, Math.round(rough * 255))),
+      metalB: Math.max(0, Math.min(255, Math.round(metal * 255))),
+      coatB: Math.max(0, Math.min(255, Math.round(coat * 255))),
+    };
+  },
+
   parseGLB(buf) {
     const dv = new DataView(buf);
     const magic = dv.getUint32(0, true);
     if (magic !== 0x46546c67) {
-      throw new Error(
-        "[CarFactory.parseGLB] Archivo no es un binario GLB válido.",
-      );
+      throw new Error("[CarFactory.parseGLB] Archivo no es un binario GLB válido.");
     }
-    const jsonLen = dv.getUint32(12, true);
-    const jsonBytes = new Uint8Array(buf, 20, jsonLen);
+    let off = 12,
+      gltf = null,
+      binOffset = 0;
     const decoder =
       typeof TextDecoder !== "undefined"
         ? new TextDecoder()
         : { decode: (b) => Buffer.from(b).toString("utf8") };
-    const gltf = JSON.parse(decoder.decode(jsonBytes));
-    const binOffset = 20 + jsonLen + 8;
-
-    const bodyParts = { v: [], i: [] };
-    const glassParts = { v: [], i: [] };
-    const wheelParts = { v: [], i: [] };
+    while (off + 8 <= buf.byteLength) {
+      const chunkLen = dv.getUint32(off, true);
+      const chunkType = dv.getUint32(off + 4, true);
+      const dataStart = off + 8;
+      if (chunkType === 0x4e4f534a) {
+        gltf = JSON.parse(decoder.decode(new Uint8Array(buf, dataStart, chunkLen)));
+      } else if (chunkType === 0x004e4942) {
+        binOffset = dataStart;
+      }
+      off = dataStart + chunkLen;
+    }
+    if (!gltf) {
+      throw new Error("[CarFactory.parseGLB] Chunk JSON ausente en GLB.");
+    }
 
     let embeddedImageBlob = null;
     if (gltf.images && gltf.images.length > 0 && typeof Blob !== "undefined") {
@@ -35,146 +101,158 @@ const GLBParser = {
       }
     }
 
+    // Pase 1: contar vértices e índices exactos por rol (cero push en arrays JS)
+    const counts = {
+      body: { nv: 0, ni: 0 },
+      glass: { nv: 0, ni: 0 },
+      wheel: { nv: 0, ni: 0 },
+    };
+    const jobs = [];
+
     if (gltf.nodes && gltf.meshes) {
       for (const node of gltf.nodes) {
         if (node.mesh === undefined) continue;
         const mesh = gltf.meshes[node.mesh];
         if (!mesh || !mesh.primitives) continue;
-
-        const isWheelNode = node.name && /wheel|llanta|rueda/i.test(node.name);
-        const isGlassNode =
-          node.name && /glass|cristal|window/i.test(node.name);
-
         for (const p of mesh.primitives) {
-          if (p.attributes.POSITION === undefined) continue;
+          if (!p.attributes || p.attributes.POSITION === undefined) continue;
           const posAcc = gltf.accessors[p.attributes.POSITION];
-          const nrmAcc =
-            p.attributes.NORMAL !== undefined
-              ? gltf.accessors[p.attributes.NORMAL]
-              : null;
-          const uvAcc =
-            p.attributes.TEXCOORD_0 !== undefined
-              ? gltf.accessors[p.attributes.TEXCOORD_0]
-              : null;
-          const idxAcc =
-            p.indices !== undefined ? gltf.accessors[p.indices] : null;
-
-          const bvP = gltf.bufferViews[posAcc.bufferView];
-          const f32P = new Float32Array(
-            buf,
-            binOffset + (bvP.byteOffset || 0) + (posAcc.byteOffset || 0),
-            posAcc.count * 3,
-          );
-
-          let f32N = null;
-          if (nrmAcc) {
-            const bvN = gltf.bufferViews[nrmAcc.bufferView];
-            f32N = new Float32Array(
-              buf,
-              binOffset + (bvN.byteOffset || 0) + (nrmAcc.byteOffset || 0),
-              nrmAcc.count * 3,
-            );
-          }
-
-          let f32UV = null;
-          if (uvAcc) {
-            const bvU = gltf.bufferViews[uvAcc.bufferView];
-            f32UV = new Float32Array(
-              buf,
-              binOffset + (bvU.byteOffset || 0) + (uvAcc.byteOffset || 0),
-              uvAcc.count * 2,
-            );
-          }
-
-          let indices = null;
-          if (idxAcc) {
-            const bvI = gltf.bufferViews[idxAcc.bufferView];
-            const iOffset =
-              binOffset + (bvI.byteOffset || 0) + (idxAcc.byteOffset || 0);
-            if (idxAcc.componentType === 5123) {
-              indices = new Uint16Array(buf, iOffset, idxAcc.count);
-            } else if (idxAcc.componentType === 5125) {
-              indices = new Uint32Array(buf, iOffset, idxAcc.count);
-            }
-          }
-
+          if (!posAcc || !posAcc.count) continue;
+          const idxAcc = p.indices !== undefined ? gltf.accessors[p.indices] : null;
+          const ni = idxAcc ? idxAcc.count : posAcc.count;
+          if (!ni) continue;
           const mat =
             gltf.materials && p.material !== undefined
               ? gltf.materials[p.material]
               : null;
-          const matName = (mat && mat.name) || "";
-          let matId = 8; // Carrocería / pintura por defecto
-
-          if (
-            /mirror|retrovisor|espejo/i.test(node.name || "") ||
-            /mirror|retrovisor|espejo/i.test(matName)
-          ) {
-            matId = 10;
-          } else if (
-            isGlassNode ||
-            /glass|cristal|window|windshield/i.test(matName)
-          ) {
-            matId = 0;
-          } else if (
-            isWheelNode ||
-            /wheel|rim|tire|llanta|neumatico/i.test(matName)
-          ) {
-            matId = /tire|neumatico/i.test(matName) ? 4 : 2;
-          } else if (/carbon/i.test(matName)) {
-            matId = 9;
-          } else if (/light|headlight|faro/i.test(matName)) {
-            matId = 47;
-          } else if (/brake/i.test(matName)) {
-            matId = 0;
-          }
-
-          const target =
-            isGlassNode || /glass|cristal/i.test(matName)
-              ? glassParts
-              : isWheelNode || /wheel|llanta/i.test(matName)
-                ? wheelParts
-                : bodyParts;
-
-          const baseVIdx = target.v.length / 9;
-          const count = posAcc.count;
-          for (let k = 0; k < count; k++) {
-            const px = f32P[k * 3],
-              py = f32P[k * 3 + 1],
-              pz = f32P[k * 3 + 2];
-            const nx = f32N ? f32N[k * 3] : 0,
-              ny = f32N ? f32N[k * 3 + 1] : 1,
-              nz = f32N ? f32N[k * 3 + 2] : 0;
-            const u = f32UV ? f32UV[k * 2] : 0,
-              v = f32UV ? f32UV[k * 2 + 1] : 0;
-            target.v.push(px, py, pz, nx, ny, nz, u, v, matId);
-          }
-
-          if (indices) {
-            for (let k = 0; k < indices.length; k++) {
-              target.i.push(baseVIdx + indices[k]);
-            }
-          } else {
-            for (let k = 0; k < count; k++) {
-              target.i.push(baseVIdx + k);
-            }
-          }
+          const info = GLBParser._classifyPrim(node.name || mesh.name || "", mat);
+          counts[info.role].nv += posAcc.count;
+          counts[info.role].ni += ni;
+          jobs.push({ p, posAcc, idxAcc, info });
         }
       }
     }
 
-    // Centrado automático y estandarización del mesh de rueda en el origen (0, 0, 0)
-    // Garantiza que CAR.place() posicione las ruedas exactamente en sus ejes/hubs
-    if (wheelParts.v.length > 0) {
+    const mkBucket = (nv, ni) => ({
+      v: new Float32Array(nv * 9),
+      c: new Float32Array(nv * 4),
+      m: new Uint8Array(nv * 3),
+      i: new Uint32Array(ni),
+      ov: 0,
+      oi: 0,
+    });
+
+    const buckets = {
+      body: mkBucket(counts.body.nv, counts.body.ni),
+      glass: mkBucket(counts.glass.nv, counts.glass.ni),
+      wheel: mkBucket(counts.wheel.nv, counts.wheel.ni),
+    };
+
+    // Pase 2: copia directa en TypedArrays preasignados
+    for (let j = 0; j < jobs.length; j++) {
+      const { p, posAcc, idxAcc, info } = jobs[j];
+      const dst = buckets[info.role];
+      const count = posAcc.count;
+      const baseV = dst.ov;
+
+      const bvP = gltf.bufferViews[posAcc.bufferView];
+      const f32P = new Float32Array(
+        buf,
+        binOffset + (bvP.byteOffset || 0) + (posAcc.byteOffset || 0),
+        count * 3,
+      );
+
+      let f32N = null;
+      if (p.attributes.NORMAL !== undefined) {
+        const nrmAcc = gltf.accessors[p.attributes.NORMAL];
+        const bvN = gltf.bufferViews[nrmAcc.bufferView];
+        f32N = new Float32Array(
+          buf,
+          binOffset + (bvN.byteOffset || 0) + (nrmAcc.byteOffset || 0),
+          nrmAcc.count * 3,
+        );
+      }
+
+      let f32UV = null;
+      if (p.attributes.TEXCOORD_0 !== undefined) {
+        const uvAcc = gltf.accessors[p.attributes.TEXCOORD_0];
+        const bvU = gltf.bufferViews[uvAcc.bufferView];
+        f32UV = new Float32Array(
+          buf,
+          binOffset + (bvU.byteOffset || 0) + (uvAcc.byteOffset || 0),
+          uvAcc.count * 2,
+        );
+      }
+
+      const outV = dst.v,
+        outC = dst.c,
+        outM = dst.m;
+      const cr = info.col[0],
+        cg = info.col[1],
+        cb = info.col[2],
+        ca = info.col[3];
+      const rb = info.roughB,
+        mb = info.metalB,
+        cbCoat = info.coatB,
+        mId = info.matId;
+
+      for (let k = 0; k < count; k++) {
+        const vk = (baseV + k) * 9;
+        const ck = (baseV + k) * 4;
+        const mk = (baseV + k) * 3;
+        const k3 = k * 3;
+        outV[vk] = f32P[k3];
+        outV[vk + 1] = f32P[k3 + 1];
+        outV[vk + 2] = f32P[k3 + 2];
+        outV[vk + 3] = f32N ? f32N[k3] : 0;
+        outV[vk + 4] = f32N ? f32N[k3 + 1] : 1;
+        outV[vk + 5] = f32N ? f32N[k3 + 2] : 0;
+        outV[vk + 6] = f32UV ? f32UV[k * 2] : 0;
+        outV[vk + 7] = f32UV ? f32UV[k * 2 + 1] : 0;
+        outV[vk + 8] = mId;
+        outC[ck] = cr;
+        outC[ck + 1] = cg;
+        outC[ck + 2] = cb;
+        outC[ck + 3] = ca;
+        outM[mk] = rb;
+        outM[mk + 1] = mb;
+        outM[mk + 2] = cbCoat;
+      }
+      dst.ov += count;
+
+      const outI = dst.i;
+      let io = dst.oi;
+      if (idxAcc) {
+        const bvI = gltf.bufferViews[idxAcc.bufferView];
+        const iOffset = binOffset + (bvI.byteOffset || 0) + (idxAcc.byteOffset || 0);
+        const srcI =
+          idxAcc.componentType === 5125
+            ? new Uint32Array(buf, iOffset, idxAcc.count)
+            : new Uint16Array(buf, iOffset, idxAcc.count);
+        for (let k = 0; k < srcI.length; k++) {
+          outI[io++] = baseV + srcI[k];
+        }
+      } else {
+        for (let k = 0; k < count; k++) {
+          outI[io++] = baseV + k;
+        }
+      }
+      dst.oi = io;
+    }
+
+    // Centrado de rueda si procede de un modelo sin centrar previamente en el eje
+    const wV = buckets.wheel.v;
+    if (wV.length > 0) {
       let wMinX = Infinity,
-        wMaxX = -Infinity;
-      let wMinY = Infinity,
-        wMaxY = -Infinity;
-      let wMinZ = Infinity,
+        wMaxX = -Infinity,
+        wMinY = Infinity,
+        wMaxY = -Infinity,
+        wMinZ = Infinity,
         wMaxZ = -Infinity;
-      for (let k = 0; k < wheelParts.v.length; k += 9) {
-        const x = wheelParts.v[k],
-          y = wheelParts.v[k + 1],
-          z = wheelParts.v[k + 2];
+      for (let k = 0; k < wV.length; k += 9) {
+        const x = wV[k],
+          y = wV[k + 1],
+          z = wV[k + 2];
         if (x < wMinX) wMinX = x;
         if (x > wMaxX) wMaxX = x;
         if (y < wMinY) wMinY = y;
@@ -185,34 +263,84 @@ const GLBParser = {
       const cx = (wMinX + wMaxX) * 0.5;
       const cy = (wMinY + wMaxY) * 0.5;
       const cz = (wMinZ + wMaxZ) * 0.5;
-      if (
-        Math.abs(cx) > 0.001 ||
-        Math.abs(cy) > 0.001 ||
-        Math.abs(cz) > 0.001
-      ) {
-        for (let k = 0; k < wheelParts.v.length; k += 9) {
-          wheelParts.v[k] -= cx;
-          wheelParts.v[k + 1] -= cy;
-          wheelParts.v[k + 2] -= cz;
+      if (Math.hypot(cx, cy) > 0.05) {
+        for (let k = 0; k < wV.length; k += 9) {
+          wV[k] -= cx;
+          wV[k + 1] -= cy;
+          wV[k + 2] -= cz;
         }
       }
     }
 
     return {
-      bodyV: new Float32Array(bodyParts.v),
-      bodyI: new Uint32Array(bodyParts.i),
-      glassV: glassParts.v.length ? new Float32Array(glassParts.v) : null,
-      glassI: glassParts.i.length ? new Uint32Array(glassParts.i) : null,
-      wheelV: wheelParts.v.length ? new Float32Array(wheelParts.v) : null,
-      wheelI: wheelParts.i.length ? new Uint32Array(wheelParts.i) : null,
+      bodyV: buckets.body.v,
+      bodyC: buckets.body.c,
+      bodyM: buckets.body.m,
+      bodyI: buckets.body.i,
+      glassV: buckets.glass.v.length ? buckets.glass.v : null,
+      glassC: buckets.glass.c.length ? buckets.glass.c : null,
+      glassI: buckets.glass.i.length ? buckets.glass.i : null,
+      wheelV: buckets.wheel.v.length ? buckets.wheel.v : null,
+      wheelC: buckets.wheel.c.length ? buckets.wheel.c : null,
+      wheelM: buckets.wheel.m.length ? buckets.wheel.m : null,
+      wheelI: buckets.wheel.i.length ? buckets.wheel.i : null,
       embeddedImageBlob,
     };
   },
 
-  /**
-   * Carga asíncrona de geometría 3D desde un archivo GLB.
-   * Soporta ejecución isomórfica en navegador (fetch) y Node.js (fs).
-   */
+  mergeParts(parts) {
+    if (!parts || parts.length === 0) return null;
+    if (parts.length === 1) return parts[0];
+
+    const mergeRole = (vKey, cKey, mKey, iKey) => {
+      let nv = 0,
+        ni = 0;
+      for (const p of parts) {
+        if (p && p[vKey] && p[iKey]) {
+          nv += p[vKey].length / 9;
+          ni += p[iKey].length;
+        }
+      }
+      if (!nv || !ni) return { v: null, c: null, m: null, i: null };
+      const v = new Float32Array(nv * 9);
+      const c = cKey ? new Float32Array(nv * 4) : null;
+      const m = mKey ? new Uint8Array(nv * 3) : null;
+      const idx = new Uint32Array(ni);
+      let ov = 0,
+        oi = 0;
+      for (const p of parts) {
+        if (!p || !p[vKey] || !p[iKey]) continue;
+        const pnv = p[vKey].length / 9;
+        v.set(p[vKey], ov * 9);
+        if (c && p[cKey]) c.set(p[cKey], ov * 4);
+        if (m && p[mKey]) m.set(p[mKey], ov * 3);
+        const pi = p[iKey];
+        for (let k = 0; k < pi.length; k++) idx[oi++] = ov + pi[k];
+        ov += pnv;
+      }
+      return { v, c, m, i: idx };
+    };
+
+    const body = mergeRole("bodyV", "bodyC", "bodyM", "bodyI");
+    const glass = mergeRole("glassV", "glassC", null, "glassI");
+    const wheel = mergeRole("wheelV", "wheelC", "wheelM", "wheelI");
+    return {
+      bodyV: body.v || new Float32Array(0),
+      bodyC: body.c || new Float32Array(0),
+      bodyM: body.m || new Uint8Array(0),
+      bodyI: body.i || new Uint32Array(0),
+      glassV: glass.v,
+      glassC: glass.c,
+      glassI: glass.i,
+      wheelV: wheel.v,
+      wheelC: wheel.c,
+      wheelM: wheel.m,
+      wheelI: wheel.i,
+      embeddedImageBlob: parts[0] ? parts[0].embeddedImageBlob : null,
+    };
+  },
 };
+
 if (typeof window !== "undefined") window.GLBParser = GLBParser;
+if (typeof globalThis !== "undefined") globalThis.GLBParser = GLBParser;
 if (typeof module !== "undefined" && module.exports) module.exports = GLBParser;
