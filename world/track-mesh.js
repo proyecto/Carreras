@@ -25,6 +25,7 @@ class RangeSet {
     this.r = [];
     this.vb = null;
     this.ib = null;
+    this._statBundle = null;
   }
   // Registra como rango los índices generados desde i0
   add(mb, i0, flags, maxDist) {
@@ -106,6 +107,23 @@ class RangeSet {
     const bit = 1 << ctx.kind,
       rs = this.r,
       stat = ctx.kind === 1 && ctx.cascade === 3;
+    if (stat && typeof G !== 'undefined' && G.dev && G.dev.createRenderBundleEncoder && typeof R !== 'undefined' && R.frameBG) {
+      if (!this._statBundle) {
+        const be = G.dev.createRenderBundleEncoder({ colorFormats: [], depthStencilFormat: 'depth32float' });
+        be.setBindGroup(0, R.frameBG, ctx.dyn0 || [0]);
+        be.setPipeline(pipe);
+        if (this.bg3) be.setBindGroup(3, this.bg3);
+        be.setVertexBuffer(0, this.vb);
+        be.setIndexBuffer(this.ib, 'uint32');
+        for (let i = 0; i < rs.length; i++) {
+          const r = rs[i];
+          if (r.flags & bit) be.drawIndexed(r.count, 1, r.first, 0, 0);
+        }
+        this._statBundle = be.finish();
+      }
+      pass.executeBundles([this._statBundle]);
+      return;
+    }
     let set = false;
     for (let i = 0; i < rs.length; i++) {
       const r = rs[i];

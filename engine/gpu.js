@@ -68,7 +68,12 @@ async function gpuInit() {
   const feats = [];
   // "timestamp-query" se solicita para medición de rendimiento (?perf) y juego interactivo
   // (muestra el tiempo de GPU si el navegador lo permite); ?nots lo desactiva.
-  for (const f of ["float32-filterable", "rg11b10ufloat-renderable"].concat(
+  for (const f of [
+    "float32-filterable",
+    "rg11b10ufloat-renderable",
+    "texture-compression-bc",
+    "texture-compression-astc",
+  ].concat(
     (Q.has("perf") || GAME.ui) && !Q.has("nots") ? ["timestamp-query"] : [],
   ))
     if (ad.features.has(f)) feats.push(f);
@@ -77,6 +82,8 @@ async function gpuInit() {
       "GPU sin soporte para float32-filterable (requerido por el mapa de elevación WGSL).",
     );
   G.hasTS = feats.includes("timestamp-query");
+  G.hasBC = feats.includes("texture-compression-bc");
+  G.hasASTC = feats.includes("texture-compression-astc");
   G.dev = await ad.requestDevice({
     requiredFeatures: feats,
     requiredLimits: {
