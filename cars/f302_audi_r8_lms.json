@@ -108,6 +108,7 @@
   "models": [
     "cars/models/f302_audi_r8_lms_part01.glb"
   ],
-  "textureCount": 102,
-  "meshCount": 14
+  "textureDir": "cars/textures/f302_audi_r8_lms/",
+  "textureCount": 52,
+  "meshCount": 62
 }

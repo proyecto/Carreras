@@ -6,5 +6,29 @@
     "specs": "3.287 km · 14 curvas · Monte Carlo · Monaco",
     "json": "tracks/monaco_gp22.json",
     "active": true
+  },
+  {
+    "id": "acu_barcelona-city",
+    "name": "Barcelona City Circuit",
+    "subtitle": "Barcelona City Circuit V.1.0_acu",
+    "specs": "5.038 km · 18 curvas · Barcelona · Spain",
+    "json": "tracks/acu_barcelona-city.json",
+    "active": true
+  },
+  {
+    "id": "fn_monza",
+    "name": "Monza 2026 - F1",
+    "subtitle": "Autodromo di Monza",
+    "specs": "5.753 km · 15 curvas · Monza · Italy",
+    "json": "tracks/fn_monza.json",
+    "active": true
+  },
+  {
+    "id": "fn_nurburgring",
+    "name": "Nordschleife",
+    "subtitle": "Nurburgring Nordschleife",
+    "specs": "20.656 km · 39 curvas · Nurburg · Germany",
+    "json": "tracks/fn_nurburgring.json",
+    "active": true
   }
 ]

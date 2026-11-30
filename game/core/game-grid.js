@@ -74,6 +74,8 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
           cz: it.cz,
           r: it.r,
           maxDist: it.maxDist,
+          texBG: it.texBG || null,
+          texKey: it.texKey || "",
           wc: new Float32Array(3),
           on: true,
         };
@@ -122,6 +124,8 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
           cz: it.cz,
           r: it.r,
           maxDist: it.maxDist,
+          texBG: it.texBG || null,
+          texKey: it.texKey || "",
           wc: new Float32Array(3),
           on: true,
         };

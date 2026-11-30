@@ -107,6 +107,7 @@
   "models": [
     "cars/models/trr_gt3_aston_martin_vantage_gt3_evo_part01.glb"
   ],
-  "textureCount": 82,
-  "meshCount": 16
+  "textureDir": "cars/textures/trr_gt3_aston_martin_vantage_gt3_evo/",
+  "textureCount": 23,
+  "meshCount": 36
 }

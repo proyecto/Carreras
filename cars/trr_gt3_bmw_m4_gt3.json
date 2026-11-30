@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.5785,
-      0.368,
+      0.3458,
       -0.839
     ],
     [
       1.5785,
-      0.368,
+      0.3458,
       0.839
     ],
     [
       -1.3385,
-      0.368,
+      0.3458,
       -0.84
     ],
     [
       -1.3385,
-      0.368,
+      0.3458,
       0.84
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.68,
   "cockpitCam": [
     -0.385,
-    1.029,
+    1.006,
     -0.305
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/trr_gt3_bmw_m4_gt3_part01.glb"
   ],
-  "textureCount": 83,
-  "meshCount": 13
+  "textureDir": "cars/textures/trr_gt3_bmw_m4_gt3/",
+  "textureCount": 27,
+  "meshCount": 32
 }

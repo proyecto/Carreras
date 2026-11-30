@@ -107,6 +107,7 @@
   "models": [
     "cars/models/ferrari_296_gt3_part01.glb"
   ],
-  "textureCount": 88,
-  "meshCount": 15
+  "textureDir": "cars/textures/ferrari_296_gt3/",
+  "textureCount": 24,
+  "meshCount": 36
 }

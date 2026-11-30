@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.4343,
-      0.2901,
+      0.3392,
       -0.7355
     ],
     [
       1.4343,
-      0.2901,
+      0.3392,
       0.7755
     ],
     [
       -0.9458,
-      0.2755,
+      0.3245,
       -0.7435
     ],
     [
       -0.9458,
-      0.2755,
+      0.3245,
       0.7835
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.527,
   "cockpitCam": [
     -0.041,
-    0.976,
+    1.025,
     -0.336
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/porsche997gt3r_part01.glb"
   ],
-  "textureCount": 82,
-  "meshCount": 20
+  "textureDir": "cars/textures/porsche997gt3r/",
+  "textureCount": 56,
+  "meshCount": 64
 }

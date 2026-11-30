@@ -108,6 +108,7 @@
   "models": [
     "cars/models/trr_gt3_mercedes-amg_gt3_evo_part01.glb"
   ],
-  "textureCount": 122,
-  "meshCount": 17
+  "textureDir": "cars/textures/trr_gt3_mercedes-amg_gt3_evo/",
+  "textureCount": 43,
+  "meshCount": 56
 }

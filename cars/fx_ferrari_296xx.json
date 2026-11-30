@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.2217,
-      0.3638,
+      0.3521,
       -0.868
     ],
     [
       1.2217,
-      0.3638,
+      0.3521,
       0.868
     ],
     [
       -1.4284,
-      0.3637,
+      0.3519,
       -0.875
     ],
     [
       -1.4284,
-      0.3637,
+      0.3519,
       0.875
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.75,
   "cockpitCam": [
     0.084,
-    0.882,
+    0.871,
     -0.342
   ],
   "physics": {
@@ -109,6 +109,7 @@
   "models": [
     "cars/models/fx_ferrari_296xx_part01.glb"
   ],
-  "textureCount": 105,
-  "meshCount": 20
+  "textureDir": "cars/textures/fx_ferrari_296xx/",
+  "textureCount": 38,
+  "meshCount": 50
 }

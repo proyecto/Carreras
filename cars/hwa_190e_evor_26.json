@@ -107,6 +107,7 @@
   "models": [
     "cars/models/hwa_190e_evor_26_part01.glb"
   ],
-  "textureCount": 90,
-  "meshCount": 14
+  "textureDir": "cars/textures/hwa_190e_evor_26/",
+  "textureCount": 28,
+  "meshCount": 33
 }

@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.1361,
-      0.2126,
+      0.3209,
       -0.821
     ],
     [
       1.1357,
-      0.2126,
+      0.3209,
       0.825
     ],
     [
       -1.4292,
-      0.213,
+      0.3213,
       -0.796
     ],
     [
       -1.4296,
-      0.213,
+      0.3213,
       0.796
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.592,
   "cockpitCam": [
     -0.088,
-    0.879,
+    0.987,
     -0.365
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/iht_lamborghini_gallardo_gt3_part01.glb"
   ],
-  "textureCount": 37,
-  "meshCount": 17
+  "textureDir": "cars/textures/iht_lamborghini_gallardo_gt3/",
+  "textureCount": 19,
+  "meshCount": 32
 }

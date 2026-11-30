@@ -107,6 +107,7 @@
   "models": [
     "cars/models/f302_marcos_marcorelly_gts_part01.glb"
   ],
-  "textureCount": 33,
-  "meshCount": 11
+  "textureDir": "cars/textures/f302_marcos_marcorelly_gts/",
+  "textureCount": 18,
+  "meshCount": 22
 }

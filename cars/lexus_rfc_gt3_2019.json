@@ -19,22 +19,22 @@
   "hubs": [
     [
       1.3686,
-      0.3403,
+      0.3575,
       -0.86
     ],
     [
       1.3686,
-      0.3404,
+      0.3575,
       0.86
     ],
     [
       -1.3614,
-      0.3481,
+      0.3653,
       -0.85
     ],
     [
       -1.3613,
-      0.3481,
+      0.3653,
       0.85
     ]
   ],
@@ -44,7 +44,7 @@
   "trackR": 1.7,
   "cockpitCam": [
     -0.216,
-    1.003,
+    1.02,
     -0.403
   ],
   "physics": {
@@ -108,6 +108,7 @@
   "models": [
     "cars/models/lexus_rfc_gt3_2019_part01.glb"
   ],
-  "textureCount": 81,
-  "meshCount": 11
+  "textureDir": "cars/textures/lexus_rfc_gt3_2019/",
+  "textureCount": 28,
+  "meshCount": 35
 }

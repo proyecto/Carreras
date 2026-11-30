@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.3013,
-      0.3605,
+      0.3405,
       -0.8411
     ],
     [
       1.3013,
-      0.3605,
+      0.3405,
       0.8411
     ],
     [
       -1.2153,
-      0.3746,
+      0.3546,
       -0.8345
     ],
     [
       -1.2154,
-      0.3747,
+      0.3547,
       0.8197
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.654,
   "cockpitCam": [
     -0.222,
-    0.981,
+    0.961,
     -0.306
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/trr_gt3_porsche_992_gt3_r_part01.glb"
   ],
-  "textureCount": 91,
-  "meshCount": 14
+  "textureDir": "cars/textures/trr_gt3_porsche_992_gt3_r/",
+  "textureCount": 27,
+  "meshCount": 36
 }

@@ -107,6 +107,7 @@
   "models": [
     "cars/models/9nepe_bk_audi_r8_lms_2019_part01.glb"
   ],
-  "textureCount": 128,
-  "meshCount": 13
+  "textureDir": "cars/textures/9nepe_bk_audi_r8_lms_2019/",
+  "textureCount": 41,
+  "meshCount": 51
 }

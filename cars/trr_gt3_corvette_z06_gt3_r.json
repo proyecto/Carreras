@@ -107,6 +107,7 @@
   "models": [
     "cars/models/trr_gt3_corvette_z06_gt3_r_part01.glb"
   ],
-  "textureCount": 69,
-  "meshCount": 15
+  "textureDir": "cars/textures/trr_gt3_corvette_z06_gt3_r/",
+  "textureCount": 17,
+  "meshCount": 25
 }

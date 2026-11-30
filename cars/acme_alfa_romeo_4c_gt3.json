@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.25,
-      0.275,
+      0.3392,
       -0.82
     ],
     [
       1.25,
-      0.275,
+      0.3392,
       0.82
     ],
     [
       -1.25,
-      0.275,
+      0.3392,
       -0.8075
     ],
     [
       -1.25,
-      0.275,
+      0.3392,
       0.8075
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.615,
   "cockpitCam": [
     0.05,
-    0.849,
+    0.913,
     -0.316
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/acme_alfa_romeo_4c_gt3_part01.glb"
   ],
-  "textureCount": 133,
-  "meshCount": 11
+  "textureDir": "cars/textures/acme_alfa_romeo_4c_gt3/",
+  "textureCount": 60,
+  "meshCount": 64
 }

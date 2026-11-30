@@ -19,22 +19,22 @@
   "hubs": [
     [
       1.4867,
-      0.3627,
+      0.3485,
       -0.865
     ],
     [
       1.4867,
-      0.3627,
+      0.3485,
       0.865
     ],
     [
       -1.2834,
-      0.3811,
+      0.3668,
       -0.85
     ],
     [
       -1.2834,
-      0.3811,
+      0.3668,
       0.85
     ]
   ],
@@ -44,7 +44,7 @@
   "trackR": 1.7,
   "cockpitCam": [
     0.147,
-    0.94,
+    0.926,
     -0.365
   ],
   "physics": {
@@ -110,6 +110,7 @@
   "models": [
     "cars/models/exmods_lamborghini_revuelto_wind_tune_part01.glb"
   ],
-  "textureCount": 98,
-  "meshCount": 17
+  "textureDir": "cars/textures/exmods_lamborghini_revuelto_wind_tune/",
+  "textureCount": 43,
+  "meshCount": 47
 }

@@ -222,7 +222,13 @@ def classify_track_material(mat_info):
     roughness = 0.72
     metallic = 0.04
 
-    if "water" in mname or "sea" in mname or "ocean" in mname:
+    tex_low = (mat_info["tex"] or "").lower()
+    is_water = (
+        mname == "water"
+        or "watersurface" in tex_low
+        or ("water" in mname and "terrain" not in mname and "landscape" not in tex_low)
+    ) and "oceanliner" not in mname and "boat" not in mname and "yacht" not in mname
+    if is_water:
         mat_kind = 3
         roughness = 0.06
         metallic = 0.02
@@ -354,6 +360,11 @@ def parse_kn5(
                 tex_names.append(diff_raw)
 
             resolved_tex = tex_case_map.get(diff_key, "")
+            # Si txDiffuse es NULL.dds o una máscara negra de multilayer (p.ej. Asfalto_variante.dds), usar txDetailR
+            if diff_key in ("", "null.dds", "asfalto_variante.dds") and "txDetailR" in tmaps:
+                alt_key = tmaps["txDetailR"].lower()
+                if alt_key in tex_case_map:
+                    resolved_tex = tex_case_map[alt_key]
             materials.append({
                 "name": mname,
                 "shader": shader,
@@ -383,7 +394,8 @@ def parse_kn5(
                 if up_name.startswith(MARKER_PREFIXES):
                     markers[nname] = cur_xf
             elif nclass == 2:
-                is_vis, is_shadow, is_transp = struct.unpack("<3B", f.read(3))
+                # Orden real de flags KN5 v5/v6: byte0 = castShadows, byte1 = isVisible, byte2 = isTransparent
+                is_shadow, is_vis, is_transp = struct.unpack("<3B", f.read(3))
                 vcount = r.i32()
                 vraw = f.read(vcount * 44)
                 icount = r.i32()
@@ -922,9 +934,48 @@ def parse_ac_ini(ini_path: Path):
     cfg = configparser.ConfigParser(interpolation=None, strict=False, inline_comment_prefixes=(";", "#"))
     cfg.optionxform = str
     if ini_path.is_file():
-        text = ini_path.read_text(encoding="utf-8", errors="ignore")
+        text = ini_path.read_text(encoding="utf-8-sig", errors="ignore")
         cfg.read_string(text)
     return cfg
+
+
+def detect_corners_from_spline(points, ds: float):
+    """Detecta automáticamente los ápices de curvas a partir de la curvatura 2D del spline."""
+    n = len(points)
+    if n < 12:
+        return []
+    tx = [0.0] * n
+    tz = [0.0] * n
+    for i in range(n):
+        ip = (i - 1) % n
+        inx = (i + 1) % n
+        dx = points[inx][0] - points[ip][0]
+        dz = points[inx][2] - points[ip][2]
+        dl = math.hypot(dx, dz) or 1.0
+        tx[i], tz[i] = dx / dl, dz / dl
+    curv = [0.0] * n
+    for i in range(n):
+        ip = (i - 3) % n
+        inx = (i + 3) % n
+        cross = tx[ip] * tz[inx] - tz[ip] * tx[inx]
+        curv[i] = abs(cross / max(1e-3, 6.0 * ds))
+    # Suavizado simple y búsqueda de máximos locales (> 0.0045 rad/m)
+    sm = [sum(curv[(i + o) % n] for o in range(-3, 4)) / 7.0 for i in range(n)]
+    peaks = []
+    min_gap = max(15, int(round(90.0 / max(1.0, ds))))
+    for i in range(n):
+        v = sm[i]
+        if v < 0.0045:
+            continue
+        if v >= sm[(i - 1) % n] and v >= sm[(i + 1) % n]:
+            if not peaks or (i - peaks[-1][0]) >= min_gap:
+                peaks.append((i, v))
+            elif v > peaks[-1][1]:
+                peaks[-1] = (i, v)
+    corners = []
+    for idx_c, (si, _) in enumerate(peaks, start=1):
+        corners.append({"s": round(si * ds, 1), "name": f"Turn {idx_c}"})
+    return corners
 
 
 def parse_sections_ini(ini_path: Path, track_len: float):
@@ -973,8 +1024,59 @@ def parse_cameras_ini(ini_path: Path, track_len: float):
     return cams
 
 
-def read_models_list(src: Path):
-    models_ini = src / "models.ini"
+def resolve_track_src_and_layout(track_folder_name: str, layout_override: str = None):
+    """Resuelve carpeta real del circuito (soporta paquetes anidados content/tracks/ y multi-layout)."""
+    base = RAW_DIR / track_folder_name
+    if not base.is_dir():
+        raise FileNotFoundError(f"No existe la carpeta: {base}")
+
+    src = base
+    nested_candidates = sorted(base.rglob("content/tracks"))
+    if nested_candidates:
+        # Preferir variante 3D Trees si existe
+        nested_candidates.sort(key=lambda p: (0 if "3d trees" in str(p).lower() else 1, str(p)))
+        subs = sorted(p for p in nested_candidates[0].iterdir() if p.is_dir())
+        if subs:
+            src = subs[0]
+
+    layout = layout_override
+    if not layout:
+        preferred_layouts = ["layout_f1", "nordschleife", "normal", "gp", "full", "24h"]
+        for cand in preferred_layouts:
+            if (src / f"models_{cand}.ini").is_file() and (src / cand / "ai" / "fast_lane.ai").is_file():
+                layout = cand
+                break
+        if not layout and not (src / "models.ini").is_file():
+            for mi in sorted(src.glob("models_*.ini")):
+                cand = mi.stem[len("models_"):]
+                if (src / cand / "ai" / "fast_lane.ai").is_file():
+                    layout = cand
+                    break
+
+    if layout:
+        models_ini = src / f"models_{layout}.ini"
+        if not models_ini.is_file():
+            models_ini = src / "models.ini"
+        ui_json = src / "ui" / layout / "ui_track.json"
+        if not ui_json.is_file():
+            ui_json = src / "ui" / "ui_track.json"
+        ai_path = src / layout / "ai" / "fast_lane.ai"
+        if not ai_path.is_file():
+            ai_path = src / "ai" / "fast_lane.ai"
+        data_dir = src / layout / "data"
+        if not data_dir.is_dir():
+            data_dir = src / "data"
+    else:
+        models_ini = src / "models.ini"
+        ui_json = src / "ui" / "ui_track.json"
+        ai_path = src / "ai" / "fast_lane.ai"
+        data_dir = src / "data"
+
+    return src, layout, models_ini, ui_json, ai_path, data_dir
+
+
+def read_models_list(src: Path, models_ini: Path = None):
+    models_ini = models_ini or (src / "models.ini")
     if not models_ini.is_file():
         return [(p, m4_ident()) for p in sorted(src.glob("*.kn5"))]
 
@@ -1020,22 +1122,27 @@ def update_manifest(manifest_path: Path, entry: dict):
     manifest_path.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def convert_track(track_folder_name: str):
-    src = RAW_DIR / track_folder_name
-    if not src.is_dir():
-        raise FileNotFoundError(f"No existe la carpeta: {src}")
+def convert_track(track_folder_name: str, layout_override: str = None):
+    src, layout, models_ini, ui_json, ai_path, data_dir = resolve_track_src_and_layout(
+        track_folder_name, layout_override
+    )
 
-    track_id = track_folder_name.lower().replace(" ", "-")
+    track_id = re.sub(r"[^a-z0-9_-]+", "_", src.name.lower()).strip("_")
     tex_dir = OUT_DIR / "textures" / track_id
     mod_dir = OUT_DIR / "models"
     if tex_dir.exists():
         shutil.rmtree(tex_dir)
     tex_dir.mkdir(parents=True, exist_ok=True)
+    mod_dir.mkdir(parents=True, exist_ok=True)
     for old_part in mod_dir.glob(f"{track_id}_part*.glb"):
         old_part.unlink()
 
-    ui_json = src / "ui" / "ui_track.json"
-    meta = json.loads(ui_json.read_text(encoding="utf-8", errors="ignore")) if ui_json.is_file() else {}
+    meta = {}
+    if ui_json.is_file():
+        try:
+            meta = json.loads(ui_json.read_text(encoding="utf-8-sig", errors="ignore"), strict=False)
+        except Exception:
+            meta = {}
 
     extra_tex_lookup = {}
     for sub in ("skins/default", "texture"):
@@ -1051,7 +1158,7 @@ def convert_track(track_folder_name: str):
     all_markers = {}
     all_road_tris = []
 
-    kn5_entries = read_models_list(src)
+    kn5_entries = read_models_list(src, models_ini)
     for kn5_path, root_xf in kn5_entries:
         tnames, meshes, markers, rtris = parse_kn5(
             kn5_path,
@@ -1068,6 +1175,12 @@ def convert_track(track_folder_name: str):
         all_road_tris.extend(rtris)
 
     batched_meshes = batch_track_meshes(raw_meshes)
+
+    # Eliminar texturas extraídas no referenciadas por ningún lote visible para ahorrar espacio
+    used_tex = {m["mat_cls"]["tex"].lower() for m in batched_meshes if m["mat_cls"].get("tex")}
+    for tf in list(tex_dir.iterdir()):
+        if tf.is_file() and tf.name.lower() not in used_tex:
+            tf.unlink()
 
     parts = []
     cur_chunk = []
@@ -1089,14 +1202,20 @@ def convert_track(track_folder_name: str):
         write_glb_chunk(p_path, cur_chunk)
         parts.append(f"tracks/models/{p_path.name}")
 
-    spline = build_uniform_track_spline(src / "ai" / "fast_lane.ai", all_road_tris, all_markers, target_ds=3.0)
+    spline = build_uniform_track_spline(ai_path, all_road_tris, all_markers, target_ds=3.0)
     track_len = spline["L"]
-    corners = parse_sections_ini(src / "data" / "sections.ini", track_len)
-    tv_cams = parse_cameras_ini(src / "data" / "cameras.ini", track_len)
+    corners = parse_sections_ini(data_dir / "sections.ini", track_len)
+    if not corners and (src / "data" / "sections.ini").is_file():
+        corners = parse_sections_ini(src / "data" / "sections.ini", track_len)
+    if not corners:
+        corners = detect_corners_from_spline(spline["points"], spline["ds"])
+    tv_cams = parse_cameras_ini(data_dir / "cameras.ini", track_len)
+    if not tv_cams and (src / "data" / "cameras.ini").is_file():
+        tv_cams = parse_cameras_ini(src / "data" / "cameras.ini", track_len)
 
     # Extraer ángulos solares de data/lighting.ini (si existe) para evitar sol rasante oculto tras edificios
     sun_cfg = {"elDeg": 45.0, "azDeg": 135.0, "colorElDeg": 38.0}
-    lighting_ini = src / "data" / "lighting.ini"
+    lighting_ini = data_dir / "lighting.ini"
     if lighting_ini.is_file():
         lcp = parse_ac_ini(lighting_ini)
         if lcp.has_section("LIGHTING"):
@@ -1181,6 +1300,10 @@ def convert_track(track_folder_name: str):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Uso: python3 scripts/convert_ac_track.py <carpeta_en_ac_raw_tracks>")
+        print("Uso: python3 scripts/convert_ac_track.py <carpeta_en_ac_raw_tracks> [layout] | --all")
         sys.exit(1)
-    convert_track(sys.argv[1])
+    if sys.argv[1] == "--all":
+        for folder in sorted(p.name for p in RAW_DIR.iterdir() if p.is_dir()):
+            convert_track(folder)
+    else:
+        convert_track(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

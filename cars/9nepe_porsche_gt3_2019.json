@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.2258,
-      0.3068,
+      0.3415,
       -0.8335
     ],
     [
       1.2258,
-      0.3068,
+      0.3415,
       0.8335
     ],
     [
       -1.2383,
-      0.2904,
+      0.3251,
       -0.8215
     ],
     [
       -1.2383,
-      0.2904,
+      0.3251,
       0.8215
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.643,
   "cockpitCam": [
     -0.255,
-    0.95,
+    0.985,
     -0.323
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/9nepe_porsche_gt3_2019_part01.glb"
   ],
-  "textureCount": 121,
-  "meshCount": 16
+  "textureDir": "cars/textures/9nepe_porsche_gt3_2019/",
+  "textureCount": 50,
+  "meshCount": 61
 }

@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.3988,
-      0.3265,
+      0.3323,
       -0.8492
     ],
     [
       1.3987,
-      0.3265,
+      0.3323,
       0.8499
     ],
     [
       -1.3292,
-      0.3439,
+      0.3497,
       -0.8492
     ],
     [
       -1.3292,
-      0.3439,
+      0.3497,
       0.8471
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.696,
   "cockpitCam": [
     -0.742,
-    0.893,
+    0.899,
     -0.326
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/toyota_gr_gt3_part01.glb"
   ],
-  "textureCount": 76,
-  "meshCount": 15
+  "textureDir": "cars/textures/toyota_gr_gt3/",
+  "textureCount": 30,
+  "meshCount": 35
 }

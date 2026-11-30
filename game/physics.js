@@ -483,7 +483,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   for (let i = 0; i < 4; i++) {
     const front = i < 2,
       zone = V.wzone[i],
-      mu = P.mu * ZMU[zone],
+      // Sensibilidad a la carga vertical + neumático trasero más ancho (GT3/deportivo)
+      loadSens = 1 - 0.13 * Math.max(-0.25, Math.min(1.0, (V.fz[i] - 3500) / 7000)),
+      axleMu = front ? 0.96 : 1.08,
+      mu = P.mu * ZMU[zone] * loadSens * axleMu,
       cap = mu * V.fz[i];
     // Velocidad del parche de contacto en coordenadas del chasis
     const vxw = V.vx - V.r * WLZ[i],
@@ -491,14 +494,20 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     // En coordenadas de la rueda
     const vl = front ? vxw * cs + vyw * sn : vxw,
       vt = front ? -vxw * sn + vyw * cs : vyw;
-    // longitudinal: demanda de tração/freio limitada pelo atrito
+    // longitudinal: demanda de tracción/freno limitada por fricción + EBD/ABS en eje trasero
     let fxd = 0,
       locked = false,
       spinning = false;
     const tdShare = (front ? df : dr) * 0.5;
     if (tdShare > 0) fxd += (Tdrive * tdShare) / P.R;
-    const bdem =
-      brake * P.m * g * 1.25 * (front ? P.brakeF : 1 - P.brakeF) * 0.5;
+    const effBrakeF = Math.max(0.68, Math.min(0.76, (P.brakeF || 0.62) + 0.08));
+    let bdem =
+      brake * P.m * g * 1.28 * (front ? effBrakeF : 1 - effBrakeF) * 0.5;
+    // EBD/ABS GT3: limita el frenado trasero al 68% de la capacidad real de la rueda para preservar agarre lateral
+    if (!front && !hand && brake > 0) {
+      const maxRearBrake = cap * 0.68;
+      if (bdem > maxRearBrake) bdem = maxRearBrake;
+    }
     const dirL =
       Math.abs(vl) > 0.25
         ? Math.sign(vl)
@@ -527,14 +536,14 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         fx = Math.sign(fxd) * cap * 0.9;
         spinning = true;
         latCap = cap * 0.78;
-      } // patina com retenção lateral de diferencial autoblocante (LSD)
+      } // patina con retención lateral de diferencial autoblocante (LSD)
       else {
-        fx = Math.sign(fxd) * cap * 0.97;
-        latCap = cap * 0.65;
+        fx = Math.sign(fxd) * cap * 0.94;
+        latCap = cap * (front ? 0.68 : 0.82);
       } // ABS / frenada límite con estabilidad direccional
     } else {
       const fNorm = Math.min(1, Math.abs(fx) / Math.max(1, cap));
-      latCap = cap * Math.max(0.48, Math.sqrt(Math.max(0, 1 - fNorm * fNorm)));
+      latCap = cap * Math.max(front ? 0.52 : 0.72, Math.sqrt(Math.max(0, 1 - fNorm * fNorm)));
     }
     // lateral: Pacejka simplificado; em baixa velocidade mistura com amortecimento viscoso (estável parado)
     const alpha = Math.atan2(vt, Math.max(Math.abs(vl), 1.2));
@@ -575,10 +584,12 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     Fy += fby;
     Mz += WLX[i] * fby - WLZ[i] * fbx;
   }
-  // estabilidade aerodinâmica e amortecimento de guinada do chassi (efeito de deriva do alerón traseiro/difusor)
+  // Estabilidad aerodinámica, amortiguamiento de guinada y estabilización de frenada (EBD/ESC)
+  const brakeStab = brake > 0 && !hand ? P.m * (1.8 + 0.14 * Math.abs(V.vx)) * brake : 0;
   Mz -=
     (0.5 * 1.2 * (0.8 + (P.clA || 0) * 0.4) * P.L * P.L * Math.abs(V.vx) +
-      P.m * 1.8) *
+      P.m * 1.8 +
+      brakeStab) *
     V.r;
   // arrasto, gravidade nas rampas
   Fx -= 0.5 * 1.2 * P.cdA * V.vx * Math.abs(V.vx);

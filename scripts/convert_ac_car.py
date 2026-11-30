@@ -19,6 +19,7 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -27,6 +28,7 @@ from pathlib import Path
 from convert_ac_track import (
     MAX_GLB_BYTES,
     BinReader,
+    is_dummy_1x1_png,
     m4_mul,
     transform_and_fix_mesh,
     update_manifest,
@@ -476,13 +478,57 @@ def read_car_kn5_list(src: Path, data_files: dict):
     return [kn5s[0]]
 
 
-def parse_car_kn5(kn5_path: Path, paint_lin):
+def parse_car_kn5(kn5_path: Path, tex_dir: Path, skin_dir: Path, paint_lin):
     body_meshes = []
     glass_meshes = []
     wheel_rf_meshes = []
     wheel_lf_meshes = []
     node_positions = {}
-    tex_count_total = 0
+
+    # Prioridad de texturas: 1) skin seleccionada (liveries), 2) carpeta texture/, 3) embebidas en .kn5
+    override_lookup = {}
+    tex_folder = kn5_path.parent / "texture"
+    if tex_folder.is_dir():
+        for tf in tex_folder.iterdir():
+            if tf.is_file() and tf.suffix.lower() in (".dds", ".png", ".jpg", ".jpeg"):
+                override_lookup[tf.name.lower()] = tf
+    if skin_dir and skin_dir.is_dir():
+        for tf in skin_dir.iterdir():
+            if tf.is_file() and tf.suffix.lower() in (".dds", ".png", ".jpg", ".jpeg"):
+                override_lookup[tf.name.lower()] = tf
+
+    kn5_tex_blobs = {}
+    exported_tex = {}  # lower_name -> exported filename
+
+    def ensure_tex_exported(tex_name: str) -> str:
+        if not tex_name:
+            return ""
+        k = tex_name.lower()
+        if k in ("null.dds", "null.png", "blank.dds"):
+            return ""
+        if k in exported_tex:
+            return exported_tex[k]
+        # 1. Override de skin o texture/
+        if k in override_lookup:
+            src_f = override_lookup[k]
+            if src_f.stat().st_size < MAX_GLB_BYTES:
+                data = src_f.read_bytes()
+                if len(data) > 0 and not is_dummy_1x1_png(data):
+                    tex_dir.mkdir(parents=True, exist_ok=True)
+                    out_name = src_f.name
+                    (tex_dir / out_name).write_bytes(data)
+                    exported_tex[k] = out_name
+                    return out_name
+        # 2. Textura embebida en .kn5
+        if k in kn5_tex_blobs:
+            orig_name, tdata = kn5_tex_blobs[k]
+            if 0 < len(tdata) < MAX_GLB_BYTES and not is_dummy_1x1_png(tdata):
+                tex_dir.mkdir(parents=True, exist_ok=True)
+                (tex_dir / orig_name).write_bytes(tdata)
+                exported_tex[k] = orig_name
+                return orig_name
+        exported_tex[k] = ""
+        return ""
 
     with open(kn5_path, "rb") as f:
         r = BinReader(f)
@@ -493,12 +539,13 @@ def parse_car_kn5(kn5_path: Path, paint_lin):
             r.i32()
 
         tcount = r.i32()
-        tex_count_total = tcount
         for _ in range(tcount):
             r.i32()
-            r.str()
+            tname = Path(r.str().replace("\\", "/")).name
             tlen = r.i32()
-            f.seek(tlen, 1)
+            tdata = f.read(tlen)
+            if tname and tlen > 0:
+                kn5_tex_blobs[tname.lower()] = (tname, tdata)
 
         mcount = r.i32()
         materials = []
@@ -542,7 +589,8 @@ def parse_car_kn5(kn5_path: Path, paint_lin):
                 if up in ("WHEEL_LF", "WHEEL_RF", "WHEEL_LR", "WHEEL_RR", "STEER_HR", "COCKPIT_HR"):
                     node_positions[up] = (cur_xf[12], cur_xf[13], cur_xf[14])
             elif nclass == 2:
-                is_vis, _is_sh, _is_tr = struct.unpack("<3B", f.read(3))
+                # Orden real de flags KN5 v5/v6: byte0 = castShadows, byte1 = isVisible, byte2 = isTransparent
+                _is_sh, is_vis, _is_tr = struct.unpack("<3B", f.read(3))
                 vcount = r.i32()
                 vraw = f.read(vcount * 44)
                 icount = r.i32()
@@ -572,7 +620,13 @@ def parse_car_kn5(kn5_path: Path, paint_lin):
                         pass
                     else:
                         mat_info = materials[mat_id] if 0 <= mat_id < len(materials) else materials[0]
-                        cls = classify_car_material(mat_info, up_path, paint_lin)
+                        cls = dict(classify_car_material(mat_info, up_path, paint_lin))
+                        if cls["role"] != "glass":
+                            diff_name = mat_info["tmaps"].get("txDiffuse", "")
+                            exp_tex = ensure_tex_exported(diff_name)
+                            if exp_tex:
+                                cls["tex"] = exp_tex
+                                cls["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
                         pos_b, nrm_b, uv_b, idxs, pos_f, bounds = transform_and_fix_mesh(
                             vraw, iraw, vcount, icount, cur_xf, fix_per_tri=True
                         )
@@ -613,7 +667,8 @@ def parse_car_kn5(kn5_path: Path, paint_lin):
 
     if not wheel_rf_meshes and wheel_lf_meshes:
         wheel_rf_meshes = wheel_lf_meshes
-    return tex_count_total, body_meshes, glass_meshes, wheel_rf_meshes, node_positions
+    exported_count = sum(1 for v in exported_tex.values() if v)
+    return exported_count, body_meshes, glass_meshes, wheel_rf_meshes, node_positions
 
 
 def center_wheel_meshes(wheel_meshes, hub_ref):
@@ -670,7 +725,14 @@ def batch_car_role_meshes(meshes, role_prefix: str, max_verts=180000):
     buckets = {}
     for m in meshes:
         cls = m["mat_cls"]
-        key = (cls["matId"], tuple(cls["baseColorFactor"]), cls["roughness"], cls["metallic"], cls.get("coat", 0.0))
+        key = (
+            cls.get("tex", ""),
+            cls["matId"],
+            tuple(cls["baseColorFactor"]),
+            cls["roughness"],
+            cls["metallic"],
+            cls.get("coat", 0.0),
+        )
         buckets.setdefault(key, []).append(m)
 
     out = []
@@ -945,11 +1007,27 @@ def extract_car_physics_and_meta(data_files: dict, meta: dict, hubs, wheel_r: fl
     return physics, hud, cockpit_cam, specs_str, subtitle, raw_specs, sound
 
 
+def shift_meshes_y(meshes, dy: float):
+    """Desplaza verticalmente un conjunto de mallas para que los neumáticos apoyen en y = 0."""
+    if abs(dy) < 1e-4:
+        return
+    for m in meshes:
+        pf = m["pos_f"]
+        for i in range(1, len(pf), 3):
+            pf[i] += dy
+        m["pos_b"] = struct.pack(f"<{len(pf)}f", *pf)
+        b = m["bounds"]
+        m["bounds"] = (b[0], b[1] + dy, b[2], b[3], b[4] + dy, b[5])
+
+
 def convert_car(car_folder_name: str, write_manifest: bool = True):
     src = resolve_car_src(car_folder_name)
     car_id = sanitize_id(src.name)
     mod_dir = OUT_DIR / "models"
+    tex_dir = OUT_DIR / "textures" / car_id
     mod_dir.mkdir(parents=True, exist_ok=True)
+    if tex_dir.exists():
+        shutil.rmtree(tex_dir)
     for old_part in mod_dir.glob(f"{car_id}_part*.glb"):
         old_part.unlink()
 
@@ -976,12 +1054,23 @@ def convert_car(car_folder_name: str, write_manifest: bool = True):
     node_positions = {}
 
     for kp in kn5_files:
-        tcnt, bm, gm, wm, npos = parse_car_kn5(kp, paint_lin)
+        tcnt, bm, gm, wm, npos = parse_car_kn5(kp, tex_dir, skin_dir, paint_lin)
         total_tex_count += tcnt
         body_raw.extend(bm)
         glass_raw.extend(gm)
         wheel_rf_raw.extend(wm)
         node_positions.update(npos)
+
+    # Normalizar apoyo en suelo (y = 0) a partir del mínimo Y real del neumático
+    if wheel_rf_raw:
+        min_tire_y = min(m["bounds"][1] for m in wheel_rf_raw)
+        if 0.004 < abs(min_tire_y) < 0.35:
+            dy = -min_tire_y
+            shift_meshes_y(body_raw, dy)
+            shift_meshes_y(glass_raw, dy)
+            shift_meshes_y(wheel_rf_raw, dy)
+            for k, (nx, ny, nz) in list(node_positions.items()):
+                node_positions[k] = (nx, ny + dy, nz)
 
     hub_fl = list(node_positions.get("WHEEL_LF", (1.30, 0.345, -0.85)))
     hub_fr = list(node_positions.get("WHEEL_RF", (1.30, 0.345,  0.85)))
@@ -1045,6 +1134,7 @@ def convert_car(car_folder_name: str, write_manifest: bool = True):
         "sound": sound,
         "model": parts[0] if len(parts) == 1 else {"glbParts": parts},
         "models": parts,
+        "textureDir": f"cars/textures/{car_id}/",
         "textureCount": total_tex_count,
         "meshCount": len(all_out_meshes),
     }

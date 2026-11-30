@@ -19,22 +19,22 @@
   "hubs": [
     [
       1.4368,
-      0.3107,
+      0.3491,
       -0.8687
     ],
     [
       1.4368,
-      0.3107,
+      0.3491,
       0.8687
     ],
     [
       -1.3433,
-      0.317,
+      0.3555,
       -0.8527
     ],
     [
       -1.3433,
-      0.317,
+      0.3555,
       0.8527
     ]
   ],
@@ -44,7 +44,7 @@
   "trackR": 1.705,
   "cockpitCam": [
     -0.354,
-    1.03,
+    1.068,
     -0.371
   ],
   "physics": {
@@ -108,6 +108,7 @@
   "models": [
     "cars/models/nissan_gt3_tr_2013_part01.glb"
   ],
-  "textureCount": 86,
-  "meshCount": 16
+  "textureDir": "cars/textures/nissan_gt3_tr_2013/",
+  "textureCount": 24,
+  "meshCount": 36
 }

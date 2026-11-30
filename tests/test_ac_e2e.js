@@ -710,6 +710,17 @@ async function runAcE2ETestSuite() {
     `CarFactory registró 1 carrocería + 4 ruedas con geometría válida`,
   );
 
+  // Construir también un coche AC texturizado (Aston Martin Vantage GT3 EVO) por la ruta exacta de boot.js (loadFromJSON -> build)
+  const astonCar = await ctx.CarFactory.loadFromJSON(
+    "cars/trr_gt3_aston_martin_vantage_gt3_evo.json",
+  );
+  await astonCar.build();
+  astonCar.built = true;
+  assert(
+    astonCar.tris > 400000 && astonCar.set && astonCar.set.items.length > 10,
+    `Coche AC texturizado (Aston Martin GT3 EVO) cargado vía loadFromJSON con TexturedMeshSet (${astonCar.set.items.length} lotes, ${astonCar.tris.toLocaleString()} tris)`,
+  );
+
   // Construir escena 3D completa de Mónaco (.glb de 77 MB + 413 texturas DDS/PNG/JPG) + FX
   for (let i = 0; i < ctx.BUILD.length; i++) {
     await ctx.BUILD[i]();

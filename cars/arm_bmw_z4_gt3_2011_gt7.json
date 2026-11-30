@@ -19,22 +19,22 @@
   "hubs": [
     [
       1.1927,
-      0.2675,
+      0.3433,
       -0.834
     ],
     [
       1.1927,
-      0.2675,
+      0.3433,
       0.835
     ],
     [
       -1.2832,
-      0.2675,
+      0.3433,
       -0.8343
     ],
     [
       -1.2832,
-      0.2675,
+      0.3433,
       0.8347
     ]
   ],
@@ -44,7 +44,7 @@
   "trackR": 1.669,
   "cockpitCam": [
     -0.53,
-    0.901,
+    0.976,
     -0.33
   ],
   "physics": {
@@ -108,6 +108,7 @@
   "models": [
     "cars/models/arm_bmw_z4_gt3_2011_gt7_part01.glb"
   ],
-  "textureCount": 81,
-  "meshCount": 14
+  "textureDir": "cars/textures/arm_bmw_z4_gt3_2011_gt7/",
+  "textureCount": 40,
+  "meshCount": 48
 }

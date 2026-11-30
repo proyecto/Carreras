@@ -108,6 +108,7 @@
   "models": [
     "cars/models/trr_gt3_ford_mustang_gt3_part01.glb"
   ],
-  "textureCount": 97,
-  "meshCount": 15
+  "textureDir": "cars/textures/trr_gt3_ford_mustang_gt3/",
+  "textureCount": 30,
+  "meshCount": 40
 }

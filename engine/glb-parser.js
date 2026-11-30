@@ -8,10 +8,15 @@ const GLBParser = {
     const bcf = pbr.baseColorFactor || [0.8, 0.8, 0.8, 1.0];
     const extras = (mat && mat.extras) || {};
 
-    const isWheelNode = /^wheel_|wheel|llanta|rueda/i.test(nn);
+    const isBodyPrefix = /^body_/i.test(nn);
+    const isGlassPrefix = /^glass_/i.test(nn);
+    const isWheelNode =
+      /^wheel_/i.test(nn) ||
+      (!isBodyPrefix && !isGlassPrefix && /wheel|llanta|rueda/i.test(nn));
     const isGlassNode =
-      /^glass_|glass|cristal|window/i.test(nn) ||
-      (mat && mat.alphaMode === "BLEND" && !isWheelNode);
+      isGlassPrefix ||
+      (!isBodyPrefix && !isWheelNode && /glass|cristal|window/i.test(nn)) ||
+      (mat && mat.alphaMode === "BLEND" && !isWheelNode && !isBodyPrefix);
 
     let matId = extras.matId !== undefined ? extras.matId : -1;
     if (matId < 0) {

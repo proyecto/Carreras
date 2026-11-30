@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.3948,
-      0.25,
+      0.325,
       -0.7572
     ],
     [
       1.395,
-      0.25,
+      0.325,
       0.7572
     ],
     [
       -0.984,
-      0.2495,
+      0.3245,
       -0.8017
     ],
     [
       -0.9841,
-      0.2495,
+      0.3245,
       0.8029
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.605,
   "cockpitCam": [
     -0.048,
-    0.867,
+    0.942,
     -0.333
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/aa_prgt3_part01.glb"
   ],
-  "textureCount": 56,
-  "meshCount": 16
+  "textureDir": "cars/textures/aa_prgt3/",
+  "textureCount": 35,
+  "meshCount": 38
 }

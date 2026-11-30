@@ -10204,8 +10204,8 @@
   ],
   "textureDir": "tracks/textures/monaco_gp22/",
   "textureCount": 413,
-  "meshCount": 721,
-  "rawMeshCount": 1197,
+  "meshCount": 873,
+  "rawMeshCount": 1493,
   "ambient": {
     "foliage": 0.6,
     "cicadas": 0.3,

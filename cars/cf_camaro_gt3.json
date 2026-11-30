@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.4034,
-      0.3654,
+      0.3531,
       -0.8258
     ],
     [
       1.4034,
-      0.3654,
+      0.3531,
       0.8259
     ],
     [
       -1.4362,
-      0.3683,
+      0.356,
       -0.8272
     ],
     [
       -1.4362,
-      0.3683,
+      0.356,
       0.8272
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.654,
   "cockpitCam": [
     -0.241,
-    0.929,
+    0.916,
     -0.405
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/cf_camaro_gt3_part01.glb"
   ],
-  "textureCount": 102,
-  "meshCount": 17
+  "textureDir": "cars/textures/cf_camaro_gt3/",
+  "textureCount": 43,
+  "meshCount": 53
 }

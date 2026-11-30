@@ -107,6 +107,7 @@
   "models": [
     "cars/models/ferrari_488_gt3_2020_part01.glb"
   ],
-  "textureCount": 94,
-  "meshCount": 16
+  "textureDir": "cars/textures/ferrari_488_gt3_2020/",
+  "textureCount": 24,
+  "meshCount": 38
 }

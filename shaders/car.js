@@ -16,8 +16,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
   let p = in.ext.xyz;
   let uv = in.uv;
   let tx = textureSample(tAtlas, sLin, uv);
-  let hasAtlas = (abs(tx.r - tx.g) + abs(tx.g - tx.b)) > 0.01 || tx.r > 0.25;
-  let baseCol = select(in.col.rgb, tx.rgb * in.col.rgb, hasAtlas);
+  let hasTex = textureDimensions(tAtlas).x > 4u;
+  let baseCol = select(in.col.rgb, tx.rgb * in.col.rgb, hasTex);
 
   if (id == 10u) {
     // Espejo retrovisor físico
@@ -28,22 +28,22 @@ fn surf(in: V2F, ff: bool) -> Surface {
   } else if (id == 8u || id == 16u || id == 43u) {
     // Pintura multicapa metálica con barniz Clearcoat
     let flake = textureSample(tNoise, sLin, p.xz * 42.0 + p.xy * 31.0).rgb - 0.5;
-    s.normal = normalize(s.normal + flake * 0.012);
+    s.normal = normalize(s.normal + flake * 0.0025);
     s.albedo = baseCol;
     s.metal = select(0.18, metIn, hasPbr);
     s.rough = select(0.16, max(0.05, rghIn), hasPbr);
     s.coat = select(0.92, coatIn, hasPbr);
     s.ao = smoothstep(-0.02, 0.36, p.y) * 0.32 + 0.68;
   } else if (id == 4u) {
-    // Neumático slick / semi-slick de competición
+    // Neumático slick / semi-slick de competición (respeta textura de flanco Pirelli/Michelin)
     let tread = textureSample(tNoise, sLin, uv * 18.0).r;
-    s.albedo = in.col.rgb * (0.85 + 0.30 * tread);
+    s.albedo = select(in.col.rgb * (0.85 + 0.30 * tread), baseCol, hasTex);
     s.metal = 0.02;
     s.rough = select(0.74, max(0.45, rghIn), hasPbr);
     s.ao = 0.88;
   } else if (id == 2u) {
     // Llantas forjadas center-lock
-    s.albedo = select(vec3f(0.16, 0.17, 0.19), in.col.rgb, hasPbr);
+    s.albedo = select(select(vec3f(0.16, 0.17, 0.19), in.col.rgb, hasPbr), baseCol, hasTex);
     s.metal = select(0.86, metIn, hasPbr);
     s.rough = select(0.23, max(0.08, rghIn), hasPbr);
     s.coat = select(0.45, coatIn, hasPbr);
@@ -51,12 +51,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
     // Discos de freno ventilados y perforados PCCB
     let rad = length(p.xy);
     let groove = 0.88 + 0.12 * sin(rad * 260.0);
-    s.albedo = select(vec3f(0.28, 0.29, 0.31), in.col.rgb, hasPbr) * groove;
+    s.albedo = select(select(vec3f(0.28, 0.29, 0.31), in.col.rgb, hasPbr), baseCol, hasTex) * groove;
     s.metal = 0.84;
     s.rough = 0.26;
   } else if (id == 1u) {
     // Pinzas de freno Porsche PCCB / competición
-    s.albedo = select(vec3f(0.85, 0.58, 0.02), in.col.rgb, hasPbr);
+    s.albedo = select(select(vec3f(0.85, 0.58, 0.02), in.col.rgb, hasPbr), baseCol, hasTex);
     s.metal = 0.42;
     s.rough = 0.20;
     s.coat = 0.86;
@@ -64,33 +64,34 @@ fn surf(in: V2F, ff: bool) -> Surface {
     // Fibra de carbono tejida (twill 2x2) con laca brillante
     let cw = fract((p.x + p.z) * 95.0);
     let weave = mix(0.78, 1.22, smoothstep(0.25, 0.75, abs(cw - 0.5) * 2.0));
-    s.albedo = select(vec3f(0.032, 0.034, 0.039), in.col.rgb, hasPbr) * weave;
+    s.albedo = select(select(vec3f(0.032, 0.034, 0.039), in.col.rgb, hasPbr) * weave, baseCol, hasTex);
     s.metal = 0.14;
     s.rough = select(0.30, max(0.10, rghIn), hasPbr);
     s.coat = select(0.70, coatIn, hasPbr);
   } else if (id == 47u) {
     // Ópticas frontales LED Matrix / DRL
-    s.albedo = vec3f(0.95, 0.97, 1.0);
-    s.emissive = 0.92;
+    s.albedo = select(vec3f(0.95, 0.97, 1.0), baseCol, hasTex);
+    s.emissive = 0.75;
   } else if (id == 48u) {
-    // Barra trasera LED Porsche + luz de freno reactiva (O.p0.x = freno activo)
+    // Pilotos traseros LED + luz de freno reactiva (O.p0.x = freno activo)
     let brk = sat(O.p0.x);
-    s.albedo = mix(vec3f(0.72, 0.02, 0.02), vec3f(1.0, 0.06, 0.04), brk);
-    s.emissive = mix(0.42, 1.0, brk);
+    let tailCol = select(vec3f(0.72, 0.02, 0.02), baseCol, hasTex);
+    s.albedo = mix(tailCol, vec3f(1.0, 0.06, 0.04), brk);
+    s.emissive = mix(0.38, 1.0, brk);
     s.coat = 0.80;
   } else if (id == 5u || id == 6u) {
     // Titanio de escapes / cromo y metales mecanizados
-    s.albedo = select(vec3f(0.62, 0.56, 0.44), in.col.rgb, hasPbr);
+    s.albedo = select(select(vec3f(0.62, 0.56, 0.44), in.col.rgb, hasPbr), baseCol, hasTex);
     s.metal = select(0.90, metIn, hasPbr);
     s.rough = select(0.18, max(0.06, rghIn), hasPbr);
   } else if (id == 14u) {
     // Cinturones de competición y costuras interiores
-    s.albedo = in.col.rgb;
+    s.albedo = baseCol;
     s.metal = 0.04;
     s.rough = 0.62;
   } else {
-    // Alcántara, cuero, salpicadero y plásticos técnicos
-    s.albedo = select(vec3f(0.036, 0.037, 0.042), in.col.rgb, hasPbr);
+    // Alcántara, cuero, salpicadero, rejillas y plásticos técnicos
+    s.albedo = select(select(vec3f(0.036, 0.037, 0.042), in.col.rgb, hasPbr), baseCol, hasTex);
     s.metal = select(0.08, metIn, hasPbr);
     s.rough = select(0.55, max(0.15, rghIn), hasPbr);
     s.ao = smoothstep(-0.05, 0.40, p.y) * 0.25 + 0.75;

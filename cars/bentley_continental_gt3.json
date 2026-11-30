@@ -108,6 +108,7 @@
   "models": [
     "cars/models/bentley_continental_gt3_part01.glb"
   ],
-  "textureCount": 75,
-  "meshCount": 14
+  "textureDir": "cars/textures/bentley_continental_gt3/",
+  "textureCount": 40,
+  "meshCount": 47
 }

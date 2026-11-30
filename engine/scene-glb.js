@@ -1037,6 +1037,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
     globalThis.trackBuild = trackBuild;
     globalThis.TexturedMeshSet = TexturedMeshSet;
     globalThis.loadTrackGlbScene = loadTrackGlbScene;
+    globalThis.ACGlbRuntime = {
+      loadGpuTexture,
+      parseGlbFromUrl,
+      getWhiteTexture,
+      TexturedMeshSet,
+    };
   }
 
   if (typeof BUILD !== "undefined") {

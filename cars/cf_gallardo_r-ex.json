@@ -107,6 +107,7 @@
   "models": [
     "cars/models/cf_gallardo_r-ex_part01.glb"
   ],
-  "textureCount": 93,
-  "meshCount": 18
+  "textureDir": "cars/textures/cf_gallardo_r-ex/",
+  "textureCount": 24,
+  "meshCount": 41
 }

@@ -18,22 +18,22 @@
   "hubs": [
     [
       1.3516,
-      0.3586,
+      0.3268,
       -0.7873
     ],
     [
       1.3578,
-      0.3586,
+      0.3268,
       0.7876
     ],
     [
       -1.3592,
-      0.3889,
+      0.3571,
       -0.7873
     ],
     [
       -1.3541,
-      0.3889,
+      0.3571,
       0.7775
     ]
   ],
@@ -43,7 +43,7 @@
   "trackR": 1.565,
   "cockpitCam": [
     -0.51,
-    0.919,
+    0.887,
     -0.403
   ],
   "physics": {
@@ -107,6 +107,7 @@
   "models": [
     "cars/models/iht_corvette_c6_gt3_part01.glb"
   ],
-  "textureCount": 56,
-  "meshCount": 13
+  "textureDir": "cars/textures/iht_corvette_c6_gt3/",
+  "textureCount": 33,
+  "meshCount": 38
 }
