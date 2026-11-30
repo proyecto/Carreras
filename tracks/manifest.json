@@ -30,5 +30,21 @@
     "specs": "20.656 km · 39 curvas · Nurburg · Germany",
     "json": "tracks/fn_nurburgring.json",
     "active": true
+  },
+  {
+    "id": "paul_ricard_2021",
+    "name": "Paul Ricard 2021",
+    "subtitle": "Circuit du Castellet - Paul Ricard · F1 2021 Layout",
+    "specs": "5.774 km · 11 curvas · Le Castellet · France",
+    "json": "tracks/paul_ricard_2021.json",
+    "active": true
+  },
+  {
+    "id": "rmi_imola2001",
+    "name": "Imola 1995-2005",
+    "subtitle": "Autodromo Enzo e Dino Ferrari 1995-2005",
+    "specs": "4.879 km · 8 curvas · Imola, Emilia-Romagna · Italy",
+    "json": "tracks/rmi_imola2001.json",
+    "active": true
   }
 ]

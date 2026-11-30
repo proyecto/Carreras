@@ -329,7 +329,7 @@ const CarFactory = {
                 : "mat_car_default";
             const fam = (CAR.fam = mkFamily(famName, {
               src: actualShader,
-              noCube: true,
+              cull: "none",
             }));
             CAR.slotBody = objSlot();
             for (let i = 0; i < 4; i++) CAR.slotWheel[i] = objSlot();
@@ -579,7 +579,7 @@ const CarFactory = {
           : "mat_car_default";
       const fam = (CAR.fam = mkFamily(famName, {
         src: actualShader,
-        noCube: true,
+        cull: "none",
       }));
       CAR.slotBody = objSlot();
       for (let i = 0; i < 4; i++) CAR.slotWheel[i] = objSlot();

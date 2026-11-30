@@ -255,6 +255,7 @@ const R = {
   playerSlotBody: -1,
   playerSlotWheels: null,
   isPlayerSlot(slot) {
+    if (slot <= 0) return false;
     if (slot === this.playerSlotBody) return true;
     if (this.playerSlotWheels) {
       const w = this.playerSlotWheels;
@@ -312,8 +313,12 @@ function mkFamily(name, def) {
       mod = mkShader("__fam_" + name, defs),
       bgls = reflectBGLs(code);
     bgls[0] = R.bgl0;
+    if (bgls[1]) bgls[1] = k === 2 && R.bgl1Cube ? R.bgl1Cube : R.bgl1;
     bgls[2] = R.bgl2;
-    if (bgls[3]) fam.bgl3 = bgls[3];
+    if (bgls[3]) {
+      if (!fam.bgl3) fam.bgl3 = bgls[3];
+      bgls[3] = fam.bgl3;
+    }
     const d = {
       label: name + kdef,
       layout: G.dev.createPipelineLayout({ bindGroupLayouts: bgls }),
@@ -610,16 +615,57 @@ function rendererInit() {
   R.bgl1 = bg[1];
   R.bgl2 = bg[2];
   if (typeof TRK === "undefined") {
-    globalThis.TRK = { cx: 0, cz: 0, L: 1000, N: 0, hw: 7, ds: 5, startS: 0, startD: 0, barL: [8], barR: [8], k: [0], bank: [0], slope: [0], x: [0], z: [0], y: [0], tx: [0], tz: [1], stand: { s0: -75, s1: 75, d0: -15.5, d1: -36 }, pit: { s0: -100, s1: 190, wallD: 7.6 } };
+    globalThis.TRK = {
+      cx: 0,
+      cz: 0,
+      L: 1000,
+      N: 0,
+      hw: 7,
+      ds: 5,
+      startS: 0,
+      startD: 0,
+      barL: [8],
+      barR: [8],
+      k: [0],
+      bank: [0],
+      slope: [0],
+      x: [0],
+      z: [0],
+      y: [0],
+      tx: [0],
+      tz: [1],
+      stand: { s0: -75, s1: 75, d0: -15.5, d1: -36 },
+      pit: { s0: -100, s1: 190, wallD: 7.6 },
+    };
   }
   if (typeof trackPos === "undefined") {
-    globalThis.trackPos = (s, d, out) => { out[0] = d || 0; out[1] = 0; out[2] = s || 0; out[3] = 0; out[4] = 1; return out; };
+    globalThis.trackPos = (s, d, out) => {
+      out[0] = d || 0;
+      out[1] = 0;
+      out[2] = s || 0;
+      out[3] = 0;
+      out[4] = 1;
+      return out;
+    };
   }
   if (typeof trackLocateQ === "undefined") {
-    globalThis.trackLocateQ = (hint, q) => { if (q) { q[2] = q[1] || 0; q[3] = q[0] || 0; q[4] = 0; q[5] = 0; } };
+    globalThis.trackLocateQ = (hint, q) => {
+      if (q) {
+        q[2] = q[1] || 0;
+        q[3] = q[0] || 0;
+        q[4] = 0;
+        q[5] = 0;
+      }
+    };
   }
   if (typeof hfAtQ === "undefined") {
-    globalThis.hfAtQ = (out) => { if (out) { out[6] = 0; out[7] = 0; out[8] = 0; } };
+    globalThis.hfAtQ = (out) => {
+      if (out) {
+        out[6] = 0;
+        out[7] = 0;
+        out[8] = 0;
+      }
+    };
   }
   if (typeof zoneAtQ === "undefined") {
     globalThis.zoneAtQ = () => 0;
@@ -631,7 +677,10 @@ function rendererInit() {
   if (typeof KERB_W === "undefined") globalThis.KERB_W = 1.3;
   if (typeof WM === "undefined") {
     globalThis.WM = {
-      x0: -500, z0: -500, sx: 1000, sz: 1000,
+      x0: -500,
+      z0: -500,
+      sx: 1000,
+      sz: 1000,
       height: mkTex(1, 1, "r32float", TU.TB | TU.CD),
       zone: mkTex(1, 1, "rgba8unorm", TU.TB | TU.CD),
     };
@@ -658,8 +707,9 @@ function rendererInit() {
   });
   const cubeCode = wgslPP("__probe", Object.assign({ PASS_CUBE: "" }, SH_DEFS)),
     cbg = reflectBGLs(cubeCode);
+  R.bgl1Cube = cbg[1];
   R.passBGCube = dev.createBindGroup({
-    layout: cbg[1],
+    layout: R.bgl1Cube,
     entries: [
       { binding: 0, resource: { buffer: R.passBuf, size: 96 } },
       { binding: 1, resource: V.shadowS },
@@ -702,7 +752,8 @@ function rendererInit() {
   D.decal.colorAttachments[2].view = V.gC;
   D.decal.depthStencilAttachment.view = V.depth;
   postInit();
-  R.mirrorBG = bgOf(R.post.dbg, 0, [V.mirrorHdr, R.sClamp, R.post.dbgBuf]);
+  R.mirrorU = mkBuf(16, BU.U | BU.CD, new Float32Array([0.48, 0.0, 1.0, 0.0]));
+  R.mirrorBG = bgOf(R.post.dbg, 0, [V.mirrorHdr, R.sClamp, R.mirrorU]);
   R.submitArr = [null];
 }
 WGSL.__probe =
@@ -1133,10 +1184,10 @@ function mirrorSetup() {
   );
   const p = m.proj,
     n = 0.3,
-    fa = 2000,
-    fl = 1 / Math.tan(0.45 / 2);
+    fa = 900,
+    fl = 1 / Math.tan(0.36 / 2);
   p.fill(0);
-  p[0] = -(fl / 3.6); // Invertido horizontalmente para reflejo de espejo
+  p[0] = fl / 6.3; // Proyección positiva (preserva frustum y winding; el reflejo horizontal se aplica en el blit)
   p[5] = fl;
   p[10] = fa / (n - fa);
   p[11] = -1;
@@ -1181,11 +1232,7 @@ function renderFrame() {
   setPass(5 + face, R.cube.vp, R.cube.cur);
   m4inv(R.cube.view, R.cube.vp);
   R.passData.set(R.cube.view, 11 * 64);
-  const doMirrorRender =
-    R.mirrorCtx &&
-    R.mirror &&
-    R.mirror.active &&
-    ((R.frameN = (R.frameN || 0) + 1) & 1) === 0;
+  const doMirrorRender = !!(R.mirrorCtx && R.mirror && R.mirror.active);
   if (doMirrorRender) mirrorSetup();
   dev.queue.writeBuffer(R.frameBuf, 0, FR.data);
   dev.queue.writeBuffer(R.passBuf, 0, R.passData, 0, 15 * 64);

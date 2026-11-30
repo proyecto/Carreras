@@ -23,8 +23,10 @@ function aiBuild() {
   const limL = new Float64Array(N),
     limR = new Float64Array(N);
   for (let i = 0; i < N; i++) {
-    limL[i] = -Math.max(1.2, (TRK.barL ? TRK.barL[i] : hw + 0.65) - margin);
-    limR[i] = Math.max(1.2, (TRK.barR ? TRK.barR[i] : hw + 0.65) - margin);
+    const rL = TRK.roadL ? TRK.roadL[i] : (TRK.barL ? TRK.barL[i] : hw + 0.65);
+    const rR = TRK.roadR ? TRK.roadR[i] : (TRK.barR ? TRK.barR[i] : hw + 0.65);
+    limL[i] = -Math.max(1.2, rL - margin);
+    limR[i] = Math.max(1.2, rR - margin);
   }
   const o = new Float64Array(N),
     px = new Float64Array(N),
@@ -166,8 +168,8 @@ function aiKeys(t, veh = VEH) {
       // Si el jugador va por la trazada ideal, el rival busca el hueco por el lado contrario
       const pD = VEH.d;
       const side = pD > targetD ? -1.8 : 1.8;
-      const maxL = Math.max(1.2, (TRK.barL ? TRK.barL[ia] : TRK.hw) - 1.55);
-      const maxR = Math.max(1.2, (TRK.barR ? TRK.barR[ia] : TRK.hw) - 1.55);
+      const maxL = Math.max(1.2, (TRK.roadL ? TRK.roadL[ia] : (TRK.barL ? TRK.barL[ia] : TRK.hw)) - 1.55);
+      const maxR = Math.max(1.2, (TRK.roadR ? TRK.roadR[ia] : (TRK.barR ? TRK.barR[ia] : TRK.hw)) - 1.55);
       targetD = clamp(targetD + side, -maxL, maxR);
 
       // Si está muy cerca (< 5.5m) y el rival va más rápido, modula acelerador/freno

@@ -1279,7 +1279,12 @@ def convert_track(track_folder_name: str, layout_override: str = None):
         "rawMeshCount": len(raw_meshes),
         "ambient": {"foliage": 0.6, "cicadas": 0.3, "birds": 0.5, "crowd": 1.0},
     }
-    out_json.write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+    try:
+        from extract_track_runoff import extract_runoff_for_spec
+        extract_runoff_for_spec(spec, base_dir=str(ROOT))
+    except Exception as exc:
+        print(f"  [WARN] No se pudo extraer runoff/arenales del GLB: {exc}")
+    out_json.write_text(json.dumps(spec, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
     update_manifest(OUT_DIR / "manifest.json", {
         "id": track_id,

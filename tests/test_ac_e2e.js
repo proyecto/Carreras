@@ -5,7 +5,7 @@ const vm = require("vm");
 
 async function runAcE2ETestSuite() {
   console.log(
-    "\n--- [TEST SUITE] Integración End-to-End AC Mods + WebGPU Render Loop (monaco_gp22 + porsche992_gt3rs) ---",
+    "\n--- [TEST SUITE] Integración End-to-End AC Mods + WebGPU Render Loop (monaco_gp22 + GT3) ---",
   );
   let passed = 0;
   let failed = 0;
@@ -698,16 +698,16 @@ async function runAcE2ETestSuite() {
     `Elevación solar mediterránea activa desde lighting.ini (sun.y=${ctx.R.sun[1].toFixed(3)})`,
   );
 
-  // Construir Porsche 911 GT3 RS (.glb real de 46 MB)
+  // Construir el vehículo activo (.glb real texturizado)
   await activeCar.build();
   activeCar.built = true;
   assert(
-    activeCar.tris > 1000000,
-    `Malla 3D Porsche 911 GT3 RS cargada sin decimación (${activeCar.tris.toLocaleString()} triángulos)`,
+    activeCar.tris > 50000,
+    `Malla 3D ${activeCar.name} cargada sin decimación (${activeCar.tris.toLocaleString()} triángulos)`,
   );
   assert(
-    activeCar.set && activeCar.set.items.length === 5,
-    `CarFactory registró 1 carrocería + 4 ruedas con geometría válida`,
+    activeCar.set && activeCar.set.items.length >= 5,
+    `CarFactory registró carrocería + 4 ruedas con geometría válida (${activeCar.set ? activeCar.set.items.length : 0} lotes)`,
   );
 
   // Construir también un coche AC texturizado (Aston Martin Vantage GT3 EVO) por la ruta exacta de boot.js (loadFromJSON -> build)
@@ -903,7 +903,7 @@ async function runAcE2ETestSuite() {
   if (warnings.length > 0) console.error("  Advertencias capturadas:", warnings);
 
   console.log(
-    `  ${failed === 0 ? "✓" : "✗"} E2E Mónaco + Porsche 992 GT3 RS [${drawStats.totalDrawIndexed.toLocaleString()} draws | ${warnings.length} warnings | ${errors.length} errores]`,
+    `  ${failed === 0 ? "✓" : "✗"} E2E Mónaco + ${activeCar.name} [${drawStats.totalDrawIndexed.toLocaleString()} draws | ${warnings.length} warnings | ${errors.length} errores]`,
   );
   console.log(
     `Resultado Integración E2E: ${passed} aserciones correctas, ${failed} fallos.`,

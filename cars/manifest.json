@@ -1,14 +1,5 @@
 [
   {
-    "id": "cky_porsche992_gt3rs_2023",
-    "name": "Porsche 911 GT3 RS (992)",
-    "subtitle": "Porsche · Track · RWD",
-    "specs": "1360 kg · 525 bhp · 488 Nm · 296 km/h · RWD",
-    "accent": "#1047c9",
-    "json": "cars/cky_porsche992_gt3rs_2023.json",
-    "active": true
-  },
-  {
     "id": "acme_alfa_romeo_4c_gt3",
     "name": "Alfa Romeo 4C GT3 2024",
     "subtitle": "Alfa Romeo · Race · RWD",

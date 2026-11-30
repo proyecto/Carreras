@@ -125,6 +125,26 @@ function hudDraw() {
     HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";
     if (HUD.vis && isCockpit) hudDrawDash();
   }
+  if (typeof document !== "undefined" && document.body && typeof VEH !== "undefined") {
+    const showBeached = !!(HUD.vis && VEH.beached);
+    if (showBeached !== !!HUD._beachedShown) {
+      HUD._beachedShown = showBeached;
+      if (!HUD.cbeached) {
+        const el = document.createElement("div");
+        el.id = "hbeached";
+        el.style.cssText =
+          "position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:45;" +
+          "padding:10px 22px;border-radius:6px;background:rgba(180,28,20,0.92);" +
+          "border:1px solid rgba(255,190,80,0.85);color:#fff;font:700 15px/1.3 'Helvetica Neue',Arial,sans-serif;" +
+          "letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 6px 24px rgba(0,0,0,0.55);" +
+          "pointer-events:none;text-align:center;";
+        el.textContent = "EMPANZADO EN LA GRAVA — Pulsa R para volver a pista";
+        document.body.appendChild(el);
+        HUD.cbeached = el;
+      }
+      HUD.cbeached.style.display = showBeached ? "block" : "none";
+    }
+  }
   const H = HUD,
     L = H.L,
     K = H.K,

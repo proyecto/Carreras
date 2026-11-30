@@ -485,11 +485,13 @@ function gameRestart() {
           : Math.min(3.2, (TRK.hw || 6) * 0.45);
       const poleSign = poleD < -0.1 ? -1 : 1;
       let targetD = (k % 2 === 0 ? -poleSign : poleSign) * laneOff;
-      if (TRK.barL && TRK.barR && TRK.N > 0 && TRK.L > 0) {
+      const edgeL = TRK.roadL || TRK.barL;
+      const edgeR = TRK.roadR || TRK.barR;
+      if (edgeL && edgeR && TRK.N > 0 && TRK.L > 0) {
         const sGrid = (((TRK.L + (TRK.startS || 0) + ds) % TRK.L) + TRK.L) % TRK.L;
         const idxG = Math.floor(sGrid / (TRK.ds || 3.0)) % TRK.N;
-        const minD = -(TRK.barL[idxG] - 1.5);
-        const maxD = TRK.barR[idxG] - 1.5;
+        const minD = -(edgeL[idxG] - 1.5);
+        const maxD = edgeR[idxG] - 1.5;
         if (minD < maxD) targetD = Math.max(minD, Math.min(maxD, targetD));
       }
       const dd = targetD - poleD;

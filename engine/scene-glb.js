@@ -53,7 +53,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
   function registerTrackShaders() {
     if (typeof WGSL === "undefined") return;
     if (!WGSL["mat_ac_track"]) WGSL["mat_ac_track"] = TRACK_SHADER_BODY;
-    if (!WGSL["mat_ac_track_alpha"]) WGSL["mat_ac_track_alpha"] = TRACK_SHADER_BODY;
+    if (!WGSL["mat_ac_track_alpha"])
+      WGSL["mat_ac_track_alpha"] = TRACK_SHADER_BODY;
   }
   registerTrackShaders();
 
@@ -114,11 +115,32 @@ fn surf(in: V2F, ff: bool) -> Surface {
     const bank = new Float64Array(N);
     const barL = new Float64Array(N);
     const barR = new Float64Array(N);
+    const roadL = new Float64Array(N);
+    const roadR = new Float64Array(N);
+    const offL = new Uint8Array(N);
+    const offR = new Uint8Array(N);
+    const gravL = new Float32Array(N);
+    const gravR = new Float32Array(N);
 
     const hw = typeof spec.hw === "number" && spec.hw > 0 ? spec.hw : 5.5;
-    const srcBank = Array.isArray(spec.bank) && spec.bank.length === N ? spec.bank : null;
-    const srcBarL = Array.isArray(spec.barL) && spec.barL.length === N ? spec.barL : null;
-    const srcBarR = Array.isArray(spec.barR) && spec.barR.length === N ? spec.barR : null;
+    const srcBank =
+      Array.isArray(spec.bank) && spec.bank.length === N ? spec.bank : null;
+    const srcBarL =
+      Array.isArray(spec.barL) && spec.barL.length === N ? spec.barL : null;
+    const srcBarR =
+      Array.isArray(spec.barR) && spec.barR.length === N ? spec.barR : null;
+    const srcRoadL =
+      Array.isArray(spec.roadL) && spec.roadL.length === N ? spec.roadL : null;
+    const srcRoadR =
+      Array.isArray(spec.roadR) && spec.roadR.length === N ? spec.roadR : null;
+    const srcOffL =
+      Array.isArray(spec.offL) && spec.offL.length === N ? spec.offL : null;
+    const srcOffR =
+      Array.isArray(spec.offR) && spec.offR.length === N ? spec.offR : null;
+    const srcGravL =
+      Array.isArray(spec.gravL) && spec.gravL.length === N ? spec.gravL : null;
+    const srcGravR =
+      Array.isArray(spec.gravR) && spec.gravR.length === N ? spec.gravR : null;
 
     let maxBar = hw;
     for (let i = 0; i < N; i++) {
@@ -129,10 +151,19 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const dl = Math.hypot(dx, dz) || 1.0;
       tx[i] = dx / dl;
       tz[i] = dz / dl;
-      slope[i] = Math.max(-0.35, Math.min(0.35, (y[inx] - y[ip]) / Math.max(1e-3, 2 * ds)));
+      slope[i] = Math.max(
+        -0.35,
+        Math.min(0.35, (y[inx] - y[ip]) / Math.max(1e-3, 2 * ds)),
+      );
       bank[i] = srcBank ? srcBank[i] : 0;
       barL[i] = srcBarL ? srcBarL[i] : hw + 0.85;
       barR[i] = srcBarR ? srcBarR[i] : hw + 0.85;
+      roadL[i] = srcRoadL ? srcRoadL[i] : Math.max(3.0, barL[i] - 0.65);
+      roadR[i] = srcRoadR ? srcRoadR[i] : Math.max(3.0, barR[i] - 0.65);
+      offL[i] = srcOffL ? srcOffL[i] : 6;
+      offR[i] = srcOffR ? srcOffR[i] : 6;
+      gravL[i] = srcGravL ? srcGravL[i] : 0;
+      gravR[i] = srcGravR ? srcGravR[i] : 0;
       if (barL[i] > maxBar) maxBar = barL[i];
       if (barR[i] > maxBar) maxBar = barR[i];
     }
@@ -198,7 +229,16 @@ fn surf(in: V2F, ff: bool) -> Surface {
       slope,
       barL,
       barR,
-      aiLine: Array.isArray(spec.aiLine) && spec.aiLine.length === N ? new Float32Array(spec.aiLine) : null,
+      roadL,
+      roadR,
+      offL,
+      offR,
+      gravL,
+      gravR,
+      aiLine:
+        Array.isArray(spec.aiLine) && spec.aiLine.length === N
+          ? new Float32Array(spec.aiLine)
+          : null,
       corners: Array.isArray(spec.corners) ? spec.corners : [],
       pit: spec.pit || { s0: -110, s1: 160, wallD: effHw + 0.8 },
       stand: spec.stand || { s0: -80, s1: 80, d0: -16, d1: -36 },
@@ -269,7 +309,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
             bestI = idx;
           }
         }
-        if (bestD2 < 1225) {
+        if (bestD2 < 2500) {
           const prevI = (bestI - 1 + N) % N;
           const dPrev =
             (qx - (x[prevI] + x[bestI]) * 0.5) ** 2 +
@@ -371,17 +411,23 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const i0 = (q[4] | 0) % N;
       const d = q[3];
       const ad = d < 0 ? -d : d;
-      const wallD = (d < 0 ? barL[i0] : barR[i0]) - 0.65;
-      if (ad <= wallD) return 0; // ASPHALT
-      if (ad <= wallD + 0.9) return 1; // KERB
-      return 6; // CONCRETE runoff urbano
+      const roadD = d < 0 ? roadL[i0] : roadR[i0];
+      if (ad <= roadD) return 0; // ASPHALT
+      const gravD = d < 0 ? gravL[i0] : gravR[i0];
+      if (gravD > 0 && ad >= gravD) return 3; // GRAVEL (arenal real)
+      if (ad <= roadD + 1.35) return 1; // KERB (piano pisable)
+      return d < 0 ? offL[i0] : offR[i0]; // GRASS (2) o CONCRETE (6)
     };
 
     globalThis.zoneAt = function zoneAt(sVal, dVal) {
-      const i0 = (((Math.floor(sVal / ds) % N) + N) % N);
+      const i0 = ((Math.floor(sVal / ds) % N) + N) % N;
       const ad = Math.abs(dVal);
-      const wallD = (dVal < 0 ? barL[i0] : barR[i0]) - 0.65;
-      return ad <= wallD ? 0 : ad <= wallD + 0.9 ? 1 : 6;
+      const roadD = dVal < 0 ? roadL[i0] : roadR[i0];
+      if (ad <= roadD) return 0;
+      const gravD = dVal < 0 ? gravL[i0] : gravR[i0];
+      if (gravD > 0 && ad >= gravD) return 3;
+      if (ad <= roadD + 1.35) return 1;
+      return dVal < 0 ? offL[i0] : offR[i0];
     };
 
     globalThis.trackFarDist = function trackFarDist(qx, qz) {
@@ -402,15 +448,29 @@ fn surf(in: V2F, ff: bool) -> Surface {
 
   function getWhiteTexture() {
     if (_whiteTex) return _whiteTex;
-    if (typeof mkTex !== "function" || typeof G === "undefined" || !G.dev) return null;
+    if (typeof mkTex !== "function" || typeof G === "undefined" || !G.dev)
+      return null;
     _whiteTex = mkTex(4, 4, "rgba8unorm-srgb", TU.TB | TU.CD);
     const white = new Uint8Array(4 * 4 * 4);
     white.fill(255);
-    G.dev.queue.writeTexture({ texture: _whiteTex }, white, { bytesPerRow: 16 }, [4, 4]);
+    G.dev.queue.writeTexture(
+      { texture: _whiteTex },
+      white,
+      { bytesPerRow: 16 },
+      [4, 4],
+    );
     return _whiteTex;
   }
 
-  function decodeDdsToRgba8(buf, width, height, dataOff, fourCC, rgbBits, rMask) {
+  function decodeDdsToRgba8(
+    buf,
+    width,
+    height,
+    dataOff,
+    fourCC,
+    rgbBits,
+    rMask,
+  ) {
     const out = new Uint8Array(width * height * 4);
     const bytes = new Uint8Array(buf);
     const dv = new DataView(buf);
@@ -419,7 +479,11 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const bpp = rgbBits === 24 ? 3 : 4;
       const isBgra = rMask === 0x00ff0000;
       let src = dataOff;
-      for (let p = 0, n = width * height; p < n && src + bpp <= bytes.length; p++) {
+      for (
+        let p = 0, n = width * height;
+        p < n && src + bpp <= bytes.length;
+        p++
+      ) {
         const o = p * 4;
         const c0 = bytes[src],
           c1 = bytes[src + 1],
@@ -471,8 +535,10 @@ fn surf(in: V2F, ff: bool) -> Surface {
             alut[6] = 0;
             alut[7] = 255;
           }
-          const lo = bytes[off + 2] | (bytes[off + 3] << 8) | (bytes[off + 4] << 16);
-          const hi = bytes[off + 5] | (bytes[off + 6] << 8) | (bytes[off + 7] << 16);
+          const lo =
+            bytes[off + 2] | (bytes[off + 3] << 8) | (bytes[off + 4] << 16);
+          const hi =
+            bytes[off + 5] | (bytes[off + 6] << 8) | (bytes[off + 7] << 16);
           for (let i = 0; i < 8; i++) pixA[i] = alut[(lo >> (i * 3)) & 7];
           for (let i = 0; i < 8; i++) pixA[8 + i] = alut[(hi >> (i * 3)) & 7];
           cOff += 8;
@@ -556,8 +622,10 @@ fn surf(in: V2F, ff: bool) -> Surface {
       // Cabecera extendida DX10 (BC1/BC2/BC3/BC7)
       dxgiFormat = dv.getUint32(128, true);
       dataOff = 148;
-      if (dxgiFormat === 71 || dxgiFormat === 72) fourCC = 0x31545844; // BC1 -> DXT1
-      else if (dxgiFormat === 74 || dxgiFormat === 75) fourCC = 0x33545844; // BC2 -> DXT3
+      if (dxgiFormat === 71 || dxgiFormat === 72)
+        fourCC = 0x31545844; // BC1 -> DXT1
+      else if (dxgiFormat === 74 || dxgiFormat === 75)
+        fourCC = 0x33545844; // BC2 -> DXT3
       else if (dxgiFormat === 77 || dxgiFormat === 78) fourCC = 0x35545844; // BC3 -> DXT5
     }
 
@@ -588,7 +656,13 @@ fn surf(in: V2F, ff: bool) -> Surface {
         if (mw < 4 || mh < 4 || (mw & 3) !== 0 || (mh & 3) !== 0) break;
         const byteLen = (mw >> 2) * (mh >> 2) * blockBytes;
         if (curOff + byteLen > buf.byteLength) break;
-        mips.push({ mw, mh, off: curOff, len: byteLen, bpr: (mw >> 2) * blockBytes });
+        mips.push({
+          mw,
+          mh,
+          off: curOff,
+          len: byteLen,
+          bpr: (mw >> 2) * blockBytes,
+        });
         curOff += byteLen;
       }
       if (mips.length > 0) {
@@ -612,23 +686,46 @@ fn surf(in: V2F, ff: bool) -> Surface {
     }
 
     // Fallback universal software RGBA8 + mipmaps en GPU
-    const rgba = decodeDdsToRgba8(buf, width, height, dataOff, fourCC, rgbBits, rMask);
+    const rgba = decodeDdsToRgba8(
+      buf,
+      width,
+      height,
+      dataOff,
+      fourCC,
+      rgbBits,
+      rMask,
+    );
     const mips = typeof mipCount === "function" ? mipCount(width, height) : 1;
     const tex = mkTex(width, height, "rgba8unorm-srgb", TU.RT | TU.TB | TU.CD, {
       mipLevelCount: mips,
     });
-    G.dev.queue.writeTexture({ texture: tex }, rgba, { bytesPerRow: width * 4 }, [width, height]);
-    if (mips > 1 && typeof genMips === "function") genMips(tex, "rgba8unorm-srgb");
+    G.dev.queue.writeTexture(
+      { texture: tex },
+      rgba,
+      { bytesPerRow: width * 4 },
+      [width, height],
+    );
+    if (mips > 1 && typeof genMips === "function")
+      genMips(tex, "rgba8unorm-srgb");
     return tex;
   }
 
   async function readBinaryUrl(url) {
-    if (typeof process !== "undefined" && process.versions && process.versions.node) {
+    if (
+      typeof process !== "undefined" &&
+      process.versions &&
+      process.versions.node
+    ) {
       try {
         const fs = require("fs");
         const path = require("path");
-        const clean = decodeURIComponent(url.split("?")[0]).replace(/^[a-zA-Z]+:\/\/[^/]+/, "");
-        const fp = path.isAbsolute(clean) ? clean : path.resolve(process.cwd(), clean);
+        const clean = decodeURIComponent(url.split("?")[0]).replace(
+          /^[a-zA-Z]+:\/\/[^/]+/,
+          "",
+        );
+        const fp = path.isAbsolute(clean)
+          ? clean
+          : path.resolve(process.cwd(), clean);
         if (fs.existsSync(fp)) {
           const b = fs.readFileSync(fp);
           return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
@@ -637,7 +734,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
     }
     const ver =
       typeof window !== "undefined" && window.CACHE_VERSION
-        ? (url.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(window.CACHE_VERSION)
+        ? (url.includes("?") ? "&" : "?") +
+          "v=" +
+          encodeURIComponent(window.CACHE_VERSION)
         : "";
     const res = await fetch(encodeURI(url) + ver);
     if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
@@ -665,7 +764,10 @@ fn surf(in: V2F, ff: bool) -> Surface {
         if (u32 === 0x20534444) {
           return createGpuTextureFromDDS(buf);
         }
-        if (typeof createImageBitmap === "function" && typeof Blob !== "undefined") {
+        if (
+          typeof createImageBitmap === "function" &&
+          typeof Blob !== "undefined"
+        ) {
           const bmp = await createImageBitmap(new Blob([buf]));
           const w = bmp.width,
             h = bmp.height;
@@ -673,9 +775,14 @@ fn surf(in: V2F, ff: bool) -> Surface {
           const tex = mkTex(w, h, "rgba8unorm-srgb", TU.RT | TU.TB | TU.CD, {
             mipLevelCount: mips,
           });
-          G.dev.queue.copyExternalImageToTexture({ source: bmp }, { texture: tex }, [w, h]);
+          G.dev.queue.copyExternalImageToTexture(
+            { source: bmp },
+            { texture: tex },
+            [w, h],
+          );
           if (typeof bmp.close === "function") bmp.close();
-          if (mips > 1 && typeof genMips === "function") genMips(tex, "rgba8unorm-srgb");
+          if (mips > 1 && typeof genMips === "function")
+            genMips(tex, "rgba8unorm-srgb");
           return tex;
         }
         return getWhiteTexture();
@@ -751,16 +858,25 @@ fn surf(in: V2F, ff: bool) -> Surface {
 
         const m = R.objData,
           o = it.slot * 64;
-        const x = m[o] * it.cx + m[o + 4] * it.cy + m[o + 8] * it.cz + m[o + 12],
-          y = m[o + 1] * it.cx + m[o + 5] * it.cy + m[o + 9] * it.cz + m[o + 13],
-          z = m[o + 2] * it.cx + m[o + 6] * it.cy + m[o + 10] * it.cz + m[o + 14];
+        const x =
+            m[o] * it.cx + m[o + 4] * it.cy + m[o + 8] * it.cz + m[o + 12],
+          y =
+            m[o + 1] * it.cx + m[o + 5] * it.cy + m[o + 9] * it.cz + m[o + 13],
+          z =
+            m[o + 2] * it.cx + m[o + 6] * it.cy + m[o + 10] * it.cz + m[o + 14];
 
         const pl = ctx.planes,
           np = ctx.nPlanes,
           rr = it.r;
         let vis = true;
         for (let k = 0; k < np; k++) {
-          if (pl[k * 4] * x + pl[k * 4 + 1] * y + pl[k * 4 + 2] * z + pl[k * 4 + 3] < -rr) {
+          if (
+            pl[k * 4] * x +
+              pl[k * 4 + 1] * y +
+              pl[k * 4 + 2] * z +
+              pl[k * 4 + 3] <
+            -rr
+          ) {
             vis = false;
             break;
           }
@@ -770,7 +886,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
         const dx = x - ctx.cx,
           dy = y - ctx.cy,
           dz = z - ctx.cz,
-          effMax = ctx.isMirror ? Math.min(it.maxDist, 220) : it.maxDist,
+          effMax = ctx.isMirror ? Math.min(it.maxDist, 450) : it.maxDist,
           md = effMax + rr;
         if (dx * dx + dy * dy + dz * dz > md * md) continue;
 
@@ -810,11 +926,17 @@ fn surf(in: V2F, ff: bool) -> Surface {
     if (
       typeof ASSET_POOL !== "undefined" &&
       ASSET_POOL.loadGLB &&
-      !(typeof process !== "undefined" && process.versions && process.versions.node)
+      !(
+        typeof process !== "undefined" &&
+        process.versions &&
+        process.versions.node
+      )
     ) {
       const ver =
         typeof window !== "undefined" && window.CACHE_VERSION
-          ? (url.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(window.CACHE_VERSION)
+          ? (url.includes("?") ? "&" : "?") +
+            "v=" +
+            encodeURIComponent(window.CACHE_VERSION)
           : "";
       const loaded = await ASSET_POOL.loadGLB(url + ver);
       if (loaded && loaded.gltf && loaded.buf) return loaded;
@@ -833,7 +955,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const len = dv.getUint32(off, true),
         typ = dv.getUint32(off + 4, true),
         ds = off + 8;
-      if (typ === 0x4e4f534a) gltf = JSON.parse(dec.decode(new Uint8Array(buf, ds, len)));
+      if (typ === 0x4e4f534a)
+        gltf = JSON.parse(dec.decode(new Uint8Array(buf, ds, len)));
       else if (typ === 0x004e4942) {
         binOffset = ds;
         binLength = len;
@@ -852,7 +975,11 @@ fn surf(in: V2F, ff: bool) -> Surface {
       mkFamily("ac_track_opaque", { src: "mat_ac_track", cull: "none" });
     const famAlpha =
       R.families.ac_track_alpha ||
-      mkFamily("ac_track_alpha", { src: "mat_ac_track_alpha", alpha: true, cull: "none" });
+      mkFamily("ac_track_alpha", {
+        src: "mat_ac_track_alpha",
+        alpha: true,
+        cull: "none",
+      });
 
     const opaqueSet = new TexturedMeshSet(famOpaque);
     const alphaSet = new TexturedMeshSet(famAlpha);
@@ -924,23 +1051,36 @@ fn surf(in: V2F, ff: bool) -> Surface {
 
       for (const mesh of gltf.meshes || []) {
         for (const prim of mesh.primitives || []) {
-          if (!prim.attributes || prim.attributes.POSITION === undefined) continue;
+          if (!prim.attributes || prim.attributes.POSITION === undefined)
+            continue;
           const aPos = accs[prim.attributes.POSITION];
-          const aNrm = prim.attributes.NORMAL !== undefined ? accs[prim.attributes.NORMAL] : null;
+          const aNrm =
+            prim.attributes.NORMAL !== undefined
+              ? accs[prim.attributes.NORMAL]
+              : null;
           const aUv =
-            prim.attributes.TEXCOORD_0 !== undefined ? accs[prim.attributes.TEXCOORD_0] : null;
+            prim.attributes.TEXCOORD_0 !== undefined
+              ? accs[prim.attributes.TEXCOORD_0]
+              : null;
           const aIdx = prim.indices !== undefined ? accs[prim.indices] : null;
           if (!aPos || !aIdx || !aPos.count || !aIdx.count) continue;
 
           const mat = prim.material !== undefined ? mats[prim.material] : null;
           const pbr = (mat && mat.pbrMetallicRoughness) || {};
           const extras = (mat && mat.extras) || {};
-          const isAlpha = !!(mat && (mat.alphaMode === "MASK" || mat.alphaMode === "BLEND"));
+          const isAlpha = !!(
+            mat &&
+            (mat.alphaMode === "MASK" || mat.alphaMode === "BLEND")
+          );
 
           let texUrl = "";
-          if (pbr.baseColorTexture && pbr.baseColorTexture.index !== undefined) {
+          if (
+            pbr.baseColorTexture &&
+            pbr.baseColorTexture.index !== undefined
+          ) {
             const gTex = texs[pbr.baseColorTexture.index];
-            const gImg = gTex && gTex.source !== undefined ? imgs[gTex.source] : null;
+            const gImg =
+              gTex && gTex.source !== undefined ? imgs[gTex.source] : null;
             if (gImg && gImg.uri) {
               texUrl = gImg.uri.includes("/") ? gImg.uri : texDir + gImg.uri;
             }
@@ -949,10 +1089,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
           const bcf = pbr.baseColorFactor || [1, 1, 1, 1];
           const matKind = extras.matKind !== undefined ? extras.matKind : 0;
           const roughB = Math.round(
-            (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.72) * 255,
+            (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.72) *
+              255,
           );
           const metalB = Math.round(
-            (pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.04) * 255,
+            (pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.04) *
+              255,
           );
           const emisB = Math.round((extras.emissive || 0) * 255);
 
@@ -965,14 +1107,18 @@ fn surf(in: V2F, ff: bool) -> Surface {
           const nrm = aNrm
             ? new Float32Array(
                 buf,
-                binOffset + (bvs[aNrm.bufferView].byteOffset || 0) + (aNrm.byteOffset || 0),
+                binOffset +
+                  (bvs[aNrm.bufferView].byteOffset || 0) +
+                  (aNrm.byteOffset || 0),
                 aNrm.count * 3,
               )
             : null;
           const uv = aUv
             ? new Float32Array(
                 buf,
-                binOffset + (bvs[aUv.bufferView].byteOffset || 0) + (aUv.byteOffset || 0),
+                binOffset +
+                  (bvs[aUv.bufferView].byteOffset || 0) +
+                  (aUv.byteOffset || 0),
                 aUv.count * 2,
               )
             : null;
@@ -1026,8 +1172,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
     }
 
     // Ordenar lotes por clave de textura para minimizar cambios de BindGroup por frame
-    opaqueSet.items.sort((a, b) => (a.texKey < b.texKey ? -1 : a.texKey > b.texKey ? 1 : 0));
-    alphaSet.items.sort((a, b) => (a.texKey < b.texKey ? -1 : a.texKey > b.texKey ? 1 : 0));
+    opaqueSet.items.sort((a, b) =>
+      a.texKey < b.texKey ? -1 : a.texKey > b.texKey ? 1 : 0,
+    );
+    alphaSet.items.sort((a, b) =>
+      a.texKey < b.texKey ? -1 : a.texKey > b.texKey ? 1 : 0,
+    );
 
     if (opaqueSet.items.length > 0) R.drawables.push(opaqueSet);
     if (alphaSet.items.length > 0) R.drawables.push(alphaSet);

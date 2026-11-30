@@ -88,6 +88,8 @@ function createVehicleState() {
     rpm: 900,
     gear: 1,
     throttle: 0,
+    beached: false,
+    gravelTime: 0,
     brake: 0,
     hand: 0,
     ax: 0,
@@ -197,7 +199,8 @@ function groundQ(wi, veh = VEH) {
     V.d = d;
   }
   const zone = zoneAtQ(q),
-    lim = TRK.hw + APRON;
+    roadEdge = TRK.roadL ? (d < 0 ? TRK.roadL[i0] : TRK.roadR[i0]) : TRK.hw,
+    lim = roadEdge + APRON;
   const ty =
     TRK.y[i0] +
     (TRK.y[i1] - TRK.y[i0]) * f -
@@ -206,7 +209,7 @@ function groundQ(wi, veh = VEH) {
   let y = ty;
   if (ad <= lim - 0.4) {
     if (zone === ZONE.KERB) {
-      const kx = ad - TRK.hw;
+      const kx = ad - roadEdge;
       if (kx > 0 && kx < KERB_W)
         y +=
           0.012 +
@@ -220,7 +223,7 @@ function groundQ(wi, veh = VEH) {
     let e = (ad - (lim - 0.4)) / 1.2;
     e = e < 0 ? 0 : e > 1 ? 1 : e;
     y = ty + (q[6] - ty) * e;
-    if (zone === ZONE.GRAVEL) y -= 0.045;
+    if (zone === ZONE.GRAVEL) y -= V.beached ? 0.085 : 0.045;
   }
   q[8] = y;
   return zone;
@@ -253,6 +256,8 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   V.steer = 0;
   V.rpm = 900;
   V.gear = 1;
+  V.beached = false;
+  V.gravelTime = 0;
   V.ax = V.ay = 0;
   V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
   V.hint = -1;
@@ -605,6 +610,39 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     V.vx *= 0.9;
     V.vy *= 0.8;
     V.r *= 0.8;
+  }
+  // Empanzamiento realista en grava profunda (GT con fondo plano bajo):
+  // Si pierde inercia (< ~6.5 km/h) con 3+ ruedas en la grava, el chasis apoya en la arena y no puede salir solo.
+  let gravelWheels = 0;
+  for (let i = 0; i < 4; i++) if (V.wzone[i] === ZONE.GRAVEL) gravelWheels++;
+  if (!V.beached) {
+    if (gravelWheels >= 3 && speed < 1.8) {
+      V.gravelTime = (V.gravelTime || 0) + dt;
+      if (V.gravelTime > 0.35 || (gravelWheels === 4 && speed < 1.0)) {
+        V.beached = true;
+      }
+    } else if (gravelWheels < 3) {
+      V.gravelTime = Math.max(0, (V.gravelTime || 0) - dt * 2);
+    }
+  }
+  if (V.beached) {
+    const damp = Math.exp(-12 * dt);
+    V.vx *= damp;
+    V.vy *= damp;
+    V.r *= damp;
+    if (Math.abs(V.vx) < 0.02) V.vx = 0;
+    if (Math.abs(V.vy) < 0.02) V.vy = 0;
+    if (throttle > 0.05) {
+      const dirG = V.gear === 0 ? -1 : 1;
+      for (let i = 0; i < 4; i++) {
+        const isDriven = i < 2 ? P.driveF > 0.1 : P.driveF < 0.9;
+        if (isDriven) {
+          V.omega[i] += (dirG * (25 + throttle * 45) - V.omega[i]) * 0.35;
+          V.spin[i] += V.omega[i] * dt;
+          V.slip[i] += (0.95 - V.slip[i]) * 0.4;
+        }
+      }
+    }
   }
   V.ax += (axb - V.ax) * 0.18;
   V.ay += (ayb - V.ay) * 0.18;
