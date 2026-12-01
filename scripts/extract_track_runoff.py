@@ -220,6 +220,9 @@ def extract_runoff_for_spec(spec: dict, base_dir: str = "."):
 
     glbs = spec.get("models") or spec.get("glbParts") or ([spec["model"]] if "model" in spec else [])
     wall_hits = grav_hits = grass_hits = runoff_hits = 0
+    track_id = (spec.get("id") or "").lower()
+    is_street = any(k in track_id for k in ("barcelona-city", "monaco", "street", "city"))
+    wall_min_off = -2.8 if is_street else 0.55
 
     # Search radius in cells: 3 cells * 15m = 45m
     max_lat = 42.0
@@ -273,15 +276,15 @@ def extract_runoff_for_spec(spec: dict, base_dir: str = "."):
                 if d_lat < 0:
                     r_lim = roadL[best_i]
                     if cat == "wall":
-                        # Must be outside the asphalt edge (avoid bridge railings or pit-entry divider inside track)
-                        if ad >= r_lim + 0.55 and ad <= max_lat:
+                        # Must be outside the driving lane (on street circuits, guardrails sit right on the curb/avenue edge)
+                        if ad >= max(2.8, r_lim + wall_min_off) and ad <= max_lat:
                             dy = vy - ys[best_i]
                             if -0.5 <= dy <= 2.4:
                                 cur = min_wall_L[best_i]
                                 if cur is None or ad < cur:
                                     min_wall_L[best_i] = ad
                                 wall_hits += 1
-                    elif cat == "gravel":
+                    elif cat == "gravel" and not is_street:
                         if ad >= r_lim + 0.4 and ad <= max_lat:
                             cur = min_grav_L[best_i]
                             if cur is None or ad < cur:
@@ -293,7 +296,7 @@ def extract_runoff_for_spec(spec: dict, base_dir: str = "."):
                         if ad >= r_lim + 0.4 and ad <= max_lat:
                             has_grass_L[best_i] = True
                             grass_hits += 1
-                    elif cat == "runoff":
+                    elif cat == "runoff" and not is_street:
                         if ad >= r_lim + 0.4 and ad <= max_lat:
                             if ad > max_runoff_L[best_i]:
                                 max_runoff_L[best_i] = ad
@@ -301,14 +304,14 @@ def extract_runoff_for_spec(spec: dict, base_dir: str = "."):
                 else:
                     r_lim = roadR[best_i]
                     if cat == "wall":
-                        if ad >= r_lim + 0.55 and ad <= max_lat:
+                        if ad >= max(2.8, r_lim + wall_min_off) and ad <= max_lat:
                             dy = vy - ys[best_i]
                             if -0.5 <= dy <= 2.4:
                                 cur = min_wall_R[best_i]
                                 if cur is None or ad < cur:
                                     min_wall_R[best_i] = ad
                                 wall_hits += 1
-                    elif cat == "gravel":
+                    elif cat == "gravel" and not is_street:
                         if ad >= r_lim + 0.4 and ad <= max_lat:
                             cur = min_grav_R[best_i]
                             if cur is None or ad < cur:
@@ -320,15 +323,15 @@ def extract_runoff_for_spec(spec: dict, base_dir: str = "."):
                         if ad >= r_lim + 0.4 and ad <= max_lat:
                             has_grass_R[best_i] = True
                             grass_hits += 1
-                    elif cat == "runoff":
+                    elif cat == "runoff" and not is_street:
                         if ad >= r_lim + 0.4 and ad <= max_lat:
                             if ad > max_runoff_R[best_i]:
                                 max_runoff_R[best_i] = ad
                             runoff_hits += 1
 
     # Determine if this is an open circuit (has gravel traps or wide tarmac runoff like Paul Ricard)
-    is_open = (grav_hits > 50) or (runoff_hits > 200)
-    default_pad = 8.5 if is_open else 1.05
+    is_open = (not is_street) and ((grav_hits > 50) or (runoff_hits > 200))
+    default_pad = 8.5 if is_open else (0.55 if is_street else 1.05)
     eff_max_val = max_lat if is_open else 12.0
 
     # Ensure barriers are at least outside any detected gravel trap or paved runoff!

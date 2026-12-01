@@ -23,9 +23,22 @@
     const pit = TRK.pit;
     const side = pit.side < 0 ? -1 : 1;
     const wallD = pit.wallD || 8.0;
+    const laneInnerD = pit.laneInnerD || wallD;
     const outerD = pit.outerD || wallD + 12.0;
-    const boxD = pit.boxD || (wallD + outerD) * 0.5;
+    const boxD = pit.boxD || (laneInnerD + outerD) * 0.5;
     const mb = new MeshBuilder(1024);
+
+    // Helper: MeshBuilder.box toma (cx, cy, cz, sx, sy, sz), no (x0, y0, z0, x1, y1, z1)
+    function addBounds(x0, y0, z0, x1, y1, z1) {
+      mb.box(
+        (x0 + x1) * 0.5,
+        (y0 + y1) * 0.5,
+        (z0 + z1) * 0.5,
+        Math.abs(x1 - x0),
+        Math.abs(y1 - y0),
+        Math.abs(z1 - z0),
+      );
+    }
 
     function frameAt(s, d) {
       const p = trackPos(s, d, new Float64Array(5));
@@ -47,53 +60,72 @@
       return M;
     }
 
-    // 1) Líneas de entrada (laneS0) y salida (laneS1) del limitador de velocidad
-    const laneMidD = side * ((wallD + outerD) * 0.5);
-    const laneHalfW = Math.max(2.5, (outerD - wallD) * 0.45);
-    for (const [sLine, col] of [
-      [pit.laneS0, [0.95, 0.72, 0.08]],
-      [pit.laneS1, [0.15, 0.88, 0.35]],
+    // 1) Líneas pintadas en el asfalto de entrada (laneS0) y salida (laneS1) del limitador
+    const entryIn = wallD;
+    const entryOut = pit.entryOuterD || outerD;
+    const exitIn = laneInnerD;
+    const exitOut = outerD;
+    for (const [sLine, col, dIn, dOut] of [
+      [pit.laneS0, [0.95, 0.72, 0.08], entryIn, entryOut],
+      [pit.laneS1, [0.15, 0.88, 0.35], exitIn, exitOut],
     ]) {
-      mb.push(frameAt(sLine, laneMidD));
+      const lineMidD = side * ((dIn + dOut) * 0.5);
+      const lineHalfW = Math.max(1.8, (dOut - dIn) * 0.44);
+      mb.push(frameAt(sLine, lineMidD));
+      // Línea plana pintada sobre el asfalto (sin bloquear el paso)
       mb.mat(4, 30, 0, 140);
       mb.color(col[0], col[1], col[2], 1);
-      mb.box(-0.22, 0.02, -laneHalfW, 0.22, 0.055, laneHalfW);
-      // Baliza luminosa vertical en el lado del pitwall
-      const zPost = -side * (laneHalfW - 0.3);
+      addBounds(-0.2, 0.02, -lineHalfW, 0.2, 0.05, lineHalfW);
+      // Pequeña baliza lateral pegada al muro del pitwall (fuera del carril)
+      const zPost = -side * (lineHalfW + 0.15);
       mb.mat(0, 140, 80, 0);
       mb.color(0.14, 0.15, 0.17, 1);
-      mb.box(-0.08, 0.0, zPost - 0.08, 0.08, 2.2, zPost + 0.08);
+      addBounds(-0.07, 0.0, zPost - 0.07, 0.07, 2.0, zPost + 0.07);
       mb.mat(4, 20, 0, 220);
       mb.color(col[0], col[1], col[2], 1);
-      mb.box(-0.18, 1.65, zPost - 0.22, 0.18, 2.25, zPost + 0.22);
+      addBounds(-0.14, 1.55, zPost - 0.18, 0.14, 2.05, zPost + 0.18);
       mb.pop();
     }
 
-    // 2) Cajón de parada del jugador en (boxS, side * boxD)
+    // 2) Cajón de parada del jugador pintado en el asfalto en (boxS, side * boxD)
     mb.push(frameAt(pit.boxS, side * boxD));
     const halfL = 3.2;
     const halfW = 1.65;
     const t = 0.22;
-    // Marco amarillo brillante del cajón sobre el asfalto
+    // Marco amarillo brillante plano sobre el asfalto
     mb.mat(4, 40, 0, 130);
     mb.color(1.0, 0.78, 0.08, 1);
     // Línea de parada delantera (más gruesa)
-    mb.box(halfL - 0.32, 0.025, -halfW, halfL, 0.06, halfW);
+    addBounds(halfL - 0.32, 0.025, -halfW, halfL, 0.055, halfW);
     // Línea trasera y laterales
-    mb.box(-halfL, 0.025, -halfW, -halfL + t, 0.06, halfW);
-    mb.box(-halfL, 0.025, -halfW, halfL, 0.06, -halfW + t);
-    mb.box(-halfL, 0.025, halfW - t, halfL, 0.06, halfW);
+    addBounds(-halfL, 0.025, -halfW, -halfL + t, 0.055, halfW);
+    addBounds(-halfL, 0.025, -halfW, halfL, 0.055, -halfW + t);
+    addBounds(-halfL, 0.025, halfW - t, halfL, 0.055, halfW);
 
-    // Pórtico / señal luminosa "BOX" en el lado del garaje para localizarlo de lejos
-    const zSign = side * (halfW + 0.95);
+    // Poste lateral y señal luminosa "BOX" elevada en el lado del garaje (fuera de la trayectoria)
+    const zSign = side * (halfW + 1.15);
     mb.mat(0, 140, 90, 0);
     mb.color(0.12, 0.13, 0.16, 1);
-    mb.box(halfL - 0.12, 0.0, zSign - 0.07, halfL + 0.04, 2.9, zSign + 0.07);
-    mb.box(halfL - 0.12, 2.75, zSign - side * 1.1, halfL + 0.04, 2.92, zSign + 0.07);
-    // Placa luminosa ámbar/verde suspendida sobre el cajón
+    addBounds(halfL - 0.07, 0.0, zSign - 0.07, halfL + 0.07, 3.1, zSign + 0.07);
+    addBounds(
+      halfL - 0.06,
+      2.95,
+      Math.min(zSign, zSign - side * 1.15),
+      halfL + 0.06,
+      3.1,
+      Math.max(zSign, zSign - side * 1.15),
+    );
+    // Placa luminosa verde elevada a 2.55–2.98 m (muy por encima del coche)
     mb.mat(4, 25, 0, 235);
     mb.color(0.18, 0.95, 0.45, 1);
-    mb.box(halfL - 0.22, 2.35, zSign - side * 1.15, halfL + 0.14, 2.82, zSign - side * 0.15);
+    addBounds(
+      halfL - 0.1,
+      2.55,
+      Math.min(zSign - side * 0.15, zSign - side * 1.1),
+      halfL + 0.1,
+      2.98,
+      Math.max(zSign - side * 0.15, zSign - side * 1.1),
+    );
     mb.pop();
 
     if (!mb.ni) return;

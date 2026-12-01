@@ -57,30 +57,39 @@
     const side = pit.side < 0 ? -1 : 1;
     const wallD = pit.wallD || 8.0;
     const outerD = pit.outerD || wallD + 12.0;
+    const exitOuterD = pit.exitOuterD || outerD;
+    const wallEndS =
+      typeof pit.wallEndS === "number" ? pit.wallEndS : pit.laneS1;
 
     const pCorr = circProgress(s, pit.entryS, pit.exitS, L);
     if (pCorr < 0) return _EMPTY;
 
     const pEntry = circProgress(s, pit.entryS, pit.laneS0, L);
     const pLane = circProgress(s, pit.laneS0, pit.laneS1, L);
+    const pWall = circProgress(s, pit.laneS0, wallEndS, L);
     const pExit = circProgress(s, pit.laneS1, pit.exitS, L);
 
     // Rampa suave en boca de entrada/salida para transición sin escalones
-    let outerLimit = outerD;
+    let outerLimit = pExit >= 0 ? exitOuterD : outerD;
     if (pEntry >= 0 && pEntry < 0.35) {
       const t = pEntry / 0.35;
       outerLimit = wallD + (outerD - wallD) * t;
-    } else if (pExit >= 0 && pExit > 0.65) {
-      const t = (1 - pExit) / 0.35;
-      outerLimit = wallD + (outerD - wallD) * t;
+    } else if (pExit >= 0) {
+      const exitSpan = Math.max(1.0, circSpan(pit.laneS1, pit.exitS, L));
+      const remM = (1 - pExit) * exitSpan;
+      const taperM = Math.min(35.0, exitSpan * 0.35);
+      if (remM < taperM) {
+        const t = remM / Math.max(1.0, taperM);
+        outerLimit = wallD + (exitOuterD - wallD) * t;
+      }
     }
 
     const sd = d * side;
-    const inWallZone = pLane >= 0;
+    const inWallZone = pWall >= 0;
     const inPitLane = sd >= wallD - 0.5 && sd <= outerLimit + 1.0;
-    const inPitZone = inWallZone && sd >= wallD;
+    const inPitZone = pLane >= 0 && sd >= wallD;
     const boxDist = circSignedDist(s, pit.boxS, L);
-    const boxD = pit.boxD || (wallD + outerD) * 0.5;
+    const boxD = pit.boxD || ((pit.laneInnerD || wallD) + outerD) * 0.5;
     const inPitBox =
       inPitZone && Math.abs(boxDist) <= 5.0 && Math.abs(sd - boxD) <= 3.2;
 
@@ -112,7 +121,8 @@
     veh.pitLimiter = false;
     veh.pitBoxDist = pq.active ? pq.boxDist : 0;
     veh.pitSpeedLimit = pq.speedLimitKmh;
-    if (veh.pitDoneFlash > 0) veh.pitDoneFlash = Math.max(0, veh.pitDoneFlash - dt);
+    if (veh.pitDoneFlash > 0)
+      veh.pitDoneFlash = Math.max(0, veh.pitDoneFlash - dt);
 
     if (!pq.inCorridor) {
       if (veh.pitState && veh.pitState !== "OUT") {
@@ -181,11 +191,19 @@
   let _lastKey = "";
 
   function updateHud(visible) {
-    if (typeof document === "undefined" || !document.body || typeof VEH === "undefined") return;
+    if (
+      typeof document === "undefined" ||
+      !document.body ||
+      typeof VEH === "undefined"
+    )
+      return;
     const v = VEH;
     const active = !!(
       visible &&
-      (v.pitLimiter || v.pitState === "SERVICING" || v.pitState === "BOX" || (v.pitDoneFlash || 0) > 0)
+      (v.pitLimiter ||
+        v.pitState === "SERVICING" ||
+        v.pitState === "BOX" ||
+        (v.pitDoneFlash || 0) > 0)
     );
     if (!active) {
       if (_hudEl && _lastKey !== "OFF") {
@@ -203,13 +221,17 @@
         "border:1.5px solid rgba(255,190,40,0.9);color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;" +
         "box-shadow:0 8px 28px rgba(0,0,0,0.6);pointer-events:none;text-align:center;";
       const t = document.createElement("div");
-      t.style.cssText = "font:800 15px/1.25 'Helvetica Neue',Arial,sans-serif;letter-spacing:0.08em;text-transform:uppercase;";
+      t.style.cssText =
+        "font:800 15px/1.25 'Helvetica Neue',Arial,sans-serif;letter-spacing:0.08em;text-transform:uppercase;";
       const s = document.createElement("div");
-      s.style.cssText = "font:600 12px/1.3 'Helvetica Neue',Arial,sans-serif;color:#d6dce6;margin-top:3px;";
+      s.style.cssText =
+        "font:600 12px/1.3 'Helvetica Neue',Arial,sans-serif;color:#d6dce6;margin-top:3px;";
       const track = document.createElement("div");
-      track.style.cssText = "height:6px;margin-top:8px;border-radius:4px;background:rgba(255,255,255,0.16);overflow:hidden;display:none;";
+      track.style.cssText =
+        "height:6px;margin-top:8px;border-radius:4px;background:rgba(255,255,255,0.16);overflow:hidden;display:none;";
       const bar = document.createElement("div");
-      bar.style.cssText = "height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width 0.08s linear;";
+      bar.style.cssText =
+        "height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width 0.08s linear;";
       track.appendChild(bar);
       el.appendChild(t);
       el.appendChild(s);
@@ -287,8 +309,14 @@
     if (Math.abs(circSignedDist(sStall, pit.boxS, L)) < 8.5) {
       sStall = normS(pit.laneS0 + ((off + 10.5) % span), L);
     }
-    const dStall = side * Math.max(wallD + 2.8, outerD - 3.0);
-    return { s: sStall, d: dStall, side, laneD: side * ((wallD + outerD) * 0.5) };
+    const innerD = pit.laneInnerD || wallD;
+    const dStall = side * Math.max(innerD + 2.8, outerD - 3.0);
+    return {
+      s: sStall,
+      d: dStall,
+      side,
+      laneD: side * ((innerD + outerD) * 0.5),
+    };
   }
 
   if (typeof globalThis !== "undefined") {
