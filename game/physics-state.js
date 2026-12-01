@@ -1,0 +1,323 @@
+"use strict";
+// ---- 40_vehicle.js
+// Física de vehículos: modelo de 4 ruedas con transferencia de carga, elipse de rozamiento,
+// tracción delantera/trasera/total, transmisión automática/secuencial, freno de mano, peralte y colisiones.
+// Paso fijo a 120 Hz (1/120 s). Cero asignaciones de memoria durante simulación.
+const PHYSICS_CFG =
+  (typeof window !== "undefined" && window.__CFG_GAME_PHYSICS) ||
+  (typeof require === "function"
+    ? (() => {
+        try {
+          return require("../config/game/physics.json");
+        } catch {
+          return {};
+        }
+      })()
+    : {});
+const _phC = PHYSICS_CFG.physics || {};
+const PHYS_DT = 1 / (_phC.hz ? _phC.hz.value : 120);
+const K_W = 1,
+  K_S = 2,
+  K_A = 4,
+  K_D = 8,
+  K_SPACE = 16,
+  K_C = 32,
+  K_R = 64,
+  K_V = 128,
+  K_PAD = 256,
+  K_PADS = 512,
+  K_GEAR_UP = 1024,
+  K_GEAR_DN = 2048,
+  K_TC = 4096;
+// Entradas analógicas del mando: VIN[0] acelerador 0..1, VIN[1] freno 0..1, VIN[2] dirección -1..1.
+// Registro digital de entradas idéntico para teclado y vueltas guiadas.
+const VIN = new Float64Array(3);
+const VIN_RIVAL = new Float64Array(3);
+const VIN_RIVAL2 = new Float64Array(3);
+const VIN_RIVAL3 = new Float64Array(3);
+const VP = Object.assign(
+  {
+    m: 900,
+    Izz: 1250,
+    L: 2.362,
+    a: 0.96,
+    b: 1.402,
+    tw: 1.33,
+    h: 0.5,
+    R: 0.281,
+    mu: 1.42,
+    B: 9.5,
+    C: 1.42,
+    driveF: 1.0,
+    gears: [3.91, 2.16, 1.48, 1.12, 0.9],
+    final: 4.07,
+    rev: 3.9,
+    eff: 0.9,
+    cdA: 0.62,
+    crr: 0.014,
+    brakeF: 0.64,
+    halfW: 0.78,
+    front: 1.92,
+    rear: 1.72,
+    clA: 0.0,
+    aeroSplitF: 0.4,
+    torqueBase: 180,
+    torquePeak: 118,
+    torqueDrop: 110,
+    torquePeakStart: 0.6,
+    torquePeakSpan: 5.4,
+    torqueDropRpm: 6.0,
+    shiftUpRpm: 6250,
+    shiftDownRpm: 5350,
+    revLimitRpm: 6500,
+    maxRpm: 6700,
+    idleRpm: 900,
+  },
+  _phC.defaultVehicleParams || {},
+);
+
+function createVehicleState() {
+  return {
+    x: 0,
+    z: 0,
+    yaw: 0,
+    vx: 0,
+    vy: 0,
+    r: 0, // Posición del CG en el plano, orientación, velocidades locales (longitudinal, lateral) y guiñada
+    steer: 0,
+    rpm: 900,
+    gear: 1,
+    throttle: 0,
+    beached: false,
+    gravelTime: 0,
+    brake: 0,
+    hand: 0,
+    ax: 0,
+    ay: 0, // Aceleraciones filtradas en chasis
+    roll: 0,
+    rollV: 0,
+    pitch: 0,
+    pitchV: 0,
+    heave: 0,
+    heaveV: 0,
+    y: 0,
+    gPitch: 0,
+    gRoll: 0, // Altura e inclinación del suelo bdajo el coche (filtradas)
+    spin: new Float32Array(4),
+    omega: new Float32Array(4),
+    susp: new Float32Array(4),
+    slip: new Float32Array(4), // Intensidad de derrape por rueda 0..1 (humo y marcas de neumático)
+    wx: new Float32Array(4),
+    wy: new Float32Array(4),
+    wz: new Float32Array(4),
+    wzone: new Uint8Array(4),
+    whint: new Int32Array(4).fill(-1),
+    fz: new Float32Array(4),
+    hint: -1,
+    s: 0,
+    d: 0,
+    zone: 0,
+    lapS: 0,
+    lastS: 0,
+    laps: 0,
+    maxOff: 0,
+    offCount: 0,
+    hits: 0,
+    time: 0,
+    steps: 0,
+    ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
+    // Estado anterior para interpolación de render
+    px: 0,
+    pz: 0,
+    pyaw: 0,
+    py: 0,
+    proll: 0,
+    ppitch: 0,
+    pheave: 0,
+    pgPitch: 0,
+    pgRoll: 0,
+    psteer: 0,
+    pspin: new Float32Array(4),
+    psusp: new Float32Array(4),
+  };
+}
+
+const VEH = createVehicleState();
+const VEH_RIVAL = createVehicleState();
+const VEH_RIVAL2 = createVehicleState();
+const VEH_RIVAL3 = createVehicleState();
+const _vl = new Float64Array(4),
+  _vp = new Float64Array(5);
+// Posiciones locales de las ruedas (x avance, z anchura): FL, FR, RL, RR
+const WLX = [VP.a, VP.a, -VP.b, -VP.b],
+  WLZ = [-VP.tw / 2, VP.tw / 2, -VP.tw / 2, VP.tw / 2];
+
+// Aplica parámetros físicos del coche activo (CARS.active.physics) en VP, WLX y WLZ.
+function applyCarPhysics(car) {
+  if (!car || !car.physics) return;
+  VP.clA = 0.0;
+  VP.aeroSplitF = 0.4;
+  Object.assign(VP, car.physics);
+  WLX[0] = VP.a;
+  WLX[1] = VP.a;
+  WLX[2] = -VP.b;
+  WLX[3] = -VP.b;
+  WLZ[0] = -VP.tw / 2;
+  WLZ[1] = VP.tw / 2;
+  WLZ[2] = -VP.tw / 2;
+  WLZ[3] = VP.tw / 2;
+}
+
+function engineTorque(rpm) {
+  // Curva de par motor (N·m) a partir de VP
+  const P = VP,
+    x = rpm / 1000;
+  const t =
+    P.torqueBase +
+    P.torquePeak *
+      Math.sin(clamp((x - P.torquePeakStart) / P.torquePeakSpan, 0, 1) * PI) -
+    Math.max(0, x - P.torqueDropRpm) * P.torqueDrop;
+  return Math.max(0, t);
+}
+// Consulta de cota de suelo sin boxing: entrada _gq[0]=x, _gq[1]=z; salida _gq[8]=altura; devuelve tipo de zona.
+// wi = índice de rueda (-1 para el centro de gravedad)
+const _gq = new Float64Array(12);
+function groundQ(wi, veh = VEH) {
+  const q = _gq,
+    V = veh;
+  trackLocateQ(wi >= 0 ? V.whint[wi] : V.hint, q);
+  if (q[3] > 90 || q[3] < -90) trackLocateQ(-1, q);
+  const i0 = q[4] | 0,
+    f = q[5],
+    d = q[3],
+    ad = d < 0 ? -d : d,
+    i1 = (i0 + 1) % TRK.N;
+  if (wi >= 0) V.whint[wi] = i0;
+  else {
+    V.hint = i0;
+    V.s = q[2];
+    V.d = d;
+  }
+  const zone = zoneAtQ(q),
+    roadEdge = TRK.roadL ? (d < 0 ? TRK.roadL[i0] : TRK.roadR[i0]) : TRK.hw,
+    lim = roadEdge + APRON;
+  const ty =
+    TRK.y[i0] +
+    (TRK.y[i1] - TRK.y[i0]) * f -
+    (d < -lim ? -lim : d > lim ? lim : d) *
+      (TRK.bank[i0] + (TRK.bank[i1] - TRK.bank[i0]) * f);
+  let y = ty;
+  if (ad <= lim - 0.4) {
+    if (zone === ZONE.KERB) {
+      const kx = ad - roadEdge;
+      if (kx > 0 && kx < KERB_W)
+        y +=
+          0.012 +
+          0.045 *
+            Math.sin(Math.min(1, kx / (KERB_W * 0.82)) * PI * 0.5) *
+            (kx > KERB_W * 0.82 ? (KERB_W - kx) / (KERB_W * 0.18) : 1) +
+          0.012 * Math.sin(q[2] * 5.2);
+    }
+  } else {
+    hfAtQ(q);
+    let e = (ad - (lim - 0.4)) / 1.2;
+    e = e < 0 ? 0 : e > 1 ? 1 : e;
+    y = ty + (q[6] - ty) * e;
+    if (zone === ZONE.GRAVEL) y -= V.beached ? 0.085 : 0.045;
+  }
+  q[8] = y;
+  return zone;
+}
+// Versión de conveniencia para pruebas y utilidades
+function groundAt(x, z, wi, veh = VEH) {
+  _gq[0] = x;
+  _gq[1] = z;
+  _vl[3] = groundQ(wi, veh);
+  return _gq[8];
+}
+// Coeficientes de fricción (ZMU) y resistencia al avance por rozamiento/hundimiento (ZDRAG) por superficie:
+// 0: ASPHALT  - Agarre 100%, resistencia nominal de rodadura
+// 1: KERB     - Agarre 94% (hormigón pintado; permite abrir radio R de curva pero con vibración rumble y pérdida de tracción al abusar)
+// 2: GRASS    - Agarre 38% (baja adherencia en hierba, patinaje severo y pérdida de fuerza lateral)
+// 3: GRAVEL   - Agarre 26% (piedra suelta, resistencia masiva de arrastre 0.52 G + arado hidrodinámico que frena el coche)
+// 4: ROUGH    - Agarre 34% (tierra y arena fuera de límites)
+// 5: PIT      - Agarre 98% (carril de boxes limpio)
+// 6: CONCRETE - Agarre 88% (asfalto pintado de escapatorias urbanas)
+const ZMU = [1.0, 0.94, 0.38, 0.26, 0.34, 0.98, 0.88];
+const ZDRAG = [0, 0.012, 0.075, 0.52, 0.14, 0, 0.008];
+
+function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
+  const V = veh;
+  trackPos(s, d, _vp);
+  V.x = _vp[0];
+  V.z = _vp[2];
+  V.yaw = Math.atan2(_vp[4], _vp[3]) + (heading || 0);
+  V.vx = V.vy = V.r = 0;
+  V.steer = 0;
+  V.rpm = 900;
+  V.gear = 1;
+  V.beached = false;
+  V.gravelTime = 0;
+  V.ax = V.ay = 0;
+  V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
+  V.hint = -1;
+  V.whint.fill(-1);
+  V.omega.fill(0);
+  V.slip.fill(0);
+  vin[0] = 0;
+  vin[1] = 0;
+  vin[2] = 0;
+  _gq[0] = V.x;
+  _gq[1] = V.z;
+  groundQ(-1, V);
+  V.y = _gq[8];
+  V.gPitch = 0;
+  V.gRoll = 0;
+  V.lastS = V.s;
+  for (let k = 0; k < 6; k++) vehicleGround(1, V);
+  vehicleSavePrev(V);
+}
+function vehicleSavePrev(veh = VEH) {
+  const V = veh;
+  V.px = V.x;
+  V.pz = V.z;
+  V.pyaw = V.yaw;
+  V.py = V.y;
+  V.proll = V.roll;
+  V.ppitch = V.pitch;
+  V.pheave = V.heave;
+  V.pgPitch = V.gPitch;
+  V.pgRoll = V.gRoll;
+  V.psteer = V.steer;
+  V.pspin.set(V.spin);
+  V.psusp.set(V.susp);
+}
+// Muestrea cota de suelo en las 4 ruedas; actualiza balanceo y cabeceo del chasis
+function vehicleGround(k, veh = VEH) {
+  const V = veh,
+    c = Math.cos(V.yaw),
+    s = Math.sin(V.yaw);
+  for (let i = 0; i < 4; i++) {
+    const wx = V.x + c * WLX[i] - s * WLZ[i],
+      wz = V.z + s * WLX[i] + c * WLZ[i];
+    V.wx[i] = wx;
+    V.wz[i] = wz;
+    _gq[0] = wx;
+    _gq[1] = wz;
+    V.wzone[i] = groundQ(i, V);
+    V.wy[i] = _gq[8];
+  }
+  const yF = (V.wy[0] + V.wy[1]) / 2,
+    yR = (V.wy[2] + V.wy[3]) / 2,
+    yL = (V.wy[0] + V.wy[2]) / 2,
+    yRt = (V.wy[1] + V.wy[3]) / 2;
+  const gy = (yF * VP.b + yR * VP.a) / VP.L,
+    gp = Math.atan2(yF - yR, VP.L),
+    gr = Math.atan2(yRt - yL, VP.tw);
+  V.y += (gy - V.y) * k;
+  V.gPitch += (gp - V.gPitch) * k;
+  V.gRoll += (gr - V.gRoll) * k;
+  _gq[0] = V.x;
+  _gq[1] = V.z;
+  V.zone = groundQ(-1, V);
+}

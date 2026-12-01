@@ -42,6 +42,7 @@ class GridManager {
       r.lapSeen = 0;
       r.lastLapTime = -1;
       r.bestLapTime = -1;
+      r.finishTime = -1;
       if (typeof vehicleReset === "function") {
         let dSpawn = playerStartD + r.dd;
         const edgeL = trk && (trk.roadL || trk.barL);
@@ -130,6 +131,13 @@ class GridManager {
             }
             r.lapStart = t;
             r.lapSeen = laps;
+            const totalLaps =
+              typeof GAME !== "undefined" && GAME.totalLaps
+                ? GAME.totalLaps
+                : null;
+            if (totalLaps && laps >= totalLaps && !(r.finishTime > 0)) {
+              r.finishTime = t;
+            }
           }
         }
       }

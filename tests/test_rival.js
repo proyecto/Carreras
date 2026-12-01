@@ -21,26 +21,43 @@ function runRivalTestSuite() {
 
   const root = path.resolve(__dirname, "..");
   const mathCode = fs.readFileSync(path.join(root, "engine/math.js"), "utf8");
-  const carFactoryCode = fs.readFileSync(
-    path.join(root, "engine/car-factory.js"),
-    "utf8",
-  );
-  const trackFactoryCode = fs.readFileSync(
-    path.join(root, "engine/track-factory.js"),
-    "utf8",
-  );
+  const carFactoryCode =
+    fs.readFileSync(
+      path.join(root, "engine/car-builder-ac.js"),
+      "utf8",
+    ) +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-builder-mesh.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-io.js"), "utf8");
+  const trackFactoryCode =
+    fs.readFileSync(
+      path.join(root, "engine/track-factory.js"),
+      "utf8",
+    ) +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/track-props-builder.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
-  const tbCode = fs.readFileSync(
-    path.join(root, "engine/scene-glb.js"),
-    "utf8",
-  );
+  const tbCode =
+    fs.readFileSync(path.join(root, "engine/ac-track-runtime.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/ac-dds-loader.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const trackManifestList = JSON.parse(
     fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
   );
   const trackGpSpec = JSON.parse(
     fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
   );
-  const physCode = fs.readFileSync(path.join(root, "game/physics.js"), "utf8");
+  const physCode =
+    fs.readFileSync(path.join(root, "game/physics-state.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/physics.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
   const aiCode = fs.readFileSync(path.join(root, "game/ai.js"), "utf8");
   const carManifestList = JSON.parse(
     fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
@@ -125,13 +142,7 @@ function runRivalTestSuite() {
   const poleD = trackGp.startD || 0;
   const p2D = Math.abs(poleD) > 0.8 ? -poleD : poleD + 3.2;
   ctx.vehicleReset(TRK.L + trackGp.startS, poleD, 0, VEH);
-  ctx.vehicleReset(
-    TRK.L + trackGp.startS - 8.0,
-    p2D,
-    0,
-    VEH_RIVAL,
-    VIN_RIVAL,
-  );
+  ctx.vehicleReset(TRK.L + trackGp.startS - 8.0, p2D, 0, VEH_RIVAL, VIN_RIVAL);
 
   assert(
     Math.abs(VEH.s - VEH_RIVAL.s - 8.0) < 0.1,
@@ -235,8 +246,7 @@ function runRivalTestSuite() {
       : availableRivals.length === manifest.length - 1,
     "Pool de rivales gestiona correctamente parrilla multimarca o copa monomarca",
   );
-  const randomRival =
-    rivalPool[Math.floor(Math.random() * rivalPool.length)];
+  const randomRival = rivalPool[Math.floor(Math.random() * rivalPool.length)];
   assert(
     !!randomRival && !!randomRival.id,
     `Selección aleatoria de rival válida: ${randomRival.name}`,
@@ -454,7 +464,9 @@ function runRivalTestSuite() {
     "\n" +
     fs.readFileSync(path.join(root, "game/core/game-grid.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game/core/game.js"), "utf8");
+  fs.readFileSync(path.join(root, "game/core/game.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/core/game-loop.js"), "utf8");
   let cloneCarFn;
   const gameModuleCtx = vm.createContext({
     Float64Array,

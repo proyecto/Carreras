@@ -24,8 +24,18 @@ function runCarFactoryTestSuite() {
 
   const root = path.resolve(__dirname, "..");
   const mathCode = fs.readFileSync(path.join(root, "engine/math.js"), "utf8");
-  const glbParserCode = fs.readFileSync(path.join(root, "engine/glb-parser.js"), "utf8");
-  const carFactoryCode = fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8");
+  const glbParserCode = fs.readFileSync(
+    path.join(root, "engine/glb-parser.js"),
+    "utf8",
+  );
+  const carFactoryCode =
+    fs.readFileSync(path.join(root, "engine/car-builder-ac.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-builder-mesh.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-io.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
 
   const objModels = new Map();
@@ -99,7 +109,12 @@ function runCarFactoryTestSuite() {
         this.ni += 3;
       }
       upload() {
-        return { vb: {}, ib: {}, count: this.ni, bounds: { c: [0, 0, 0], r: 2 } };
+        return {
+          vb: {},
+          ib: {},
+          count: this.ni,
+          bounds: { c: [0, 0, 0], r: 2 },
+        };
       }
     },
     atob: (b64) => Buffer.from(b64, "base64").toString("binary"),
@@ -139,8 +154,18 @@ function runCarFactoryTestSuite() {
     id: "test-car-spec",
     name: "Vehículo de Prueba Spec",
     physics: {
-      m: 1200, Izz: 1600, L: 2.6, a: 1.3, b: 1.3, tw: 1.6, h: 0.35, R: 0.33,
-      mu: 1.7, B: 11.0, C: 1.5, driveF: 0.0,
+      m: 1200,
+      Izz: 1600,
+      L: 2.6,
+      a: 1.3,
+      b: 1.3,
+      tw: 1.6,
+      h: 0.35,
+      R: 0.33,
+      mu: 1.7,
+      B: 11.0,
+      C: 1.5,
+      driveF: 0.0,
     },
     hud: { maxKmh: 300, maxRpm: 8.0, redlineRpm: 7.2 },
     hubs: [
@@ -153,7 +178,10 @@ function runCarFactoryTestSuite() {
 
   const carObj = CarFactory.defineCar(miniSpec);
   assert(carObj.id === "test-car-spec", "defineCar asigna el id correctamente");
-  assert(carObj.wheelbase === 2.6, "defineCar infiere wheelbase a partir de bujes");
+  assert(
+    carObj.wheelbase === 2.6,
+    "defineCar infiere wheelbase a partir de bujes",
+  );
   assert(carObj.trackF === 1.6, "defineCar infiere trackF a partir de bujes");
   assert(typeof carObj.place === "function", "defineCar genera método place");
 
@@ -165,7 +193,11 @@ function runCarFactoryTestSuite() {
   carObj.slotBody = 10;
   carObj.slotWheel = [11, 12, 13, 14];
   carObj.inp[0] = 0.25;
-  carObj.place(bodyMatrix, new Float64Array([1, 1, 2, 2]), new Float64Array([0.02, 0.02, 0.01, 0.01]));
+  carObj.place(
+    bodyMatrix,
+    new Float64Array([1, 1, 2, 2]),
+    new Float64Array([0.02, 0.02, 0.01, 0.01]),
+  );
   const flModel = ctx.objModel(carObj.slotWheel[0]);
   assert(
     Math.abs(flModel[12] - 101.3) < 0.1,
@@ -179,7 +211,10 @@ function runCarFactoryTestSuite() {
   } catch (e) {
     threwInvalidGlb = true;
   }
-  assert(threwInvalidGlb, "parseGLB rechaza búferes sin el número mágico GLB (0x46546C67)");
+  assert(
+    threwInvalidGlb,
+    "parseGLB rechaza búferes sin el número mágico GLB (0x46546C67)",
+  );
 
   const headerBuf = new ArrayBuffer(40);
   const dv = new DataView(headerBuf);
@@ -189,30 +224,50 @@ function runCarFactoryTestSuite() {
   dv.setUint32(12, 12, true);
   dv.setUint32(16, 0x4e4f534a, true);
   const jsonStr = '{"nodes":[]}';
-  for (let i = 0; i < jsonStr.length; i++) dv.setUint8(20 + i, jsonStr.charCodeAt(i));
+  for (let i = 0; i < jsonStr.length; i++)
+    dv.setUint8(20 + i, jsonStr.charCodeAt(i));
   dv.setUint32(32, 0, true);
   dv.setUint32(36, 0x004e4942, true);
   const parsedGlb = CarFactory.parseGLB(headerBuf);
-  assert(parsedGlb && parsedGlb.bodyV instanceof Float32Array, "parseGLB procesa estructura GLB válida");
+  assert(
+    parsedGlb && parsedGlb.bodyV instanceof Float32Array,
+    "parseGLB procesa estructura GLB válida",
+  );
 
   // 4. Validación del modelo GLB real del catálogo activo (cars/manifest.json)
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
+  );
   const activeEntry = manifest[0];
-  const realJsonSpec = JSON.parse(fs.readFileSync(path.join(root, activeEntry.json), "utf8"));
-  const firstGlbRel = Array.isArray(realJsonSpec.models) ? realJsonSpec.models[0] : realJsonSpec.model;
+  const realJsonSpec = JSON.parse(
+    fs.readFileSync(path.join(root, activeEntry.json), "utf8"),
+  );
+  const firstGlbRel = Array.isArray(realJsonSpec.models)
+    ? realJsonSpec.models[0]
+    : realJsonSpec.model;
   const realGlbPath = path.join(root, firstGlbRel);
-  assert(fs.existsSync(realGlbPath), `Archivo GLB real existe en disco (${firstGlbRel})`);
+  assert(
+    fs.existsSync(realGlbPath),
+    `Archivo GLB real existe en disco (${firstGlbRel})`,
+  );
 
   const realGlbBuf = fs.readFileSync(realGlbPath);
   const realGlbParsed = CarFactory.parseGLB(
-    realGlbBuf.buffer.slice(realGlbBuf.byteOffset, realGlbBuf.byteOffset + realGlbBuf.byteLength),
+    realGlbBuf.buffer.slice(
+      realGlbBuf.byteOffset,
+      realGlbBuf.byteOffset + realGlbBuf.byteLength,
+    ),
   );
   assert(
-    realGlbParsed.bodyV && realGlbParsed.bodyV.length > 0 && realGlbParsed.bodyI.length > 0,
+    realGlbParsed.bodyV &&
+      realGlbParsed.bodyV.length > 0 &&
+      realGlbParsed.bodyI.length > 0,
     "parseGLB: Vértices e índices de carrocería extraídos con éxito del GLB real",
   );
   assert(
-    realGlbParsed.wheelV && realGlbParsed.wheelV.length > 0 && realGlbParsed.wheelI.length > 0,
+    realGlbParsed.wheelV &&
+      realGlbParsed.wheelV.length > 0 &&
+      realGlbParsed.wheelI.length > 0,
     "parseGLB: Malla de rueda separada y centrada correctamente del GLB real",
   );
   assert(
@@ -220,15 +275,21 @@ function runCarFactoryTestSuite() {
     "parseGLB: Cristales transparentes extraídos del GLB real",
   );
   assert(
-    realGlbParsed.bodyC && realGlbParsed.bodyC.length === (realGlbParsed.bodyV.length / 9) * 4,
+    realGlbParsed.bodyC &&
+      realGlbParsed.bodyC.length === (realGlbParsed.bodyV.length / 9) * 4,
     "parseGLB: Colores PBR por vértice alineados con bodyV",
   );
 
   const carFromSpec = CarFactory.createFromSpec(realJsonSpec);
-  assert(carFromSpec.id === activeEntry.id, "createFromSpec: Coche real instanciado desde JSON");
+  assert(
+    carFromSpec.id === activeEntry.id,
+    "createFromSpec: Coche real instanciado desde JSON",
+  );
   assert(carFromSpec.hubs.length === 4, "createFromSpec: 4 bujes verificados");
 
-  console.log(`Resultado CarFactory: ${passed} aserciones correctas, ${failed} fallos.`);
+  console.log(
+    `Resultado CarFactory: ${passed} aserciones correctas, ${failed} fallos.`,
+  );
   return { passed, failed };
 }
 

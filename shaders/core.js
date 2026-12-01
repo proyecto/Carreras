@@ -71,11 +71,11 @@ struct Surface {
   normal: vec3f,    // mundo, normalizada
   rough: f32,
   metal: f32,
-  ao: f32,          // oclusão do material (1 = sem)
+  ao: f32,          // oclusión del material (1 = sin oclusión)
   emissive: f32,    // radiância emitida = albedo * emissive * 16
   coat: f32,        // verniz 0..1 (camada dielétrica lisa por cima)
   sss: f32,         // translucidez (folhagem) 0..1
-  wet: f32,         // filme de água 0..1 (liga reflexo em espaço de tela)
+  wet: f32,         // película de agua 0..1 (activa reflejo en espacio de pantalla)
 }
 fn surfDefault(n: vec3f) -> Surface { var s: Surface; s.albedo = vec3f(0.5); s.normal = n; s.rough = 0.6; s.metal = 0.0; s.ao = 1.0; s.emissive = 0.0; s.coat = 0.0; s.sss = 0.0; s.wet = 0.0; return s; }
 fn matId(m: u32) -> u32 { return m & 255u; }
@@ -192,13 +192,13 @@ fn gfbm(p: vec3f, per: f32, oct: i32) -> f32 { var a = 0.5; var s = 0.0; var n =
 fn wfbm(p: vec3f, per: f32) -> f32 { return worley(p, per) * 0.625 + worley(p * 2.0, per * 2.0) * 0.25 + worley(p * 4.0, per * 4.0) * 0.125; }
 @fragment fn fs(in: FsV) -> @location(0) vec4f {
   if (U.p.y < 0.5) {
-    // 3D: R = perlin-worley (forma base de nuvem), G = worley fbm médio, B = worley fbm fino, A = perlin fbm
+    // 3D: R = perlin-worley (forma base de nube), G = worley fbm medio, B = worley fbm fino, A = perlin fbm
     let p = vec3f(in.uv, U.p.x);
     let pf = gfbm(p * 4.0, 4.0, 5); let w1 = wfbm(p * 4.0, 4.0); let w2 = wfbm(p * 8.0, 8.0); let w3 = wfbm(p * 16.0, 16.0);
     let pw = saturate((pf - (1.0 - w1) * 0.55) / (1.0 - (1.0 - w1) * 0.55));
     return vec4f(pw, w2, w3, pf);
   }
-  // 2D 512²: R,G = fbm (2 sementes), B = celular, A = ruído branco
+  // 2D 512²: R,G = fbm (2 semillas), B = celular, A = ruido blanco
   let p = vec3f(in.uv, 0.37);
   let a = gfbm(p * 8.0, 8.0, 6); let b = gfbm(p * 8.0 + vec3f(3.0, 5.0, 2.31), 8.0, 6);
   let c = worley(vec3f(in.uv * 24.0, 0.5), 24.0);

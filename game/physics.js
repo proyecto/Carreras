@@ -1,326 +1,5 @@
 "use strict";
-// ---- 40_vehicle.js
-// Física de vehículos: modelo de 4 ruedas con transferencia de carga, elipse de rozamiento,
-// tracción delantera/trasera/total, transmisión automática/secuencial, freno de mano, peralte y colisiones.
-// Paso fijo a 120 Hz (1/120 s). Cero asignaciones de memoria durante simulación.
-const PHYSICS_CFG =
-  (typeof window !== "undefined" && window.__CFG_GAME_PHYSICS) ||
-  (typeof require === "function"
-    ? (() => {
-        try {
-          return require("../config/game/physics.json");
-        } catch {
-          return {};
-        }
-      })()
-    : {});
-const _phC = PHYSICS_CFG.physics || {};
-const PHYS_DT = 1 / (_phC.hz ? _phC.hz.value : 120);
-const K_W = 1,
-  K_S = 2,
-  K_A = 4,
-  K_D = 8,
-  K_SPACE = 16,
-  K_C = 32,
-  K_R = 64,
-  K_V = 128,
-  K_PAD = 256,
-  K_PADS = 512,
-  K_GEAR_UP = 1024,
-  K_GEAR_DN = 2048,
-  K_TC = 4096;
-// Entradas analógicas del mando: VIN[0] acelerador 0..1, VIN[1] freno 0..1, VIN[2] dirección -1..1.
-// Registro digital de entradas idéntico para teclado y vueltas guiadas.
-const VIN = new Float64Array(3);
-const VIN_RIVAL = new Float64Array(3);
-const VIN_RIVAL2 = new Float64Array(3);
-const VIN_RIVAL3 = new Float64Array(3);
-const VP = Object.assign(
-  {
-    m: 900,
-    Izz: 1250,
-    L: 2.362,
-    a: 0.96,
-    b: 1.402,
-    tw: 1.33,
-    h: 0.5,
-    R: 0.281,
-    mu: 1.42,
-    B: 9.5,
-    C: 1.42,
-    driveF: 1.0,
-    gears: [3.91, 2.16, 1.48, 1.12, 0.9],
-    final: 4.07,
-    rev: 3.9,
-    eff: 0.9,
-    cdA: 0.62,
-    crr: 0.014,
-    brakeF: 0.64,
-    halfW: 0.78,
-    front: 1.92,
-    rear: 1.72,
-    clA: 0.0,
-    aeroSplitF: 0.4,
-    torqueBase: 180,
-    torquePeak: 118,
-    torqueDrop: 110,
-    torquePeakStart: 0.6,
-    torquePeakSpan: 5.4,
-    torqueDropRpm: 6.0,
-    shiftUpRpm: 6250,
-    shiftDownRpm: 5350,
-    revLimitRpm: 6500,
-    maxRpm: 6700,
-    idleRpm: 900,
-  },
-  _phC.defaultVehicleParams || {},
-);
-
-function createVehicleState() {
-  return {
-    x: 0,
-    z: 0,
-    yaw: 0,
-    vx: 0,
-    vy: 0,
-    r: 0, // Posición del CG en el plano, orientación, velocidades locales (longitudinal, lateral) y guiñada
-    steer: 0,
-    rpm: 900,
-    gear: 1,
-    throttle: 0,
-    beached: false,
-    gravelTime: 0,
-    brake: 0,
-    hand: 0,
-    ax: 0,
-    ay: 0, // Aceleraciones filtradas en chasis
-    roll: 0,
-    rollV: 0,
-    pitch: 0,
-    pitchV: 0,
-    heave: 0,
-    heaveV: 0,
-    y: 0,
-    gPitch: 0,
-    gRoll: 0, // Altura e inclinación del suelo bdajo el coche (filtradas)
-    spin: new Float32Array(4),
-    omega: new Float32Array(4),
-    susp: new Float32Array(4),
-    slip: new Float32Array(4), // Intensidad de derrape por rueda 0..1 (humo y marcas de neumático)
-    wx: new Float32Array(4),
-    wy: new Float32Array(4),
-    wz: new Float32Array(4),
-    wzone: new Uint8Array(4),
-    whint: new Int32Array(4).fill(-1),
-    fz: new Float32Array(4),
-    hint: -1,
-    s: 0,
-    d: 0,
-    zone: 0,
-    lapS: 0,
-    lastS: 0,
-    laps: 0,
-    maxOff: 0,
-    offCount: 0,
-    hits: 0,
-    time: 0,
-    steps: 0,
-    ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
-    // Estado anterior para interpolación de render
-    px: 0,
-    pz: 0,
-    pyaw: 0,
-    py: 0,
-    proll: 0,
-    ppitch: 0,
-    pheave: 0,
-    pgPitch: 0,
-    pgRoll: 0,
-    psteer: 0,
-    pspin: new Float32Array(4),
-    psusp: new Float32Array(4),
-  };
-}
-
-const VEH = createVehicleState();
-const VEH_RIVAL = createVehicleState();
-const VEH_RIVAL2 = createVehicleState();
-const VEH_RIVAL3 = createVehicleState();
-const _vl = new Float64Array(4),
-  _vp = new Float64Array(5);
-// Posiciones locales de las ruedas (x avance, z anchura): FL, FR, RL, RR
-const WLX = [VP.a, VP.a, -VP.b, -VP.b],
-  WLZ = [-VP.tw / 2, VP.tw / 2, -VP.tw / 2, VP.tw / 2];
-
-// Aplica parámetros físicos del coche activo (CARS.active.physics) en VP, WLX y WLZ.
-function applyCarPhysics(car) {
-  if (!car || !car.physics) return;
-  VP.clA = 0.0;
-  VP.aeroSplitF = 0.4;
-  Object.assign(VP, car.physics);
-  WLX[0] = VP.a;
-  WLX[1] = VP.a;
-  WLX[2] = -VP.b;
-  WLX[3] = -VP.b;
-  WLZ[0] = -VP.tw / 2;
-  WLZ[1] = VP.tw / 2;
-  WLZ[2] = -VP.tw / 2;
-  WLZ[3] = VP.tw / 2;
-}
-
-function engineTorque(rpm) {
-  // Curva de par motor (N·m) a partir de VP
-  const P = VP,
-    x = rpm / 1000;
-  const t =
-    P.torqueBase +
-    P.torquePeak *
-      Math.sin(clamp((x - P.torquePeakStart) / P.torquePeakSpan, 0, 1) * PI) -
-    Math.max(0, x - P.torqueDropRpm) * P.torqueDrop;
-  return Math.max(0, t);
-}
-// Consulta de cota de suelo sin boxing: entrada _gq[0]=x, _gq[1]=z; salida _gq[8]=altura; devuelve tipo de zona.
-// wi = índice de rueda (-1 para el centro de gravedad)
-const _gq = new Float64Array(12);
-function groundQ(wi, veh = VEH) {
-  const q = _gq,
-    V = veh;
-  trackLocateQ(wi >= 0 ? V.whint[wi] : V.hint, q);
-  if (q[3] > 90 || q[3] < -90) trackLocateQ(-1, q);
-  const i0 = q[4] | 0,
-    f = q[5],
-    d = q[3],
-    ad = d < 0 ? -d : d,
-    i1 = (i0 + 1) % TRK.N;
-  if (wi >= 0) V.whint[wi] = i0;
-  else {
-    V.hint = i0;
-    V.s = q[2];
-    V.d = d;
-  }
-  const zone = zoneAtQ(q),
-    roadEdge = TRK.roadL ? (d < 0 ? TRK.roadL[i0] : TRK.roadR[i0]) : TRK.hw,
-    lim = roadEdge + APRON;
-  const ty =
-    TRK.y[i0] +
-    (TRK.y[i1] - TRK.y[i0]) * f -
-    (d < -lim ? -lim : d > lim ? lim : d) *
-      (TRK.bank[i0] + (TRK.bank[i1] - TRK.bank[i0]) * f);
-  let y = ty;
-  if (ad <= lim - 0.4) {
-    if (zone === ZONE.KERB) {
-      const kx = ad - roadEdge;
-      if (kx > 0 && kx < KERB_W)
-        y +=
-          0.012 +
-          0.045 *
-            Math.sin(Math.min(1, kx / (KERB_W * 0.82)) * PI * 0.5) *
-            (kx > KERB_W * 0.82 ? (KERB_W - kx) / (KERB_W * 0.18) : 1) +
-          0.012 * Math.sin(q[2] * 5.2);
-    }
-  } else {
-    hfAtQ(q);
-    let e = (ad - (lim - 0.4)) / 1.2;
-    e = e < 0 ? 0 : e > 1 ? 1 : e;
-    y = ty + (q[6] - ty) * e;
-    if (zone === ZONE.GRAVEL) y -= V.beached ? 0.085 : 0.045;
-  }
-  q[8] = y;
-  return zone;
-}
-// Versión de conveniencia para pruebas y utilidades
-function groundAt(x, z, wi, veh = VEH) {
-  _gq[0] = x;
-  _gq[1] = z;
-  _vl[3] = groundQ(wi, veh);
-  return _gq[8];
-}
-// Coeficientes de fricción (ZMU) y resistencia al avance por rozamiento/hundimiento (ZDRAG) por superficie:
-// 0: ASPHALT  - Agarre 100%, resistencia nominal de rodadura
-// 1: KERB     - Agarre 94% (hormigón pintado; permite abrir radio R de curva pero con vibración rumble y pérdida de tracción al abusar)
-// 2: GRASS    - Agarre 38% (baja adherencia en hierba, patinaje severo y pérdida de fuerza lateral)
-// 3: GRAVEL   - Agarre 26% (piedra suelta, resistencia masiva de arrastre 0.52 G + arado hidrodinámico que frena el coche)
-// 4: ROUGH    - Agarre 34% (tierra y arena fuera de límites)
-// 5: PIT      - Agarre 98% (carril de boxes limpio)
-// 6: CONCRETE - Agarre 88% (asfalto pintado de escapatorias urbanas)
-const ZMU = [1.0, 0.94, 0.38, 0.26, 0.34, 0.98, 0.88];
-const ZDRAG = [0, 0.012, 0.075, 0.52, 0.14, 0, 0.008];
-
-function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
-  const V = veh;
-  trackPos(s, d, _vp);
-  V.x = _vp[0];
-  V.z = _vp[2];
-  V.yaw = Math.atan2(_vp[4], _vp[3]) + (heading || 0);
-  V.vx = V.vy = V.r = 0;
-  V.steer = 0;
-  V.rpm = 900;
-  V.gear = 1;
-  V.beached = false;
-  V.gravelTime = 0;
-  V.ax = V.ay = 0;
-  V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
-  V.hint = -1;
-  V.whint.fill(-1);
-  V.omega.fill(0);
-  V.slip.fill(0);
-  vin[0] = 0;
-  vin[1] = 0;
-  vin[2] = 0;
-  _gq[0] = V.x;
-  _gq[1] = V.z;
-  groundQ(-1, V);
-  V.y = _gq[8];
-  V.gPitch = 0;
-  V.gRoll = 0;
-  V.lastS = V.s;
-  for (let k = 0; k < 6; k++) vehicleGround(1, V);
-  vehicleSavePrev(V);
-}
-function vehicleSavePrev(veh = VEH) {
-  const V = veh;
-  V.px = V.x;
-  V.pz = V.z;
-  V.pyaw = V.yaw;
-  V.py = V.y;
-  V.proll = V.roll;
-  V.ppitch = V.pitch;
-  V.pheave = V.heave;
-  V.pgPitch = V.gPitch;
-  V.pgRoll = V.gRoll;
-  V.psteer = V.steer;
-  V.pspin.set(V.spin);
-  V.psusp.set(V.susp);
-}
-// Muestrea cota de suelo en las 4 ruedas; actualiza balanceo y cabeceo del chasis
-function vehicleGround(k, veh = VEH) {
-  const V = veh,
-    c = Math.cos(V.yaw),
-    s = Math.sin(V.yaw);
-  for (let i = 0; i < 4; i++) {
-    const wx = V.x + c * WLX[i] - s * WLZ[i],
-      wz = V.z + s * WLX[i] + c * WLZ[i];
-    V.wx[i] = wx;
-    V.wz[i] = wz;
-    _gq[0] = wx;
-    _gq[1] = wz;
-    V.wzone[i] = groundQ(i, V);
-    V.wy[i] = _gq[8];
-  }
-  const yF = (V.wy[0] + V.wy[1]) / 2,
-    yR = (V.wy[2] + V.wy[3]) / 2,
-    yL = (V.wy[0] + V.wy[2]) / 2,
-    yRt = (V.wy[1] + V.wy[3]) / 2;
-  const gy = (yF * VP.b + yR * VP.a) / VP.L,
-    gp = Math.atan2(yF - yR, VP.L),
-    gr = Math.atan2(yRt - yL, VP.tw);
-  V.y += (gy - V.y) * k;
-  V.gPitch += (gp - V.gPitch) * k;
-  V.gRoll += (gr - V.gRoll) * k;
-  _gq[0] = V.x;
-  _gq[1] = V.z;
-  V.zone = groundQ(-1, V);
-}
+// Integrador principal de dinámica vehicular (motor, neumáticos Pacejka, aero y grava)
 function vehicleStep(keys, veh = VEH, vin = VIN) {
   const V = veh,
     P = VP,
@@ -489,7 +168,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     const front = i < 2,
       zone = V.wzone[i],
       // Sensibilidad a la carga vertical + neumático trasero más ancho (GT3/deportivo)
-      loadSens = 1 - 0.13 * Math.max(-0.25, Math.min(1.0, (V.fz[i] - 3500) / 7000)),
+      loadSens =
+        1 - 0.13 * Math.max(-0.25, Math.min(1.0, (V.fz[i] - 3500) / 7000)),
       axleMu = front ? 0.96 : 1.08,
       mu = P.mu * ZMU[zone] * loadSens * axleMu,
       cap = mu * V.fz[i];
@@ -548,9 +228,14 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       } // ABS / frenada límite con estabilidad direccional
     } else {
       const fNorm = Math.min(1, Math.abs(fx) / Math.max(1, cap));
-      latCap = cap * Math.max(front ? 0.52 : 0.72, Math.sqrt(Math.max(0, 1 - fNorm * fNorm)));
+      latCap =
+        cap *
+        Math.max(
+          front ? 0.52 : 0.72,
+          Math.sqrt(Math.max(0, 1 - fNorm * fNorm)),
+        );
     }
-    // lateral: Pacejka simplificado; em baixa velocidade mistura com amortecimento viscoso (estável parado)
+    // lateral: Pacejka simplificado; a baja velocidad mezcla con amortiguación viscosa (estable en parado)
     const alpha = Math.atan2(vt, Math.max(Math.abs(vl), 1.2));
     let fy = -cap * Math.sin(P.C * Math.atan(P.B * alpha));
     fy = fy * lowW + (1 - lowW) * ((-vt * P.m * 0.25) / 0.07);
@@ -573,7 +258,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         : sl * 0.6 + Math.min(1, Math.max(0, speed / 10)) * 0.5) -
         V.slip[i]) *
       0.3;
-    // rotação visual da roda
+    // rotación visual de la rueda
     let wT = vl / P.R;
     if (spinning)
       wT =
@@ -582,7 +267,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     if (locked) wT = 0;
     V.omega[i] += (wT - V.omega[i]) * (locked ? 0.5 : 0.35);
     V.spin[i] += V.omega[i] * dt;
-    // para o referencial do corpo
+    // hacia el sistema de referencia del chasis
     const fbx = front ? fx * cs - fy * sn : fx,
       fby = front ? fx * sn + fy * cs : fy;
     Fx += fbx;
@@ -590,17 +275,18 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     Mz += WLX[i] * fby - WLZ[i] * fbx;
   }
   // Estabilidad aerodinámica, amortiguamiento de guinada y estabilización de frenada (EBD/ESC)
-  const brakeStab = brake > 0 && !hand ? P.m * (1.8 + 0.14 * Math.abs(V.vx)) * brake : 0;
+  const brakeStab =
+    brake > 0 && !hand ? P.m * (1.8 + 0.14 * Math.abs(V.vx)) * brake : 0;
   Mz -=
     (0.5 * 1.2 * (0.8 + (P.clA || 0) * 0.4) * P.L * P.L * Math.abs(V.vx) +
       P.m * 1.8 +
       brakeStab) *
     V.r;
-  // arrasto, gravidade nas rampas
+  // resistencia aerodinámica y gravedad en pendientes
   Fx -= 0.5 * 1.2 * P.cdA * V.vx * Math.abs(V.vx);
   Fx -= P.m * g * Math.sin(V.gPitch);
   Fy -= P.m * g * Math.sin(V.gRoll);
-  // integra (referencial do corpo girante)
+  // integración (sistema de referencia del chasis rotatorio)
   const axb = Fx / P.m,
     ayb = Fy / P.m;
   V.vx += (axb + V.r * V.vy) * dt;
@@ -686,7 +372,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       : 0;
   V.heaveV += ((hT - V.heave) * 220 - V.heaveV * 14) * dt;
   V.heave += V.heaveV * dt;
-  // estatísticas da volta
+  // estadísticas de la vuelta
   V.ctl[0] = throttle;
   V.ctl[1] = brake;
   V.time += dt;
@@ -694,10 +380,11 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   let ds = V.s - V.lastS;
   if (ds < -TRK.L / 2) {
     ds += TRK.L;
-    V.laps++;
+    // Evitar falso incremento al cruzar s=0 justo tras arrancar desde startS < 0 (Mónaco, Barcelona)
+    if (V.lapS + ds >= TRK.L * (V.laps + 0.5)) V.laps++;
   } else if (ds > TRK.L / 2) {
     ds -= TRK.L;
-    V.laps--;
+    if (V.laps > 0) V.laps--;
   }
   V.lapS += ds;
   V.lastS = V.s;
@@ -712,253 +399,4 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   if (off > 0) V.offCount++;
 }
 
-// colisão com as barreiras laterais: testa os 4 cantos, empurra de volta e reflete a velocidade
-function vehicleCollide(veh = VEH) {
-  const V = veh,
-    P = VP,
-    c = Math.cos(V.yaw),
-    s = Math.sin(V.yaw);
-  for (let k = 0; k < 4; k++) {
-    const lx = k < 2 ? P.front : -P.rear,
-      lz = k & 1 ? P.halfW : -P.halfW;
-    const cx = V.x + c * lx - s * lz,
-      cz = V.z + s * lx + c * lz;
-    _gq[0] = cx;
-    _gq[1] = cz;
-    trackLocateQ(V.hint, _gq);
-    const d = _gq[3],
-      i0 = _gq[4] | 0,
-      f = _gq[5],
-      i1 = (i0 + 1) % TRK.N;
-    const bar = d < 0 ? TRK.barL : TRK.barR;
-    let b0 = bar ? bar[i0] : TRK.hw + 1.25,
-      b1 = bar ? bar[i1] : TRK.hw + 1.25;
-    if (isNaN(b0) || b0 < 1.0) b0 = TRK.hw + 1.25;
-    if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + 1.25;
-    const lim = b0 + (b1 - b0) * f - 0.25;
-    const pen = (d < 0 ? -d : d) - lim;
-    if (pen > 0) {
-      // normal da barreira (aponta para a pista) = -sinal(d) * normal lateral da pista
-      const tx = TRK.tx[i0] + (TRK.tx[i1] - TRK.tx[i0]) * f,
-        tz = TRK.tz[i0] + (TRK.tz[i1] - TRK.tz[i0]) * f,
-        sg = d < 0 ? 1 : -1,
-        nx = -tz * sg,
-        nz = tx * sg;
-      V.x += nx * pen;
-      V.z += nz * pen;
-      // velocidade do mundo
-      let wvx = V.vx * c - V.vy * s,
-        wvz = V.vx * s + V.vy * c;
-      const vn = wvx * nx + wvz * nz;
-      if (vn < 0) {
-        wvx -= nx * vn * 1.35;
-        wvz -= nz * vn * 1.35;
-        const tgx = -nz,
-          tgz = nx,
-          vt = wvx * tgx + wvz * tgz;
-        wvx -= tgx * vt * 0.15;
-        wvz -= tgz * vt * 0.15;
-        V.vx = wvx * c + wvz * s;
-        V.vy = -wvx * s + wvz * c;
-        // torque de guinada pelo impacto no canto
-        const rx = c * lx - s * lz,
-          rz = s * lx + c * lz;
-        V.r += (rx * nz - rz * nx) * -vn * 0.08;
-        V.r *= 0.65;
-        V.hits++;
-      }
-    }
-  }
-
-  // Garantía de solidez infranqueable: verificación del centro de masa contra el vallado perimetral
-  _gq[0] = V.x;
-  _gq[1] = V.z;
-  trackLocateQ(V.hint, _gq);
-  const cd = _gq[3],
-    ci0 = _gq[4] | 0,
-    cf = _gq[5],
-    ci1 = (ci0 + 1) % TRK.N;
-  const cbar = cd < 0 ? TRK.barL : TRK.barR;
-  let cb0 = cbar ? cbar[ci0] : TRK.hw + 1.25,
-    cb1 = cbar ? cbar[ci1] : TRK.hw + 1.25;
-  if (isNaN(cb0) || cb0 < 1.0) cb0 = TRK.hw + 1.25;
-  if (isNaN(cb1) || cb1 < 1.0) cb1 = TRK.hw + 1.25;
-  const maxCenterD = Math.max(1.0, cb0 + (cb1 - cb0) * cf - P.halfW - 0.05);
-  const cpen = (cd < 0 ? -cd : cd) - maxCenterD;
-  if (cpen > 0) {
-    const ctx = TRK.tx[ci0] + (TRK.tx[ci1] - TRK.tx[ci0]) * cf,
-      ctz = TRK.tz[ci0] + (TRK.tz[ci1] - TRK.tz[ci0]) * cf;
-    const csg = cd < 0 ? 1 : -1,
-      cnx = -ctz * csg,
-      cnz = ctx * csg;
-    V.x += cnx * cpen;
-    V.z += cnz * cpen;
-    let wvx = V.vx * c - V.vy * s,
-      wvz = V.vx * s + V.vy * c;
-    const cvn = wvx * cnx + wvz * cnz;
-    if (cvn < 0) {
-      wvx -= cnx * cvn * 1.35;
-      wvz -= cnz * cvn * 1.35;
-      const ctgx = -cnz,
-        ctgz = cnx,
-        cvt = wvx * ctgx + wvz * ctgz;
-      wvx -= ctgx * cvt * 0.2;
-      wvz -= ctgz * cvt * 0.2;
-      V.vx = wvx * c + wvz * s;
-      V.vy = -wvx * s + wvz * c;
-    }
-    V.hits++;
-  }
-
-  // Colisión física sólida contra edificios y rascacielos (TRK.buildingColliders):
-  if (TRK.buildingColliders && TRK.buildingColliders.length > 0) {
-    const blds = TRK.buildingColliders;
-    const vx0 = V.x - 3.2,
-      vx1 = V.x + 3.2,
-      vz0 = V.z - 3.2,
-      vz1 = V.z + 3.2;
-    for (let b = 0; b < blds.length; b++) {
-      const bc = blds[b];
-      if (vx1 < bc.minX || vx0 > bc.maxX || vz1 < bc.minZ || vz0 > bc.maxZ)
-        continue;
-      for (let k = 0; k < 4; k++) {
-        const lx = k < 2 ? P.front : -P.rear,
-          lz = k & 1 ? P.halfW : -P.halfW;
-        const cx = V.x + c * lx - s * lz,
-          cz = V.z + s * lx + c * lz;
-        if (cx < bc.minX || cx > bc.maxX || cz < bc.minZ || cz > bc.maxZ)
-          continue;
-        const dx = cx - bc.cx,
-          dz = cz - bc.cz;
-        const localU = dx * bc.tx + dz * bc.tz;
-        const localV = dx * bc.nx + dz * bc.nz;
-        const penU = bc.hw - Math.abs(localU);
-        const penV = bc.hd - Math.abs(localV);
-        if (penU > 0 && penV > 0) {
-          const pushU = penU < penV;
-          const pen = pushU ? penU : penV;
-          const sgn = pushU ? Math.sign(localU || 1) : Math.sign(localV || 1);
-          const nxHit = pushU ? bc.tx * sgn : bc.nx * sgn;
-          const nzHit = pushU ? bc.tz * sgn : bc.nz * sgn;
-          V.x += nxHit * (pen + 0.02);
-          V.z += nzHit * (pen + 0.02);
-          let wvx = V.vx * c - V.vy * s,
-            wvz = V.vx * s + V.vy * c;
-          const vn = wvx * nxHit + wvz * nzHit;
-          if (vn < 0) {
-            wvx -= nxHit * vn * 1.35;
-            wvz -= nzHit * vn * 1.35;
-            const tgx = -nzHit,
-              tgz = nxHit,
-              vt = wvx * tgx + wvz * tgz;
-            wvx -= tgx * vt * 0.2;
-            wvz -= tgz * vt * 0.2;
-            V.vx = wvx * c + wvz * s;
-            V.vy = -wvx * s + wvz * c;
-            V.r *= 0.5;
-            V.hits++;
-          }
-          break;
-        }
-      }
-    }
-  }
-}
-
-// Colisión física precisa entre dos vehículos en pista (modelo elasto-plástico de doble círculo axial)
-function vehicleCarCollide(v1, v2) {
-  if (!v1 || !v2) return;
-  const dx = v2.x - v1.x,
-    dz = v2.z - v1.z;
-  const distSq = dx * dx + dz * dz;
-  if (distSq > 32 || distSq < 1e-6) return; // Distancia mayor a ~5.6m: no hay contacto posible
-
-  const c1 = Math.cos(v1.yaw),
-    s1 = Math.sin(v1.yaw);
-  const c2 = Math.cos(v2.yaw),
-    s2 = Math.sin(v2.yaw);
-  const rCol = 0.96; // Radio de cada esfera/círculo de colisión
-  const dCol = rCol * 2;
-  const offsets = [1.05, -1.05]; // Centros aproximados de los ejes delantero y trasero
-
-  for (let i = 0; i < 2; i++) {
-    const o1 = offsets[i];
-    const x1 = v1.x + c1 * o1,
-      z1 = v1.z + s1 * o1;
-    for (let j = 0; j < 2; j++) {
-      const o2 = offsets[j];
-      const x2 = v2.x + c2 * o2,
-        z2 = v2.z + s2 * o2;
-      const cx = x2 - x1,
-        cz = z2 - z1;
-      const cDistSq = cx * cx + cz * cz;
-      if (cDistSq < dCol * dCol && cDistSq > 1e-4) {
-        const dist = Math.sqrt(cDistSq);
-        const pen = dCol - dist;
-        const nx = cx / dist,
-          nz = cz / dist;
-
-        // Separación posicional directa (50% cada vehículo para evitar solapamiento)
-        v1.x -= nx * pen * 0.5;
-        v1.z -= nz * pen * 0.5;
-        v2.x += nx * pen * 0.5;
-        v2.z += nz * pen * 0.5;
-
-        // Velocidades en el mundo de cada punto de impacto
-        const wvx1 = v1.vx * c1 - v1.vy * s1 - v1.r * (s1 * o1);
-        const wvz1 = v1.vx * s1 + v1.vy * c1 + v1.r * (c1 * o1);
-        const wvx2 = v2.vx * c2 - v2.vy * s2 - v2.r * (s2 * o2);
-        const wvz2 = v2.vx * s2 + v2.vy * c2 + v2.r * (c2 * o2);
-
-        // Velocidad relativa normal
-        const relVn = (wvx2 - wvx1) * nx + (wvz2 - wvz1) * nz;
-        if (relVn < 0) {
-          // Se están acercando
-          const rest = 0.22; // Coeficiente de restitución (impacto de chapa GT)
-          const impulse = -(1 + rest) * relVn * 0.5;
-
-          const impX = nx * impulse,
-            impZ = nz * impulse;
-          // Impulso lineal
-          const v1x = wvx1 - impX,
-            v1z = wvz1 - impZ;
-          const v2x = wvx2 + impX,
-            v2z = wvz2 + impZ;
-
-          v1.vx = v1x * c1 + v1z * s1;
-          v1.vy = -v1x * s1 + v1z * c1;
-          v2.vx = v2x * c2 + v2z * s2;
-          v2.vy = -v2x * s2 + v2z * c2;
-
-          // Par de guiñada por el punto excéntrico de colisión
-          const torq1 = (c1 * o1 * nz - s1 * o1 * nx) * impulse;
-          const torq2 = (c2 * o2 * nz - s2 * o2 * nx) * impulse;
-          v1.r -= torq1 * 0.001;
-          v2.r += torq2 * 0.001;
-
-          v1.hits++;
-          v2.hits++;
-          if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
-            Patterns.EventBusSingleton.emit("collision:vehicle", {
-              impulse,
-              relVn,
-            });
-          }
-        }
-      }
-    }
-  }
-}
-
-if (typeof window !== "undefined") {
-  window.VEH = VEH;
-  window.VEH_RIVAL = VEH_RIVAL;
-  window.VEH_RIVAL2 = VEH_RIVAL2;
-  window.VEH_RIVAL3 = VEH_RIVAL3;
-  window.VIN = VIN;
-  window.VIN_RIVAL = VIN_RIVAL;
-  window.VIN_RIVAL2 = VIN_RIVAL2;
-  window.VIN_RIVAL3 = VIN_RIVAL3;
-  window.createVehicleState = createVehicleState;
-  window.vehicleCarCollide = vehicleCarCollide;
-}
+// colisión con las barreras laterales: prueba las 4 esquinas, empuja de vuelta y refleja la velocidad

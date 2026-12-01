@@ -21,16 +21,45 @@ function runPhysicsTestSuite() {
 
   const root = path.resolve(__dirname, "..");
   const mathCode = fs.readFileSync(path.join(root, "engine/math.js"), "utf8");
-  const glbParserCode = fs.readFileSync(path.join(root, "engine/glb-parser.js"), "utf8");
-  const carFactoryCode = fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8");
-  const trackFactoryCode = fs.readFileSync(path.join(root, "engine/track-factory.js"), "utf8");
-  const sceneGlbCode = fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
+  const glbParserCode = fs.readFileSync(
+    path.join(root, "engine/glb-parser.js"),
+    "utf8",
+  );
+  const carFactoryCode =
+    fs.readFileSync(path.join(root, "engine/car-builder-ac.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-builder-mesh.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/car-io.js"), "utf8");
+  const trackFactoryCode =
+    fs.readFileSync(path.join(root, "engine/track-factory.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/track-props-builder.js"), "utf8");
+  const sceneGlbCode =
+    fs.readFileSync(path.join(root, "engine/ac-track-runtime.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/ac-dds-loader.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
-  const physCode = fs.readFileSync(path.join(root, "game/physics.js"), "utf8");
+  const physCode =
+    fs.readFileSync(path.join(root, "game/physics-state.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/physics.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
 
-  const trackManifestList = JSON.parse(fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"));
-  const carManifestList = JSON.parse(fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"));
-  const activeTrackSpec = JSON.parse(fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"));
+  const trackManifestList = JSON.parse(
+    fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
+  );
+  const carManifestList = JSON.parse(
+    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
+  );
+  const activeTrackSpec = JSON.parse(
+    fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
+  );
 
   const ctx = {
     window: {
@@ -113,15 +142,25 @@ function runPhysicsTestSuite() {
       }
     }
 
-    assert(!nanDetected, `[${car.id}] Sin NaNs en posición 3D (x,y,z) durante aceleración`);
-    assert(maxSpeedKmh > 70, `[${car.id}] Aceleró hasta ${maxSpeedKmh.toFixed(1)} km/h`);
-    assert(hasShiftedUp, `[${car.id}] Subió de marcha automáticamente (gear: ${VEH.gear})`);
+    assert(
+      !nanDetected,
+      `[${car.id}] Sin NaNs en posición 3D (x,y,z) durante aceleración`,
+    );
+    assert(
+      maxSpeedKmh > 70,
+      `[${car.id}] Aceleró hasta ${maxSpeedKmh.toFixed(1)} km/h`,
+    );
+    assert(
+      hasShiftedUp,
+      `[${car.id}] Subió de marcha automáticamente (gear: ${VEH.gear})`,
+    );
 
     // FASE 2: Frenada fuerte (2 segundos = 240 pasos)
     const speedBeforeBrake = VEH.vx;
     for (let step = 0; step < 240; step++) {
       ctx.vehicleStep(K_S);
-      if (!Number.isFinite(VEH.vx) || !Number.isFinite(VEH.ax)) nanDetected = true;
+      if (!Number.isFinite(VEH.vx) || !Number.isFinite(VEH.ax))
+        nanDetected = true;
     }
     assert(
       VEH.vx < speedBeforeBrake * 0.65,
@@ -135,10 +174,14 @@ function runPhysicsTestSuite() {
       ctx.vehicleStep(step < 120 ? K_W : K_W | K_D);
       const latG = Math.abs(VEH.ay) / 9.81;
       if (latG > maxLateralG) maxLateralG = latG;
-      if (!Number.isFinite(VEH.r) || !Number.isFinite(VEH.ay)) nanDetected = true;
+      if (!Number.isFinite(VEH.r) || !Number.isFinite(VEH.ay))
+        nanDetected = true;
     }
     assert(!nanDetected, `[${car.id}] Sin NaNs durante giro lateral`);
-    assert(maxLateralG > 0.4, `[${car.id}] Agarre lateral realista: ${maxLateralG.toFixed(2)} G`);
+    assert(
+      maxLateralG > 0.4,
+      `[${car.id}] Agarre lateral realista: ${maxLateralG.toFixed(2)} G`,
+    );
 
     // FASE 4: Marcha atrás desde parado
     ctx.vehicleReset(50, 0, 0);
@@ -153,7 +196,9 @@ function runPhysicsTestSuite() {
     );
   }
 
-  console.log(`Resultado Físicas: ${passed} aserciones correctas, ${failed} fallos.`);
+  console.log(
+    `Resultado Físicas: ${passed} aserciones correctas, ${failed} fallos.`,
+  );
   return { passed, failed };
 }
 

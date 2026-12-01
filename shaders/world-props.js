@@ -1,11 +1,11 @@
 WGSL["mat_props"] =
-  `// Materiais dos adereços do circuito (barreiras, construções, placas). cor.a do vértice = oclusão de ambiente assada.
-// id: 1 aço galvanizado | 2 pintura (a = rugosidade, b = metal) | 3 concreto | 4 pneu (cor = tinta) | 5 vidro de fachada
-//     6 emissivo (a = intensidade) | 7 placa (atlas) | 8 assentos | 9 telha ondulada | 10 lona | 11 poste (some ao longe)
+  `// Materiales de los elementos del circuito (barreras, edificios, carteles). col.a del vértice = oclusión ambiental horneada.
+// id: 1 acero galvanizado | 2 pintura (a = rugosidad, b = metal) | 3 hormigón | 4 neumático (col = tinte) | 5 vidrio de fachada
+//     6 emisivo (a = intensidad) | 7 cartel (atlas) | 8 asientos | 9 chapa ondulada | 10 lona | 11 poste (se desvanece a lo lejos)
 //     (ids 1, 2 y 11: byte c = distancia de desvanecimiento por tramado / 4 m; 0 = permanente)
-//     12 muro de pneus distante (substituto) | 13 porta de enrolar | 14 cone | 15 pneus próximos (somem ao longe)
+//     12 muro de neumáticos distante (sustituto) | 13 puerta enrollable | 14 cono | 15 neumáticos cercanos (desaparecen a lo lejos)
 //     18 óptica del semáforo de salida (encendida con F.car2.x)
-//     17 chapa nervurada pintada   (gente — público, equipes, fiscais — fica na família world_crowd)
+//     17 chapa nervada pintada   (gente — público, equipos, comisarios — va en la familia world_crowd)
 #include mesh_vert
 #include palette
 @group(3) @binding(0) var tAtlas: texture_2d<f32>;
@@ -21,7 +21,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
   var s = surfDefault(N);
   let id = matId(in.mat); let wp = in.wpos; let dist = camDist(wp);
   let near = 1.0 - smoothstep(8.0, 60.0, dist);
-  // ruído em superfícies de qualquer orientação: projeção inclinada
+  // ruido en superficies de cualquier orientación: proyección inclinada
   let pu = wp.xz + wp.yy * vec2f(0.71, -0.53);
   let n1 = textureSample(tNoise, sLin, pu * 0.19);
   let n2 = textureSample(tNoise, sLin, pu * 2.3);
@@ -62,17 +62,17 @@ fn surf(in: V2F, ff: bool) -> Surface {
     // hormigón: textura casi uniforme de cerca (sin ruido exagerado); el detalle procede de juntas, encofrados y escorrentías
     var c = in.col.rgb * (0.92 + 0.12 * n1.r) * (0.97 + 0.06 * n2.a * near);
     c *= 0.84 + 0.2 * streak;
-    // juntas de fôrma
+    // juntas de encofrado
     let jx = abs(fract(dot(wp.xz, vec2f(0.7071, 0.7071)) / 3.4) - 0.5) * 3.4; let jy = abs(fract(wp.y / 1.25) - 0.5) * 1.25;
     let jw = max(fwidth(wp.y) + fwidth(wp.x) + fwidth(wp.z), 0.006);
     let j = (1.0 - smoothstep(0.012, 0.012 + jw * 1.2, min(jx, jy))) * (1.0 - smoothstep(60.0, 220.0, dist));
     // Cada panel con un tono; franja sucia junto al suelo y escurrido oscuro bajo bordes
     let cell = floor(vec2f(dot(wp.xz, vec2f(0.7071, 0.7071)) / 3.4, wp.y / 1.25));
     c *= 0.84 + 0.26 * fract(sin(dot(cell, vec2f(12.9898, 78.233))) * 43758.5453);
-    // intempérie em escala de metros: manchas de umidade/fuligem e faixas horizontais mais claras (lixiviado)
+    // intemperie a escala de metros: manchas de humedad/hollín y franjas horizontales más claras (lixiviado)
     let wth = textureSample(tNoise, sLin, vec2f(pu.x * 0.043, wp.y * 0.11));
     c *= 0.8 + 0.34 * smoothstep(0.3, 0.72, wth.g); c = mix(c, c * vec3f(0.86, 0.9, 0.84), smoothstep(0.62, 0.8, wth.r) * 0.6);
-    // furos dos tirantes da fôrma (dois por painel) e manchas de umidade escorrendo das juntas horizontais
+    // orificios de los tirantes del encofrado (dos por panel) y manchas de humedad escurriendo desde las juntas horizontales
     let fx = fract(dot(wp.xz, vec2f(0.7071, 0.7071)) / 3.4); let fy = fract(wp.y / 1.25);
     let hd = length(vec2f((abs(fx - 0.5) - 0.3) * 3.4, (fy - 0.5) * 1.25));
     let hole = (1.0 - smoothstep(0.028, 0.028 + jw * 1.2, hd)) * (1.0 - smoothstep(40.0, 120.0, dist));
@@ -92,7 +92,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let painted = smoothstep(0.08, 0.2, max(in.col.r, max(in.col.g, in.col.b)));
     let chip = smoothstep(0.5, 0.72, n2.b * 0.6 + n1.g * 0.5);
     var c = mix(vec3f(0.022, 0.022, 0.024) * (0.7 + 0.8 * n2.r), in.col.rgb * (0.75 + 0.3 * n1.r), painted * (1.0 - chip * 0.55));
-    // poeira nas faces de cima
+    // polvo en las caras superiores
     c = mix(c, vec3f(0.11, 0.09, 0.065), sat(N.y) * 0.5 * (0.5 + 0.5 * n1.b));
     // cada pila de neumáticos con diferente tono (nueva, desgastada o degradada) y tierra acumulada en la base
     let pid = floor(wp.xz / 0.66); let ph2 = fract(sin(dot(pid, vec2f(127.1, 311.7))) * 43758.5453);
@@ -102,7 +102,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.albedo = c; s.rough = 0.82;
     if (id == 15u) {
       // Pila de 5 neumáticos (revolución; uv.y recorre el perfil: 4 puntos por neumático)
-      // riscos da banda de rodagem e o furo central no topo
+      // surcos de la banda de rodadura y el orificio central en la parte superior
       let idx = in.uv.y * 22.0; let g = fract((idx + 0.5) * 0.25);
       let gap = (1.0 - smoothstep(0.0, 0.17, min(g, 1.0 - g))) * step(idx, 19.6);
       s.albedo *= 1.0 - 0.8 * gap; s.ao *= 1.0 - 0.85 * gap;
@@ -125,15 +125,15 @@ fn surf(in: V2F, ff: bool) -> Surface {
       if (N.y > 0.5) { let hole = 1.0 - smoothstep(0.1, 0.2, abs(fract(in.uv.y) - 0.5)); let hole2 = 1.0 - smoothstep(0.12, 0.26, abs(f - 0.5)); s.albedo *= 1.0 - 0.8 * hole * hole2; s.ao *= 1.0 - 0.7 * hole * hole2; }
     }
   } else if (id == 5u) {
-    // vidro de fachada refletivo, em módulos de 1,75 x 3,3 m (uv em metros): caixilhos de alumínio, travessa, painel cego
+    // vidrio de fachada reflectante, en módulos de 1,75 x 3,3 m (uv en metros): marcos de aluminio, travesaño, panel ciego
     // Panel en la base de cada módulo con tono azulado que aclara hacia arriba (cielo reflejado)
-    // persianas em alguns. Nada de retângulo preto: o vidro tem cor própria além do reflexo do ambiente.
+    // persianas en algunos. Nada de rectángulo negro: el vidrio tiene color propio además del reflejo ambiental.
     let fx = fract(in.uv.x / 1.75); let fy = fract(in.uv.y / 3.3);
     let mx = abs(fx - 0.5) * 1.75; let my = abs(fy - 0.5) * 3.3;
     let aa = max(fwidth(in.uv.x) + fwidth(in.uv.y), 0.004);
     let frame = max(1.0 - smoothstep(0.04, 0.04 + aa, min(mx, my)), 1.0 - smoothstep(0.025, 0.025 + aa, abs(fy - 0.26) * 3.3));
     let pc = floor(vec2f(in.uv.x / 1.75, in.uv.y / 3.3)); let ph = fract(sin(dot(pc, vec2f(12.9898, 78.233))) * 43758.5453);
-    let span = step(fy, 0.26);                                                     // painel cego na base do módulo
+    let span = step(fy, 0.26);                                                     // panel ciego en la base del módulo
     let blind = (1.0 - span) * step(0.7, ph) * step(1.0 - (0.2 + 0.5 * fract(ph * 7.3)), fy);
     let slat = 0.85 + 0.15 * sin(in.uv.y * 78.0) * (1.0 - smoothstep(0.2, 0.7, fwidth(in.uv.y * 78.0)));
     var gc = mix(vec3f(0.06, 0.085, 0.12), vec3f(0.26, 0.36, 0.48), smoothstep(0.26, 1.0, fy) * (0.6 + 0.4 * n1.g)) * (0.75 + 0.5 * ph);
@@ -142,7 +142,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.albedo = mix(gc, vec3f(0.46, 0.48, 0.5) * (0.85 + 0.25 * n2.r), frame);
     let glassy = (1.0 - frame) * (1.0 - blind) * (1.0 - span);
     s.metal = mix(0.25, 0.62, glassy) + frame * 0.5; s.rough = mix(0.42, 0.07 + 0.05 * ph, glassy); s.coat = glassy;
-    s.normal = normalize(N + vec3f(ph - 0.5, 0.0, fract(ph * 3.7) - 0.5) * 0.02 * glassy);   // cada vidro levemente fora de prumo
+    s.normal = normalize(N + vec3f(ph - 0.5, 0.0, fract(ph * 3.7) - 0.5) * 0.02 * glassy);   // cada vidrio ligeramente fuera de plomo
     s.ao *= 1.0 - 0.25 * frame;
   } else if (id == 6u) {
     s.albedo = in.col.rgb; s.emissive = matA(in.mat); s.rough = 0.3;
@@ -156,7 +156,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
       let aw = max(fwidth(wp.y) + fwidth(a), 0.004);
       let ry = abs(fract(wp.y / 0.7 + 0.2) - 0.5) * 0.7; let rx = abs(fract(a / 1.2) - 0.5) * 1.2;
       let fr = max(1.0 - smoothstep(0.03, 0.03 + aw, ry), 1.0 - smoothstep(0.025, 0.025 + aw, rx));
-      let sh = max(1.0 - smoothstep(0.03, 0.1, ry), 1.0 - smoothstep(0.025, 0.09, rx)) * (1.0 - fr);       // sombra junto ao quadro
+      let sh = max(1.0 - smoothstep(0.03, 0.1, ry), 1.0 - smoothstep(0.025, 0.09, rx)) * (1.0 - fr);       // sombra junto al marco
       let rust = smoothstep(0.62, 0.8, n1.b * 0.5 + n2.r * 0.5);
       var c = vec3f(0.34, 0.36, 0.38) * (0.78 + 0.35 * n1.r) * (0.9 + 0.2 * textureSample(tNoise, sLin, vec2f(a * 1.1, wp.y * 0.1)).g);
       c = mix(c, vec3f(0.2, 0.11, 0.06), rust * 0.45);

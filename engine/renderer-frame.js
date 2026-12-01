@@ -1,0 +1,182 @@
+"use strict";
+// Cubemap de entorno, retrovisor y ejecución del frame principal
+// Caras del cubemap: direcciones (objetivo, arriba) según convención WebGPU/D3D
+const CUBE_DIRS = new Float32Array([
+  1, 0, 0, 0, -1, 0, -1, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1,
+  0, 0, 1, 0, -1, 0, 0, 0, -1, 0, -1, 0,
+]);
+function cubeSetup(f) {
+  const c = R.cube,
+    d = CUBE_DIRS,
+    v = _sv,
+    x = c.cur[0],
+    y = c.cur[1],
+    z = c.cur[2],
+    o = f * 6;
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
+  v[3] = x + d[o];
+  v[4] = y + d[o + 1];
+  v[5] = z + d[o + 2];
+  v[6] = d[o + 3];
+  v[7] = d[o + 4];
+  v[8] = d[o + 5];
+  m4lookAtV(c.view, v);
+  // Perspectiva 90°, near 0.3, far 4000, invertida en Y
+  const p = c.proj,
+    n = 0.3,
+    fa = 4000;
+  p.fill(0);
+  p[0] = 1;
+  p[5] = -1;
+  p[10] = fa / (n - fa);
+  p[11] = -1;
+  p[14] = (n * fa) / (n - fa);
+  m4mul(c.vp, p, c.view);
+}
+function mirrorSetup() {
+  const m = R.mirror;
+  if (!m || !m.active) return;
+  m4lookAt(
+    m.view,
+    m.eye[0],
+    m.eye[1],
+    m.eye[2],
+    m.target[0],
+    m.target[1],
+    m.target[2],
+    m.up[0],
+    m.up[1],
+    m.up[2],
+  );
+  const p = m.proj,
+    n = 0.3,
+    fa = 900,
+    fl = 1 / Math.tan(0.36 / 2);
+  p.fill(0);
+  p[0] = fl / 6.3; // Proyección positiva (preserva frustum y winding; el reflejo horizontal se aplica en el blit)
+  p[5] = fl;
+  p[10] = fa / (n - fa);
+  p[11] = -1;
+  p[14] = (n * fa) / (n - fa);
+  m4mul(m.vp, p, m.view);
+  setPass(13, m.vp, m.eye);
+  m4inv(m.invVp, m.vp);
+  R.passData.set(m.invVp, 14 * 64);
+}
+
+// ---- Render loop por frame ----
+// Los únicos objetos creados por frame son los exigidos por WebGPU (command encoder, passes,
+// command buffer y textura/vista del canvas); aislados para garantizar cero asignaciones en el resto.
+function apiEncoder() {
+  return G.dev.createCommandEncoder();
+}
+function apiPass(enc, desc) {
+  return enc.beginRenderPass(desc);
+}
+function apiFinish(enc) {
+  return enc.finish();
+}
+function apiCanvasView() {
+  return G.ctx.getCurrentTexture().createView();
+}
+function renderFrame() {
+  const dev = G.dev,
+    c = R.cam,
+    D = R.pd;
+  frameUniforms();
+  for (let i = 0; i < 3; i++) {
+    if (i === 0 || (R.frameIdx & 1) === i - 1) {
+      cascadeSetup(i);
+      setPass(1 + i, R.casc.vp[i], c.pos);
+    }
+  }
+  setPass(0, c.vpJ, c.pos);
+  // Una cara del cubemap de entorno por frame en la posición actual del coche (ciclo cada 6 frames)
+  const face = R.frameIdx % 6;
+  R.cube.cur.set(R.cube.pos);
+  cubeSetup(face);
+  setPass(5 + face, R.cube.vp, R.cube.cur);
+  m4inv(R.cube.view, R.cube.vp);
+  R.passData.set(R.cube.view, 11 * 64);
+  const doMirrorRender = !!(R.mirrorCtx && R.mirror && R.mirror.active);
+  if (doMirrorRender) mirrorSetup();
+  dev.queue.writeBuffer(R.frameBuf, 0, FR.data);
+  dev.queue.writeBuffer(R.passBuf, 0, R.passData, 0, 15 * 64);
+  dev.queue.writeBuffer(R.objBuf, 0, R.objData, 0, R.objCount * 64);
+  for (let i = 0; i < R.preFrame.length; i++) R.preFrame[i]();
+  const enc = apiEncoder();
+  // Pase de sombras cascada (0 cada frame; 1 y 2 alternas)
+  for (let i = 0; i < 3; i++) {
+    if (i > 0 && (R.frameIdx & 1) !== i - 1) continue;
+    const p = apiPass(enc, D.shadow[i]);
+    drawAll(
+      p,
+      ctxFrom(KIND.SHADOW, R.casc.vp[i], 6, c.pos, i),
+      1 + i,
+      R.passBG,
+    );
+    p.end();
+  }
+  // Pase del espejo retrovisor digital (adelantado en el encoder)
+  if (R.mirrorCtx && R.mirror && R.mirror.active) {
+    if (doMirrorRender) {
+      const pm = apiPass(enc, D.mirrorHdr);
+      cubeSky(pm, 14);
+      drawAll(
+        pm,
+        ctxFrom(KIND.CUBE, R.mirror.vp, 5, R.mirror.eye, 0, true),
+        13,
+        R.passBGCube,
+      );
+      pm.end();
+    }
+    D.mirrorOut.colorAttachments[0].view = R.mirrorCtx
+      .getCurrentTexture()
+      .createView();
+    fsPass(enc, D.mirrorOut, R.post.dbg, R.mirrorBG);
+  }
+  // Cara del cubemap de entorno (1 por frame)
+  {
+    const f = face;
+    cubeSetup(f);
+    const p = apiPass(enc, D.cube[f]);
+    cubeSky(p, 11);
+    drawAll(
+      p,
+      ctxFrom(KIND.CUBE, R.cube.vp, 6, R.cube.cur, 0),
+      5 + f,
+      R.passBGCube,
+    );
+    p.end();
+    envMips(enc, f);
+  }
+  // Pase G-buffer
+  {
+    const p = apiPass(enc, D.gbuf);
+    drawAll(p, ctxFrom(KIND.GBUF, c.vpJ, 5, c.pos, 0), 0, R.passBG);
+    p.end();
+  }
+  postFrame(enc);
+  perfResolve(enc);
+  R.submitArr[0] = apiFinish(enc);
+  dev.queue.submit(R.submitArr);
+  perfAfterSubmit();
+  R.frameIdx++;
+}
+R.preFrame = [];
+// Renderiza el mapa de sombras estático del mundo (una sola vez tras generar mallas estáticas)
+function renderStaticShadow() {
+  const ctr = new Float32Array([TRK.cx, 0, TRK.cz]);
+  staticShadowSetup();
+  setPass(4, R.casc.vp[3], ctr);
+  G.dev.queue.writeBuffer(R.frameBuf, 0, FR.data);
+  G.dev.queue.writeBuffer(R.passBuf, 0, R.passData, 0, 12 * 64);
+  G.dev.queue.writeBuffer(R.objBuf, 0, R.objData, 0, R.objCount * 64);
+  const enc = G.dev.createCommandEncoder();
+  const p = enc.beginRenderPass(R.pd.shadowS);
+  drawAll(p, ctxFrom(KIND.SHADOW, R.casc.vp[3], 4, ctr, 3), 4, R.passBG);
+  p.end();
+  G.dev.queue.submit([enc.finish()]);
+}

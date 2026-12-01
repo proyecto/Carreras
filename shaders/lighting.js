@@ -1,5 +1,5 @@
 WGSL["half"] =
-  `// Meia resolução: oclusão de ambiente em espaço de tela (r) + visibilidade média do sol na névoa (g) + z linear (b).
+  `// Media resolución: oclusión ambiental en espacio de pantalla (r) + visibilidad media del sol en la niebla (g) + z lineal (b).
 #include fsq
 #include util
 @group(0) @binding(0) var<uniform> F: Frame;
@@ -31,7 +31,7 @@ fn sunVis1(wp: vec3f) -> f32 {
   if (d > 0.0) {
     let P = viewPos(fp, d); zl = -P.z;
     let N = (F.view * vec4f(octDec(textureLoad(gB, pxi, 0).xy), 0.0)).xyz;
-    let R = clamp(zl * 0.11, 0.35, 1.6);                // raio em metros, cresce com a distância
+    let R = clamp(zl * 0.11, 0.35, 1.6);                // radio en metros, crece con la distancia
     let ps = F.screen.y * 0.5 / F.post.y;
     let rpx = clamp(R * ps / zl, 5.0, 96.0);
     var occ = 0.0; const NS = 14;
@@ -45,7 +45,7 @@ fn sunVis1(wp: vec3f) -> f32 {
     }
     ao = sat(1.0 - occ * (2.0 * 0.11 / f32(NS)) * 4.6);
   }
-  // Niebla atmosférica: fração iluminada ao longo do raio
+  // Niebla atmosférica: fracción iluminada a lo largo del rayo
   let wpp = F.invViewProjJ * vec4f(fp.x * F.screen.z * 2.0 - 1.0, 1.0 - fp.y * F.screen.w * 2.0, max(d, 1e-5), 1.0);
   let wp = wpp.xyz / wpp.w; let cam = F.camPos.xyz; let dv = wp - cam; let dist = length(dv); let dir = dv / dist;
   let tMax = min(dist, VOL_DIST); const NV = 20; var wsum = 1e-6; var vsum = 0.0; var T = 1.0; var tp = 0.0;

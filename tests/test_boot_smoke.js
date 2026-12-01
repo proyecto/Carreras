@@ -79,7 +79,7 @@ const ctx = vm.createContext({
 ctx.globalThis = ctx;
 ctx.window = ctx;
 
-for (const rel of ['engine/math.js', 'engine/renderer.js', 'game/physics.js', 'game/ai.js', 'game/core/game.js']) {
+for (const rel of ['engine/math.js', 'engine/renderer.js', 'engine/renderer-init.js', 'engine/renderer-camera.js', 'engine/renderer-frame.js', 'game/physics-state.js', 'game/physics.js', 'game/physics-collision.js', 'game/ai.js', 'game/core/game.js', 'game/core/game-loop.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), ctx, { filename: rel });
 }
 

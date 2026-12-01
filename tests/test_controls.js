@@ -20,10 +20,15 @@ function runControlsTestSuite() {
   }
 
   const root = path.resolve(__dirname, "..");
-  const physicsCode = fs.readFileSync(
-    path.join(root, "game", "physics.js"),
-    "utf-8",
-  );
+  const physicsCode =
+    fs.readFileSync(
+      path.join(root, "game", "physics-state.js"),
+      "utf8",
+    ) +
+    "\n" +
+    fs.readFileSync(path.join(root, "game", "physics.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game", "physics-collision.js"), "utf-8");
   const gameCode = fs.readFileSync(
     path.join(root, "game", "core", "controls.js"),
     "utf-8",

@@ -59,12 +59,12 @@ fn shIrr(n: vec3f) -> vec3f {
 fn envMip(rough: f32) -> f32 { let a = rough * rough; return clamp(log2(max(1.0, a * 1.2 * ENV_MIP_K)), 0.0, ENV_MIPS); }
 `;
 WGSL["shadow"] =
-  `// Amostragem de sombras: 3 cascatas dinâmicas + mapa estático do mundo. Requer tShadow, tShadowS, sCmp e F.
+  `// Muestreo de sombras: 3 cascadas dinámicas + mapa estático del mundo. Requiere tShadow, tShadowS, sCmp y F.
 const VOGEL_N = 8;
 fn vogel(i: i32, n: i32, phi: f32) -> vec2f { let r = sqrt((f32(i) + 0.5) / f32(n)); let a = f32(i) * 2.39996323 + phi; return vec2f(cos(a), sin(a)) * r; }
 fn shadowTap(c: i32, uv: vec2f, z: f32, rad: f32, phi: f32) -> f32 {
   var s = 0.0;
-  // cascata próxima com mais amostras (penumbras grandes sobre o carro não mostram a trama do ruído)
+  // cascada cercana con más muestras (las penumbras grandes sobre el coche no muestran la trama del ruido)
   let n = select(VOGEL_N, 16, c == 0);
   for (var i = 0; i < n; i++) { s += textureSampleCompareLevel(tShadow, sCmp, uv + vogel(i, n, phi) * rad, c, z); }
   return s / f32(n);
@@ -78,15 +78,15 @@ fn shadowStatic(wp: vec3f, n: vec3f, phi: f32, soft: f32) -> f32 {
   for (var i = 0; i < 5; i++) { s += textureSampleCompareLevel(tShadowS, sCmp, uv + vogel(i, 5, phi) * rad, lp.z - 0.0012); }
   return s / 5.0;
 }
-// visibilidade do sol em wp (normal n, pixel px para o ruído). nl = N·L para o viés.
+// visibilidad del sol en wp (normal n, píxel px para el ruido). nl = N·L para el sesgo.
 fn sunShadow(wp: vec3f, n: vec3f, px: vec2f, nl: f32) -> f32 { return sunShadowK(wp, n, px, nl, 1.0); }
-// rot = 0: núcleo fixo, sem rotação por pixel (para superfícies com verniz: o brilho especular amplificava o ruído em trama)
+// rot = 0: núcleo fijo, sin rotación por píxel (para superficies con barniz: el brillo especular amplificaba el ruido en trama)
 fn sunShadowK(wp: vec3f, n: vec3f, px: vec2f, nl: f32, rot: f32) -> f32 {
   let noise = ign(px, F.misc.y);
   let phi = noise * 6.2831853 * rot;
   let slope = sat(1.0 - nl);
-  // percorre as cascatas da mais fina para a mais grossa; na faixa de borda de cada uma, MISTURA com a seguinte
-  // (antes a troca era pontilhada por ruído e a borda da cascata aparecia como "dentes de pente" no asfalto)
+  // recorre las cascadas de la más fina a la más gruesa; en la franja de borde de cada una, MEZCLA con la siguiente
+  // (antes el cambio era punteado por ruido y el borde de la cascada aparecía como "dientes de peine" en el asfalto)
   var acc = 0.0; var wAcc = 0.0;
   for (var c = 0; c < 3; c++) {
     let tw = F.shadowP[c];
@@ -104,7 +104,7 @@ fn sunShadowK(wp: vec3f, n: vec3f, px: vec2f, nl: f32, rot: f32) -> f32 {
 }
 `;
 WGSL["fog"] =
-  `// Névoa exponencial em altura com dispersão do sol para a frente. Requer F e tEnv/sClamp.
+  `// Niebla exponencial en altura con dispersión frontal del sol. Requiere F y tEnv/sClamp.
 fn fogOD(cam: vec3f, dir: vec3f, dist: f32) -> f32 {
   let a = F.fog.x; let b = F.fog.y; let dy = dir.y * dist;
   let base = a * exp(-b * (cam.y - F.fog.z));

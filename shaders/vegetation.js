@@ -11,10 +11,10 @@ const VEG_L1 = 28.0;
 // LOD por tamaño en pantalla: compensado por factor de zoom de la cámara.
 // Distancias de transición escaladas por zoom.
 fn vegZoom() -> f32 { return clamp(F.post.y * 2.0, 0.3, 1.25); }
-// troca malha → impostor: cada árvore tem o seu limiar dentro da faixa [D0, D1] e uma janela pontilhada curta (5 m),
+// cambio malla → impostor: cada árbol tiene su umbral dentro del rango [D0, D1] y una ventana corta (5 m),
 // en cada instante solo pocos árboles transicionan (evitando un tramado simultáneo en toda la masa boscosa)
-// (conmutación neta sin bandas tramadas: se evita que una copa híbrida malla/impostor degrade la estética visual
-// contra o céu onde as duas silhuetas não coincidem; uma árvore por vez trocando a ~100 m não se percebe)
+// (conmutación neta sin bandas tramadas: evita que una copa híbrida malla/impostor degrade la estética visual
+// contra el cielo donde las dos siluetas no coinciden; un árbol cambiando a ~100 m no se percibe)
 fn vegFade(dEff: f32, seed: f32, d0: f32, d1: f32) -> f32 { let a = mix(d0, d1, fract(seed * 7.31 + 0.13)); return step(a, dEff); }
 // Oscilación de viento en árbol: base, vector relativo al suelo,
 // peso de rama (0 tronco .. 1 punta), oscilación de hojas y fase.
@@ -39,10 +39,10 @@ fn vegCover(a: f32, thr: f32) -> f32 { return sat((a - thr) / clamp(fwidth(a), 0
 
 fn vegTint(seed: f32) -> vec3f {
   let a = fract(seed * 13.37 + 0.21); let b = fract(seed * 5.71 + 0.63); let l = fract(seed * 29.3 + 0.4);
-  var c = mix(vec3f(0.72, 0.76, 0.62), vec3f(1.18, 1.0, 0.54), a * a * (3.0 - 2.0 * a));   // garrafa ↔ oliva-amarelado
+  var c = mix(vec3f(0.72, 0.76, 0.62), vec3f(1.18, 1.0, 0.54), a * a * (3.0 - 2.0 * a));   // verde botella ↔ oliva amarillento
   c = mix(c, vec3f(0.64, 0.68, 0.56), smoothstep(0.74, 0.92, b));                           // copas muy umbrías (~20%)
-  c = mix(c, vec3f(1.3, 1.06, 0.56), smoothstep(0.11, 0.03, b) * 0.7);                    // amareladas (~8%)
-  c = mix(c, vec3f(1.55, 0.74, 0.42), smoothstep(0.972, 0.995, a) * 0.8);                  // secas/avermelhadas (raras)
+  c = mix(c, vec3f(1.3, 1.06, 0.56), smoothstep(0.11, 0.03, b) * 0.7);                    // amarillentas (~8%)
+  c = mix(c, vec3f(1.55, 0.74, 0.42), smoothstep(0.972, 0.995, a) * 0.8);                  // secas/rojizas (poco frecuentes)
   return c * (0.8 + 0.42 * l);
 }
 // Tonalidad por arquetipo botánico
@@ -56,17 +56,17 @@ const VEG_H = array<f32, 9>(20.5, 12.6, 27.9, 11.7, 8.5, 3.7, 1.8, 0.5, 1.2);   
 fn vegShadowCull(base: vec3f, h: f32) -> bool {
   let slot = P.camPos.w; if (slot > 3.5) { return false; }
   let lp = P.viewProj * vec4f(base + vec3f(0.0, h * 0.5, 0.0), 1.0);
-  let inv = length(vec3f(P.viewProj[0][0], P.viewProj[1][0], P.viewProj[2][0]));   // 1 / raio da cascata
+  let inv = length(vec3f(P.viewProj[0][0], P.viewProj[1][0], P.viewProj[2][0]));   // 1 / radio de la cascada
   let m = (h * 0.75 + 5.0) * inv;
   return abs(lp.x) > 1.0 + m || abs(lp.y) > 1.0 + m || lp.z > 1.02 || lp.z < -0.08;
 }
 // en cascadas 0 y 1 solo los árboles próximos al frustum usan malla; los lejanos proyectan desde impostores
-// (cuja sombra já chega difusa) usam o cartão
+// (cuya sombra ya llega difusa) usando la tarjeta
 fn vegShadowMesh(base: vec3f, fade: f32) -> bool {
   let slot = P.camPos.w; if (slot > 2.5 || fade >= 0.5) { return false; }
   let lp = P.viewProj * vec4f(base, 1.0);
   let inv = length(vec3f(P.viewProj[0][0], P.viewProj[1][0], P.viewProj[2][0]));
-  let zr = 1.0 / max(length(vec3f(P.viewProj[0][2], P.viewProj[1][2], P.viewProj[2][2])), 1e-6);   // profundidade total da caixa (m)
+  let zr = 1.0 / max(length(vec3f(P.viewProj[0][2], P.viewProj[1][2], P.viewProj[2][2])), 1e-6);   // profundidad total de la caja (m)
   return abs(lp.x) < 1.0 + 20.0 * inv && abs(lp.y) < 1.0 + 20.0 * inv && (1.0 - lp.z) * zr < 2.0 / inv + 75.0;
 }
 #endif
@@ -93,7 +93,7 @@ struct BOut { @location(0) a: vec4f, @location(1) n: vec4f }
     o.n = vec4f(n * 0.5 + 0.5, 1.0);
   } else {
     let bt = (in.mat >> 16u) & 255u;
-    // casca: estrias verticais com contraste (o tronco do impostor não pode ler liso e claro)
+    // corteza: estrías verticales con contraste (el tronco del impostor no debe verse liso ni claro)
     let k = (0.3 + 0.75 * smoothstep(0.3, 0.75, textureSample(tNoise, sLeaf, in.uv * vec2f(0.55, 0.11)).b)) * (0.7 + 0.5 * textureSample(tNoise, sLeaf, in.uv * vec2f(0.21, 0.07)).r);
     o.a = vec4f(in.col.rgb * k * 0.56 * mix(1.0, in.col.a, 0.75), 1.0);
     o.n = vec4f(n * 0.5 + 0.5, 0.0);
@@ -102,7 +102,7 @@ struct BOut { @location(0) a: vec4f, @location(1) n: vec4f }
 }
 `;
 WGSL["veg_tree"] =
-  `// Vegetação — malhas de árvore/sub-bosque instanciadas (perto). Troca pontilhada para impostor ao longe.
+  `// Vegetación — mallas de árbol/sotobosque instanciadas (cerca). Cambio progresivo a impostor a lo lejos.
 #include veg_common
 struct VIn { @location(0) pos: vec3f, @location(1) nrm: vec4f, @location(2) uv: vec2f, @location(3) mat: vec4u, @location(4) col: vec4f, @location(5) i0: vec4f, @location(6) i1: vec4f }
 @group(3) @binding(0) var tLeaf: texture_2d<f32>;
@@ -112,7 +112,7 @@ fn vert(in: VIn) -> VSOut {
   let base = in.i0.xyz; let s = in.i0.w; let c = in.i1.x; let sn = in.i1.y;
   let lp = in.pos * s; let rel = vec3f(lp.x * c - lp.z * sn, lp.y, lp.x * sn + lp.z * c);
   let ln = in.nrm.xyz; o.nrm = vec3f(ln.x * c - ln.z * sn, ln.y, ln.x * sn + ln.z * c);
-  let d = distance(base.xz, F.camPos.xz) * vegZoom();   // distância efetiva (com o zoom da lente)
+  let d = distance(base.xz, F.camPos.xz) * vegZoom();   // distancia efectiva (con el zoom de la lente)
   let under = in.i1.w >= VEG_NT;
   var fade = vegFade(d, in.i1.z, VEG_D0, VEG_D1);
   if (under) { fade = vegFade(d, in.i1.z, VEG_U0, VEG_U1); }
@@ -141,11 +141,11 @@ fn surfAlpha(in: V2F) -> f32 {
 }
 fn surf(in: V2F, ff: bool) -> Surface {
   let nz = vegNoise(in.pos.xy);
-  // fração mantida do fragmento: troca de LOD (complementar ao impostor), sumiço perto da lente e cobertura da borda da folha,
-  // tudo num único teste estocástico por pixel
+  // fracción conservada del fragmento: cambio de LOD (complementario al impostor), desvanecimiento cerca de la lente y cobertura del borde foliar,
+  // todo en una única prueba estocástica por píxel
   var keep = 1.0 - in.ext.x;
   let dcam = distance(in.wpos, F.camPos.xyz);
-  // folhagem muito perto da lente some aos poucos (não vira polígono chapado na frente de uma câmera de TV)
+  // follaje muy cerca de la lente desaparece poco a poco (evita polígonos planos delante de una cámara de TV)
   keep *= sat((dcam - 1.0) / 2.2);
   var s = surfDefault(normalize(in.nrm));
   if (matId(in.mat) == 1u) {
@@ -156,7 +156,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     if (keep <= nz) { discard; }
     let ao = in.col.a;
     // iluminación volumétrica en copa: normal volumétrica modulada por el plano del quad y microrrelieve foliar
-    // para cada tufo pegar o sol de um jeito (massas claras e escuras em vez de mancha chapada)
+    // para que cada mata reciba el sol de forma distinta (masas claras y oscuras en lugar de mancha plana)
     var geo = normalize(cross(dpdx(in.wpos), dpdy(in.wpos))); if (dot(geo, s.normal) < 0.0) { geo = -geo; }
     let dn = textureSample(tNoise, sLin, in.uv * 3.0 + in.ext.y * 13.0).rg - 0.5;
     let lum0 = dot(t.rgb, vec3f(0.3, 0.6, 0.1));
@@ -167,17 +167,17 @@ fn surf(in: V2F, ff: bool) -> Surface {
     if (nvd < 0.0) { s.normal = normalize(s.normal - Vd * (nvd * 1.7)); }
     // núcleo interior más umbrío (auto-sombra volumétrica), periferia más luminosa
     // verde forestal denso de baja saturación (tono por especie de árbol); variaciones a escala de mata
-    // (ruído celular): tufos claros e escuros lado a lado dão leitura de folhagem a média distância, em vez de mancha lisa
-    var lc = t.rgb * in.col.rgb * vec3f(0.57, 0.64, 0.33);   // verde natural, saturação moderada
+    // (ruido celular): matas claras y oscuras juntas dan lectura de follaje a media distancia en vez de mancha lisa
+    var lc = t.rgb * in.col.rgb * vec3f(0.57, 0.64, 0.33);   // verde natural, saturación moderada
     let cell = textureSample(tNoise, sLin, in.uv * 1.6 + in.ext.y * 7.0).b; let cell2 = textureSample(tNoise, sLin, in.uv * 0.55 + in.ext.y * 3.0).r;
-    lc *= (0.74 + 0.5 * cell) * (0.78 + 0.44 * cell2);   // variação contínua (sem degrau: degraus liam como copa posterizada)
-    lc = mix(lc, lc * vec3f(1.2, 1.1, 0.72), smoothstep(0.62, 0.9, cell2) * ao * 0.4);   // pontas ao sol puxam para o verde-amarelado
+    lc *= (0.74 + 0.5 * cell) * (0.78 + 0.44 * cell2);   // variación continua (sin escalones que posterizan la copa)
+    lc = mix(lc, lc * vec3f(1.2, 1.1, 0.72), smoothstep(0.62, 0.9, cell2) * ao * 0.4);   // puntas al sol tiran al verde amarillento
     // núcleo de la copa: verde umbrío no nulo (~60% del albedo exterior; resto modulado por oclusión)
     s.albedo = lc * mix(0.62, 1.0, ao * ao);
     // a corta distancia los quads forman el interior sombrío bajo las hojas geométricas
     let nearK = smoothstep(VEG_L0 * 0.8, VEG_L1 * 1.5, in.ext.w);
     // translucidez (subsurface): hojas perimetrales atravesadas por el sol adquieren tono verde vivo a contraluz
-    // (o passe de luz devolve ~1,7 × sss do sol de frente: ~20% atravessa)
+    // (el pase de luz devuelve ~1,7 × sss del sol de frente: ~20% atraviesa)
     s.sss = (0.26 + 0.12 * sat(-nvd * 2.0)) * (0.12 + 0.88 * ao * ao) * mix(0.45, 1.0, nearK);
     // contraluz: mirando hacia el sol, las hojas periféricas adquieren reflejo verde-dorado
     let back = smoothstep(0.15, 0.8, dot(-Vd, F.sunDir.xyz)) * ao * ao;
@@ -187,12 +187,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.emissive = 0.05 * smoothstep(0.35, 0.9, dot(-Vd, F.sunDir.xyz)) * ao * ao * ao * smoothstep(1.5, 5.0, in.ext.z);
     // brillo especular: cutícula cerosa brillante en ciertas hojas; el resto mate
     s.rough = mix(0.95, 0.7, smoothstep(0.7, 0.85, cell) * ao); s.ao = max(ao, 0.58) * mix(0.88, 1.0, nearK);
-    // face de trás da folha: um pouco mais clara e fosca
+    // envés de la hoja: ligeramente más claro y mate
     if (!ff) { s.albedo *= vec3f(1.06, 1.08, 0.94); s.rough = 0.98; }
   } else {
     if (keep <= nz) { discard; }
     let bt = (in.mat >> 16u) & 255u; let N = s.normal;
-    // casca em duas escalas: sulcos verticais fundos (ruído celular esticado) + placas/escamas finas; relevo pelo gradiente da altura
+    // corteza en dos escalas: surcos verticales profundos (ruido celular estirado) + placas/escamas finas; relieve por gradiente de altura
     var sc = vec2f(0.55, 0.11); var depth = 1.0;
     if (bt == 1u) { sc = vec2f(0.34, 0.42); depth = 0.42; } if (bt == 2u) { sc = vec2f(0.5, 1.4); depth = 0.7; }
     let wr = textureSample(tNoise, sLin, in.uv * vec2f(0.21, 0.07)).rg;
@@ -207,20 +207,20 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let T = p2 * du1.x + p1 * du2.x; let B = p2 * du1.y + p1 * du2.y; let im = inverseSqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
     let fd = sat(1.25 - in.ext.w / 70.0);
     s.normal = normalize(N - (T * g.x + B * g.y) * im * fd);
-    // sulco escuro (h0 baixo) × crista clara: contraste forte para o relevo aparecer também na sombra
+    // surco oscuro (h0 bajo) × cresta clara: contraste fuerte para que el relieve también destaque en sombra
     let ridge = smoothstep(0.28, 0.72, h0);
     var k = mix(1.0, mix(0.16, 1.45, ridge), 0.5 + 0.5 * depth) * (0.6 + 0.8 * wr.x);
     // vetas verticales estilizadas y oscurecimiento basal junto al suelo (humedad y tierra)
     let vein = textureSample(tNoise, sLin, in.uv * vec2f(1.9, 0.05)).g;
     k *= mix(0.68, 1.14, smoothstep(0.35, 0.62, vein)) * mix(0.5, 1.0, smoothstep(0.0, 1.8, in.ext.z));
     if (bt == 2u) { k *= 0.72 + 0.28 * smoothstep(0.08, 0.2, abs(fract(in.uv.y * 2.6) - 0.5)); }
-    if (bt == 1u) { // casca lisa: manchas claras de líquen e anéis horizontais discretos
+    if (bt == 1u) { // corteza lisa: manchas claras de liquen y anillos horizontales discretos
       let pt = textureSample(tNoise, sLin, in.uv * vec2f(0.33, 0.12) + 0.4).r;
       k *= mix(0.82, 1.3, smoothstep(0.5, 0.66, pt)) * (0.9 + 0.1 * smoothstep(0.1, 0.25, abs(fract(in.uv.y * 1.3 + wr.x) - 0.5)));
     }
-    // musgo/liquens perto da base e nas faces voltadas para cima
+    // musgo/líquenes cerca de la base y en las caras orientadas hacia arriba
     let moss = smoothstep(0.46, 0.7, wr.y + (1.0 - sat(in.ext.z * 0.2)) * 0.26 + sat(N.y) * 0.25) * 0.6;
-    // variação de cor ao longo do tronco (faixas mais avermelhadas e mais cinzentas) + musgo
+    // variación de color a lo largo del tronco (franjas más rojizas y grisáceas) + musgo
     let hue = textureSample(tNoise, sLin, in.uv * vec2f(0.13, 0.031) + 0.7).g;
     s.albedo = mix(in.col.rgb * mix(vec3f(1.12, 0.92, 0.78), vec3f(0.86, 0.98, 1.1), smoothstep(0.3, 0.7, hue)) * k * 0.56, vec3f(0.07, 0.1, 0.03) * (0.6 + 0.8 * h0), moss);
     s.rough = 0.88; s.ao = in.col.a * mix(1.0, 0.4 + 0.6 * ridge, depth) * mix(0.55, 1.0, smoothstep(0.0, 0.9, in.ext.z));
@@ -229,8 +229,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
 }
 `;
 WGSL["veg_leaf"] =
-  `// Vegetação — camada de folhas individuais (só de perto): um quad por folha; contorno e nervuras calculados no shader
-// a partir de (u ao longo da folha, v através), então a borda fica nítida em qualquer ampliação (sem textura borrada).
+  `// Vegetación — capa de hojas individuales (solo de cerca): un quad por hoja; contorno y nervaduras calculados en el shader
+// a partir de (u a lo largo de la hoja, v transversal), manteniendo el borde nítido a cualquier ampliación (sin textura borrosa).
 // Con la distancia cada hoja se repliega hacia su peciolo y se desvanece sin saltos bruscos.
 #include veg_common
 struct VIn { @location(0) pos: vec3f, @location(1) off: vec4f, @location(2) nrm: vec4f, @location(3) uvx: vec4u, @location(4) col: vec4f, @location(5) i0: vec4f, @location(6) i1: vec4f }
@@ -238,7 +238,7 @@ fn vert(in: VIn) -> VSOut {
   var o: VSOut;
   let base = in.i0.xyz; let s = in.i0.w; let c = in.i1.x; let sn = in.i1.y;
   let zoom = vegZoom();
-  let lb = (in.pos - in.off.xyz * 0.6) * s;                                   // base da folha (espaço da árvore)
+  let lb = (in.pos - in.off.xyz * 0.6) * s;                                   // base de la hoja (espacio del árbol)
   let relb = vec3f(lb.x * c - lb.z * sn, lb.y, lb.x * sn + lb.z * c);
   let dl = distance(base + relb, F.camPos.xyz) * zoom;
   // cada hoja se desvanece a una distancia individual (fase alta = mayor cercanía): copa gradual de 23 a 61 m
@@ -258,21 +258,21 @@ fn vert(in: VIn) -> VSOut {
   o.ext = vec4f(k, in.i1.z, rel.y, dl);
   return o;
 }
-// meia largura da folha em u (0 = base, 1 = ponta), normalizada: > |v| = dentro
+// semianchura de la hoja en u (0 = base, 1 = punta), normalizada: > |v| = interior
 fn leafHalf(u: f32, t: u32) -> f32 {
   let uu = clamp(u, 0.0, 1.0);
-  if (t == 1u) { return pow(sin(3.14159 * pow(uu, 0.6)), 0.6); }       // oval arredondada
+  if (t == 1u) { return pow(sin(3.14159 * pow(uu, 0.6)), 0.6); }       // ovalada redondeada
   if (t == 2u) { return pow(sin(3.14159 * pow(uu, 0.8)), 0.85); }      // lanceolada
-  return pow(sin(3.14159 * pow(uu, 0.68)), 0.75);                      // elíptica de ponta aguda
+  return pow(sin(3.14159 * pow(uu, 0.68)), 0.75);                      // elíptica de punta aguda
 }
 fn surfAlpha(in: V2F) -> f32 { return select(0.0, 1.0, leafHalf(in.uv.x, (in.mat >> 8u) & 255u) > abs(in.uv.y)); }
 fn surf(in: V2F, ff: bool) -> Surface {
   let u = in.uv.x; let v = in.uv.y; let ty = (in.mat >> 8u) & 255u;
   let w = leafHalf(u, ty);
-  // borda analítica com ~1 pixel de transição estocástica (o TAA resolve em borda lisa)
+  // borde analítico con ~1 píxel de transición estocástica (el TAA resuelve un borde suave)
   let ed = (w - abs(v)) / max(fwidth(v) + fwidth(w), 1e-4);
   if (ed + 0.5 <= vegNoise(in.pos.xy + 7.0)) { discard; }
-  // folhagem muito perto da lente some aos poucos
+  // follaje muy cerca de la lente desaparece gradualmente
   let dcam = distance(in.wpos, F.camPos.xyz);
   if (dcam < 3.2 && vegNoise(in.pos.xy) >= sat((dcam - 1.0) / 2.2)) { discard; }
   var s = surfDefault(normalize(in.nrm));
@@ -280,30 +280,30 @@ fn surf(in: V2F, ff: bool) -> Surface {
   let Vd = normalize(F.camPos.xyz - in.wpos); let nvd = dot(s.normal, Vd);
   if (nvd < 0.0) { s.normal = normalize(s.normal - Vd * (nvd * 1.7)); }
   let ao = in.col.a; let near = sat(1.0 - in.ext.w / 16.0);
-  // nervura central clara + nervuras laterais em espinha (somem com a distância para não cintilar)
+  // nervadura central clara + nervaduras laterales en espina (se atenúan con la distancia para evitar centelleo)
   let mid = (1.0 - smoothstep(0.035, 0.08 + fwidth(v) * 1.5, abs(v))) * 0.55;
   let vp = abs(fract(u * 7.0 - abs(v) * 1.7) - 0.5);
   let veins = (1.0 - smoothstep(0.04, 0.1 + fwidth(u) * 9.0, vp)) * 0.22 * near * smoothstep(0.06, 0.2, abs(v));
-  // verde mais escuro junto à nervura e à base, pontas e bordas um pouco mais claras
+  // verde más oscuro junto a la nervadura y la base, puntas y bordes ligeramente más claros
   var alb = vec3f(0.062, 0.076, 0.029) * in.col.rgb * (0.78 + 0.34 * u) * (0.9 + 0.16 * sat(abs(v) / max(w, 0.05)));
   alb = mix(alb, alb * vec3f(1.55, 1.5, 1.25) + 0.004, max(mid, veins));
   // hojas con cutícula brillante y mayoría mate; translucidez en hojas periféricas
   s.rough = mix(0.92, 0.66, step(0.78, fract(in.col.a * 37.3 + in.ext.y * 11.1))); s.ao = max(ao, 0.5);
   s.sss = (0.3 + 0.12 * sat(-nvd * 2.0)) * (0.12 + 0.88 * ao * ao);
-  let back = smoothstep(0.15, 0.8, dot(-Vd, F.sunDir.xyz)) * ao * ao;   // contraluz: folha atravessada pelo sol, verde-amarelada
+  let back = smoothstep(0.15, 0.8, dot(-Vd, F.sunDir.xyz)) * ao * ao;   // contraluz: hoja atravesada por el sol, verde amarillenta
   alb = mix(alb, alb * vec3f(1.16, 1.12, 0.78), back * 0.6);
-  s.emissive = 0.05 * smoothstep(0.35, 0.9, dot(-Vd, F.sunDir.xyz)) * ao * ao * ao * smoothstep(1.5, 5.0, in.ext.z);   // luz atravessando (ver veg_tree)
+  s.emissive = 0.05 * smoothstep(0.35, 0.9, dot(-Vd, F.sunDir.xyz)) * ao * ao * ao * smoothstep(1.5, 5.0, in.ext.z);   // luz transmitida (ver veg_tree)
   if (!ff) { alb = alb * vec3f(1.06, 1.08, 0.95) + 0.002; s.rough = 0.92; }   // envés: ligeramente más claro y difuso
   s.albedo = alb * (0.7 + 0.3 * ao);
   return s;
 }
 `;
 WGSL["veg_imp"] =
-  `// Vegetação — impostores: um cartão por árvore, virado para a câmera (ou para o sol nos passes de sombra),
-// com atlas de 8 azimutes por arquétipo (albedo+alfa e normal+máscara de folha), iluminado no G-buffer.
+  `// Vegetación — impostores: una tarjeta por árbol, orientada hacia la cámara (o hacia el sol en los pases de sombra),
+// con atlas de 8 azimuts por arquetipo (albedo+alfa y normal+máscara de hoja), iluminado en el G-buffer.
 #include veg_common
 struct VIn { @builtin(vertex_index) vi: u32, @location(5) i0: vec4f, @location(6) i1: vec4f }
-struct ImpU { a: array<vec4f, 12> }   // por arquétipo: (meia largura, altura, _, _)
+struct ImpU { a: array<vec4f, 12> }   // por arquetipo: (semianchura, altura, _, _)
 @group(3) @binding(0) var tImpA: texture_2d_array<f32>;
 @group(3) @binding(1) var tImpN: texture_2d_array<f32>;
 @group(3) @binding(2) var sImp: sampler;
@@ -313,7 +313,7 @@ fn vert(in: VIn) -> VSOut {
   let base = in.i0.xyz; let s = in.i0.w; let c = in.i1.x; let sn = in.i1.y; let arch = in.i1.w;
   let ai = u32(arch); let dim = IU.a[min(ai, 11u)];
   let slot = P.camPos.w;
-  let d = distance(base.xz, F.camPos.xz) * vegZoom();   // distância efetiva (com o zoom da lente)
+  let d = distance(base.xz, F.camPos.xz) * vegZoom();   // distancia efectiva (con el zoom de la lente)
   var fade = vegFade(d, in.i1.z, VEG_D0, VEG_D1);
   var kill = arch >= VEG_NT;
 #ifdef PASS_GBUF
@@ -339,7 +339,7 @@ fn vert(in: VIn) -> VSOut {
   wp -= vec3f(F.sunDir.x, 0.0, F.sunDir.z) * (dim.x * s * 0.55);   // sesgo solar: evita auto-sombra excesiva en la copa
 #endif
   if (kill) { wp = base; }
-  // quadro do atlas: ângulo da direção câmera→árvore no espaço local da árvore
+  // fotograma del atlas: ángulo de la dirección cámara→árbol en el espacio local del árbol
   let hl = vec2f(h.x * c + h.y * sn, -h.x * sn + h.y * c);
   let f = fract(atan2(hl.y, hl.x) / 6.2831853 + 1.0) * 8.0;
   o.wpos = wp; o.pwpos = wp;
@@ -356,20 +356,20 @@ fn impLayers(in: V2F) -> vec2i {
 }
 fn surfAlpha(in: V2F) -> f32 {
   let L = impLayers(in);
-  // sombra de copa con silueta foliar: canal alfa horadado por ruido celular (claros de luz interfoliares)
-  // desfiada) em vez da silhueta maciça do cartão. Uma amostra só, com o amostrador simples (este passe tem muita sobreposição).
+  // sombra de copa con silueta foliar: canal alfa perforado por ruido celular (claros de luz interfoliares)
+  // en lugar de la silueta maciza de la tarjeta. Una única muestra con muestreador simple (este pase tiene mucha sobreposición).
   let a = textureSampleBias(tImpA, sImp, in.uv, select(L.x, L.y, in.nrm.z > 0.5), 0.3).a + 0.06;
   let n = textureSampleLevel(tNoise, sImp, in.uv * 6.0 + f32(L.x) * 0.37, 0.0).b;
   return a * (0.52 + 0.6 * smoothstep(0.3, 0.62, n));
 }
 fn surf(in: V2F, ff: bool) -> Surface {
-  let nz = 1.0 - vegNoise(in.pos.xy);   // complementar ao da malha: na troca de LOD cada pixel é de um ou de outro
-  // mistura os dois azimutes vizinhos do atlas (a silhueta se transforma aos poucos)
+  let nz = 1.0 - vegNoise(in.pos.xy);   // complementario al de la malla: en el cambio de LOD cada píxel pertenece a uno u otro
+  // mezcla los dos azimuts vecinos del atlas (la silueta se transforma gradualmente)
   let L = impLayers(in); let t = smoothstep(0.15, 0.85, in.nrm.z);
   let a = mix(textureSample(tImpA, sImp, in.uv, L.x), textureSample(tImpA, sImp, in.uv, L.y), t);
-  // quanto o atlas está ampliado na tela (lente longa): 0 = 1 texel por pixel ou menos, 1 = muito ampliado
+  // grado de ampliación del atlas en pantalla (teleobjetivo): 0 = 1 texel por píxel o menos, 1 = muy ampliado
   let tpp = max(fwidth(in.uv.x), fwidth(in.uv.y)) * 512.0; let mag = sat(1.0 - tpp);
-  // ampliado, o atlas borrado vira mancha: quebra a silhueta e o tom com ruído na escala de folha
+  // ampliado, el atlas borroso se vuelve mancha: rompe la silueta y el tono con ruido a escala de hoja
   let dn = textureSample(tNoise, sLin, in.uv * 7.0 + f32(L.x) * 0.37);
   let dn2 = textureSample(tNoise, sLin, in.uv * 19.0 + f32(L.x) * 0.11);
   // a gran distancia los mipmaps estilizan la copa: compensación de umbral alfa
@@ -386,13 +386,13 @@ fn surf(in: V2F, ff: bool) -> Surface {
   // inversión de normal en envés foliar contra observador para coherencia en iluminación
   let Vd = normalize(F.camPos.xyz - in.wpos); let nvd = dot(s.normal, Vd);
   if (nvd < 0.0) { s.normal = normalize(s.normal - Vd * (nvd * 1.7)); }
-  // mesmo tom da malha (ver veg_tree.wgsl), com variação de massa clara/escura na escala de tufo
+  // mismo tono que la malla (ver veg_tree.wgsl), con variación de masa clara/oscura a escala de mata
   // 0,69 ≈ modulación media de follaje en malla (ruido celular × núcleo sombrío) para paridad de tono
   var lc = a.rgb * mix(vec3f(0.8), in.col.rgb * vec3f(0.57, 0.64, 0.33) * 0.74, nt.a);
-  // tufos claros e escuros (mesma ideia da malha), que somem ao longe
+  // matas claras y oscuras (misma idea que la malla), que se atenúan a lo lejos
   let tuft = (0.66 + 0.68 * smoothstep(0.25, 0.8, dn.b)) * (0.8 + 0.4 * dn2.r);
   s.albedo = lc * mix(1.0, tuft, nt.a * (1.0 - 0.6 * far)) * mix(1.0, 0.85, far * nt.a);
-  // translucidez mais forte na borda da silhueta (cobertura borrada baixa), menor ao longe; folhagem fosca
+  // translucidez más fuerte en el borde de la silueta (cobertura difusa baja), menor a lo lejos; follaje mate
   let ab = textureSampleBias(tImpA, sImp, in.uv, L.x, 3.0).a;
   let edge = 1.0 - smoothstep(0.5, 0.92, ab);
   s.sss = 0.24 * nt.a * mix(0.3, 1.0, edge) * mix(1.0, 0.4, far);
@@ -400,134 +400,6 @@ fn surf(in: V2F, ff: bool) -> Surface {
   s.albedo = mix(s.albedo, s.albedo * vec3f(1.28, 1.22, 0.66), back * 0.7);
   s.emissive = 0.04 * back;   // dispersión subsuperficial en contorno de copa
   s.rough = mix(0.9, 0.95, nt.a) + 0.04 * far; s.ao = mix(1.0, 0.8, far * (1.0 - edge));
-  return s;
-}
-`;
-WGSL["veg_grass"] =
-  `// Vegetação — grama: lâminas geradas na GPU em anéis centrados na câmera (sem buffers de vértice).
-// Cada instância = uma lâmina numa célula da grade (posição por hash da célula, estável no mundo).
-#include veg_common
-struct VIn { @builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32 }
-struct GrassU { p: vec4f, q: vec4f, r: vec4f, s: vec4f, t: vec4f, u: vec4f }   // s = (porta da lente longa, meio lado do anel, centro xz) | t = (zoom, meio lado do anel anterior, centro xz do anterior)   // p = (célula m, células/bloco, blocos/lado, segmentos) | q = fades (entra0, entra1, sai0, sai1) | r = (largura, anel, origemX, origemZ em blocos)
-@group(3) @binding(0) var tForest: texture_2d<f32>;
-@group(3) @binding(1) var<uniform> GR: GrassU; // @dyn
-@group(3) @binding(2) var tLeaf: texture_2d<f32>;
-fn grassWind(xz: vec2f, time: f32) -> vec2f {
-  let W = F.wind.xy; let ph = dot(xz, W) * 0.22 - time * 1.6;
-  let g = 0.5 + 0.5 * sin(ph) * sin(ph * 0.37 + xz.x * 0.05 + 1.7) + 0.25 * sin(time * 3.1 + xz.x * 1.3 + xz.y * 0.9);
-  return W * (0.12 + 0.3 * g) * F.wind.z + vec2f(-W.y, W.x) * 0.06 * sin(time * 2.3 + xz.y * 0.8) * F.wind.z;
-}
-fn vert(in: VIn) -> VSOut {
-  var o: VSOut;
-  let cell = GR.p.x; let bs = u32(GR.p.y); let B = u32(GR.p.z); let K = u32(GR.p.w); let ring = GR.r.y;
-  let b = in.ii / (bs * bs); let l = in.ii % (bs * bs);
-  let cxz = vec2f(f32((b % B) * bs + l % bs), f32((b / B) * bs + l / bs)) + GR.r.zw * f32(bs);
-  let h = hash22(cxz + ring * 37.0); let h2 = hash22(cxz * 1.37 + 11.3 + ring * 5.0);
-  // tufos (K = 0): tremor de até uma célula inteira para cada lado — a grade some; lâminas: tremor dentro da célula
-  let xz = (cxz + select(select(h, h * 1.9 - 0.45, ring > 0.5), h * 2.4 - 0.7, K == 0u)) * cell;
-  let dW = distance(xz, F.camPos.xz);
-  // distância efetiva: com lente longa (câmera de TV) o gramado distante é visto ampliado — vale a distância × zoom
-  let d = dW * GR.t.x;
-  // cobertura deste anel (some antes da borda da grade) e do anel anterior (este aparece onde o anterior não cobre)
-  let eS = max(abs(xz.x - GR.s.z), abs(xz.y - GR.s.w)) / GR.s.y; let extS = 1.0 - smoothstep(0.8, 0.97, eS);
-  var extP = 0.0; if (GR.t.y > 0.0) { let eP = max(abs(xz.x - GR.t.z), abs(xz.y - GR.t.w)) / GR.t.y; extP = 1.0 - smoothstep(0.8, 0.97, eP); }
-  let z = wmZone(xz);
-  // a divisa aparada/rústica não é uma régua: ruído (só dentro da faixa de transição) recorta a borda em línguas e tufos soltos
-  let bn = (textureSampleLevel(tNoise, sLin, xz * 0.071, 0.0).r - 0.5) * 0.9 + (h2.x - 0.5) * 0.35;
-  let dEdge = z.r * 32.0 - 8.0; let tall = smoothstep(0.12, 0.6, z.b + bn * 4.0 * z.b * (1.0 - z.b));
-  let forest = textureSampleLevel(tForest, sClamp, (xz - F.wm.xy + 1.0) / (vec2f(textureDimensions(tForest)) * 2.0), 0.0).r;
-  let patchN = textureSampleLevel(tNoise, sLin, xz * 0.013, 0.0).rg;
-  var ok = wmIn(xz) && dEdge > 1.5 && z.g < 0.485 && z.a < 0.48 && h2.y > forest * 0.75;
-  // altura: segada junto a la cinta asfáltica; crecida y en matas en terreno rústico y sotobosque
-  let clump = smoothstep(0.25, 0.7, patchN.x) * 0.8 + 0.35;
-  // (a aparada cresce um pouco com a distância: a 40–70 m a lâmina ainda tem 3–5 pixels de altura e dá relevo ao gramado)
-  var ht = mix((0.07 + 0.075 * h2.x) * (1.0 + 0.35 * sat(d / 22.0) + 0.9 * sat((d - 24.0) / 40.0)), (0.34 + 0.5 * h2.x * h2.x + 0.25 * h.y) * clump, tall);
-  ht *= mix(1.0, 0.5, forest) * smoothstep(1.5, 2.7, dEdge);
-  var fade = max(smoothstep(GR.q.x, GR.q.y, d), 1.0 - extP) * (1.0 - smoothstep(GR.q.z, GR.q.w, d)) * extS;
-  if (K == 0u) {
-    // touceiras em moitas irregulares: manchas sem tufo (ruído de baixa frequência) + falhas ao acaso
-    let cl = textureSampleLevel(tNoise, sLin, xz * 0.023 + ring * 0.21, 0.0).g;
-    // nos anéis distantes (encostas vistas de longe ou pela lente longa) a cobertura é quase contínua: encosta lisa lia como
-    // terreno sem vegetação; de perto ficam as moitas com falhas
-    let farR = step(2.5, ring);
-    fade *= tall * GR.s.x * smoothstep(mix(0.3, 0.12, farR), mix(0.5, 0.3, farR), cl + (h2.x - 0.5) * 0.3);
-    if (hash21(cxz * 2.71 + ring * 3.3) < mix(0.3, 0.08, farR)) { ok = false; }
-  }
-  if (ring > 4.5) { fade *= 1.0 - smoothstep(0.25, 0.6, tall); }   // anel distante de lâminas: só a grama aparada (a alta é das touceiras)
-  ht *= fade;
-  if (ht < 0.012) { ok = false; }
-  // junto à pista o mapa de alturas fica até 0,3 m abaixo do acostamento (ver terrainH): a superfície visível é o máximo entre
-  // o acostamento (plano da pista, caindo depois de 1,62 m) e o terreno
-  let tDy = -0.3 * (1.0 - smoothstep(0.2, 2.2, dEdge)); let aDy = -0.07 * sat((dEdge - 1.62) / 0.48) - 0.48 * sat((dEdge - 2.1) / 0.5);
-  let y0 = wmHeight(xz) - tDy + max(aDy, tDy);
-  let base = vec3f(xz.x, y0 - 0.01, xz.y);
-  if (!ok) { o.wpos = base; o.pwpos = base; o.nrm = vec3f(0.0, 1.0, 0.0); o.uv = vec2f(0.0); o.mat = 0u; o.col = vec4f(0.0); o.ext = vec4f(0.0); return o; }
-  let w1 = grassWind(xz, F.wind.w); let w0 = grassWind(xz, F.wind.w - F.misc.x);
-  let patchD = sat(patchN.y * 1.6 - 0.45 + h2.x * 0.3) * tall;
-  if (K == 0u) {
-    // tufo: cartão em pé com a touceira do atlas (muitas lâminas finas e curvas de alturas variadas)
-    let cx = f32(in.vi & 1u) * 2.0 - 1.0; let cy = f32(in.vi >> 1u);
-    let yawc = h.x * 6.2831853; var fw = vec2f(cos(yawc), sin(yawc));
-    // gira parcialmente para a câmera (sem virar "billboard" puro)
-    let tc = normalize(F.camPos.xz - xz); let sdc = normalize(mix(vec2f(-fw.y, fw.x), vec2f(-tc.y, tc.x) * sign(dot(vec2f(-fw.y, fw.x), vec2f(-tc.y, tc.x)) + 1e-4), 0.55));
-    // variantes: touceira inteira ou só a metade esquerda/direita do ladrilho (três formas, espelháveis), tamanhos bem variados
-    let v1 = hash21(cxz * 0.731 + 4.1 + ring); let v2 = hash21(cxz * 1.913 + 9.7);
-    let cu = select(0.5, select(0.31, 0.69, v2 > 0.5), v1 < 0.6); let hu = select(0.47, 0.29, v1 < 0.6);
-    let hc = ht * 1.25 * (0.45 + 1.05 * h2.y * h2.y) * select(1.0, 1.5, ring > 2.5) * select(1.0, 1.2, ring > 3.5); let wc = GR.r.x * (0.5 + 1.1 * h.y) * (0.6 + 0.5 * sat(hc)) * (hu / 0.47 * 0.8 + 0.2);
-    let sway = (fw * (0.1 + 0.25 * h.y)) * hc * cy;
-    o.wpos = base + vec3f(sdc.x, 0.0, sdc.y) * (cx * wc) + vec3f(0.0, hc * cy, 0.0) + vec3f(sway.x + w1.x * hc * cy, 0.0, sway.y + w1.y * hc * cy);
-    o.pwpos = base + vec3f(sdc.x, 0.0, sdc.y) * (cx * wc) + vec3f(0.0, hc * cy, 0.0) + vec3f(sway.x + w0.x * hc * cy, 0.0, sway.y + w0.y * hc * cy);
-    o.nrm = normalize(vec3f(fw.x * 0.25, 1.0, fw.y * 0.25));
-    // pontas verdes (um pouco mais claras que a grama aparada), só as manchas secas puxam para o palha — nada de amarelo estourado
-    let tipT = mix(mix(COL_GRASS * 1.25, vec3f(0.088, 0.142, 0.036), tall), vec3f(0.15, 0.15, 0.058), patchD * 0.4);
-    var cc = mix(COL_GRASS_ROOT * 1.3, tipT, smoothstep(0.0, 0.9, cy)) * (0.66 + 0.6 * h.y) * mix(vec3f(0.74, 0.84, 0.86), vec3f(1.26, 1.1, 0.66), v2);   // cada touceira com o seu tom (do verde-escuro ao oliva)
-    o.col = vec4f(cc, mix(0.22, 1.0, sqrt(cy)) * mix(1.0, 0.6, forest));
-    // ladrilho 5 do atlas (touceira): colunas 4x2 → (1, 1)
-    o.uv = vec2f((1.0 + (cu + hu * cx * select(1.0, -1.0, h2.x > 0.5))) / 4.0, (1.0 + (1.0 - cy) * 0.985 + 0.006) / 2.0);
-    o.mat = 1u; o.ext = vec4f(tall, cy, 0.0, d);
-    return o;
-  }
-  let lvl = min(in.vi >> 1u, K); let side = f32(in.vi & 1u) * 2.0 - 1.0; let tip = (in.vi >> 1u) >= K;
-  let t = f32(lvl) / f32(K);
-  let yaw = h.x * 6.2831853 + h2.y * 3.0; let fwd = vec2f(cos(yaw), sin(yaw)); let sd = vec2f(-fwd.y, fwd.x);
-  // largura: nunca menor que ~0,9 pixel na base (alarga com a distância × zoom; lâmina subpixel cintilaria e sumiria)
-  let pxw = dW * 2.0 * F.post.y / F.screen.y;
-  let wid = max(GR.r.x * (0.65 + 0.7 * h2.y) * mix(1.35, 1.3, tall), pxw * 0.9) * (1.0 - 0.92 * pow(t, 1.6));   // lâminas finas (a aparada era um triângulo largo)
-  let lean = (0.12 + 0.5 * h.y * h.y) * mix(1.6, 1.0, tall);
-  let bend = fwd * lean; let t2 = t * t;
-  var off = vec3f(sd.x, 0.0, sd.y) * (wid * select(side, 0.0, tip));
-  let up = vec3f(0.0, ht * t * (1.0 - 0.18 * t2 * (lean + length(w1))), 0.0);
-  let stiff = mix(0.45, 1.0, tall);
-  o.wpos = base + up + off + vec3f(bend.x + w1.x * stiff, 0.0, bend.y + w1.y * stiff) * (ht * t2);
-  o.pwpos = base + up + off + vec3f(bend.x + w0.x * stiff, 0.0, bend.y + w0.y * stiff) * (ht * t2);
-  // normal: quase para cima, puxada pela face da lâmina e pela inclinação
-  o.nrm = normalize(vec3f(fwd.x * 0.35 * side + bend.x * t, 1.0, fwd.y * 0.35 * side + bend.y * t));
-  // cor: raiz escura → verde → ponta (seca na grama alta), com manchas
-  let dry = patchD;
-  let tipC = mix(mix(COL_GRASS * 1.25, vec3f(0.088, 0.142, 0.036), tall), vec3f(0.15, 0.15, 0.058), dry * 0.4);
-  let midC = mix(COL_GRASS, COL_GRASS * vec3f(1.0, 0.95, 0.8), tall * 0.5);
-  let tk = 0.35;
-  // grama aparada: raiz quase da cor do gramado (o tapete de lâminas emenda com a textura do terreno em vez de ficar escuro)
-  let rootC = mix(mix(COL_GRASS_ROOT, COL_GRASS, 0.7), COL_GRASS_ROOT, tall);
-  var c = mix(rootC, midC, smoothstep(0.0, 0.45, t)); c = mix(c, tipC, smoothstep(tk, 1.0, t));
-  c *= 0.78 + 0.44 * h.y;
-  c *= mix(vec3f(0.8, 0.9, 0.86), vec3f(1.22, 1.1, 0.72), sat(patchN.x * 1.5 - 0.3 + (h2.y - 0.5) * 0.5));   // manchas de tom (verde-escuro ↔ verde-amarelado) e variação tufo a tufo
-  c *= mix(0.88, 1.0, tall);   // a aparada um pouco mais escura: emenda com a textura do gramado quando as lâminas acabam
-  o.col = vec4f(c, mix(mix(0.62, 0.35, tall), mix(0.86, 1.0, tall), sat(t * 1.5)) * mix(1.0, 0.6, forest));
-  o.uv = vec2f(side, t); o.mat = 0u; o.ext = vec4f(tall, t, 0.0, 0.0);
-  return o;
-}
-fn surf(in: V2F, ff: bool) -> Surface {
-  var s = surfDefault(normalize(in.nrm));
-  s.albedo = in.col.rgb; s.ao = in.col.a; s.rough = 0.88; s.sss = 0.2 * in.ext.y;
-  if (in.mat == 1u) {
-    let t = textureSample(tLeaf, sLin, in.uv);
-    if (vegCover(t.a, 0.45) <= vegNoise(in.pos.xy)) { discard; }   // borda de ~1 pixel resolvida pelo TAA (sem serrilhado de cartão)
-    // a textura só modula o tom (lâmina a lâmina); a cor vem da paleta, para emendar com o terreno
-    // a textura modula o tom lâmina a lâmina e marca as lâminas secas (palha) — o verde vem da paleta, para emendar com o terreno
-    let dryT = sat((t.r / max(t.g, 1e-3) - 0.82) * 3.5);
-    s.albedo = mix(in.col.rgb, vec3f(0.19, 0.165, 0.075) * (0.55 + 0.6 * in.ext.y), dryT * 0.85) * clamp(0.5 + lum(t.rgb) * 8.0, 0.5, 1.1); s.sss = 0.11 * in.ext.y;   // touceira ao sol não estoura para o palha
-  }
   return s;
 }
 `;

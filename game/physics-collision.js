@@ -1,0 +1,251 @@
+"use strict";
+// Colisiones con barreras, edificios y vehículos en pista
+function vehicleCollide(veh = VEH) {
+  const V = veh,
+    P = VP,
+    c = Math.cos(V.yaw),
+    s = Math.sin(V.yaw);
+  for (let k = 0; k < 4; k++) {
+    const lx = k < 2 ? P.front : -P.rear,
+      lz = k & 1 ? P.halfW : -P.halfW;
+    const cx = V.x + c * lx - s * lz,
+      cz = V.z + s * lx + c * lz;
+    _gq[0] = cx;
+    _gq[1] = cz;
+    trackLocateQ(V.hint, _gq);
+    const d = _gq[3],
+      i0 = _gq[4] | 0,
+      f = _gq[5],
+      i1 = (i0 + 1) % TRK.N;
+    const bar = d < 0 ? TRK.barL : TRK.barR;
+    let b0 = bar ? bar[i0] : TRK.hw + 1.25,
+      b1 = bar ? bar[i1] : TRK.hw + 1.25;
+    if (isNaN(b0) || b0 < 1.0) b0 = TRK.hw + 1.25;
+    if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + 1.25;
+    const lim = b0 + (b1 - b0) * f - 0.25;
+    const pen = (d < 0 ? -d : d) - lim;
+    if (pen > 0) {
+      // normal de la barrera (apunta hacia la pista) = -signo(d) * normal lateral de la pista
+      const tx = TRK.tx[i0] + (TRK.tx[i1] - TRK.tx[i0]) * f,
+        tz = TRK.tz[i0] + (TRK.tz[i1] - TRK.tz[i0]) * f,
+        sg = d < 0 ? 1 : -1,
+        nx = -tz * sg,
+        nz = tx * sg;
+      V.x += nx * pen;
+      V.z += nz * pen;
+      // velocidad en coordenadas del mundo
+      let wvx = V.vx * c - V.vy * s,
+        wvz = V.vx * s + V.vy * c;
+      const vn = wvx * nx + wvz * nz;
+      if (vn < 0) {
+        wvx -= nx * vn * 1.35;
+        wvz -= nz * vn * 1.35;
+        const tgx = -nz,
+          tgz = nx,
+          vt = wvx * tgx + wvz * tgz;
+        wvx -= tgx * vt * 0.15;
+        wvz -= tgz * vt * 0.15;
+        V.vx = wvx * c + wvz * s;
+        V.vy = -wvx * s + wvz * c;
+        // par de guiñada por impacto en la esquina
+        const rx = c * lx - s * lz,
+          rz = s * lx + c * lz;
+        V.r += (rx * nz - rz * nx) * -vn * 0.08;
+        V.r *= 0.65;
+        V.hits++;
+      }
+    }
+  }
+
+  // Garantía de solidez infranqueable: verificación del centro de masa contra el vallado perimetral
+  _gq[0] = V.x;
+  _gq[1] = V.z;
+  trackLocateQ(V.hint, _gq);
+  const cd = _gq[3],
+    ci0 = _gq[4] | 0,
+    cf = _gq[5],
+    ci1 = (ci0 + 1) % TRK.N;
+  const cbar = cd < 0 ? TRK.barL : TRK.barR;
+  let cb0 = cbar ? cbar[ci0] : TRK.hw + 1.25,
+    cb1 = cbar ? cbar[ci1] : TRK.hw + 1.25;
+  if (isNaN(cb0) || cb0 < 1.0) cb0 = TRK.hw + 1.25;
+  if (isNaN(cb1) || cb1 < 1.0) cb1 = TRK.hw + 1.25;
+  const maxCenterD = Math.max(1.0, cb0 + (cb1 - cb0) * cf - P.halfW - 0.05);
+  const cpen = (cd < 0 ? -cd : cd) - maxCenterD;
+  if (cpen > 0) {
+    const ctx = TRK.tx[ci0] + (TRK.tx[ci1] - TRK.tx[ci0]) * cf,
+      ctz = TRK.tz[ci0] + (TRK.tz[ci1] - TRK.tz[ci0]) * cf;
+    const csg = cd < 0 ? 1 : -1,
+      cnx = -ctz * csg,
+      cnz = ctx * csg;
+    V.x += cnx * cpen;
+    V.z += cnz * cpen;
+    let wvx = V.vx * c - V.vy * s,
+      wvz = V.vx * s + V.vy * c;
+    const cvn = wvx * cnx + wvz * cnz;
+    if (cvn < 0) {
+      wvx -= cnx * cvn * 1.35;
+      wvz -= cnz * cvn * 1.35;
+      const ctgx = -cnz,
+        ctgz = cnx,
+        cvt = wvx * ctgx + wvz * ctgz;
+      wvx -= ctgx * cvt * 0.2;
+      wvz -= ctgz * cvt * 0.2;
+      V.vx = wvx * c + wvz * s;
+      V.vy = -wvx * s + wvz * c;
+    }
+    V.hits++;
+  }
+
+  // Colisión física sólida contra edificios y rascacielos (TRK.buildingColliders):
+  if (TRK.buildingColliders && TRK.buildingColliders.length > 0) {
+    const blds = TRK.buildingColliders;
+    const vx0 = V.x - 3.2,
+      vx1 = V.x + 3.2,
+      vz0 = V.z - 3.2,
+      vz1 = V.z + 3.2;
+    for (let b = 0; b < blds.length; b++) {
+      const bc = blds[b];
+      if (vx1 < bc.minX || vx0 > bc.maxX || vz1 < bc.minZ || vz0 > bc.maxZ)
+        continue;
+      for (let k = 0; k < 4; k++) {
+        const lx = k < 2 ? P.front : -P.rear,
+          lz = k & 1 ? P.halfW : -P.halfW;
+        const cx = V.x + c * lx - s * lz,
+          cz = V.z + s * lx + c * lz;
+        if (cx < bc.minX || cx > bc.maxX || cz < bc.minZ || cz > bc.maxZ)
+          continue;
+        const dx = cx - bc.cx,
+          dz = cz - bc.cz;
+        const localU = dx * bc.tx + dz * bc.tz;
+        const localV = dx * bc.nx + dz * bc.nz;
+        const penU = bc.hw - Math.abs(localU);
+        const penV = bc.hd - Math.abs(localV);
+        if (penU > 0 && penV > 0) {
+          const pushU = penU < penV;
+          const pen = pushU ? penU : penV;
+          const sgn = pushU ? Math.sign(localU || 1) : Math.sign(localV || 1);
+          const nxHit = pushU ? bc.tx * sgn : bc.nx * sgn;
+          const nzHit = pushU ? bc.tz * sgn : bc.nz * sgn;
+          V.x += nxHit * (pen + 0.02);
+          V.z += nzHit * (pen + 0.02);
+          let wvx = V.vx * c - V.vy * s,
+            wvz = V.vx * s + V.vy * c;
+          const vn = wvx * nxHit + wvz * nzHit;
+          if (vn < 0) {
+            wvx -= nxHit * vn * 1.35;
+            wvz -= nzHit * vn * 1.35;
+            const tgx = -nzHit,
+              tgz = nxHit,
+              vt = wvx * tgx + wvz * tgz;
+            wvx -= tgx * vt * 0.2;
+            wvz -= tgz * vt * 0.2;
+            V.vx = wvx * c + wvz * s;
+            V.vy = -wvx * s + wvz * c;
+            V.r *= 0.5;
+            V.hits++;
+          }
+          break;
+        }
+      }
+    }
+  }
+}
+
+// Colisión física precisa entre dos vehículos en pista (modelo elasto-plástico de doble círculo axial)
+function vehicleCarCollide(v1, v2) {
+  if (!v1 || !v2) return;
+  const dx = v2.x - v1.x,
+    dz = v2.z - v1.z;
+  const distSq = dx * dx + dz * dz;
+  if (distSq > 32 || distSq < 1e-6) return; // Distancia mayor a ~5.6m: no hay contacto posible
+
+  const c1 = Math.cos(v1.yaw),
+    s1 = Math.sin(v1.yaw);
+  const c2 = Math.cos(v2.yaw),
+    s2 = Math.sin(v2.yaw);
+  const rCol = 0.96; // Radio de cada esfera/círculo de colisión
+  const dCol = rCol * 2;
+  const offsets = [1.05, -1.05]; // Centros aproximados de los ejes delantero y trasero
+
+  for (let i = 0; i < 2; i++) {
+    const o1 = offsets[i];
+    const x1 = v1.x + c1 * o1,
+      z1 = v1.z + s1 * o1;
+    for (let j = 0; j < 2; j++) {
+      const o2 = offsets[j];
+      const x2 = v2.x + c2 * o2,
+        z2 = v2.z + s2 * o2;
+      const cx = x2 - x1,
+        cz = z2 - z1;
+      const cDistSq = cx * cx + cz * cz;
+      if (cDistSq < dCol * dCol && cDistSq > 1e-4) {
+        const dist = Math.sqrt(cDistSq);
+        const pen = dCol - dist;
+        const nx = cx / dist,
+          nz = cz / dist;
+
+        // Separación posicional directa (50% cada vehículo para evitar solapamiento)
+        v1.x -= nx * pen * 0.5;
+        v1.z -= nz * pen * 0.5;
+        v2.x += nx * pen * 0.5;
+        v2.z += nz * pen * 0.5;
+
+        // Velocidades en el mundo de cada punto de impacto
+        const wvx1 = v1.vx * c1 - v1.vy * s1 - v1.r * (s1 * o1);
+        const wvz1 = v1.vx * s1 + v1.vy * c1 + v1.r * (c1 * o1);
+        const wvx2 = v2.vx * c2 - v2.vy * s2 - v2.r * (s2 * o2);
+        const wvz2 = v2.vx * s2 + v2.vy * c2 + v2.r * (c2 * o2);
+
+        // Velocidad relativa normal
+        const relVn = (wvx2 - wvx1) * nx + (wvz2 - wvz1) * nz;
+        if (relVn < 0) {
+          // Se están acercando
+          const rest = 0.22; // Coeficiente de restitución (impacto de chapa GT)
+          const impulse = -(1 + rest) * relVn * 0.5;
+
+          const impX = nx * impulse,
+            impZ = nz * impulse;
+          // Impulso lineal
+          const v1x = wvx1 - impX,
+            v1z = wvz1 - impZ;
+          const v2x = wvx2 + impX,
+            v2z = wvz2 + impZ;
+
+          v1.vx = v1x * c1 + v1z * s1;
+          v1.vy = -v1x * s1 + v1z * c1;
+          v2.vx = v2x * c2 + v2z * s2;
+          v2.vy = -v2x * s2 + v2z * c2;
+
+          // Par de guiñada por el punto excéntrico de colisión
+          const torq1 = (c1 * o1 * nz - s1 * o1 * nx) * impulse;
+          const torq2 = (c2 * o2 * nz - s2 * o2 * nx) * impulse;
+          v1.r -= torq1 * 0.001;
+          v2.r += torq2 * 0.001;
+
+          v1.hits++;
+          v2.hits++;
+          if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+            Patterns.EventBusSingleton.emit("collision:vehicle", {
+              impulse,
+              relVn,
+            });
+          }
+        }
+      }
+    }
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.VEH = VEH;
+  window.VEH_RIVAL = VEH_RIVAL;
+  window.VEH_RIVAL2 = VEH_RIVAL2;
+  window.VEH_RIVAL3 = VEH_RIVAL3;
+  window.VIN = VIN;
+  window.VIN_RIVAL = VIN_RIVAL;
+  window.VIN_RIVAL2 = VIN_RIVAL2;
+  window.VIN_RIVAL3 = VIN_RIVAL3;
+  window.createVehicleState = createVehicleState;
+  window.vehicleCarCollide = vehicleCarCollide;
+}
