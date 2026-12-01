@@ -380,16 +380,6 @@
     "active": true
   },
   {
-    "id": "scirocco_gc10_v6_hillclimb_jlr",
-    "name": "VW Scirocco GC10 V6 jlr",
-    "brand": "Volkswagen",
-    "subtitle": "Volkswagen · Gt · RWD",
-    "specs": "1150 kg* · _bhp · _nm · 280+km/h · RWD",
-    "accent": "#1f57c7",
-    "json": "cars/scirocco_gc10_v6_hillclimb_jlr.json",
-    "active": true
-  },
-  {
     "id": "mclaren_720_gt3_evo_acc",
     "name": "WB39 McLaren 720S GT3 EVO",
     "brand": "McLaren",
