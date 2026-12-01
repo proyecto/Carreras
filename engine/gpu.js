@@ -109,7 +109,7 @@ async function gpuInit() {
     },
   });
   G.dev.addEventListener("uncapturederror", (e) => {
-    console.error("GPU: " + e.error.message);
+    globalThis.Logger?.error("GPU: " + e.error.message);
     G.lastErr = e.error.message;
   });
   G.canvas = document.getElementById("c");
@@ -262,7 +262,7 @@ function mkShader(name, defs) {
     for (const msg of info.messages)
       if (msg.type === "error") {
         const ln = code.split("\n");
-        console.error(
+        globalThis.Logger?.error(
           `WGSL ${name}:${msg.lineNum}: ${msg.message}\n${ln.slice(Math.max(0, msg.lineNum - 3), msg.lineNum + 1).join("\n")}`,
         );
         G.lastErr = `WGSL ${name}:${msg.lineNum}: ${msg.message}`;

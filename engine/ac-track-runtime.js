@@ -500,6 +500,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
       if (!q) return 0;
       const i0 = (q[4] | 0) % N;
       const d = q[3];
+      if (
+        typeof PitSystem !== "undefined" &&
+        PitSystem.isPitAsphalt(q[2], d, trkObj)
+      ) {
+        return 0; // ASPHALT (carril y accesos de boxes)
+      }
       const ad = d < 0 ? -d : d;
       const roadD = d < 0 ? roadL[i0] : roadR[i0];
       if (ad <= roadD) return 0; // ASPHALT
@@ -510,6 +516,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
     };
 
     globalThis.zoneAt = function zoneAt(sVal, dVal) {
+      if (
+        typeof PitSystem !== "undefined" &&
+        PitSystem.isPitAsphalt(sVal, dVal, trkObj)
+      ) {
+        return 0;
+      }
       const i0 = ((Math.floor(sVal / ds) % N) + N) % N;
       const ad = Math.abs(dVal);
       const roadD = dVal < 0 ? roadL[i0] : roadR[i0];

@@ -26,7 +26,7 @@ const TrackPropsBuilder = {
     ) {
       return globalThis.buildVegasUrbanProps(ctx);
     }
-    console.warn(
+    globalThis.Logger?.warn(
       "[TrackFactory] buildVegasUrbanProps no disponible en el contexto actual",
     );
     return null;

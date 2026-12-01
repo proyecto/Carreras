@@ -315,7 +315,7 @@ const TrackFactory = {
   register(spec) {
     const validation = this.validateTrack(spec);
     if (!validation.valid) {
-      console.warn(
+      globalThis.Logger?.warn(
         `[TrackFactory] Advertencias al registrar circuito ${spec?.id}:`,
         validation.errors,
       );

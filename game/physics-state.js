@@ -258,6 +258,10 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   V.gear = 1;
   V.beached = false;
   V.gravelTime = 0;
+  V.pitState = "OUT";
+  V.pitLimiter = false;
+  V.pitTimer = 0;
+  V.pitDoneFlash = 0;
   V.ax = V.ay = 0;
   V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
   V.hint = -1;

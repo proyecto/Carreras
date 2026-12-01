@@ -215,7 +215,7 @@ async function main() {
     await bootSimulation(false);
   } catch (e) {
     setMsg("Error: " + e.message);
-    console.error(e);
+    globalThis.Logger?.error(e);
     GAME.error = e.message;
   }
 }

@@ -88,7 +88,7 @@
       try {
         this.setItem(key, JSON.stringify(value));
       } catch (err) {
-        console.warn(
+        globalThis.Logger?.warn(
           `[StorageAdapter] Error al serializar JSON para ${key}:`,
           err,
         );

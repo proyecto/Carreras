@@ -880,7 +880,7 @@ function sndStart() {
       sndFlags();
     })
     .catch((e) => {
-      console.warn(
+      globalThis.Logger?.warn(
         "AudioWorklet indisponível (" +
           e.message +
           "): som pelo ScriptProcessor",

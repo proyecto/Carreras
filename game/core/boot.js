@@ -15,7 +15,7 @@ async function loadManifests() {
         (c) => c.active !== "no" && c.active !== false,
       );
     } catch (e) {
-      console.warn("[main] Fallo al cargar cars/manifest.json:", e);
+      globalThis.Logger?.warn("[main] Fallo al cargar cars/manifest.json:", e);
     }
     window.CAR_LIST = (window.CAR_MANIFEST || []).map((c) => c.json);
     if (typeof CARS !== "undefined") {
@@ -33,7 +33,7 @@ async function loadManifests() {
         (t) => t.active !== "no" && t.active !== false,
       );
     } catch (e) {
-      console.warn("[main] Fallo al cargar tracks/manifest.json:", e);
+      globalThis.Logger?.warn("[main] Fallo al cargar tracks/manifest.json:", e);
     }
     window.TRACK_LIST = (window.TRACK_MANIFEST || []).map((t) => t.json);
     for (const item of window.TRACK_MANIFEST || []) {
@@ -83,15 +83,17 @@ async function bootSimulation(autoDrive) {
       (reqCarId && carManifest.find((c) => c.id === reqCarId)) ||
       carManifest[0];
 
-    // Configuración del rival IA: habilitado por defecto salvo indicación expresa
+    // Configuración del rival IA: omitir carga de rivales si se arranca solo para el concesionario 3D
     const rivalParam = typeof Q !== "undefined" ? Q.get("rival") : null;
     const rivalEnabled =
-      rivalParam !== null
-        ? rivalParam === "1" || rivalParam === "true"
-        : typeof window !== "undefined" &&
-            typeof window.__rivalEnabled !== "undefined"
-          ? window.__rivalEnabled
-          : saved.rival !== false;
+      typeof window !== "undefined" && window.__showroomBootNoRivals
+        ? false
+        : rivalParam !== null
+          ? rivalParam === "1" || rivalParam === "true"
+          : typeof window !== "undefined" &&
+              typeof window.__rivalEnabled !== "undefined"
+            ? window.__rivalEnabled
+            : saved.rival !== false;
     GAME.rivalEnabled = rivalEnabled;
 
     const rivalCountParam =
@@ -102,7 +104,7 @@ async function bootSimulation(autoDrive) {
       ? Math.max(
           1,
           Math.min(
-            15,
+            30,
             rivalCountParam ||
               (typeof window !== "undefined" && window.__rivalCount) ||
               saved.rivalCount ||
@@ -486,7 +488,7 @@ async function bootSimulation(autoDrive) {
     if (!GAME.capture) requestAnimationFrame(rafLoop);
   } catch (e) {
     setMsg("Error: " + e.message);
-    console.error(e);
+    globalThis.Logger?.error(e);
     GAME.error = e.message;
   } finally {
     bootSimulation._promise = null;

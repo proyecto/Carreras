@@ -25,7 +25,7 @@ async function buildStandardCar(ctx) {
             wheelI = glbData.wheelI;
           }
         } catch (err) {
-          console.warn(
+          globalThis.Logger?.warn(
             `[CarFactory] Advertencia al cargar GLB (${glbUrl || glbParts}):`,
             err,
           );
@@ -222,7 +222,7 @@ async function buildStandardCar(ctx) {
         target.atlasBG = CAR.atlasBG;
         target.tris = CAR.tris;
       }
-      console.log(
+      globalThis.Logger?.log(
         `[${name}] Modelo inicializado con éxito. Triángulos: ${CAR.tris}`,
       );
 }

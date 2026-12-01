@@ -124,7 +124,7 @@
 
     setState(stateId) {
       if (!this.states.has(stateId)) {
-        console.warn(`[GameStateManager] Estado desconocido: ${stateId}`);
+        globalThis.Logger?.warn(`[GameStateManager] Estado desconocido: ${stateId}`);
         return;
       }
       const nextState = this.states.get(stateId);

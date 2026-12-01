@@ -337,9 +337,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   V.x += (V.vx * c - V.vy * s) * dt;
   V.z += (V.vx * s + V.vy * c) * dt;
   V.yaw += V.r * dt;
-  // Contacto con suelo y colisión con barreras
+  // Contacto con suelo, colisión con barreras y sistema de boxes (limitador + parada)
   vehicleGround(0.35, V);
   vehicleCollide(V);
+  if (typeof PitSystem !== "undefined") PitSystem.step(V, dt);
   // Cinemática de la carrocería sobre la suspensión: balanceo lateral, hundimiento en frenada y cabeceo
   const kR = 78,
     cR = 9.5;

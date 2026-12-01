@@ -57,7 +57,7 @@
           try {
             handlers[i](payload);
           } catch (err) {
-            console.error(`[EventBus] Error en manejador de "${event}":`, err);
+            globalThis.Logger?.error(`[EventBus] Error en manejador de "${event}":`, err);
           }
         }
       }
@@ -68,7 +68,7 @@
           try {
             wildcards[i](event, payload);
           } catch (err) {
-            console.error(`[EventBus] Error en comodín de "${event}":`, err);
+            globalThis.Logger?.error(`[EventBus] Error en comodín de "${event}":`, err);
           }
         }
       }

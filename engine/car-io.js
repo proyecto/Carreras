@@ -234,7 +234,7 @@ const CarFactoryIO = {
       try {
         spec.model = await CarFactory.loadGLBParts(partsList);
       } catch (err) {
-        console.warn(
+        globalThis.Logger?.warn(
           `[CarFactory] Advertencia: No se pudieron precargar las partes GLB:`,
           err,
         );
@@ -260,7 +260,7 @@ const CarFactoryIO = {
         const glbData = await CarFactory.loadGLB(glbPath);
         spec.model = glbData;
       } catch (err) {
-        console.warn(
+        globalThis.Logger?.warn(
           `[CarFactory] Advertencia: No se pudo precargar la geometría GLB (${glbPath}):`,
           err,
         );

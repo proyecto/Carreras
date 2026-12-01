@@ -10,7 +10,7 @@ function uiToggleRival() {
 }
 
 function uiChangeRivalCount(val) {
-  const count = Math.max(1, Math.min(15, parseInt(val, 10) || 1));
+  const count = Math.max(1, Math.min(30, parseInt(val, 10) || 1));
   UI.selRivalCount = count;
   uiUpdateRivalDOM();
   uiUpdatePrimaryBtn();
@@ -82,9 +82,9 @@ function uiRerollRival(applyChanged = true) {
 }
 
 function _populateRivalSelect(sel) {
-  if (!sel || sel.options.length === 15) return;
+  if (!sel || sel.options.length === 30) return;
   sel.innerHTML = "";
-  for (let i = 1; i <= 15; i++) {
+  for (let i = 1; i <= 30; i++) {
     const opt = document.createElement("option");
     opt.value = String(i);
     opt.textContent = String(i);
@@ -94,7 +94,7 @@ function _populateRivalSelect(sel) {
 
 function uiUpdateRivalDOM() {
   const enabled = !!UI.selRival;
-  const count = Math.max(1, Math.min(15, UI.selRivalCount || 1));
+  const count = Math.max(1, Math.min(30, UI.selRivalCount || 1));
   UI.selRivalCount = count;
   const manifest = (typeof window !== "undefined" && window.CAR_MANIFEST) || [];
   let rivalCar = manifest.find((c) => c.id === UI.selRivalCar);

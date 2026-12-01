@@ -770,12 +770,17 @@ async function runAcE2ETestSuite() {
     `0 fugas de objSlot tras 4 reinicios consecutivos con 5 rivales (objCount=${ctx.R.objCount})`,
   );
 
-  // Verificar parrilla escalonada F1 y límites de muros en los 5 rivales + jugador
-  const playerD = ctx.VEH.d;
-  const rival0D = ctx.gridManagerInstance.rivals[0].veh.d;
+  // Verificar parrilla escalonada F1 (P1 y P2 en lados opuestos) y límites de muros en los 5 rivales + jugador
+  const gridCars = [
+    { slot: ctx.GAME.playerGridSlot ?? 0, d: ctx.VEH.d },
+    ...ctx.gridManagerInstance.rivals.map((r, idx) => ({
+      slot: r.gridSlot ?? idx + 1,
+      d: r.veh.d,
+    })),
+  ].sort((a, b) => a.slot - b.slot);
   assert(
-    playerD * rival0D < 0,
-    `Parrilla F1 escalonada: P1 (d=${playerD.toFixed(2)}m) y P2 (d=${rival0D.toFixed(2)}m) en lados opuestos`,
+    gridCars[0].d * gridCars[1].d < 0,
+    `Parrilla F1 escalonada: P1 (d=${gridCars[0].d.toFixed(2)}m) y P2 (d=${gridCars[1].d.toFixed(2)}m) en lados opuestos`,
   );
   assert(
     ctx.VEH.y < -10 && ctx.VEH.y > -20,

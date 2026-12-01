@@ -36,6 +36,14 @@ class GridManager {
       VR.laps = 0;
       VR.time = 0;
       VR.steps = 0;
+      VR.aiSlot = i;
+      VR.aiPitMode = "RACE";
+      VR.aiLaneOff = 0;
+      VR.aiStuckT = 0;
+      VR.aiRevT = 0;
+      VR.cooldownStartLapS = 0;
+      VR.sandStuckTime = 0;
+      VR.retiredInPit = false;
       VR.spin.fill(0);
       VR.susp.fill(0);
       r.lapStart = 0;
@@ -110,16 +118,25 @@ class GridManager {
         }
       }
     } else {
+      const physDt = typeof PHYS_DT !== "undefined" ? PHYS_DT : 1 / 120;
       for (let i = 0; i < this.rivals.length; i++) {
         const r = this.rivals[i];
-        if (r.veh && r.vin && typeof vehicleStep === "function") {
-          vehicleStep(r.keys || 0, r.veh, r.vin);
+        const VR = r.veh;
+        if (VR && VR.aiPitMode === "PARKED") {
+          VR.vx = 0;
+          VR.vy = 0;
+          VR.r = 0;
+          VR.rpm = 900;
+          continue;
         }
-        if (r.veh) {
-          const laps = r.veh.laps || 0;
+        if (VR && r.vin && typeof vehicleStep === "function") {
+          vehicleStep(r.keys || 0, VR, r.vin);
+        }
+        if (VR) {
+          const laps = VR.laps || 0;
           const lapSeen = r.lapSeen || 0;
           if (laps > lapSeen) {
-            const t = r.veh.time;
+            const t = VR.time;
             if (lapSeen > 0 || (r.lapStart !== undefined && r.lapStart >= 0)) {
               const lt = t - (r.lapStart || 0);
               if (lt > 5.0) {
@@ -137,7 +154,39 @@ class GridManager {
                 : null;
             if (totalLaps && laps >= totalLaps && !(r.finishTime > 0)) {
               r.finishTime = t;
+              VR.aiPitMode = "COOLDOWN";
+              VR.cooldownStartLapS = VR.lapS || 0;
             }
+          }
+
+          // Rescate automático a boxes si un coche IA permanece > 60 s en la grava/arena
+          let gravelWheels = 0;
+          if (VR.wzone && typeof ZONE !== "undefined") {
+            for (let w = 0; w < 4; w++) {
+              if (VR.wzone[w] === ZONE.GRAVEL) gravelWheels++;
+            }
+          }
+          const spd = Math.hypot(VR.vx || 0, VR.vy || 0);
+          if (VR.beached || (gravelWheels >= 3 && spd < 2.5)) {
+            VR.sandStuckTime = (VR.sandStuckTime || 0) + physDt;
+            if (
+              VR.sandStuckTime >= 60.0 &&
+              typeof PitSystem !== "undefined" &&
+              typeof TRK !== "undefined" &&
+              typeof vehicleReset === "function"
+            ) {
+              const stall = PitSystem.getRivalStall(VR.aiSlot ?? i, TRK);
+              if (stall) {
+                vehicleReset(stall.s, stall.d, 0, VR, r.vin);
+                VR.aiPitMode = "PARKED";
+                VR.retiredInPit = true;
+                VR.beached = false;
+                VR.gravelTime = 0;
+                VR.sandStuckTime = 0;
+              }
+            }
+          } else {
+            VR.sandStuckTime = 0;
           }
         }
       }

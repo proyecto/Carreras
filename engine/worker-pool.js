@@ -29,7 +29,7 @@ class AssetWorkerPool {
           else job.reject(new Error(error || 'Error en AssetWorker'));
         };
         w.onerror = (err) => {
-          console.warn('[AssetWorkerPool] Error en worker:', err.message);
+          globalThis.Logger?.warn('[AssetWorkerPool] Error en worker:', err.message);
         };
         this.workers.push(w);
       } catch (e) {

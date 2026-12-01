@@ -97,11 +97,11 @@ const NET = {
       const p = new URLSearchParams(window.location.search);
       const room = p.get("room");
       if (room) {
-        console.log(`[NET] Detectada sala en URL: ${room}. Conectando...`);
+        globalThis.Logger?.log(`[NET] Detectada sala en URL: ${room}. Conectando...`);
         this.joinRoom(room);
       }
     } catch (e) {
-      console.warn("[NET] Error al leer parámetros de URL:", e);
+      globalThis.Logger?.warn("[NET] Error al leer parámetros de URL:", e);
     }
   },
 
@@ -168,12 +168,12 @@ const NET = {
           const msg = JSON.parse(event.data);
           await this._handleSignalingMessage(msg);
         } catch (err) {
-          console.error("[NET] Error en mensaje de señalización:", err);
+          globalThis.Logger?.error("[NET] Error en mensaje de señalización:", err);
         }
       };
 
       ws.onerror = (e) => {
-        console.warn(
+        globalThis.Logger?.warn(
           "[NET] No se pudo conectar al WebSocket local /ws. Usando modo manual P2P.",
         );
         this._notifyStatus(
@@ -191,7 +191,7 @@ const NET = {
         }
       };
     } catch (e) {
-      console.warn("[NET] Error al instanciar WebSocket:", e);
+      globalThis.Logger?.warn("[NET] Error al instanciar WebSocket:", e);
     }
   },
 
@@ -252,7 +252,7 @@ const NET = {
 
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "connected") {
-        console.log("[NET] WebRTC P2P Conectado con éxito!");
+        globalThis.Logger?.log("[NET] WebRTC P2P Conectado con éxito!");
         this.connected = true;
         this.connecting = false;
         this._notifyStatus("connected", `¡Conectado P2P con rival!`);
@@ -337,7 +337,7 @@ const NET = {
       try {
         await this.pc.addIceCandidate(new RTCIceCandidate(data.candidate));
       } catch (e) {
-        console.warn("[NET] Error añadiendo candidato ICE:", e);
+        globalThis.Logger?.warn("[NET] Error añadiendo candidato ICE:", e);
       }
     }
   },

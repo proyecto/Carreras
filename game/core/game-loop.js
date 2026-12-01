@@ -11,17 +11,47 @@ function gameRestart() {
   V.steps = 0;
   V.spin.fill(0);
   V.susp.fill(0);
-  vehicleReset(TRK.L + TRK.startS, TRK.startD, 0, VEH, VIN);
+  const isNetActive = typeof NET !== "undefined" && NET && NET.active;
+  const poleD = TRK.startD || 0;
+  const laneOff =
+    Math.abs(poleD) > 0.8
+      ? Math.abs(poleD)
+      : Math.min(3.2, (TRK.hw || 6) * 0.45);
+  const poleSign = poleD < -0.1 ? -1 : 1;
+  const edgeL = TRK.roadL || TRK.barL;
+  const edgeR = TRK.roadR || TRK.barR;
+
+  function gridSlotPose(slot) {
+    const ds = -slot * 8.0;
+    let targetD = (slot % 2 === 0 ? poleSign : -poleSign) * laneOff;
+    if (edgeL && edgeR && TRK.N > 0 && TRK.L > 0) {
+      const sGrid =
+        (((TRK.L + (TRK.startS || 0) + ds) % TRK.L) + TRK.L) % TRK.L;
+      const idxG = Math.floor(sGrid / (TRK.ds || 3.0)) % TRK.N;
+      const minD = -(edgeL[idxG] - 1.5);
+      const maxD = edgeR[idxG] - 1.5;
+      if (minD < maxD) targetD = Math.max(minD, Math.min(maxD, targetD));
+    }
+    return { ds, d: targetD, dd: targetD - poleD };
+  }
+
   if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {
     const rivalCount = Math.max(
       1,
       Math.min(
-        15,
+        30,
         GAME.rivalCount ||
           (typeof window !== "undefined" && window.__rivalCount) ||
           1,
       ),
     );
+    // Posición aleatoria en la parrilla de salida (P1..P(rivalCount+1)) en modo individual
+    const playerSlot = isNetActive
+      ? 0
+      : Math.floor(Math.random() * (rivalCount + 1));
+    GAME.playerGridSlot = playerSlot;
+    const pPose = gridSlotPose(playerSlot);
+    vehicleReset(TRK.L + TRK.startS + pPose.ds, pPose.d, 0, VEH, VIN);
     const activeId = (CARS.active && CARS.active.id) || (CAR && CAR.id);
     const availableModels =
       CARS.list && CARS.list.length > 0
@@ -58,7 +88,10 @@ function gameRestart() {
       "#2dd4bf",
     ];
 
+    let nextGridSlot = 0;
     for (let k = 0; k < rivalCount; k++) {
+      if (nextGridSlot === playerSlot) nextGridSlot++;
+      const slot = nextGridSlot++;
       const baseModel = finalPool[k % finalPool.length];
       const modelId = baseModel ? baseModel.id : "rival";
       const useCount = modelUsage[modelId] || 0;
@@ -100,30 +133,14 @@ function gameRestart() {
       const rCol =
         rModel && rModel.accent ? rModel.accent : colors[k % colors.length];
 
-      const ds = -(k + 1) * 8.0;
-      const poleD = TRK.startD || 0;
-      const laneOff =
-        Math.abs(poleD) > 0.8
-          ? Math.abs(poleD)
-          : Math.min(3.2, (TRK.hw || 6) * 0.45);
-      const poleSign = poleD < -0.1 ? -1 : 1;
-      let targetD = (k % 2 === 0 ? -poleSign : poleSign) * laneOff;
-      const edgeL = TRK.roadL || TRK.barL;
-      const edgeR = TRK.roadR || TRK.barR;
-      if (edgeL && edgeR && TRK.N > 0 && TRK.L > 0) {
-        const sGrid = (((TRK.L + (TRK.startS || 0) + ds) % TRK.L) + TRK.L) % TRK.L;
-        const idxG = Math.floor(sGrid / (TRK.ds || 3.0)) % TRK.N;
-        const minD = -(edgeL[idxG] - 1.5);
-        const maxD = edgeR[idxG] - 1.5;
-        if (minD < maxD) targetD = Math.max(minD, Math.min(maxD, targetD));
-      }
-      const dd = targetD - poleD;
+      const rPose = gridSlotPose(slot);
 
       rivals.push({
         veh,
         vin,
-        ds,
-        dd,
+        ds: rPose.ds,
+        dd: rPose.dd,
+        gridSlot: slot,
         model: rModel,
         gs,
         name: rDriverName,
@@ -162,6 +179,8 @@ function gameRestart() {
       }
     }
   } else {
+    GAME.playerGridSlot = 0;
+    vehicleReset(TRK.L + TRK.startS, TRK.startD, 0, VEH, VIN);
     if (typeof gridManagerInstance !== "undefined") {
       gridManagerInstance.init([]);
     }

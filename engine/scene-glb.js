@@ -201,7 +201,7 @@
     const loadedParts = await Promise.all(
       trk.models.map((u) =>
         parseGlbFromUrl(u).catch((e) => {
-          console.warn("[scene-glb] Error cargando parte GLB:", u, e);
+          globalThis.Logger?.warn("[scene-glb] Error cargando parte GLB:", u, e);
           return null;
         }),
       ),

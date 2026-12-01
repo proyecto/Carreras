@@ -232,12 +232,16 @@ async function showroomLoadAndDisplay(entry) {
       if (typeof window !== "undefined") {
         window.__activeCarEntry = null;
         window.__rivalCarEntries = null;
+        window.__showroomBootNoRivals = true;
       }
       try {
         await bootSimulation(false);
       } catch (e) {
-        console.warn("[Showroom] Error arrancando motor 3D:", e);
+        globalThis.Logger?.warn("[Showroom] Error arrancando motor 3D:", e);
       } finally {
+        if (typeof window !== "undefined") {
+          delete window.__showroomBootNoRivals;
+        }
         SHOWROOM._booting = false;
         UI.selCar = prevSel;
       }
@@ -314,7 +318,7 @@ async function showroomLoadAndDisplay(entry) {
     showroomSetCarVisible(model, true);
     if (typeof GS !== "undefined") GS.cut = true;
   } catch (err) {
-    console.warn("[Showroom] Error cargando modelo 3D:", entry.id, err);
+    globalThis.Logger?.warn("[Showroom] Error cargando modelo 3D:", entry.id, err);
     if (SHOWROOM.origCar) {
       SHOWROOM.carModel = SHOWROOM.origCar;
       showroomSetCarVisible(SHOWROOM.origCar, true);

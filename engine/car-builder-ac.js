@@ -244,13 +244,13 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               target.atlasBG = CAR.atlasBG;
               target.tris = CAR.tris;
             }
-            console.log(
+            globalThis.Logger?.log(
               `[${name}] Modelo texturizado inicializado (${uniqueUrls.size} texturas). Triángulos: ${CAR.tris}`,
             );
             return true;
           }
         } catch (err) {
-          console.warn(`[CarFactory] Fallback a carga sin texturas (${id}):`, err);
+          globalThis.Logger?.warn(`[CarFactory] Fallback a carga sin texturas (${id}):`, err);
         }
   return false;
 }

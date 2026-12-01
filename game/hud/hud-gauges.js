@@ -144,6 +144,7 @@ function hudDraw() {
       }
       HUD.cbeached.style.display = showBeached ? "block" : "none";
     }
+    if (typeof PitSystem !== "undefined") PitSystem.updateHud(HUD.vis);
   }
   const H = HUD,
     L = H.L,

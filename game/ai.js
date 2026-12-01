@@ -122,17 +122,17 @@ function aiBuild() {
       l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
-  // Perfil de velocidad: límite lateral, seguido de pases de frenada y aceleración
-  const aLat = _aiC.maxLatAccel ? _aiC.maxLatAccel.value : 11.4;
-  const aBrk = _aiC.maxBrakeAccel ? _aiC.maxBrakeAccel.value : 7.6;
+  // Perfil de velocidad: límite lateral realista, seguido de 3 pases de frenada anticipada
+  const aLat = _aiC.maxLatAccel ? Math.min(10.5, _aiC.maxLatAccel.value) : 10.4;
+  const aBrk = _aiC.maxBrakeAccel ? Math.min(7.1, _aiC.maxBrakeAccel.value) : 7.0;
   const vMax = _aiC.maxSpeed ? _aiC.maxSpeed.value : 62;
   for (let i = 0; i < N; i++) {
     let k = 0;
-    for (let q = -3; q <= 3; q++)
+    for (let q = -4; q <= 4; q++)
       k = Math.max(k, Math.abs(kl[(i + q + N) % N]));
     vt[i] = Math.min(vMax, Math.sqrt(aLat / Math.max(k, 1e-4)));
   }
-  for (let pass = 0; pass < 2; pass++)
+  for (let pass = 0; pass < 3; pass++)
     for (let i = N - 1; i >= 0; i--) {
       const nx = (i + 1) % N;
       const g = -9.81 * TRK.slope[i];
@@ -149,33 +149,175 @@ function aiKeys(t, veh = VEH) {
   const V = veh,
     N = TRK.N,
     ds = TRK.ds;
+  if (V.aiPitMode === "PARKED") return K_S;
+
   let keys = 0;
   const speed = Math.hypot(V.vx, V.vy),
     i0 = ((Math.floor(V.s / ds) % N) + N) % N;
-  // Punto de mira sobre la trazada por delante
-  const Ld = 4.5 + speed * 0.3,
-    ia = (i0 + Math.round(Ld / ds)) % N;
-  let targetD = AI.line[ia];
 
-  // Si este vehículo es el rival y el jugador está cerca por delante:
-  if (veh !== VEH && typeof VEH !== "undefined") {
-    let sDiff = VEH.s - V.s;
-    if (sDiff < -TRK.L * 0.5) sDiff += TRK.L;
-    else if (sDiff > TRK.L * 0.5) sDiff -= TRK.L;
-
-    // Si el jugador está entre 0.8m y 24m por delante
-    if (sDiff > 0.8 && sDiff < 24) {
-      // Si el jugador va por la trazada ideal, el rival busca el hueco por el lado contrario
-      const pD = VEH.d;
-      const side = pD > targetD ? -1.8 : 1.8;
-      const maxL = Math.max(1.2, (TRK.roadL ? TRK.roadL[ia] : (TRK.barL ? TRK.barL[ia] : TRK.hw)) - 1.55);
-      const maxR = Math.max(1.2, (TRK.roadR ? TRK.roadR[ia] : (TRK.barR ? TRK.barR[ia] : TRK.hw)) - 1.55);
-      targetD = clamp(targetD + side, -maxL, maxR);
-
-      // Si está muy cerca (< 5.5m) y el rival va más rápido, modula acelerador/freno
-      if (sDiff < 5.5 && speed > Math.hypot(VEH.vx, VEH.vy) + 1.2) {
-        keys |= K_S;
+  // Recuperación inteligente si un coche IA se queda atascado contra un muro (sin estar empanzado en grava)
+  if (veh !== VEH && !V.beached && (!V.aiPitMode || V.aiPitMode === "RACE")) {
+    if (V.aiRevT > 0) {
+      V.aiRevT = Math.max(0, V.aiRevT - 1 / 60);
+      return K_S | (V.d > 0 ? K_D : K_A);
+    }
+    if (t > 2.5 && speed < 1.2) {
+      V.aiStuckT = (V.aiStuckT || 0) + 1 / 60;
+      if (V.aiStuckT > 1.5) {
+        V.aiStuckT = 0;
+        V.aiRevT = 1.1;
+        return K_S | (V.d > 0 ? K_D : K_A);
       }
+    } else {
+      V.aiStuckT = 0;
+    }
+  }
+
+  // Punto de mira adaptativo sobre la trazada (evita zigzagueo en recta y clava ápices en curva)
+  const Ld = clamp(6.0 + speed * 0.42, 6.0, 34.0),
+    ia = (i0 + Math.round(Ld / ds)) % N;
+  const maxL = Math.max(
+    1.2,
+    (TRK.roadL ? TRK.roadL[ia] : TRK.barL ? TRK.barL[ia] : TRK.hw) - 1.45,
+  );
+  const maxR = Math.max(
+    1.2,
+    (TRK.roadR ? TRK.roadR[ia] : TRK.barR ? TRK.barR[ia] : TRK.hw) - 1.45,
+  );
+  const slot = V.aiSlot || 0;
+  const paceMul = veh === VEH ? 1.0 : 0.94 + ((slot * 7) % 10) * 0.01;
+  const prefBias = veh === VEH ? 0 : (((slot % 3) - 1) * 0.35);
+
+  let targetD = clamp(AI.line[ia] + prefBias, -maxL, maxR);
+  let aiSpeedCap = 1e9;
+  let inPitGuidance = false;
+
+  // Vuelta extra tras terminar carrera -> entrada a boxes y aparcamiento en su cajón
+  if (
+    (V.aiPitMode === "COOLDOWN" || V.aiPitMode === "PIT_IN") &&
+    typeof PitSystem !== "undefined" &&
+    TRK.pit &&
+    typeof TRK.pit.entryS === "number"
+  ) {
+    const pit = TRK.pit;
+    const stall = PitSystem.getRivalStall(slot, TRK);
+    if (V.aiPitMode === "COOLDOWN") {
+      aiSpeedCap = 34.0;
+      const doneExtra =
+        (V.lapS || 0) - (V.cooldownStartLapS || 0) >= TRK.L * 0.65;
+      const dToEntry = PitSystem.circSignedDist(V.s, pit.entryS, TRK.L);
+      if (doneExtra && dToEntry <= 110 && dToEntry >= -40) {
+        V.aiPitMode = "PIT_IN";
+      }
+    }
+    if (V.aiPitMode === "PIT_IN" && stall) {
+      inPitGuidance = true;
+      const pq = PitSystem.query(V.s, V.d, TRK);
+      const dToStall = PitSystem.circSignedDist(V.s, stall.s, TRK.L);
+      if (pq.inPitZone) {
+        const limMs = (pit.speedLimitKmh || 80) / 3.6;
+        aiSpeedCap = limMs - 0.8;
+        targetD = dToStall < 28 ? stall.d : stall.laneD;
+        if (dToStall < 26) {
+          aiSpeedCap = Math.max(
+            0,
+            Math.min(aiSpeedCap, Math.max(0, dToStall) * 0.55),
+          );
+        }
+        if (dToStall <= 3.5 && dToStall >= -4.5 && speed < 2.2) {
+          V.aiPitMode = "PARKED";
+          return K_S;
+        }
+      } else if (pq.inCorridor) {
+        targetD = stall.laneD;
+        aiSpeedCap = Math.min(26.0, (pit.speedLimitKmh || 80) / 3.6 + 4.0);
+      } else {
+        const edgeSide =
+          stall.side < 0 ? -maxL + 0.15 : maxR - 0.15;
+        targetD = edgeSide;
+        aiSpeedCap = 28.0;
+      }
+    }
+  }
+
+  // Conciencia real de tráfico multi-coche (jugador + todos los demás rivales):
+  // frenada preventiva, adelantamiento por el hueco libre y respeto en paralelo
+  if (!inPitGuidance) {
+    let wantOff = 0;
+    let leftBlocked = false;
+    let rightBlocked = false;
+    let closestAhead = 1e9;
+    let blockingOther = null;
+
+    const considerCar = (o) => {
+      if (!o || o === V || o.aiPitMode === "PARKED") return;
+      let sDiff = o.s - V.s;
+      if (sDiff < -TRK.L * 0.5) sDiff += TRK.L;
+      else if (sDiff > TRK.L * 0.5) sDiff -= TRK.L;
+      if (sDiff < -6.5 || sDiff > 46) return;
+
+      const dDiff = o.d - V.d;
+      const oSpd = Math.hypot(o.vx || 0, o.vy || 0);
+
+      // Coche en paralelo: dejar espacio lateral limpio (rueda a rueda sin engancharse)
+      if (Math.abs(sDiff) < 5.5 && Math.abs(dDiff) < 3.0) {
+        if (dDiff < 0) leftBlocked = true;
+        else rightBlocked = true;
+        wantOff += dDiff < 0 ? 1.6 : -1.6;
+        return;
+      }
+
+      // Coche delante en trayectoria
+      if (sDiff > 2.5 && sDiff < 44) {
+        if (Math.abs(o.d - targetD) < 2.5 || Math.abs(dDiff) < 2.35) {
+          if (sDiff < closestAhead) {
+            closestAhead = sDiff;
+            blockingOther = { sDiff, d: o.d, spd: oSpd };
+          }
+          // Frenada anticipada proporcional a distancia de seguridad para no embestir por detrás
+          const safeGap = 7.5 + speed * 0.18;
+          if (sDiff < safeGap + 14) {
+            const vSafe = oSpd + Math.max(0, (sDiff - safeGap) * 0.7);
+            aiSpeedCap = Math.min(aiSpeedCap, vSafe);
+          }
+        }
+      }
+    };
+
+    if (typeof VEH !== "undefined") considerCar(VEH);
+    if (
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance &&
+      Array.isArray(gridManagerInstance.rivals)
+    ) {
+      for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
+        considerCar(gridManagerInstance.rivals[r].veh);
+      }
+    }
+
+    if (blockingOther && blockingOther.sDiff < 34) {
+      const roomL = blockingOther.d - -maxL;
+      const roomR = maxR - blockingOther.d;
+      const canL = !leftBlocked && roomL > 2.6;
+      const canR = !rightBlocked && roomR > 2.6;
+      if (canL && (!canR || roomL >= roomR)) {
+        wantOff = Math.min(wantOff, blockingOther.d - 2.85 - targetD);
+      } else if (canR) {
+        wantOff = Math.max(wantOff, blockingOther.d + 2.85 - targetD);
+      }
+    }
+
+    // Suavizado temporal del desplazamiento lateral para cambios de carril limpios sin bandazos
+    const prevOff = V.aiLaneOff || 0;
+    V.aiLaneOff = prevOff + clamp(wantOff - prevOff, -0.18, 0.18);
+    targetD = clamp(targetD + V.aiLaneOff, -maxL, maxR);
+
+    // Si se sale del asfalto, reducir ritmo y volver suavemente a la pista sin trompear
+    const curEdgeL = TRK.roadL ? TRK.roadL[i0] : TRK.hw;
+    const curEdgeR = TRK.roadR ? TRK.roadR[i0] : TRK.hw;
+    if (V.d < -curEdgeL - 0.3 || V.d > curEdgeR + 0.3) {
+      aiSpeedCap = Math.min(aiSpeedCap, 21.0);
+      targetD = clamp(targetD, -curEdgeL + 1.5, curEdgeR - 1.5);
     }
   }
 
@@ -187,24 +329,26 @@ function aiKeys(t, veh = VEH) {
   const lx = dx * c + dz * s,
     lz = -dx * s + dz * c,
     eta = Math.atan2(lz, lx);
-  let want = Math.atan((2 * VP.L * Math.sin(eta)) / Math.hypot(lx, lz));
-  want += clamp(
-    -V.r * 0.0 + Math.atan2(V.vy, Math.max(V.vx, 3)) * 0.6,
-    -0.2,
-    0.2,
-  ); // Contravolante si el eje trasero desliza
+  let want = Math.atan((2 * VP.L * Math.sin(eta)) / Math.max(1.5, Math.hypot(lx, lz)));
+  const slip = Math.atan2(V.vy, Math.max(V.vx, 4.0));
+  want += clamp(slip * 0.55 - V.r * 0.04, -0.24, 0.24);
   const err = want - V.steer,
-    db = 0.006;
+    db = 0.012 + speed * 0.00045;
   if (err > db) keys |= K_D;
   else if (err < -db) keys |= K_A;
-  // Velocidad objetivo anticipada para iniciar frenada
-  let vT = 1e9;
-  for (let q = 0; q < 6; q++) vT = Math.min(vT, AI.vt[(i0 + q * 2) % N]);
+
+  // Velocidad objetivo anticipada dinámica según velocidad actual (hasta ~75 m por delante)
+  let vT = aiSpeedCap;
+  const lookSteps = Math.max(8, Math.min(32, Math.round((speed * 1.15) / ds)));
+  for (let q = 0; q <= lookSteps; q += 2) {
+    vT = Math.min(vT, AI.vt[(i0 + q) % N] * paceMul);
+  }
   const sc = AI.script;
-  if (speed < vT - 0.3) {
+  if (speed < vT - 0.4) {
     if (!(keys & K_S)) keys |= K_W;
-  } else if (speed > vT + 1.2) keys |= K_S;
-  else if (speed < vT + 0.3 && V.steps & 1) {
+  } else if (speed > vT + 1.0) {
+    keys |= K_S;
+  } else if (speed < vT + 0.25 && (V.steps & 1)) {
     if (!(keys & K_S)) keys |= K_W;
   }
   // Secuencia: eventos temporizados (freno de mano, cambios de cámara)

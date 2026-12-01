@@ -5,6 +5,19 @@ function vehicleCollide(veh = VEH) {
     P = VP,
     c = Math.cos(V.yaw),
     s = Math.sin(V.yaw);
+  const hasPit = typeof PitSystem !== "undefined" && TRK && TRK.pit && typeof TRK.pit.entryS === "number";
+  // Determinar de qué lado del pitwall está el centro del coche antes de evaluar las 4 esquinas
+  let centerPitSide = 0; // -1 = lado pista, +1 = lado boxes
+  if (hasPit) {
+    _gq[0] = V.x;
+    _gq[1] = V.z;
+    trackLocateQ(V.hint, _gq);
+    const cpq = PitSystem.query(_gq[2], _gq[3], TRK);
+    if (cpq.inWallZone) {
+      centerPitSide = _gq[3] * cpq.side >= cpq.wallD ? 1 : -1;
+    }
+  }
+
   for (let k = 0; k < 4; k++) {
     const lx = k < 2 ? P.front : -P.rear,
       lz = k & 1 ? P.halfW : -P.halfW;
@@ -13,7 +26,8 @@ function vehicleCollide(veh = VEH) {
     _gq[0] = cx;
     _gq[1] = cz;
     trackLocateQ(V.hint, _gq);
-    const d = _gq[3],
+    const cs = _gq[2],
+      d = _gq[3],
       i0 = _gq[4] | 0,
       f = _gq[5],
       i1 = (i0 + 1) % TRK.N;
@@ -22,7 +36,11 @@ function vehicleCollide(veh = VEH) {
       b1 = bar ? bar[i1] : TRK.hw + 1.25;
     if (isNaN(b0) || b0 < 1.0) b0 = TRK.hw + 1.25;
     if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + 1.25;
-    const lim = b0 + (b1 - b0) * f - 0.25;
+    let lim = b0 + (b1 - b0) * f - 0.25;
+    const pq = hasPit ? PitSystem.query(cs, d, TRK) : null;
+    if (pq && pq.inCorridor && d * pq.side > 0) {
+      lim = Math.max(lim, pq.outerLimit - 0.25);
+    }
     const pen = (d < 0 ? -d : d) - lim;
     if (pen > 0) {
       // normal de la barrera (apunta hacia la pista) = -signo(d) * normal lateral de la pista
@@ -55,13 +73,47 @@ function vehicleCollide(veh = VEH) {
         V.hits++;
       }
     }
+
+    // Muro divisor sólido entre pista y carril de boxes (abierto en bocas de entrada y salida)
+    if (pq && pq.inWallZone && centerPitSide !== 0) {
+      const sd = d * pq.side;
+      let wPen = 0,
+        wSg = 0;
+      if (centerPitSide < 0 && sd > pq.wallD - 0.35) {
+        wPen = sd - (pq.wallD - 0.35);
+        wSg = -pq.side;
+      } else if (centerPitSide > 0 && sd < pq.wallD + 0.35) {
+        wPen = pq.wallD + 0.35 - sd;
+        wSg = pq.side;
+      }
+      if (wPen > 0) {
+        const tx = TRK.tx[i0] + (TRK.tx[i1] - TRK.tx[i0]) * f,
+          tz = TRK.tz[i0] + (TRK.tz[i1] - TRK.tz[i0]) * f,
+          nx = -tz * wSg,
+          nz = tx * wSg;
+        V.x += nx * wPen;
+        V.z += nz * wPen;
+        let wvx = V.vx * c - V.vy * s,
+          wvz = V.vx * s + V.vy * c;
+        const vn = wvx * nx + wvz * nz;
+        if (vn < 0) {
+          wvx -= nx * vn * 1.25;
+          wvz -= nz * vn * 1.25;
+          V.vx = wvx * c + wvz * s;
+          V.vy = -wvx * s + wvz * c;
+          V.r *= 0.7;
+          V.hits++;
+        }
+      }
+    }
   }
 
   // Garantía de solidez infranqueable: verificación del centro de masa contra el vallado perimetral
   _gq[0] = V.x;
   _gq[1] = V.z;
   trackLocateQ(V.hint, _gq);
-  const cd = _gq[3],
+  const ccs = _gq[2],
+    cd = _gq[3],
     ci0 = _gq[4] | 0,
     cf = _gq[5],
     ci1 = (ci0 + 1) % TRK.N;
@@ -70,7 +122,14 @@ function vehicleCollide(veh = VEH) {
     cb1 = cbar ? cbar[ci1] : TRK.hw + 1.25;
   if (isNaN(cb0) || cb0 < 1.0) cb0 = TRK.hw + 1.25;
   if (isNaN(cb1) || cb1 < 1.0) cb1 = TRK.hw + 1.25;
-  const maxCenterD = Math.max(1.0, cb0 + (cb1 - cb0) * cf - P.halfW - 0.05);
+  let cLim = cb0 + (cb1 - cb0) * cf;
+  if (hasPit) {
+    const cpq2 = PitSystem.query(ccs, cd, TRK);
+    if (cpq2.inCorridor && cd * cpq2.side > 0) {
+      cLim = Math.max(cLim, cpq2.outerLimit);
+    }
+  }
+  const maxCenterD = Math.max(1.0, cLim - P.halfW - 0.05);
   const cpen = (cd < 0 ? -cd : cd) - maxCenterD;
   if (cpen > 0) {
     const ctx = TRK.tx[ci0] + (TRK.tx[ci1] - TRK.tx[ci0]) * cf,

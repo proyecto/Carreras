@@ -22,7 +22,7 @@ const NetSyncMethods = {
         const msg = JSON.parse(event.data);
         this._handleRemoteEvent(msg);
       } catch (e) {
-        console.warn("[NET] Error parseando evento confiable:", e);
+        globalThis.Logger?.warn("[NET] Error parseando evento confiable:", e);
       }
     };
   },
@@ -140,7 +140,7 @@ const NetSyncMethods = {
     try {
       this.dcEvent.send(JSON.stringify(data));
     } catch (e) {
-      console.warn("[NET] Error enviando evento confiable:", e);
+      globalThis.Logger?.warn("[NET] Error enviando evento confiable:", e);
     }
   },
 
@@ -167,7 +167,7 @@ const NetSyncMethods = {
     if (msg.type === "handshake") {
       this.remoteCarId = msg.carId;
       this.remotePlayerName = msg.name || "Rival P2P";
-      console.log(`[NET] Handshake recibido: Rival conduce ${msg.carId}`);
+      globalThis.Logger?.log(`[NET] Handshake recibido: Rival conduce ${msg.carId}`);
 
       if (typeof this.onRemoteCarSelected === "function") {
         this.onRemoteCarSelected(msg.carId, msg.name);
