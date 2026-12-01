@@ -142,6 +142,57 @@
     }
 
     mb.pop();
+
+    // 4. En carreras nocturnas, añadir torres de focos LED a lo largo de todo el circuito
+    const isNight = !!(
+      (typeof GAME !== "undefined" && GAME.night) ||
+      (typeof window !== "undefined" && window.__nightMode)
+    );
+    if (isNight) {
+      const lampStep = Math.max(95, Math.min(180, TRK.L / 26));
+      const lp = new Float64Array(5);
+      const Lm = m4();
+      let sideToggle = 1;
+      for (let sL = 35; sL < TRK.L - 30; sL += lampStep) {
+        trackPos(sL, 0, lp);
+        const lLen = Math.hypot(lp[3], lp[4]) || 1;
+        const lux = lp[3] / lLen,
+          luz = lp[4] / lLen;
+        const lrx = -luz,
+          lrz = lux;
+        const lIdx = Math.floor(sL / (TRK.ds || 3.0)) % TRK.N;
+        const edge =
+          sideToggle > 0
+            ? (TRK.barR && TRK.barR[lIdx] > 2.5 ? TRK.barR[lIdx] : TRK.hw || 6.5) + 1.4
+            : -((TRK.barL && TRK.barL[lIdx] > 2.5 ? TRK.barL[lIdx] : TRK.hw || 6.5) + 1.4);
+        Lm[0] = lux; Lm[1] = 0; Lm[2] = luz; Lm[3] = 0;
+        Lm[4] = 0;   Lm[5] = 1; Lm[6] = 0;   Lm[7] = 0;
+        Lm[8] = lrx; Lm[9] = 0; Lm[10] = lrz; Lm[11] = 0;
+        Lm[12] = lp[0] + lrx * edge;
+        Lm[13] = lp[1];
+        Lm[14] = lp[2] + lrz * edge;
+        Lm[15] = 1;
+
+        const armDir = -sideToggle;
+        mb.push(Lm);
+        // Mástil metálico alto (10.5 m) y brazo volado hacia la pista
+        mb.mat(1, 0, 0, 0);
+        mb.color(0.45, 0.48, 0.52, 1);
+        mb.box(0, 5.25, 0, 0.22, 10.5, 0.22);
+        mb.box(0, 10.35, armDir * 1.3, 0.16, 0.16, 2.6);
+        // Carcasa del proyector LED
+        mb.mat(2, 140, 60, 0);
+        mb.color(0.08, 0.09, 0.11, 1);
+        mb.box(0, 10.55, armDir * 2.4, 1.35, 0.22, 0.55);
+        // Panel emisivo LED HDR orientado hacia el asfalto
+        mb.mat(6, 255, 0, 0);
+        mb.color(1.0, 0.96, 0.88, 1);
+        mb.box(0, 10.4, armDir * 2.4, 1.25, 0.12, 0.48);
+        mb.pop();
+        sideToggle = -sideToggle;
+      }
+    }
+
     const mesh = mb.upload();
     if (!mesh || !mesh.count) return;
 

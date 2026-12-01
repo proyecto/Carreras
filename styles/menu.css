@@ -222,3 +222,33 @@
 }
 
 #res p { margin: 0.7em 0 0; }
+
+/* Botón selector Día / Noche junto a las vueltas */
+.btn-night-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  margin-left: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.btn-night-toggle:hover {
+  transform: translateY(-1px);
+  background: rgba(251, 191, 36, 0.24);
+}
+.btn-night-toggle.is-night {
+  border-color: rgba(129, 140, 248, 0.65);
+  background: rgba(79, 70, 229, 0.32);
+  color: #e0e7ff;
+  box-shadow: 0 0 14px rgba(99, 102, 241, 0.32);
+}
+.btn-night-toggle.is-night:hover {
+  background: rgba(79, 70, 229, 0.46);
+}

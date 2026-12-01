@@ -207,22 +207,36 @@ struct LOut { @location(0) col: vec4f }
     col += sun * nlc * fc * min(dGGX(nh, ac) * vSmith(nv, nlc, ac), 90.0);
   }
   col += sun * nlc * (dif + spec) * coatAtt;
-  // Faros de xenón del vehículo (proyección frontal en carreras nocturnas)
+  // Faros LED/xenón delanteros + halo rojo de pilotos/freno en carreras nocturnas
   if (isNight) {
     let pCar = (F.carInv * vec4f(wp, 1.0)).xyz;
-    if (pCar.x > 0.5 && pCar.x < 95.0) {
-      let dFwd = pCar.x - 1.8;
+    let carFwd = normalize(F.carMat[0].xyz);
+    if (pCar.x > 0.6 && pCar.x < 120.0) {
+      let dFwd = pCar.x - 1.75;
       if (dFwd > 0.0) {
         let dLatL = pCar.z - 0.72;
         let dLatR = pCar.z + 0.72;
-        let dVert = (pCar.y - 0.55) + dFwd * 0.032;
-        let spread = dFwd * 0.20 + 0.85;
-        let beamL = exp(-(dLatL * dLatL) / (spread * spread * 0.5)) * smoothstep(1.3, -0.6, dVert);
-        let beamR = exp(-(dLatR * dLatR) / (spread * spread * 0.5)) * smoothstep(1.3, -0.6, dVert);
-        let atten = 1.0 / (1.0 + dFwd * 0.05 + dFwd * dFwd * 0.0018);
-        let hl = vec3f(3.2, 3.5, 4.2) * (beamL + beamR) * atten * sat(dot(N, vec3f(0.0, 1.0, 0.0)) * 0.6 + 0.4);
-        col += diffC * hl * coatAtt + spec * hl * coatAtt;
+        let dVert = (pCar.y - 0.58) + dFwd * 0.024;
+        // Haz ancho de cruce + núcleo largo de carretera
+        let spreadW = dFwd * 0.24 + 0.95;
+        let spreadN = dFwd * 0.11 + 0.45;
+        let beamL = exp(-(dLatL * dLatL) / (spreadW * spreadW * 0.5)) * 0.7 + exp(-(dLatL * dLatL) / (spreadN * spreadN * 0.5)) * 0.85;
+        let beamR = exp(-(dLatR * dLatR) / (spreadW * spreadW * 0.5)) * 0.7 + exp(-(dLatR * dLatR) / (spreadN * spreadN * 0.5)) * 0.85;
+        let vMask = smoothstep(2.4, -0.5, dVert) * smoothstep(-2.0, -0.1, pCar.y);
+        let atten = 1.0 / (1.0 + dFwd * 0.036 + dFwd * dFwd * 0.0012);
+        let ndl = sat(dot(N, normalize(-carFwd + vec3f(0.0, 0.42, 0.0))) * 0.75 + 0.25);
+        let hl = vec3f(4.4, 4.7, 5.4) * (beamL + beamR) * vMask * atten * ndl;
+        col += (diffC + spec * 0.85) * hl * coatAtt;
       }
+    } else if (pCar.x < -1.5 && pCar.x > -14.0) {
+      // Halo rojo de pilotos traseros y frenada proyectado sobre el asfalto
+      let dBack = -pCar.x - 1.6;
+      let spB = dBack * 0.35 + 1.1;
+      let latB = exp(-(pCar.z * pCar.z) / (spB * spB * 0.5));
+      let brkBoost = mix(0.45, 1.85, sat(F.car.x));
+      let attB = 1.0 / (1.0 + dBack * 0.22 + dBack * dBack * 0.06);
+      let tl = vec3f(2.4, 0.06, 0.03) * latB * attB * brkBoost * smoothstep(1.2, -0.2, pCar.y);
+      col += diffC * tl * coatAtt;
     }
   }
   if (sss > 0.0) {

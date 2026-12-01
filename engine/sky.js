@@ -56,8 +56,10 @@ async function skyInit(progress) {
     (typeof TRACKS !== "undefined" && TRACKS.active) ||
     null;
   const isNight = !!(
-    trk &&
-    (trk.night || trk.id === "las-vegas-strip" || (trk.sun && trk.sun.night))
+    (typeof GAME !== "undefined" && GAME.night) ||
+    (typeof window !== "undefined" && window.__nightMode) ||
+    (trk &&
+      (trk.night || trk.id === "las-vegas-strip" || (trk.sun && trk.sun.night)))
   );
   const sunCfg = trk ? trk.sun : null;
   SUN_EL =

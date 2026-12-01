@@ -158,13 +158,21 @@ function uiSelectionChanged() {
       : (typeof window !== "undefined" && window.__totalLaps) || 3;
   const totalLapsChanged =
     UI.selTotalLaps && UI.selTotalLaps !== totalLapsCurrent;
+  const nightCurrent =
+    typeof GAME !== "undefined" && typeof GAME.night === "boolean"
+      ? GAME.night
+      : typeof window !== "undefined" && typeof window.__nightMode === "boolean"
+        ? window.__nightMode
+        : false;
+  const nightChanged = !!UI.selNight !== !!nightCurrent;
   return (
     carChanged ||
     trkChanged ||
     rivalChanged ||
     rivalCarChanged ||
     rivalCountChanged ||
-    totalLapsChanged
+    totalLapsChanged ||
+    nightChanged
   );
 }
 function uiUpdatePrimaryBtn() {
@@ -195,6 +203,7 @@ function uiApplySelection(startDirectly = true) {
     rivalCar: UI.selRivalCar,
     rivalCount: UI.selRivalCount,
     totalLaps: UI.selTotalLaps,
+    night: !!UI.selNight,
   });
   if (typeof setMsg === "function")
     setMsg(typeof I18N !== "undefined" ? I18N.t("loading") : "Loading…");
@@ -203,6 +212,7 @@ function uiApplySelection(startDirectly = true) {
   p.set("car", UI.selCar);
   p.set("track", UI.selTrack);
   p.set("laps", String(UI.selTotalLaps || 3));
+  p.set("night", UI.selNight ? "1" : "0");
   p.set("rival", UI.selRival ? "1" : "0");
   if (UI.selRival) {
     p.set("rivals", String(UI.selRivalCount));

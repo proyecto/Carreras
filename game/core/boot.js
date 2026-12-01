@@ -277,6 +277,16 @@ async function bootSimulation(autoDrive) {
     );
     GAME.totalLaps = totalLaps;
 
+    const nightParam = typeof Q !== "undefined" ? Q.get("night") : null;
+    const isNight =
+      nightParam !== null
+        ? nightParam === "1" || nightParam === "true"
+        : typeof window !== "undefined" && typeof window.__nightMode === "boolean"
+          ? window.__nightMode
+          : !!saved.night;
+    GAME.night = isNight;
+    if (typeof window !== "undefined") window.__nightMode = isNight;
+
     if (rivalEnabled) {
       const rivalId =
         (typeof window !== "undefined" && window.__rivalCarId) ||

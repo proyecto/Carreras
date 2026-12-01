@@ -69,15 +69,17 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.rough = select(0.30, max(0.10, rghIn), hasPbr);
     s.coat = select(0.70, coatIn, hasPbr);
   } else if (id == 47u) {
-    // Ópticas frontales LED Matrix / DRL
+    // Ópticas frontales LED Matrix / DRL (potenciadas de noche con bloom HDR)
+    let nightK = step(0.5, F.sunDir.w);
     s.albedo = select(vec3f(0.95, 0.97, 1.0), baseCol, hasTex);
-    s.emissive = 0.75;
+    s.emissive = mix(0.75, 2.4, nightK);
   } else if (id == 48u) {
     // Pilotos traseros LED + luz de freno reactiva (O.p0.x = freno activo)
     let brk = sat(O.p0.x);
+    let nightK = step(0.5, F.sunDir.w);
     let tailCol = select(vec3f(0.72, 0.02, 0.02), baseCol, hasTex);
     s.albedo = mix(tailCol, vec3f(1.0, 0.06, 0.04), brk);
-    s.emissive = mix(0.38, 1.0, brk);
+    s.emissive = mix(mix(0.38, 0.9, nightK), mix(1.0, 2.2, nightK), brk);
     s.coat = 0.80;
   } else if (id == 5u || id == 6u) {
     // Titanio de escapes / cromo y metales mecanizados

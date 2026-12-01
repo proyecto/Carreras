@@ -23,6 +23,25 @@ function uiChangeTotalLaps(val) {
   uiUpdatePrimaryBtn();
 }
 
+function uiToggleNight() {
+  UI.selNight = !UI.selNight;
+  uiUpdateNightDOM();
+  uiUpdatePrimaryBtn();
+}
+
+function uiUpdateNightDOM() {
+  const isNight = !!UI.selNight;
+  const btn = $("btn-toggle-night");
+  const icon = $("night-toggle-icon");
+  const txt = $("night-toggle-text");
+  if (btn) {
+    btn.classList.toggle("is-night", isNight);
+    btn.setAttribute("aria-pressed", isNight ? "true" : "false");
+  }
+  if (icon) icon.textContent = isNight ? "🌙" : "☀️";
+  if (txt) txt.textContent = isNight ? "Noche" : "Día";
+}
+
 function _populateLapSelect(sel) {
   if (!sel || sel.options.length > 0) return;
   const options = [1, 2, 3, 5, 7, 10, 15, 20];

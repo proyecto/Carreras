@@ -128,9 +128,16 @@ function uiInit() {
       : (typeof window !== "undefined" && window.__totalLaps) ||
         saved.totalLaps ||
         3;
+  UI.selNight =
+    typeof GAME !== "undefined" && typeof GAME.night === "boolean"
+      ? GAME.night
+      : typeof window !== "undefined" && typeof window.__nightMode === "boolean"
+        ? window.__nightMode
+        : !!saved.night;
   uiBuildSelectors();
   uiUpdateRivalDOM();
   uiUpdateLapsDOM();
+  if (typeof uiUpdateNightDOM === "function") uiUpdateNightDOM();
   hudInit();
   uiWarmup();
   uiSetupNetworkListeners();
@@ -148,6 +155,7 @@ function uiInit() {
         rivalCar: UI.selRivalCar,
         rivalCount: UI.selRivalCount,
         totalLaps: UI.selTotalLaps,
+        night: !!UI.selNight,
       });
       if (typeof window !== "undefined") {
         window.__activeCarEntry = null;
@@ -156,6 +164,7 @@ function uiInit() {
         window.__rivalCount = UI.selRivalCount;
         window.__rivalCarId = UI.selRivalCar || null;
         window.__totalLaps = UI.selTotalLaps;
+        window.__nightMode = !!UI.selNight;
       }
       UI.el.style.display = "none";
       if (typeof bootSimulation === "function") {
