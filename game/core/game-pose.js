@@ -239,6 +239,7 @@ function gameCamera() {
     if (!GS.chaseInit) {
       GS.chaseYaw = tgt;
       GS.chaseY = GS.cy;
+      GS.chasePitch = V.gPitch || 0;
       GS.chaseInit = true;
     }
     let dy = tgt - GS.chaseYaw;
@@ -246,24 +247,39 @@ function gameCamera() {
     while (dy < -PI) dy += TAU;
     GS.chaseYaw += dy * (1 - Math.exp(-dt * 5.5));
     GS.chaseY += (GS.cy - GS.chaseY) * (1 - Math.exp(-dt * 7));
+    let targetPitch = V.gPitch || 0;
+    if (lb > 0 && typeof TRK !== "undefined" && TRK && TRK.L > 40 && typeof trackPos === "function") {
+      if (!GS._aheadP) GS._aheadP = new Float64Array(5);
+      const sAhead = (((V.s || 0) + 22.0) % TRK.L + TRK.L) % TRK.L;
+      trackPos(sAhead, V.d || 0, GS._aheadP);
+      const aheadSlope = Math.max(-0.25, Math.min(0.25, (GS._aheadP[1] - GS.cy) / 22.0));
+      targetPitch = targetPitch * 0.5 + aheadSlope * 0.5;
+    }
+    if (!Number.isFinite(GS.chasePitch)) GS.chasePitch = targetPitch;
+    GS.chasePitch += (targetPitch - GS.chasePitch) * (1 - Math.exp(-dt * 4.5));
     const dist = 5.3 + GS.speed * 0.022,
       cc = Math.cos(GS.chaseYaw),
       ss = Math.sin(GS.chaseYaw);
     const ex = GS.cx + c * 0.2 * lb - cc * dist * lb,
       ez = GS.cz + s * 0.2 * lb - ss * dist * lb;
-    let ey = GS.chaseY + 1.62 - V.gPitch * dist * 0.6;
+    const effPitch = GS.chasePitch * lb;
+    const climbLift =
+      effPitch > 0
+        ? Math.min(0.95, effPitch * 5.2)
+        : Math.min(0.45, -effPitch * 2.2);
+    let ey = GS.chaseY + 1.72 + climbLift;
     _gq[0] = ex;
     _gq[1] = ez;
     hfAtQ(_gq);
-    if (ey < _gq[6] + 0.55) ey = _gq[6] + 0.55;
+    if (ey < _gq[6] + 0.85) ey = _gq[6] + 0.85;
     let rl = -V.ay * 0.004;
     rl = rl < -0.05 ? -0.05 : rl > 0.05 ? 0.05 : rl;
     q[0] = ex;
     q[1] = ey;
     q[2] = ez;
-    q[3] = GS.cx + c * 1.6 * lb;
-    q[4] = GS.cy + 0.95 + V.gPitch * 1.6;
-    q[5] = GS.cz + s * 1.6 * lb;
+    q[3] = GS.cx + c * 3.2 * lb;
+    q[4] = GS.cy + 1.08 + effPitch * 3.8;
+    q[5] = GS.cz + s * 3.2 * lb;
     q[6] = 0.93 + (GS.speed < 50 ? GS.speed : 50) * 0.0042;
     q[7] = rl;
   } else if (GS.cam === 1) {

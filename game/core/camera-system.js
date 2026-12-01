@@ -43,6 +43,7 @@ class ChaseCameraStrategy {
     if (!gs.chaseInit) {
       gs.chaseYaw = tgt;
       gs.chaseY = gs.cy;
+      gs.chasePitch = veh.gPitch || 0;
       gs.chaseInit = true;
     }
     let dy = tgt - gs.chaseYaw;
@@ -59,6 +60,28 @@ class ChaseCameraStrategy {
       (1 -
         Math.exp(-dt * (_chaseC.ySmoothRate ? _chaseC.ySmoothRate.value : 7)));
 
+    // Pendiente efectiva suavizada (combinando inclinación actual + lectura anticipada de la pista 22 m adelante)
+    let targetPitch = veh.gPitch || 0;
+    if (
+      lb > 0 &&
+      typeof TRK !== "undefined" &&
+      TRK &&
+      TRK.L > 40 &&
+      typeof trackPos === "function"
+    ) {
+      if (!this._aheadP) this._aheadP = new Float64Array(5);
+      const sAhead = (((veh.s || 0) + 22.0) % TRK.L + TRK.L) % TRK.L;
+      trackPos(sAhead, veh.d || 0, this._aheadP);
+      const aheadSlope = Math.max(
+        -0.25,
+        Math.min(0.25, (this._aheadP[1] - gs.cy) / 22.0),
+      );
+      targetPitch = targetPitch * 0.5 + aheadSlope * 0.5;
+    }
+    if (!Number.isFinite(gs.chasePitch)) gs.chasePitch = targetPitch;
+    gs.chasePitch +=
+      (targetPitch - gs.chasePitch) * (1 - Math.exp(-dt * 4.5));
+
     const dist =
       (_chaseC.baseDist ? _chaseC.baseDist.value : 5.3) +
       gs.speed *
@@ -67,16 +90,22 @@ class ChaseCameraStrategy {
       ss = Math.sin(gs.chaseYaw);
     const ex = gs.cx + c * 0.2 * lb - cc * dist * lb;
     const ez = gs.cz + s * 0.2 * lb - ss * dist * lb;
-    let ey =
-      gs.chaseY +
-      (_chaseC.eyeHeight ? _chaseC.eyeHeight.value : 1.62) -
-      veh.gPitch *
-        dist *
-        (_chaseC.pitchFactor ? _chaseC.pitchFactor.value : 0.6);
+    const effPitch = gs.chasePitch * lb;
+    // En subida (effPitch > 0) elevar la cámara para ver por encima del techo y el alerón;
+    // en bajada/rasante (effPitch < 0) elevar suavemente para ver la caída por delante del morro
+    const climbLift =
+      effPitch > 0
+        ? Math.min(0.95, effPitch * 5.2)
+        : Math.min(0.45, -effPitch * 2.2);
+    const baseEyeH = _chaseC.eyeHeight
+      ? Math.max(1.72, _chaseC.eyeHeight.value)
+      : 1.72;
+    let ey = gs.chaseY + baseEyeH + climbLift;
 
-    const minClr = _chaseC.minGroundClearance
-      ? _chaseC.minGroundClearance.value
-      : 0.55;
+    const minClr = Math.max(
+      0.85,
+      _chaseC.minGroundClearance ? _chaseC.minGroundClearance.value : 0.85,
+    );
     if (typeof _gq !== "undefined" && typeof hfAtQ === "function") {
       _gq[0] = ex;
       _gq[1] = ez;
@@ -91,9 +120,9 @@ class ChaseCameraStrategy {
     q[0] = ex;
     q[1] = ey;
     q[2] = ez;
-    q[3] = gs.cx + c * 1.6 * lb;
-    q[4] = gs.cy + 0.95 + veh.gPitch * 1.6;
-    q[5] = gs.cz + s * 1.6 * lb;
+    q[3] = gs.cx + c * 3.2 * lb;
+    q[4] = gs.cy + 1.08 + effPitch * 3.8;
+    q[5] = gs.cz + s * 3.2 * lb;
     q[6] = 0.93 + (gs.speed < 50 ? gs.speed : 50) * 0.0042;
     q[7] = rl;
   }
