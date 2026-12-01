@@ -253,6 +253,8 @@
       return bg;
     };
 
+    const lampClusters = new Map();
+
     for (const part of loadedParts) {
       if (!part || !part.gltf || !part.buf) continue;
       const { gltf, buf, binOffset } = part;
@@ -300,7 +302,24 @@
           }
 
           const bcf = pbr.baseColorFactor || [1, 1, 1, 1];
-          const matKind = extras.matKind !== undefined ? extras.matKind : 0;
+          let matKind = extras.matKind !== undefined ? extras.matKind : 0;
+          if (matKind === 0) {
+            const mKey = ((mat && mat.name) || "") + " " + texUrl;
+            if (
+              /(lamp|lightpole|light_rig|extra_lights|box_lights|lights_emissive|street_proj|farol|bulb|lantern|\blights\b)/i.test(
+                mKey,
+              ) &&
+              !/(startlight|start_light|traffic_light)/i.test(mKey)
+            ) {
+              matKind = 5;
+            } else if (
+              /(jumbotron|screendisplay|marshal_light|pit_exit_light)/i.test(
+                mKey,
+              )
+            ) {
+              matKind = 4;
+            }
+          }
           const roughB = Math.round(
             (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.72) *
               255,
@@ -353,18 +372,32 @@
           mb.mat(matKind, roughB, metalB, emisB);
           mb.color(bcf[0], bcf[1], bcf[2], bcf[3] !== undefined ? bcf[3] : 1);
 
+          const isLanternMat =
+            matKind === 5 &&
+            /(ornate|hist|lantern)/i.test(((mat && mat.name) || "") + " " + texUrl);
           for (let i = 0; i < aPos.count; i++) {
             const i3 = i * 3;
+            const px = pos[i3],
+              py = pos[i3 + 1],
+              pz = pos[i3 + 2];
+            const ny = nrm ? nrm[i3 + 1] : 1;
             mb.v(
-              pos[i3],
-              pos[i3 + 1],
-              pos[i3 + 2],
+              px,
+              py,
+              pz,
               nrm ? nrm[i3] : 0,
-              nrm ? nrm[i3 + 1] : 1,
+              ny,
               nrm ? nrm[i3 + 2] : 0,
               uv ? uv[i * 2] : 0,
               uv ? uv[i * 2 + 1] : 0,
             );
+            if (matKind === 5 && (ny < -0.45 || isLanternMat)) {
+              const lk = `${Math.round(px / 3.0)}_${Math.round(pz / 3.0)}`;
+              const prev = lampClusters.get(lk);
+              if (!prev || py > prev[1]) {
+                lampClusters.set(lk, [px, py, pz, isLanternMat ? 1 : 0]);
+              }
+            }
           }
           for (let i = 0; i + 2 < idx.length; i += 3) {
             mb.tri(idx[i], idx[i + 1], idx[i + 2]);
@@ -381,6 +414,39 @@
             }
           }
         }
+      }
+    }
+
+    // Registrar coordenadas reales de farolas en TRK y montar bombillas 3D en modo noche
+    if (lampClusters.size > 0) {
+      const lampArr = new Float32Array(lampClusters.size * 3);
+      let li = 0;
+      const isNight = !!(
+        (typeof GAME !== "undefined" && GAME.night) ||
+        (typeof window !== "undefined" && window.__nightMode)
+      );
+      const bulbMb = isNight
+        ? new MeshBuilder(Math.min(65536, lampClusters.size * 24))
+        : null;
+      if (bulbMb) {
+        bulbMb.mat(4, 20, 0, 255);
+        bulbMb.color(1.0, 0.9, 0.66, 1.0);
+      }
+      for (const [lx, ly, lz, isLant] of lampClusters.values()) {
+        const by = ly - (isLant ? 0.25 : 0.12);
+        lampArr[li++] = lx;
+        lampArr[li++] = by;
+        lampArr[li++] = lz;
+        if (bulbMb) {
+          bulbMb.box(lx, by, lz, isLant ? 0.28 : 0.42, isLant ? 0.34 : 0.14, isLant ? 0.28 : 0.42);
+        }
+      }
+      if (typeof TRK !== "undefined" && TRK) {
+        TRK.nightLamps = lampArr;
+      }
+      if (bulbMb && bulbMb.ni > 0) {
+        const bgBulb = getBG(famOpaque, bgOpaqueCache, "");
+        opaqueSet.add(bulbMb.upload(), 0, 1, 900, bgBulb, "__lamp_bulbs__");
       }
     }
 

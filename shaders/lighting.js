@@ -253,8 +253,27 @@ struct LOut { @location(0) col: vec4f }
   let sLum = max(lum(F.sunCol.rgb), 1e-4);
   let sNrm = F.sunCol.rgb / sLum;
   irr = mix(vec3f(lum(irr)), irr, 0.15) * 1.75 * pow(sNrm, vec3f(0.42));
+  // Iluminación real descendente desde las 8 farolas más cercanas del circuito (conos de luz sobre asfalto, muros y coche)
+  if (isNight) {
+    let lamps = array<vec4f, 8>(F.lamp0, F.lamp1, F.lamp2, F.lamp3, F.lamp4, F.lamp5, F.lamp6, F.lamp7);
+    for (var li = 0; li < 8; li++) {
+      let lp = lamps[li];
+      if (lp.w <= 0.0) { continue; }
+      let toL = lp.xyz - wp;
+      let d2 = dot(toL, toL);
+      if (d2 > 784.0) { continue; }
+      let dL = sqrt(max(d2, 0.25));
+      let lDir = toL / dL;
+      // Cono descendente real: la farola ilumina hacia el suelo (lDir.y > 0.16)
+      let cone = smoothstep(0.14, 0.65, lDir.y);
+      let att = cone / (1.0 + d2 * 0.022);
+      let ndlL = sat(dot(N, lDir));
+      let lCol = vec3f(3.6, 2.85, 1.85) * att * lp.w;
+      col += (diffC * ndlL + spec * 0.4 * ndlL) * lCol * coatAtt;
+    }
+  }
   // Suelo mínimo de iluminación ambiental nocturna calibrado para no colapsar a negro absoluto
-  irr = max(irr, select(vec3f(0.0), vec3f(0.012, 0.015, 0.022), isNight));
+  irr = max(irr, select(vec3f(0.0), vec3f(0.022, 0.026, 0.038), isNight));
   col += diffC * irr * ao * coatAtt;
   let R = reflect(-V, N);
   let specOcc = sat(pow(nv + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao);

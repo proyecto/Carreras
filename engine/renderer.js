@@ -63,6 +63,14 @@ const FRAME_FIELDS = [
   ["wm", "v"],
   ["sunScr", "v"],
   ["sh", "v9"],
+  ["lamp0", "v"],
+  ["lamp1", "v"],
+  ["lamp2", "v"],
+  ["lamp3", "v"],
+  ["lamp4", "v"],
+  ["lamp5", "v"],
+  ["lamp6", "v"],
+  ["lamp7", "v"],
 ];
 const FR = { o: {}, data: null, size: 0 };
 (function () {

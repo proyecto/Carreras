@@ -42,8 +42,11 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.rough = 0.055;
     s.wet = 0.85;
   } else if (kind == 4u) {
-    // Pantallas luminosas / iluminación de túnel
-    s.emissive = max(0.25, matC(in.mat));
+    // Pantallas luminosas / iluminación de túnel / señalización luminosa
+    let baseE = max(0.25, matC(in.mat));
+    s.emissive = mix(baseE, max(0.85, baseE * 1.6), step(0.5, F.sunDir.w));
+  } else if (kind == 5u) {
+    // Farolas reales del circuito: los postes y carcasas permanecen oscuros; la bombilla 3D y el cono de luz real se montan en el cabezal
   }
   return s;
 }
