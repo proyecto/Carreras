@@ -60,6 +60,82 @@ fn surf(in: V2F, ff: bool) -> Surface {
   }
   registerTrackShaders();
 
+  const _GROUND_INC = /(road|asph|tarmac|track|pit|rmbl|rumble|kerb|curb|astro|grass|sand|grav|verge|runoff|terr|ground|soil|dirt|\brd|conc)/i;
+  const _GROUND_EXC = /(wall|fence|tree|roof|gstand|bridge|gantry|light|lamp|sign|ad|crowd|bus|truck|tent|build|pitbox|tower|crane|glass|metal|pole|wire|net|curtain|banner)/i;
+
+  function createGroundGridBuilder(trk) {
+    const cell = 10;
+    const minX = (trk.bounds ? trk.bounds.minX : -2e4) - 80;
+    const maxX = (trk.bounds ? trk.bounds.maxX : 2e4) + 80;
+    const minZ = (trk.bounds ? trk.bounds.minZ : -2e4) - 80;
+    const maxZ = (trk.bounds ? trk.bounds.maxZ : 2e4) + 80;
+    const cells = new Map();
+    const rawTris = [];
+    return {
+      isGround(matName, texUrl, isAlpha, matKind) {
+        if (isAlpha || matKind > 1) return false;
+        const key = (matName || "") + " " + (texUrl || "");
+        return _GROUND_INC.test(key) && !_GROUND_EXC.test(key);
+      },
+      addPrimitive(pos, nrm, idx) {
+        for (let i = 0; i + 2 < idx.length; i += 3) {
+          const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+          if (nrm && nrm[i0 + 1] + nrm[i1 + 1] + nrm[i2 + 1] < 1.95) continue;
+          const x0 = pos[i0], y0 = pos[i0 + 1], z0 = pos[i0 + 2];
+          const x1 = pos[i1], y1 = pos[i1 + 1], z1 = pos[i1 + 2];
+          const x2 = pos[i2], y2 = pos[i2 + 1], z2 = pos[i2 + 2];
+          const tMinX = Math.min(x0, x1, x2), tMaxX = Math.max(x0, x1, x2);
+          const tMinZ = Math.min(z0, z1, z2), tMaxZ = Math.max(z0, z1, z2);
+          if (tMaxX < minX || tMinX > maxX || tMaxZ < minZ || tMinZ > maxZ) continue;
+          const tId = (rawTris.length / 9) | 0;
+          rawTris.push(x0, y0, z0, x1, y1, z1, x2, y2, z2);
+          const cx0 = Math.floor(tMinX / cell), cx1 = Math.floor(tMaxX / cell);
+          const cz0 = Math.floor(tMinZ / cell), cz1 = Math.floor(tMaxZ / cell);
+          for (let cx = cx0; cx <= cx1; cx++) {
+            for (let cz = cz0; cz <= cz1; cz++) {
+              const k = (cx + 32768) * 65536 + (cz + 32768);
+              let bucket = cells.get(k);
+              if (!bucket) { bucket = []; cells.set(k, bucket); }
+              bucket.push(tId);
+            }
+          }
+        }
+      },
+      finalize() {
+        return rawTris.length ? { cell, cells, tris: new Float32Array(rawTris) } : null;
+      },
+    };
+  }
+
+  function sampleGroundGrid(gg, qx, qz, roadY, ad, roadD) {
+    const cx = Math.floor(qx / gg.cell);
+    const cz = Math.floor(qz / gg.cell);
+    const list = gg.cells.get((cx + 32768) * 65536 + (cz + 32768));
+    if (!list) return roadY;
+    const tris = gg.tris;
+    const onRoad = ad <= roadD + 1.5;
+    const minY = roadY - (onRoad ? 1.8 : 6.0);
+    const maxY = roadY + (onRoad ? 1.8 : 9.0);
+    let bestY = -1e9;
+    for (let k = 0; k < list.length; k++) {
+      const o = list[k] * 9;
+      const x0 = tris[o], y0 = tris[o + 1], z0 = tris[o + 2];
+      const v0x = tris[o + 6] - x0, v0z = tris[o + 8] - z0;
+      const v1x = tris[o + 3] - x0, v1z = tris[o + 5] - z0;
+      const v2x = qx - x0, v2z = qz - z0;
+      const det = v0x * v1z - v1x * v0z;
+      if (det > -1e-6 && det < 1e-6) continue;
+      const inv = 1.0 / det;
+      const u = (v2x * v1z - v1x * v2z) * inv;
+      if (u < -1e-4 || u > 1.0001) continue;
+      const v = (v0x * v2z - v2x * v0z) * inv;
+      if (v < -1e-4 || u + v > 1.0001) continue;
+      const hy = y0 + (tris[o + 7] - y0) * u + (tris[o + 4] - y0) * v;
+      if (hy >= minY && hy <= maxY && hy > bestY) bestY = hy;
+    }
+    return bestY > -1e8 ? bestY : roadY;
+  }
+
   // -------------------------------------------------------------------------
   // 2. Runtime 3D de Circuito: Hidratación de TRK, trackPos, trackLocateQ y hfAtQ
   // -------------------------------------------------------------------------
@@ -396,9 +472,21 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const i0 = _tmpQ[4] | 0;
       const f = _tmpQ[5];
       const i1 = (i0 + 1) % N;
-      q[6] = y[i0] + (y[i1] - y[i0]) * f;
+      let gy = y[i0] + (y[i1] - y[i0]) * f;
+      if (trkObj.groundGrid) {
+        const d = _tmpQ[3];
+        gy = sampleGroundGrid(
+          trkObj.groundGrid,
+          q[0],
+          q[1],
+          gy,
+          d < 0 ? -d : d,
+          d < 0 ? roadL[i0] : roadR[i0],
+        );
+      }
+      q[6] = gy;
       q[7] = 0;
-      q[8] = q[6];
+      q[8] = gy;
     };
 
     globalThis.hfAt = function hfAt(qx, qz) {
@@ -446,5 +534,6 @@ fn surf(in: V2F, ff: bool) -> Surface {
   if (typeof globalThis !== "undefined") {
     globalThis.registerTrackShaders = registerTrackShaders;
     globalThis.trackBuild = trackBuild;
+    globalThis.createGroundGridBuilder = createGroundGridBuilder;
   }
 })();

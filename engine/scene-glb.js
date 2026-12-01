@@ -254,6 +254,10 @@
     };
 
     const lampClusters = new Map();
+    const groundBuilder =
+      typeof createGroundGridBuilder === "function"
+        ? createGroundGridBuilder(typeof TRK !== "undefined" && TRK ? TRK : trk)
+        : null;
 
     for (const part of loadedParts) {
       if (!part || !part.gltf || !part.buf) continue;
@@ -403,6 +407,13 @@
             mb.tri(idx[i], idx[i + 1], idx[i + 2]);
           }
 
+          if (
+            groundBuilder &&
+            groundBuilder.isGround(mat && mat.name, texUrl, isAlpha, matKind)
+          ) {
+            groundBuilder.addPrimitive(pos, nrm, idx);
+          }
+
           if (mb.ni > 0) {
             const up = mb.upload();
             if (isAlpha) {
@@ -457,6 +468,12 @@
     alphaSet.items.sort((a, b) =>
       a.texKey < b.texKey ? -1 : a.texKey > b.texKey ? 1 : 0,
     );
+
+    if (groundBuilder) {
+      const gg = groundBuilder.finalize();
+      if (typeof TRK !== "undefined" && TRK) TRK.groundGrid = gg;
+      trk.groundGrid = gg;
+    }
 
     if (opaqueSet.items.length > 0) R.drawables.push(opaqueSet);
     if (alphaSet.items.length > 0) R.drawables.push(alphaSet);

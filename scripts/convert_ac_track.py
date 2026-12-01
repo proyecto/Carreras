@@ -114,12 +114,52 @@ def is_dummy_1x1_png(data: bytes) -> bool:
     return False
 
 
+def is_flat_near_white_dds(data: bytes) -> bool:
+    """Detecta texturas DDS plano-blancas/crema (multiplicadores macro de ksMultilayer/NMDetail)."""
+    if len(data) < 144 or data[:4] != b"DDS ":
+        return False
+    h, w = struct.unpack_from("<II", data, 12)
+    pf_flags = struct.unpack_from("<I", data, 80)[0]
+    if not (pf_flags & 4):
+        return False
+    fourcc = data[84:88]
+    if fourcc == b"DXT1":
+        block_bytes, color_off = 8, 0
+    elif fourcc in (b"DXT3", b"DXT5"):
+        block_bytes, color_off = 16, 8
+    else:
+        return False
+    bw = max(1, (w + 3) >> 2)
+    bh = max(1, (h + 3) >> 2)
+    nblocks = bw * bh
+    data_off = 128
+    if data_off + nblocks * block_bytes > len(data):
+        return False
+    step = max(1, nblocks // 64)
+    rs, gs, bs = [], [], []
+    for bi in range(0, nblocks, step):
+        off = data_off + bi * block_bytes + color_off
+        c0, c1 = struct.unpack_from("<HH", data, off)
+        for c in (c0, c1):
+            rs.append((((c >> 11) & 31) * 255 + 15) // 31)
+            gs.append((((c >> 5) & 63) * 255 + 31) // 63)
+            bs.append(((c & 31) * 255 + 15) // 31)
+    n = len(rs)
+    if n == 0:
+        return False
+    mr = sum(rs) / n
+    mg = sum(gs) / n
+    mb = sum(bs) / n
+    var_r = sum((x - mr) * (x - mr) for x in rs) / n
+    return mr > 180.0 and mg > 180.0 and mb > 170.0 and math.sqrt(var_r) < 25.0
+
+
 def is_identity_m4(m, eps=1e-6):
     ident = m4_ident()
     return all(abs(m[i] - ident[i]) <= eps for i in range(16))
 
 
-def transform_and_fix_mesh(vraw: bytes, iraw: bytes, vcount: int, icount: int, xf, fix_per_tri=False):
+def transform_and_fix_mesh(vraw: bytes, iraw: bytes, vcount: int, icount: int, xf, fix_per_tri=False, uv_scale=1.0):
     """Transforma vértices/normales por xf y garantiza devanado CCW coherente con normales exteriores."""
     pos_f = [0.0] * (vcount * 3)
     nrm_f = [0.0] * (vcount * 3)
@@ -166,7 +206,7 @@ def transform_and_fix_mesh(vraw: bytes, iraw: bytes, vcount: int, icount: int, x
         nrm_f[i3] = wnx
         nrm_f[i3 + 1] = wny
         nrm_f[i3 + 2] = wnz
-        struct.pack_into("<2f", uv_b, i * 8, u, v)
+        struct.pack_into("<2f", uv_b, i * 8, u * uv_scale, v * uv_scale)
 
         if wx < bmin_x:
             bmin_x = wx
@@ -241,7 +281,10 @@ def classify_track_material(mat_info):
         alpha_mode = "MASK"
         double_sided = True
         roughness = 0.78
-    elif any(k in mname for k in ("track", "road", "asph", "tarmac", "pitlane", "rumble", "kerb", "curb")) or "multilayer" in shader:
+    elif (
+        any(k in mname for k in ("track", "road", "asph", "tarmac", "pitlane", "rumble", "rmbl", "kerb", "curb"))
+        or ("multilayer" in shader and not any(k in mname for k in ("grass", "sand", "grav", "verge")))
+    ):
         mat_kind = 1
         roughness = 0.80
         metallic = 0.02
@@ -259,6 +302,10 @@ def classify_track_material(mat_info):
     ks_d = mat_info["props"].get("ksDiffuse", [0.6])[0]
     ks_a = mat_info["props"].get("ksAmbient", [0.5])[0]
     gain = max(0.55, min(1.15, (ks_d + ks_a) * 0.85)) if (ks_d > 0 or ks_a > 0) else 1.0
+    if any(k in mname for k in ("rmbl", "rumble", "kerb", "curb")):
+        gain = max(0.90, gain)
+    elif mat_info.get("used_detail"):
+        gain = max(0.95, gain)
     if blend_mode > 0 and alpha_mode == "OPAQUE" and mat_kind != 3:
         alpha_mode = "MASK"
         double_sided = True
@@ -360,11 +407,42 @@ def parse_kn5(
                 tex_names.append(diff_raw)
 
             resolved_tex = tex_case_map.get(diff_key, "")
-            # Si txDiffuse es NULL.dds o una máscara negra de multilayer (p.ej. Asfalto_variante.dds), usar txDetailR
-            if diff_key in ("", "null.dds", "asfalto_variante.dds") and "txDetailR" in tmaps:
+            uv_scale = 1.0
+            used_detail = False
+            shader_low = shader.lower()
+            diff_is_flat_white = False
+            if resolved_tex:
+                tp = tex_out_dir / resolved_tex
+                if tp.is_file():
+                    diff_is_flat_white = is_flat_near_white_dds(tp.read_bytes())
+
+            # Si txDiffuse es NULL.dds, una máscara negra de multilayer o un multiplicador blanco/crema plano
+            # (p.ej. grass-b.dds, 002grass.dds en Imola), usar txDetailR con su escala UV real (multR)
+            if (
+                (diff_key in ("", "null.dds", "asfalto_variante.dds") or ("multilayer" in shader_low and diff_is_flat_white))
+                and "txDetailR" in tmaps
+            ):
                 alt_key = tmaps["txDetailR"].lower()
                 if alt_key in tex_case_map:
                     resolved_tex = tex_case_map[alt_key]
+                    mult_r = props.get("multR", [1.0])[0]
+                    if mult_r > 0.0:
+                        uv_scale = max(0.12, min(2.0, mult_r))
+                    used_detail = True
+            elif (
+                diff_is_flat_white
+                and ("detail" in shader_low or "multimap" in shader_low)
+                and "txDetail" in tmaps
+                and props.get("useDetail", [0.0])[0] >= 0.5
+            ):
+                alt_key = tmaps["txDetail"].lower()
+                if alt_key in tex_case_map:
+                    resolved_tex = tex_case_map[alt_key]
+                    det_mult = props.get("detailUVMultiplier", [1.0])[0]
+                    if det_mult > 0.0:
+                        uv_scale = max(0.5, min(24.0, det_mult))
+                    used_detail = True
+
             materials.append({
                 "name": mname,
                 "shader": shader,
@@ -374,6 +452,8 @@ def parse_kn5(
                 "props": props,
                 "tmaps": tmaps,
                 "tex": resolved_tex,
+                "uv_scale": uv_scale,
+                "used_detail": used_detail,
             })
 
         start_xf = root_xf if root_xf is not None else m4_ident()
@@ -438,7 +518,7 @@ def parse_kn5(
                     and icount >= 3
                 ):
                     pos_b, nrm_b, uv_b, idxs, _, bounds = transform_and_fix_mesh(
-                        vraw, iraw, vcount, icount, cur_xf, fix_per_tri
+                        vraw, iraw, vcount, icount, cur_xf, fix_per_tri, mat_info.get("uv_scale", 1.0)
                     )
                     meshes.append({
                         "name": nname,
