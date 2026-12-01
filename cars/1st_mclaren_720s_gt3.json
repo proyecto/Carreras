@@ -1,0 +1,113 @@
+{
+  "id": "1st_mclaren_720s_gt3",
+  "name": "McLaren 720S GT3",
+  "brand": "McLaren",
+  "class": "race",
+  "subtitle": "McLaren · Race · RWD",
+  "specs": "1240kg · 500 whp · 500 Nm* · 275+km/h · RWD",
+  "rawSpecs": {
+    "bhp": "500 whp",
+    "torque": "500 Nm*",
+    "weight": "1240kg",
+    "topspeed": "275+km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "2.48 kg/hp"
+  },
+  "accent": "#c57110",
+  "skin": "skin01",
+  "hubs": [
+    [
+      1.3474,
+      0.3395,
+      -0.809
+    ],
+    [
+      1.3474,
+      0.3395,
+      0.809
+    ],
+    [
+      -1.3366,
+      0.3445,
+      -0.8
+    ],
+    [
+      -1.3366,
+      0.3445,
+      0.8
+    ]
+  ],
+  "wheelR": 0.3463,
+  "wheelbase": 2.684,
+  "trackF": 1.618,
+  "trackR": 1.6,
+  "cockpitCam": [
+    0.176,
+    0.927,
+    -0.319
+  ],
+  "physics": {
+    "m": 1325.0,
+    "Izz": 2566.8,
+    "L": 2.684,
+    "a": 1.592,
+    "b": 1.092,
+    "tw": 1.618,
+    "h": 0.43,
+    "R": 0.3463,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      2.643,
+      2.0,
+      1.56,
+      1.2,
+      1.031,
+      0.886
+    ],
+    "final": 3.75,
+    "rev": 3.818,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 371.5,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 7.47,
+    "torqueDropRpm": 7.25,
+    "shiftUpRpm": 7050,
+    "shiftDownRpm": 4650,
+    "revLimitRpm": 7500,
+    "maxRpm": 7750,
+    "idleRpm": 1440
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 8.0,
+    "redlineRpm": 7.5
+  },
+  "sound": {
+    "cylinders": 6,
+    "redline": 7500,
+    "idleRpm": 1440,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "cars/models/1st_mclaren_720s_gt3_part01.glb",
+  "models": [
+    "cars/models/1st_mclaren_720s_gt3_part01.glb"
+  ],
+  "textureDir": "cars/textures/1st_mclaren_720s_gt3/",
+  "textureCount": 57,
+  "meshCount": 99
+}

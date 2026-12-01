@@ -226,7 +226,18 @@ function rafLoop(t) {
     return;
   } // Bloqueo a 60 Hz en monitores de alta frecuencia
   if (GAME.ui && uiFrame()) {
-    _lastT = 0;
+    if (
+      typeof SHOWROOM !== "undefined" &&
+      SHOWROOM.active &&
+      GAME.ready &&
+      typeof showroomTickAndRender === "function"
+    ) {
+      const sDt = _lastT ? Math.min(0.05, Math.max(0.001, (t - _lastT) / 1000)) : 1 / 60;
+      _lastT = t;
+      showroomTickAndRender(sDt);
+    } else {
+      _lastT = 0;
+    }
     requestAnimationFrame(rafLoop);
     return;
   } // Menú abierto: la simulación y sonido pausan

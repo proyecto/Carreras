@@ -1143,6 +1143,7 @@ def convert_car(car_folder_name: str, write_manifest: bool = True):
     manifest_entry = {
         "id": car_id,
         "name": spec["name"],
+        "brand": spec["brand"],
         "subtitle": spec["subtitle"],
         "specs": spec["specs"],
         "accent": spec["accent"],

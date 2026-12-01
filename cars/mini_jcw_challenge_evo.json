@@ -1,0 +1,113 @@
+{
+  "id": "mini_jcw_challenge_evo",
+  "name": "Mini Cooper JCW Challenge (F56) Evo",
+  "brand": "MINI",
+  "class": "race",
+  "subtitle": "MINI · Race · FWD",
+  "specs": "1085kg · 265cv · 369Nm · 150mph · FWD",
+  "rawSpecs": {
+    "bhp": "265cv",
+    "torque": "369Nm",
+    "weight": "1085kg",
+    "topspeed": "150mph",
+    "acceleration": "6.1sec 0-60",
+    "pwratio": "4.09kg/cv"
+  },
+  "accent": "#ad6152",
+  "skin": "2022001_Dan_Zelos",
+  "hubs": [
+    [
+      1.1571,
+      0.3087,
+      -0.7125
+    ],
+    [
+      1.1571,
+      0.3087,
+      0.7125
+    ],
+    [
+      -1.3031,
+      0.3172,
+      -0.7325
+    ],
+    [
+      -1.3031,
+      0.3172,
+      0.7325
+    ]
+  ],
+  "wheelR": 0.305,
+  "wheelbase": 2.467,
+  "trackF": 1.425,
+  "trackR": 1.465,
+  "cockpitCam": [
+    -0.316,
+    1.079,
+    0.312
+  ],
+  "physics": {
+    "m": 1160.0,
+    "Izz": 1898.5,
+    "L": 2.467,
+    "a": 0.937,
+    "b": 1.53,
+    "tw": 1.46,
+    "h": 0.43,
+    "R": 0.305,
+    "mu": 1.784,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 1.0,
+    "gears": [
+      2.36,
+      1.73,
+      1.4,
+      1.17,
+      1.0,
+      0.82
+    ],
+    "final": 4.1,
+    "rev": 3.55,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 224.0,
+    "torquePeak": 137.3,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 6.9,
+    "torqueDropRpm": 6.75,
+    "shiftUpRpm": 6580,
+    "shiftDownRpm": 4340,
+    "revLimitRpm": 7000,
+    "maxRpm": 7250,
+    "idleRpm": 1000
+  },
+  "hud": {
+    "maxKmh": 280,
+    "maxRpm": 7.5,
+    "redlineRpm": 7.0
+  },
+  "sound": {
+    "cylinders": 6,
+    "redline": 7000,
+    "idleRpm": 1000,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "cars/models/mini_jcw_challenge_evo_part01.glb",
+  "models": [
+    "cars/models/mini_jcw_challenge_evo_part01.glb"
+  ],
+  "textureDir": "cars/textures/mini_jcw_challenge_evo/",
+  "textureCount": 45,
+  "meshCount": 53
+}

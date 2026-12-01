@@ -50,6 +50,22 @@ async function loadManifests() {
 }
 
 async function bootSimulation(autoDrive) {
+  if (bootSimulation._promise) {
+    await bootSimulation._promise;
+    if (autoDrive && GAME.ui && GAME.ready) {
+      sndStart();
+      uiDrive();
+    }
+    return;
+  }
+  if (GAME.ready && typeof G !== "undefined" && G.dev) {
+    if (autoDrive && GAME.ui) {
+      sndStart();
+      uiDrive();
+    }
+    return;
+  }
+  bootSimulation._promise = (async () => {
   try {
     if (typeof I18N !== "undefined" && I18N.ready) await I18N.ready;
     setMsg("Cargando simulación…");
@@ -462,5 +478,9 @@ async function bootSimulation(autoDrive) {
     setMsg("Error: " + e.message);
     console.error(e);
     GAME.error = e.message;
+  } finally {
+    bootSimulation._promise = null;
   }
+  })();
+  return bootSimulation._promise;
 }

@@ -13,6 +13,7 @@ const ST = {
   FITA: 4,
   RESULT: 5,
   POSE: 6,
+  SHOWROOM: 7,
 };
 const UI = {
   st: ST.INICIO,
@@ -314,6 +315,24 @@ function uiKey(e) {
     return;
   }
 
+  // Si el concesionario 3D está abierto
+  if (st === ST.SHOWROOM && typeof SHOWROOM !== "undefined" && SHOWROOM.active) {
+    if (c === "Escape") {
+      uiCloseShowroom(false);
+      e.preventDefault();
+    } else if (c === "ArrowLeft" || c === "KeyA") {
+      showroomStepCar(-1);
+      e.preventDefault();
+    } else if (c === "ArrowRight" || c === "KeyD") {
+      showroomStepCar(1);
+      e.preventDefault();
+    } else if (c === "Enter") {
+      uiCloseShowroom(true);
+      e.preventDefault();
+    }
+    return;
+  }
+
   // Si el panel de opciones está visible
   if (UI.pOpt && UI.pOpt.style.display !== "none") {
     if (c === "Escape") {
@@ -604,7 +623,11 @@ function uiFrame() {
   if (UI.padN) padPoll();
   const st = UI.st;
   return (
-    st === ST.INICIO || st === ST.PAUSA || st === ST.RESULT || st === ST.POSE
+    st === ST.INICIO ||
+    st === ST.PAUSA ||
+    st === ST.RESULT ||
+    st === ST.POSE ||
+    st === ST.SHOWROOM
   );
 }
 // Invocado tras simular y renderizar el frame

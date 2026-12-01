@@ -1,63 +1,116 @@
 "use strict";
 // Selectores de coche y circuito en el menú
+function uiGetCarBrand(c) {
+  if (!c) return "GT";
+  if (c.brand) return c.brand;
+  const sub = (c.subtitle || "").split("·")[0].trim();
+  if (sub && sub.length <= 20) return sub;
+  return (c.name || "GT").split(" ")[0];
+}
+
+function uiGroupCarsByBrand() {
+  const map = new Map();
+  for (const c of CARS.list || []) {
+    const b = uiGetCarBrand(c);
+    if (!map.has(b)) map.set(b, []);
+    map.get(b).push(c);
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([brand, cars]) => ({ brand, cars }));
+}
+
 function uiBuildSelectors() {
   const carBox = $("pick-cars"),
     trkBox = $("pick-tracks");
   if (!carBox || !trkBox) return;
-  UI.selCar = CARS.active ? CARS.active.id : "";
-  UI.selTrack = TRACKS.active ? TRACKS.active.id : "";
+  if (!UI.selCar) UI.selCar = CARS.active ? CARS.active.id : "";
+  if (!UI.selTrack) UI.selTrack = TRACKS.active ? TRACKS.active.id : "";
   carBox.innerHTML = "";
-  for (const c of CARS.list) {
-    const id = "car-" + c.id,
-      active = CARS.active && c.id === CARS.active.id;
-    const card = document.createElement("div");
-    card.className = "pick-card";
-    const inp = document.createElement("input");
-    inp.type = "radio";
-    inp.name = "car-choice";
-    inp.id = id;
-    inp.value = c.id;
-    inp.className = "visually-hidden";
-    inp.checked = !!active;
-    const lbl = document.createElement("label");
-    lbl.htmlFor = id;
-    lbl.className = "pick-label";
+
+  const selEntry =
+    CARS.list.find((c) => c.id === UI.selCar) || CARS.active || CARS.list[0];
+  const selBrand = selEntry ? uiGetCarBrand(selEntry) : "";
+
+  // 1. Resumen del coche seleccionado + acceso directo al Concesionario 3D
+  if (selEntry) {
+    const h1 = $("ui-title");
+    if (h1 && (!CARS.active || UI.selCar === selEntry.id)) {
+      h1.textContent =
+        typeof I18N !== "undefined" ? I18N.carName(selEntry) : selEntry.name;
+    }
+    const curCard = document.createElement("div");
+    curCard.className = "showroom-selected-banner";
+    const row = document.createElement("div");
+    row.className = "showroom-selected-row";
     const sw = document.createElement("span");
     sw.className = "pick-swatch";
     sw.setAttribute("aria-hidden", "true");
-    if (c.accent) sw.style.setProperty("--accent", c.accent);
-    const info = document.createElement("span");
+    if (selEntry.accent) sw.style.setProperty("--accent", selEntry.accent);
+    const info = document.createElement("div");
     info.className = "pick-info";
+    const lbl = document.createElement("span");
+    lbl.className = "showroom-selected-kicker";
+    lbl.textContent = "Coche seleccionado · " + selBrand;
     const nm = document.createElement("span");
     nm.className = "pick-name";
-    nm.textContent = typeof I18N !== "undefined" ? I18N.carName(c) : c.name;
-    if (active) {
-      const bg = document.createElement("span");
-      bg.className = "pick-badge active";
-      bg.textContent =
-        typeof I18N !== "undefined" ? I18N.t("badge_current") : "Current";
-      nm.appendChild(bg);
-    }
+    nm.textContent =
+      typeof I18N !== "undefined" ? I18N.carName(selEntry) : selEntry.name;
     const sb = document.createElement("span");
     sb.className = "pick-sub";
     sb.textContent =
       typeof I18N !== "undefined"
-        ? I18N.carSpecs(c)
-        : c.specs || c.subtitle || "";
+        ? I18N.carSpecs(selEntry)
+        : selEntry.specs || selEntry.subtitle || "";
+    info.appendChild(lbl);
     info.appendChild(nm);
     info.appendChild(sb);
-    lbl.appendChild(sw);
-    lbl.appendChild(info);
-    card.appendChild(inp);
-    card.appendChild(lbl);
-    inp.addEventListener("change", () => {
-      if (!inp.checked) return;
-      UI.selCar = c.id;
-      uiSyncFallbackClass(carBox);
-      uiUpdatePrimaryBtn();
-    });
-    carBox.appendChild(card);
+    row.appendChild(sw);
+    row.appendChild(info);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-open-showroom";
+    btn.textContent = "Abrir Concesionario 3D →";
+    btn.onclick = () => {
+      if (typeof uiOpenShowroom === "function")
+        uiOpenShowroom(selBrand, selEntry.id);
+    };
+    curCard.appendChild(row);
+    curCard.appendChild(btn);
+    carBox.appendChild(curCard);
   }
+
+  // 2. Rejilla de marcas (salón) — al pulsar una marca se abre su concesionario 3D rotatorio
+  const brandGrid = document.createElement("div");
+  brandGrid.className = "brand-grid";
+  const brands = uiGroupCarsByBrand();
+  for (const grp of brands) {
+    const isSelBrand = grp.brand === selBrand;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "brand-card" + (isSelBrand ? " is-selected" : "");
+    const accentCar = grp.cars.find((c) => c.id === UI.selCar) || grp.cars[0];
+    if (accentCar && accentCar.accent) {
+      btn.style.setProperty("--accent", accentCar.accent);
+    }
+    const top = document.createElement("span");
+    top.className = "brand-card-name";
+    top.textContent = grp.brand;
+    const cnt = document.createElement("span");
+    cnt.className = "brand-card-count";
+    cnt.textContent =
+      grp.cars.length === 1 ? "1 modelo" : `${grp.cars.length} modelos`;
+    btn.appendChild(top);
+    btn.appendChild(cnt);
+    btn.onclick = () => {
+      if (typeof uiOpenShowroom === "function") {
+        const startId = isSelBrand && selEntry ? selEntry.id : grp.cars[0].id;
+        uiOpenShowroom(grp.brand, startId);
+      }
+    };
+    brandGrid.appendChild(btn);
+  }
+  carBox.appendChild(brandGrid);
   trkBox.innerHTML = "";
   for (const t of TRACKS.list) {
     const id = "trk-" + t.id,

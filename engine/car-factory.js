@@ -535,6 +535,15 @@ const CarFactory = {
             m4ident(CAR._t);
             CAR.place(CAR._t, CAR._z4, CAR._z4);
             CAR.place(CAR._t, CAR._z4, CAR._z4);
+            if (this && this !== CAR) {
+              this.fam = CAR.fam;
+              this.slotBody = CAR.slotBody;
+              this.slotWheel = CAR.slotWheel;
+              this.set = CAR.set;
+              this.glass = CAR.glass;
+              this.atlasBG = CAR.atlasBG;
+              this.tris = CAR.tris;
+            }
             console.log(
               `[${name}] Modelo texturizado inicializado (${uniqueUrls.size} texturas). Triángulos: ${CAR.tris}`,
             );
@@ -753,6 +762,15 @@ const CarFactory = {
       m4ident(CAR._t);
       CAR.place(CAR._t, CAR._z4, CAR._z4);
       CAR.place(CAR._t, CAR._z4, CAR._z4);
+      if (this && this !== CAR) {
+        this.fam = CAR.fam;
+        this.slotBody = CAR.slotBody;
+        this.slotWheel = CAR.slotWheel;
+        this.set = CAR.set;
+        this.glass = CAR.glass;
+        this.atlasBG = CAR.atlasBG;
+        this.tris = CAR.tris;
+      }
       console.log(
         `[${name}] Modelo inicializado con éxito. Triángulos: ${CAR.tris}`,
       );
@@ -993,7 +1011,7 @@ const CarFactory = {
    * Carga asíncrona de una especificación JSON de vehículo.
    * Soporta ejecución isomórfica en navegador (fetch) y Node.js (fs).
    */
-  async loadFromJSON(url) {
+  async loadFromJSON(url, opts) {
     let spec = null;
     if (
       typeof process !== "undefined" &&
@@ -1084,6 +1102,10 @@ const CarFactory = {
           err,
         );
       }
+    }
+
+    if (opts && opts.autoRegister === false) {
+      spec.autoRegister = false;
     }
 
     return CarFactory.createFromSpec(spec);

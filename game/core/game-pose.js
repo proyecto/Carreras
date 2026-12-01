@@ -2,7 +2,9 @@
 // Pose de vehículos en pista y actualización de cámara
 function gamePose() {
   const V = VEH,
-    C = carObj(),
+    inShowroom =
+      typeof SHOWROOM !== "undefined" && SHOWROOM.active && SHOWROOM.carModel,
+    C = inShowroom ? SHOWROOM.carModel : carObj(),
     P = VP,
     al = GS.alpha;
   const x = V.px + (V.x - V.px) * al,
@@ -74,8 +76,8 @@ function gamePose() {
     GS.susp[i] = su;
     GS.spin[i] = V.pspin[i] + (V.spin[i] - V.pspin[i]) * al;
   }
-  C.inp[0] = GS.steer;
-  C.inp[1] = GS.steer * 14;
+  C.inp[0] = inShowroom ? 0.22 : GS.steer;
+  C.inp[1] = inShowroom ? 3.0 : GS.steer * 14;
   C.place(B, GS.spin, GS.susp);
   const bp = objParams(C.slotBody),
     k = GS.keys;
@@ -199,6 +201,14 @@ function camCut() {
   GS.cut = true;
 }
 function gameCamera() {
+  if (
+    typeof SHOWROOM !== "undefined" &&
+    SHOWROOM.active &&
+    typeof showroomCamera === "function"
+  ) {
+    showroomCamera(CAMQ, RT[1]);
+    return;
+  }
   if (
     typeof cameraSystemInstance !== "undefined" &&
     typeof cameraSystemInstance.updateCamera === "function"
