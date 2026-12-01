@@ -198,7 +198,9 @@ function gameRestart() {
   GS.cut = true;
   if (typeof fxReset === "function") fxReset();
   GS.lapSeen = GS.lapMax = 0;
-  LAP[0] = LAP[1] = LAP[3] = 0;
+  LAP[0] = LAP[1] = LAP[2] = 0;
+  LAP[3] = 1;
+  GAME.raceStartTime = 0;
   raceStartTrigger();
   GS.alpha = 1;
   gamePose();
@@ -210,7 +212,7 @@ function gameStep() {
   if ((GS.sub & 1) === 0) {
     let k;
     if (GS.replayOn && GS.tick60 < GS.replay.length) k = GS.replay[GS.tick60];
-    else if (GS.ai) k = t < 0.5 ? 0 : aiKeys(t, VEH);
+    else if (GS.ai) k = t < 0.5 ? 0 : aiKeys(t, VEH, VIN);
     else {
       k = GS.held;
       if (GS.padKeys) k = padMerge(k);
@@ -262,7 +264,7 @@ function gameStep() {
             : 0;
         } else {
           GS.rivalKeys =
-            t < 0.5 || RACE_START.active ? 0 : aiKeys(t, VEH_RIVAL);
+            t < 0.5 || RACE_START.active ? 0 : aiKeys(t, VEH_RIVAL, VIN_RIVAL);
         }
       }
     }
@@ -366,10 +368,16 @@ function lapCross() {
             : null;
       if (!rs || rs.state !== "finished") {
         if (rs) rs.state = "finished";
+        const raceTime = Math.max(0.01, t - (GAME.raceStartTime || 0));
         const finishPayload = {
           totalLaps,
-          time: t,
-          bestLap: LAP[2] > 0 ? LAP[2] : LAP[1] > 0 ? LAP[1] : t,
+          time: raceTime,
+          bestLap:
+            LAP[2] > 0 && LAP[2] <= raceTime + 0.05
+              ? LAP[2]
+              : LAP[1] > 0 && LAP[1] <= raceTime + 0.05
+                ? LAP[1]
+                : raceTime,
         };
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("race:finished", finishPayload);

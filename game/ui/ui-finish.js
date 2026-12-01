@@ -79,13 +79,21 @@ function rfBuildResults(payload) {
         let totalTime = r.finishTime > 0 ? r.finishTime : -1;
         let estimated = false;
         if (!finished) {
-          const elapsed = Math.max(1, r.veh.time || pTime);
+          const rStart =
+            typeof GAME !== "undefined" && GAME.raceStartTime
+              ? GAME.raceStartTime
+              : 0;
+          const elapsed = Math.max(1, (r.veh.time || pTime) - rStart);
           const avgSpd = Math.max(18, prog / elapsed);
           const rem = Math.max(0, raceDist - prog);
           totalTime = elapsed + rem / avgSpd;
           estimated = true;
         } else if (totalTime <= 0) {
-          totalTime = r.veh.time || pTime;
+          const rStart =
+            typeof GAME !== "undefined" && GAME.raceStartTime
+              ? GAME.raceStartTime
+              : 0;
+          totalTime = Math.max(0.01, (r.veh.time || pTime) - rStart);
         }
         rows.push({
           isPlayer: false,

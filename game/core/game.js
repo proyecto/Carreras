@@ -108,8 +108,12 @@ var RACE_START =
             if (this.t >= this.goTime) {
               this.state = "lights_out";
               if (typeof sndBeep === "function") sndBeep(1150, 0.38, 0.36);
-              if (typeof LAP !== "undefined")
-                LAP[0] = performance.now() * 0.001;
+              const tNow = typeof VEH !== "undefined" ? VEH.time : 0;
+              if (typeof LAP !== "undefined") {
+                LAP[0] = tNow;
+                LAP[3] = 1;
+              }
+              if (typeof GAME !== "undefined") GAME.raceStartTime = tNow;
             } else {
               for (let i = 0; i < vehicles.length; i++) {
                 if (vehicles[i]) {

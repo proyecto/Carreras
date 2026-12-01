@@ -65,11 +65,15 @@ class AssetWorkerPool {
         return { buf };
       });
     }
+    const resolvedUrl =
+      typeof URL !== 'undefined' && typeof location !== 'undefined'
+        ? new URL(url, (typeof document !== 'undefined' && document.baseURI) || location.href).href
+        : url;
     const id = this._nextId++;
     const w = this.workers[this._rr++ % this.workers.length];
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
-      w.postMessage({ id, type, url });
+      w.postMessage({ id, type, url: resolvedUrl });
     });
   }
 

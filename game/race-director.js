@@ -75,7 +75,12 @@ class RaceDirector {
     this.lightsCount = 5;
     this.state = RaceState.LIGHTS_OUT;
     if (typeof sndBeep === "function") sndBeep(1150, 0.38, 0.36);
-    if (typeof LAP !== "undefined") LAP[0] = performance.now() * 0.001;
+    const tNow = typeof VEH !== "undefined" ? VEH.time : 0;
+    if (typeof LAP !== "undefined") {
+      LAP[0] = tNow;
+      LAP[3] = 1;
+    }
+    if (typeof GAME !== "undefined") GAME.raceStartTime = tNow;
     if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
       Patterns.EventBusSingleton.emit("race:lights_out", { time: this.t });
     }
@@ -109,7 +114,12 @@ class RaceDirector {
         // ¡LUCES FUERA! Salida de carrera
         this.state = RaceState.LIGHTS_OUT;
         if (typeof sndBeep === "function") sndBeep(1150, 0.38, 0.36);
-        if (typeof LAP !== "undefined") LAP[0] = performance.now() * 0.001;
+        const tNow = typeof VEH !== "undefined" ? VEH.time : 0;
+    if (typeof LAP !== "undefined") {
+      LAP[0] = tNow;
+      LAP[3] = 1;
+    }
+    if (typeof GAME !== "undefined") GAME.raceStartTime = tNow;
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("race:lights_out", { time: this.t });
         }

@@ -6,7 +6,8 @@
 self.onmessage = async (e) => {
   const { id, type, url } = e.data;
   try {
-    const absUrl = new URL(url, self.location.origin + '/').href;
+    const appBase = new URL('../', self.location.href).href;
+    const absUrl = new URL(url, appBase).href;
     const res = await fetch(absUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status} al cargar ${url}`);
 

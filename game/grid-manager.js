@@ -82,7 +82,7 @@ class GridManager {
       const r = this.rivals[i];
       if (!r.veh) continue;
       if (typeof aiKeys === "function") {
-        r.keys = t < 0.5 || raceActive ? 0 : aiKeys(r.veh.time, r.veh);
+        r.keys = t < 0.5 || raceActive ? 0 : aiKeys(r.veh.time, r.veh, r.vin);
       } else {
         r.keys = 0;
       }
@@ -153,7 +153,11 @@ class GridManager {
                 ? GAME.totalLaps
                 : null;
             if (totalLaps && laps >= totalLaps && !(r.finishTime > 0)) {
-              r.finishTime = t;
+              const rStart =
+                typeof GAME !== "undefined" && GAME.raceStartTime
+                  ? GAME.raceStartTime
+                  : 0;
+              r.finishTime = Math.max(0.01, t - rStart);
               VR.aiPitMode = "COOLDOWN";
               VR.cooldownStartLapS = VR.lapS || 0;
             }
