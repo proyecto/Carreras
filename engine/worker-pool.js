@@ -60,6 +60,14 @@ class AssetWorkerPool {
             }
             offset = dataStart + chunkLen;
           }
+          if (gltf && typeof GLBParser !== 'undefined' && GLBParser.decodeMeshoptGlbAsync) {
+            return GLBParser.decodeMeshoptGlbAsync(gltf, buf, binOffset).then((d) => ({
+              gltf,
+              buf: d.buf,
+              binOffset: d.binOffset,
+              binLength: d.binLength,
+            }));
+          }
           return { gltf, buf, binOffset, binLength };
         }
         return { buf };

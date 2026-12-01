@@ -22,6 +22,10 @@ let totalFailed = 0;
 
 (async () => {
   try {
+    const MeshoptDecoder = require("../engine/vendor/meshopt_decoder.js");
+    if (MeshoptDecoder && MeshoptDecoder.ready) await MeshoptDecoder.ready;
+    globalThis.MeshoptDecoder = MeshoptDecoder;
+
     const shadersRes = runShaderTests();
     totalPassed += shadersRes.asserts;
 

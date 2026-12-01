@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": []
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "engine/logger.js",
+    "engine/asset-worker.js",
+    "engine/worker-pool.js",
+    "engine/props/pit-box-3d.js",
+    "game/pit-system.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "engine/vendor/**"
+  ]
+}

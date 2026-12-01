@@ -4,6 +4,11 @@
   "description": "Simulador de carreras WebGPU de alto rendimiento, cero dependencias de runtime.",
   "main": "index.html",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "compress:glb": "node scripts/compress_glbs_meshopt.mjs",
     "test": "node tests/run_all.js",
     "test:cars": "node tests/test_cars.js",
     "test:tracks": "node tests/test_tracks.js",
@@ -17,5 +22,10 @@
     "zero-allocation"
   ],
   "author": "Google Deepmind / Antigravity",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "meshoptimizer": "^1.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
 }

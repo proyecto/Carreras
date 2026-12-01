@@ -65,10 +65,12 @@
     const entryOut = pit.entryOuterD || outerD;
     const exitIn = laneInnerD;
     const exitOut = outerD;
-    for (const [sLine, col, dIn, dOut] of [
+    /** @type {Array<[number, number[], number, number]>} */
+    const lines = [
       [pit.laneS0, [0.95, 0.72, 0.08], entryIn, entryOut],
       [pit.laneS1, [0.15, 0.88, 0.35], exitIn, exitOut],
-    ]) {
+    ];
+    for (const [sLine, col, dIn, dOut] of lines) {
       const lineMidD = side * ((dIn + dOut) * 0.5);
       const lineHalfW = Math.max(1.8, (dOut - dIn) * 0.44);
       mb.push(frameAt(sLine, lineMidD));

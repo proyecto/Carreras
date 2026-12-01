@@ -1,8 +1,108 @@
 'use strict';
 /**
  * asset-worker.js - Web Worker para descarga y parseo paralelo de JSON y GLB (mods/coches/circuitos).
- * Transfiere buffers binarios con zero-copy (Transferable ArrayBuffer) al hilo principal.
+ * Soporta descompresión transparente de EXT_meshopt_compression (meshoptimizer WASM)
+ * y transfiere buffers binarios con zero-copy (Transferable ArrayBuffer) al hilo principal.
  */
+
+let _meshoptReady = null;
+
+function ensureMeshoptDecoder() {
+  if (_meshoptReady) return _meshoptReady;
+  const g = /** @type {any} */ (self);
+  if (!g.MeshoptDecoder) {
+    const decoderUrl = new URL('vendor/meshopt_decoder.js', self.location.href).href;
+    importScripts(decoderUrl);
+  }
+  _meshoptReady = g.MeshoptDecoder.ready.then(() => g.MeshoptDecoder);
+  return _meshoptReady;
+}
+
+/**
+ * Descomprime bufferViews con EXT_meshopt_compression en un nuevo ArrayBuffer contiguo (alineado a 4 bytes).
+ * @param {any} gltf
+ * @param {ArrayBuffer} srcBuf
+ * @param {number} binOffset
+ * @returns {Promise<{ buf: ArrayBuffer, binOffset: number, binLength: number }>}
+ */
+async function decodeMeshoptGlb(gltf, srcBuf, binOffset) {
+  const bvs = gltf && gltf.bufferViews;
+  if (!Array.isArray(bvs) || !bvs.length) {
+    return { buf: srcBuf, binOffset, binLength: srcBuf.byteLength - binOffset };
+  }
+  let hasMeshopt = false;
+  for (let i = 0; i < bvs.length; i++) {
+    if (bvs[i] && bvs[i].extensions && bvs[i].extensions.EXT_meshopt_compression) {
+      hasMeshopt = true;
+      break;
+    }
+  }
+  if (!hasMeshopt) {
+    return { buf: srcBuf, binOffset, binLength: srcBuf.byteLength - binOffset };
+  }
+
+  const decoder = await ensureMeshoptDecoder();
+  const srcBytes = new Uint8Array(srcBuf);
+
+  // Calcular tamaño total del nuevo buffer binario (alineado a 4 bytes por bufferView)
+  let totalBytes = 0;
+  const plan = new Array(bvs.length);
+  for (let i = 0; i < bvs.length; i++) {
+    const bv = bvs[i];
+    const ext = bv && bv.extensions && bv.extensions.EXT_meshopt_compression;
+    const outLen = ext ? ext.count * ext.byteStride : (bv.byteLength || 0);
+    const alignedOff = (totalBytes + 3) & ~3;
+    plan[i] = { outOff: alignedOff, outLen, ext };
+    totalBytes = alignedOff + outLen;
+  }
+  totalBytes = (totalBytes + 3) & ~3;
+
+  const outBuf = new ArrayBuffer(totalBytes);
+  const outBytes = new Uint8Array(outBuf);
+
+  for (let i = 0; i < bvs.length; i++) {
+    const bv = bvs[i];
+    const p = plan[i];
+    if (p.ext) {
+      const ext = p.ext;
+      const srcOff = binOffset + (ext.byteOffset || 0);
+      const srcSlice = srcBytes.subarray(srcOff, srcOff + ext.byteLength);
+      const dstSlice = outBytes.subarray(p.outOff, p.outOff + p.outLen);
+      decoder.decodeGltfBuffer(
+        dstSlice,
+        ext.count,
+        ext.byteStride,
+        srcSlice,
+        ext.mode,
+        ext.filter || 'NONE',
+      );
+      bv.byteOffset = p.outOff;
+      bv.byteLength = p.outLen;
+      if (ext.byteStride && !bv.byteStride && ext.mode === 'ATTRIBUTES') {
+        bv.byteStride = ext.byteStride;
+      }
+      delete bv.extensions.EXT_meshopt_compression;
+      if (Object.keys(bv.extensions).length === 0) delete bv.extensions;
+    } else if (p.outLen > 0) {
+      const srcOff = binOffset + (bv.byteOffset || 0);
+      outBytes.set(srcBytes.subarray(srcOff, srcOff + p.outLen), p.outOff);
+      bv.byteOffset = p.outOff;
+    }
+  }
+
+  if (Array.isArray(gltf.buffers) && gltf.buffers[0]) {
+    gltf.buffers[0].byteLength = totalBytes;
+  }
+  if (Array.isArray(gltf.extensionsUsed)) {
+    gltf.extensionsUsed = gltf.extensionsUsed.filter((e) => e !== 'EXT_meshopt_compression');
+  }
+  if (Array.isArray(gltf.extensionsRequired)) {
+    gltf.extensionsRequired = gltf.extensionsRequired.filter((e) => e !== 'EXT_meshopt_compression');
+  }
+
+  return { buf: outBuf, binOffset: 0, binLength: totalBytes };
+}
+
 self.onmessage = async (e) => {
   const { id, type, url } = e.data;
   try {
@@ -39,7 +139,11 @@ self.onmessage = async (e) => {
         }
         offset = dataStart + chunkLen;
       }
-      self.postMessage({ id, ok: true, gltf, buf, binOffset, binLength }, [buf]);
+      const decoded = await decodeMeshoptGlb(gltf, buf, binOffset);
+      self.postMessage(
+        { id, ok: true, gltf, buf: decoded.buf, binOffset: decoded.binOffset, binLength: decoded.binLength },
+        [decoded.buf],
+      );
       return;
     }
 

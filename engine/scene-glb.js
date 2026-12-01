@@ -176,6 +176,14 @@
       }
       off = ds + len;
     }
+    if (
+      gltf &&
+      typeof GLBParser !== "undefined" &&
+      GLBParser.decodeMeshoptGlbAsync
+    ) {
+      const decoded = await GLBParser.decodeMeshoptGlbAsync(gltf, buf, binOffset);
+      return { gltf, buf: decoded.buf, binOffset: decoded.binOffset, binLength: decoded.binLength };
+    }
     return { gltf, buf, binOffset, binLength };
   }
 

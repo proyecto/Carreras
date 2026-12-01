@@ -43,6 +43,7 @@ function runCarFactoryTestSuite() {
   let nextSlot = 1;
 
   const ctx = {
+    MeshoptDecoder: require(path.join(root, "engine/vendor/meshopt_decoder.js")),
     window: {},
     document: { createElement: () => ({ getContext: () => ({}) }) },
     Float32Array,

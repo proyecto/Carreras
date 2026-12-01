@@ -1,0 +1,133 @@
+// Declaraciones de tipos globales del motor WebGPU y del simulador Carreras.
+// Permiten a `npm run typecheck` (tsc --noEmit) validar llamadas entre módulos vanilla JS.
+
+interface PitSpec {
+  side: 1 | -1;
+  entryS: number;
+  laneS0: number;
+  laneS1: number;
+  wallEndS?: number;
+  exitS: number;
+  wallD: number;
+  laneInnerD?: number;
+  entryOuterD?: number;
+  outerD: number;
+  exitOuterD?: number;
+  boxS: number;
+  boxD?: number;
+  speedLimitKmh?: number;
+  s0?: number;
+  s1?: number;
+}
+
+interface TrackRuntime {
+  id: string;
+  name?: string;
+  N: number;
+  ds: number;
+  L: number;
+  hw: number;
+  pit?: PitSpec;
+  barL?: Float64Array | number[];
+  barR?: Float64Array | number[];
+  roadL?: Float64Array | number[];
+  roadR?: Float64Array | number[];
+  tx?: Float64Array | number[];
+  tz?: Float64Array | number[];
+  groundGrid?: unknown;
+}
+
+interface VehicleState {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  vx: number;
+  vy: number;
+  r: number;
+  s: number;
+  d: number;
+  speed?: number;
+  hits: number;
+  hint: number;
+  time?: number;
+  pitState?: string;
+  pitTimer?: number;
+  pitDuration?: number;
+  pitStops?: number;
+  pitLimiter?: boolean;
+  pitBoxDist?: number;
+  pitSpeedLimit?: number;
+  pitDoneFlash?: number;
+  tyreWear?: number[];
+  tyreTemp?: number[];
+  fl?: number;
+  fr?: number;
+  rl?: number;
+  rr?: number;
+  dmg?: number;
+  wear?: number;
+  temp?: number;
+  isAI?: boolean;
+}
+
+interface AppLoggerApi {
+  isDebug(): boolean;
+  setDebug(enabled: boolean): void;
+  log(...args: unknown[]): void;
+  info(...args: unknown[]): void;
+  warn(...args: unknown[]): void;
+  error(...args: unknown[]): void;
+  debug(...args: unknown[]): void;
+}
+
+declare class MeshBuilder {
+  ni: number;
+  constructor(cap?: number);
+  push(M: Float32Array): void;
+  pop(): void;
+  mat(id: number, rough: number, met: number, emit: number): void;
+  color(r: number, g: number, b: number, a?: number): void;
+  /** Añade una caja centrada en (cx, cy, cz) con dimensiones (sx, sy, sz). */
+  box(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number): void;
+  upload(): unknown;
+}
+
+declare class MeshSet {
+  constructor(family: unknown);
+  add(mesh: unknown, a?: number, b?: number, c?: number): void;
+}
+
+declare const TRK: TrackRuntime | null;
+declare const VEH: VehicleState;
+declare const R: {
+  families: Record<string, unknown>;
+  drawables: unknown[];
+};
+declare const G: {
+  dev?: unknown;
+};
+declare const BUILD: Array<() => void>;
+declare var Logger: AppLoggerApi;
+declare var CACHE_VERSION: string;
+declare var AssetWorkerPool: unknown;
+declare var ASSET_POOL: unknown;
+declare const GLBParser: {
+  decodeMeshoptGlbAsync?: (
+    gltf: unknown,
+    buf: ArrayBuffer,
+    binOffset: number,
+  ) => Promise<{ buf: ArrayBuffer; binOffset: number; binLength: number }>;
+};
+
+interface Window {
+  Logger?: AppLoggerApi;
+  CACHE_VERSION?: string;
+  AssetWorkerPool?: unknown;
+  ASSET_POOL?: unknown;
+}
+
+declare function m4(): Float32Array;
+declare function trackPos(s: number, d: number, out?: Float64Array): Float64Array;
+declare function hfAt(x: number, z: number): number;
+declare function mkFamily(name: string, opts: Record<string, unknown>): unknown;

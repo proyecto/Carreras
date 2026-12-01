@@ -65,6 +65,107 @@ const GLBParser = {
     };
   },
 
+  _getMeshoptDecoder() {
+    if (typeof MeshoptDecoder !== "undefined" && MeshoptDecoder) {
+      return MeshoptDecoder;
+    }
+    if (typeof globalThis !== "undefined" && globalThis.MeshoptDecoder) {
+      return globalThis.MeshoptDecoder;
+    }
+    if (typeof window !== "undefined" && window.MeshoptDecoder) {
+      return window.MeshoptDecoder;
+    }
+    if (typeof require === "function") {
+      try {
+        const dec = require("./vendor/meshopt_decoder.js");
+        if (typeof globalThis !== "undefined") globalThis.MeshoptDecoder = dec;
+        return dec;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  },
+
+  _hasMeshopt(gltf) {
+    const bvs = gltf && gltf.bufferViews;
+    if (!Array.isArray(bvs)) return false;
+    for (let i = 0; i < bvs.length; i++) {
+      if (bvs[i] && bvs[i].extensions && bvs[i].extensions.EXT_meshopt_compression) {
+        return true;
+      }
+    }
+    return false;
+  },
+
+  decodeMeshoptGlbSync(gltf, srcBuf, binOffset) {
+    if (!this._hasMeshopt(gltf)) {
+      return { buf: srcBuf, binOffset, binLength: srcBuf.byteLength - binOffset };
+    }
+    const dec = this._getMeshoptDecoder();
+    if (!dec || !dec.decodeGltfBuffer) {
+      throw new Error("[GLBParser] EXT_meshopt_compression requiere MeshoptDecoder.");
+    }
+    const bvs = gltf.bufferViews;
+    const srcBytes = new Uint8Array(srcBuf);
+    let totalBytes = 0;
+    const plan = new Array(bvs.length);
+    for (let i = 0; i < bvs.length; i++) {
+      const bv = bvs[i];
+      const ext = bv && bv.extensions && bv.extensions.EXT_meshopt_compression;
+      const outLen = ext ? ext.count * ext.byteStride : bv.byteLength || 0;
+      const alignedOff = (totalBytes + 3) & ~3;
+      plan[i] = { outOff: alignedOff, outLen, ext };
+      totalBytes = alignedOff + outLen;
+    }
+    totalBytes = (totalBytes + 3) & ~3;
+    const outBuf = new ArrayBuffer(totalBytes);
+    const outBytes = new Uint8Array(outBuf);
+    for (let i = 0; i < bvs.length; i++) {
+      const bv = bvs[i];
+      const p = plan[i];
+      if (p.ext) {
+        const ext = p.ext;
+        const srcOff = binOffset + (ext.byteOffset || 0);
+        dec.decodeGltfBuffer(
+          outBytes.subarray(p.outOff, p.outOff + p.outLen),
+          ext.count,
+          ext.byteStride,
+          srcBytes.subarray(srcOff, srcOff + ext.byteLength),
+          ext.mode,
+          ext.filter || "NONE",
+        );
+        bv.byteOffset = p.outOff;
+        bv.byteLength = p.outLen;
+        if (ext.byteStride && !bv.byteStride && ext.mode === "ATTRIBUTES") {
+          bv.byteStride = ext.byteStride;
+        }
+        delete bv.extensions.EXT_meshopt_compression;
+        if (Object.keys(bv.extensions).length === 0) delete bv.extensions;
+      } else if (p.outLen > 0) {
+        const srcOff = binOffset + (bv.byteOffset || 0);
+        outBytes.set(srcBytes.subarray(srcOff, srcOff + p.outLen), p.outOff);
+        bv.byteOffset = p.outOff;
+      }
+    }
+    if (Array.isArray(gltf.buffers) && gltf.buffers[0]) {
+      gltf.buffers[0].byteLength = totalBytes;
+    }
+    return { buf: outBuf, binOffset: 0, binLength: totalBytes };
+  },
+
+  async decodeMeshoptGlbAsync(gltf, srcBuf, binOffset) {
+    if (!this._hasMeshopt(gltf)) {
+      return { buf: srcBuf, binOffset, binLength: srcBuf.byteLength - binOffset };
+    }
+    const dec = this._getMeshoptDecoder();
+    if (!dec) {
+      throw new Error("[GLBParser] EXT_meshopt_compression requiere MeshoptDecoder.");
+    }
+    if (dec.ready) await dec.ready;
+    return this.decodeMeshoptGlbSync(gltf, srcBuf, binOffset);
+  },
+
   parseGLB(buf) {
     const dv = new DataView(buf);
     const magic = dv.getUint32(0, true);
@@ -91,6 +192,11 @@ const GLBParser = {
     }
     if (!gltf) {
       throw new Error("[CarFactory.parseGLB] Chunk JSON ausente en GLB.");
+    }
+    if (this._hasMeshopt(gltf)) {
+      const decoded = this.decodeMeshoptGlbSync(gltf, buf, binOffset);
+      buf = decoded.buf;
+      binOffset = decoded.binOffset;
     }
 
     let embeddedImageBlob = null;
