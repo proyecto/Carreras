@@ -26,7 +26,7 @@
   "wheelbase": 2.35,
   "trackF": 1.52,
   "trackR": 1.54,
-  "cockpitCam": [-0.08, 0.94, -0.31],
+  "cockpitCam": [-0.08, 0.912, -0.322],
   "physics": {
     "m": 1305,
     "Izz": 2120.0,

@@ -130,7 +130,7 @@ function hudDraw() {
     typeof GS !== "undefined" &&
     GS.cam === (hdCfg.cockpitCamId ? hdCfg.cockpitCamId.value : 3);
   if (HUD.cmirror && HUD.vis) {
-    HUD.cmirror.style.display = isCockpit ? "none" : "block";
+    HUD.cmirror.style.display = "block";
   }
   if (HUD.cdash) {
     HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";
@@ -401,7 +401,7 @@ function hudShow(on) {
   if (_dig && _dig.el) _dig.el.style.display = on ? "flex" : "none";
   if (HUD.cmirror) {
     const isCockpit = typeof GS !== "undefined" && GS.cam === 3;
-    HUD.cmirror.style.display = on && !isCockpit ? "block" : "none";
+    HUD.cmirror.style.display = on ? "block" : "none";
     if (HUD.cdash) HUD.cdash.style.display = on && isCockpit ? "block" : "none";
   }
   HUD.K.fill(-9);

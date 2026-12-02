@@ -824,66 +824,54 @@ const bodyStations = [
     openY: 0.48,
     openW: 0.5,
   },
-  // Cierre trasero REDONDEADO y aerodinámico
+  // Zaga ancha, musculosa y cortada en Kamm-tail estilo superdeportivo / GT3 moderno (nada de culo redondo soso)
   {
     x: -1.8,
-    yBot: 0.21,
-    ySill: 0.37,
-    yMid: 0.61,
-    yBelt: 0.84,
-    yTop: 0.85,
-    wBot: 0.73,
-    wMid: 0.81,
-    wBelt: 0.78,
-    wCrown: 0.59,
+    yBot: 0.2,
+    ySill: 0.36,
+    yMid: 0.62,
+    yBelt: 0.85,
+    yTop: 0.86,
+    wBot: 0.76,
+    wMid: 0.84,
+    wBelt: 0.81,
+    wCrown: 0.64,
   },
   {
-    x: -1.94,
+    x: -1.98,
+    yBot: 0.22,
+    ySill: 0.36,
+    yMid: 0.62,
+    yBelt: 0.84,
+    yTop: 0.85,
+    wBot: 0.75,
+    wMid: 0.83,
+    wBelt: 0.8,
+    wCrown: 0.63,
+  },
+  {
+    x: -2.06,
     yBot: 0.24,
-    ySill: 0.4,
-    yMid: 0.61,
+    ySill: 0.37,
+    yMid: 0.62,
+    yBelt: 0.82,
+    yTop: 0.83,
+    wBot: 0.72,
+    wMid: 0.8,
+    wBelt: 0.77,
+    wCrown: 0.6,
+  },
+  {
+    x: -2.09,
+    yBot: 0.26,
+    ySill: 0.38,
+    yMid: 0.62,
     yBelt: 0.8,
     yTop: 0.81,
     wBot: 0.68,
     wMid: 0.76,
-    wBelt: 0.72,
-    wCrown: 0.54,
-  },
-  {
-    x: -2.04,
-    yBot: 0.28,
-    ySill: 0.44,
-    yMid: 0.61,
-    yBelt: 0.75,
-    yTop: 0.76,
-    wBot: 0.6,
-    wMid: 0.68,
-    wBelt: 0.63,
-    wCrown: 0.46,
-  },
-  {
-    x: -2.11,
-    yBot: 0.34,
-    ySill: 0.48,
-    yMid: 0.6,
-    yBelt: 0.69,
-    yTop: 0.7,
-    wBot: 0.48,
-    wMid: 0.56,
-    wBelt: 0.5,
-    wCrown: 0.36,
-  },
-  {
-    x: -2.145,
-    yBot: 0.42,
-    ySill: 0.52,
-    yMid: 0.59,
-    yBelt: 0.64,
-    yTop: 0.65,
-    wBot: 0.3,
-    wMid: 0.38,
-    wBelt: 0.33,
-    wCrown: 0.22,
+    wBelt: 0.73,
+    wCrown: 0.56,
   },
 ];
 
@@ -1211,22 +1199,47 @@ bodyCarbon.addBox(2.105, 2.125, 0.205, 0.222, -0.46, 0.46);
 bodyCarbon.addBox(2.132, 2.14, 0.304, 0.398, -0.266, 0.266);
 bodyCarbon.addBox(-0.68, 0.72, 0.09, 0.135, -0.825, -0.76);
 bodyCarbon.addBox(-0.68, 0.72, 0.09, 0.135, 0.76, 0.825);
-// Difusor trasero GT3 ENRASADO por dentro del paragolpes (en línea recta en X = -2.02 y dentro de Z = ±0.55,
-// sin sobresalir ni por detrás ni por los laterales!)
-bodyCarbon.addQuad(
-  [-1.66, 0.11, -0.55],
-  [-1.66, 0.11, 0.55],
-  [-2.02, 0.22, 0.55],
-  [-2.02, 0.22, -0.55],
-  [-0.29, -0.95, 0],
-);
-bodyCarbon.addBox(-2.02, -1.7, 0.2, 0.235, -0.55, 0.55);
-for (const sz of [-0.54, -0.22, -0.075, 0.075, 0.22, 0.54]) {
-  bodyCarbon.addBox(-2.02, -1.72, 0.09, 0.265, sz - 0.011, sz + 0.011);
+// ---- Zaga arquitectónica GT3 en carbono: fascia ventilada completa + marco trapezoidal + extractores laterales + difusor 6 aletas ----
+// 1. Rejilla superior trasera de ancho completo en carbono oscuro (entre ambos pilotos) + 2 lamas horizontales
+bodyCarbon.addBox(-2.104, -2.05, 0.63, 0.775, -0.73, 0.73);
+bodyCarbon.addBox(-2.112, -2.095, 0.695, 0.71, -0.44, 0.44);
+bodyCarbon.addBox(-2.112, -2.095, 0.742, 0.756, -0.44, 0.44);
+
+// 2. Marco trapezoidal central en carbono para los 2 escapes altos y hueco de matrícula (estilo Huracán EVO / Ford GT / SVJ)
+bodyCarbon.addBox(-2.104, -2.05, 0.38, 0.63, -0.44, 0.44);
+// Barras diagonales esculpidas del trapecio trasero + borde superior e inferior
+for (const side of [-1, 1]) {
+  bodyCarbon.addTube(
+    [-2.108, 0.37, side * 0.58],
+    [-2.108, 0.625, side * 0.42],
+    0.018,
+    8,
+  );
+  // Extractores triangulares de calor en las esquinas inferiores traseras (detrás de cada rueda trasera)
+  const z0 = side > 0 ? 0.57 : -0.74;
+  const z1 = side > 0 ? 0.74 : -0.57;
+  bodyCarbon.addBox(-2.098, -2.04, 0.33, 0.56, z0, z1);
+  bodyCarbon.addBox(-2.108, -2.088, 0.435, 0.452, z0 + 0.01, z1 - 0.01);
 }
-// Interior negro profundo de las 4 colas de escape cuadradas (enrasadas con el difusor)
-for (const ez of [-0.44, -0.31, 0.31, 0.44]) {
-  bodyCarbon.addBox(-2.03, -1.9, 0.24, 0.32, ez - 0.042, ez + 0.042);
+bodyCarbon.addTube([-2.108, 0.625, -0.42], [-2.108, 0.625, 0.42], 0.018, 8);
+// Hueco central de matrícula trasera entre los dos escapes altos
+bodyCarbon.addBox(-2.114, -2.095, 0.45, 0.575, -0.145, 0.145);
+
+// 3. Difusor trasero GT3 musculoso de 6 aletas enrasado en X = -2.08 (ancho Z = ±0.68, canales limpios sin escapes bajos)
+bodyCarbon.addQuad(
+  [-1.68, 0.11, -0.68],
+  [-1.68, 0.11, 0.68],
+  [-2.08, 0.25, 0.68],
+  [-2.08, 0.25, -0.68],
+  [-0.33, -0.94, 0],
+);
+bodyCarbon.addBox(-2.095, -1.78, 0.26, 0.355, -0.68, 0.68);
+for (const sz of [-0.65, -0.4, -0.16, 0.16, 0.4, 0.65]) {
+  bodyCarbon.addBox(-2.09, -1.74, 0.095, 0.33, sz - 0.013, sz + 0.013);
+}
+// Interiores huecos negros profundos de los 2 grandes cañones de escape centrales altos (Z = ±0.25, Y = 0.525)
+for (const ez of [-0.25, 0.25]) {
+  bodyCarbon.addTube([-2.142, 0.525, ez], [-1.96, 0.525, ez], 0.056, 18);
 }
 
 // Alerón trasero GT3 moderno "cuello de cisne" (swan-neck):
@@ -1551,14 +1564,14 @@ for (const b of btnLayout) {
   );
 }
 
-// Espejo retrovisor interior visible justo debajo de la barra superior del parabrisas (orientado al piloto)
-bodyInterior.addTube([0.44, 1.148, 0], [0.45, 1.072, 0], 0.007, 6);
-bodyInterior.addBox(0.435, 0.462, 1.032, 1.076, -0.095, 0.095);
+// Espejo retrovisor interior discreto pegado al borde superior del parabrisas (el reflejo en vivo va en #hmirror)
+bodyInterior.addTube([0.43, 1.155, 0], [0.445, 1.122, 0], 0.006, 6);
+bodyInterior.addBox(0.43, 0.452, 1.095, 1.128, -0.08, 0.08);
 bodyMirrorGlass.addQuad(
-  [0.432, 1.036, 0.09],
-  [0.432, 1.036, -0.09],
-  [0.432, 1.072, -0.09],
-  [0.432, 1.072, 0.09],
+  [0.428, 1.099, 0.075],
+  [0.428, 1.099, -0.075],
+  [0.428, 1.124, -0.075],
+  [0.428, 1.124, 0.075],
   [-0.985, 0, -0.17],
 );
 
@@ -1666,9 +1679,24 @@ bodyMetal.addBox(0.7, 0.76, 0.27, 0.44, 0.2, 0.46);
 bodyMetal.addBox(-0.04, 0.01, 0.41, 0.46, -0.34, -0.28);
 bodyMetal.addBox(-0.04, 0.01, 0.41, 0.46, 0.28, 0.34);
 
-// ---- 4 colas de escape CUADRADAS enrasadas con el difusor (2 izq + 2 der) ----
-for (const ez of [-0.44, -0.31, 0.31, 0.44]) {
-  bodyMetal.addSquareExhaustTip(-2.06, -1.88, 0.28, ez, 0.1, 0.086, 0.011);
+// ---- 2 grandes cañones de escape redondos centrales altos en titanio (estilo Ford GT / Huracán EVO / SVJ) ----
+for (const ez of [-0.25, 0.25]) {
+  // Tubo exterior grueso de titanio cepillado saliendo del centro de la zaga
+  bodyMetal.addTube([-2.145, 0.525, ez], [-1.95, 0.525, ez], 0.068, 22);
+  // Labio biselado trasero metálico del cañón de escape
+  const lipPts = [];
+  for (let i = 0; i <= 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    lipPts.push([-2.144, 0.525 + Math.sin(a) * 0.062, ez + Math.cos(a) * 0.062]);
+  }
+  bodyMetal.addCurvedPipe(lipPts, 0.009, 8, 0);
+  // Aro interior azulado de titanio quemado por temperatura de escape
+  const tintPts = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    tintPts.push([-2.138, 0.525 + Math.sin(a) * 0.056, ez + Math.cos(a) * 0.056]);
+  }
+  bodyCouplers.addCurvedPipe(tintPts, 0.005, 6, 0);
 }
 
 // ---- Motor V8 BITURBO longitudinal central-trasero visible bajo la luna trasera ----
@@ -2303,39 +2331,46 @@ for (const side of [-1, 1]) {
 // Carcasa oscura del cuadro de instrumentos GT3 (detrás del volante, sin rectángulo blanco cegador)
 bodyCarbon.addBox(0.505, 0.525, 0.77, 0.845, -0.41, -0.21);
 
-// Doble barra de pilotos/freno LED trasera envolvente (completamente por fuera de la zaga redondeada) + luz FIA central
-const rearUpperBar = [
-  [-1.97, 0.675, -0.785],
-  [-2.125, 0.675, -0.565],
-  [-2.205, 0.662, 0.0],
-  [-2.125, 0.675, 0.565],
-  [-1.97, 0.675, 0.785],
-];
-const rearLowerBar = [
-  [-1.97, 0.622, -0.785],
-  [-2.125, 0.622, -0.565],
-  [-2.205, 0.61, 0.0],
-  [-2.125, 0.622, 0.565],
-  [-1.97, 0.622, 0.785],
-];
-taillights.addCurvedPipe(rearUpperBar, 0.016, 10, 2);
-taillights.addCurvedPipe(rearLowerBar, 0.016, 10, 2);
-// Bisel de carbono retranqueado detrás de las dos barras LED para mayor contraste
-bodyCarbon.addCurvedPipe(
-  rearUpperBar.map(([x, y, z]) => [x + 0.018, y, z * 0.985]),
-  0.022,
-  8,
-  2,
-);
-bodyCarbon.addCurvedPipe(
-  rearLowerBar.map(([x, y, z]) => [x + 0.018, y, z * 0.985]),
-  0.022,
-  8,
-  2,
-);
-// Luz central vertical FIA de lluvia/freno (sacada limpiamente hacia detrás)
-bodyCarbon.addBox(-2.185, -2.125, 0.425, 0.525, -0.044, 0.044);
-taillights.addBox(-2.198, -2.18, 0.435, 0.515, -0.032, 0.032);
+// Pilotos traseros LED agresivos en firma Y angular (embutidos en la rejilla superior de carbono) + 3ª luz freno + luz FIA
+for (const side of [-1, 1]) {
+  // 1. Barra principal horizontal superior afilada
+  taillights.addCurvedPipe(
+    [
+      [-2.114, 0.725, side * 0.44],
+      [-2.114, 0.735, side * 0.62],
+      [-2.092, 0.728, side * 0.745],
+    ],
+    0.013,
+    8,
+    1,
+  );
+  // 2. Rama diagonal superior de la firma Y hacia la esquina exterior
+  taillights.addCurvedPipe(
+    [
+      [-2.114, 0.728, side * 0.58],
+      [-2.096, 0.758, side * 0.72],
+    ],
+    0.011,
+    8,
+    1,
+  );
+  // 3. Rama diagonal inferior de la firma Y + barra inferior de freno
+  taillights.addCurvedPipe(
+    [
+      [-2.114, 0.725, side * 0.58],
+      [-2.104, 0.668, side * 0.715],
+      [-2.114, 0.662, side * 0.46],
+    ],
+    0.011,
+    8,
+    1,
+  );
+}
+// 3ª luz de freno LED central alta bajo el borde del capó trasero (estilo superdeportivo)
+taillights.addBox(-2.106, -2.092, 0.79, 0.808, -0.16, 0.16);
+// Luz central vertical FIA de lluvia/freno centrada sobre el difusor
+bodyCarbon.addBox(-2.112, -2.08, 0.275, 0.375, -0.044, 0.044);
+taillights.addBox(-2.12, -2.104, 0.286, 0.364, -0.03, 0.03);
 
 // ---- 8) Rueda canónica centrada en (0, 0, 0): neumático ultra-bajo perfil (4,7 cm) + llanta 22" ultraligera de radios en Y + disco carbocerámico ----
 const wheelTire = new PrimBuilder();
