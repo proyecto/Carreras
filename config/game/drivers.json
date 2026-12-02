@@ -1,0 +1,2706 @@
+{
+  "version": 1,
+  "count": 100,
+  "drivers": [
+    {
+      "id": "drv_001",
+      "name": "Marco Bellini",
+      "shortName": "M. Bellini",
+      "number": 27,
+      "country": "IT",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "fx_ferrari_296xx",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 56,
+        "rideHeightMm": -2,
+        "camberDeg": -1.8,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 1.045,
+        "aggression": 0.73,
+        "braking": 1.051,
+        "consistency": 0.95
+      }
+    },
+    {
+      "id": "drv_002",
+      "name": "Kenji Takahashi",
+      "shortName": "K. Takahashi",
+      "number": 71,
+      "country": "JP",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "mclaren_senna_gtrlm",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 54,
+        "rideHeightMm": -3,
+        "camberDeg": -2.4,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 1.023,
+        "aggression": 0.93,
+        "braking": 1.061,
+        "consistency": 0.94
+      }
+    },
+    {
+      "id": "drv_003",
+      "name": "Lucas Navarro",
+      "shortName": "L. Navarro",
+      "number": 76,
+      "country": "ES",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "ferrari_296_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 56,
+        "rideHeightMm": -3,
+        "camberDeg": -3.0,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 1.026,
+        "aggression": 0.76,
+        "braking": 1.054,
+        "consistency": 0.99
+      }
+    },
+    {
+      "id": "drv_004",
+      "name": "Maxime Lefevre",
+      "shortName": "M. Lefevre",
+      "number": 33,
+      "country": "FR",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "exmods_lamborghini_revuelto_wind_tune",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 55,
+        "rideHeightMm": -9,
+        "camberDeg": -2.3,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 1.021,
+        "aggression": 0.82,
+        "braking": 1.053,
+        "consistency": 0.95
+      }
+    },
+    {
+      "id": "drv_005",
+      "name": "Lukas Lindner",
+      "shortName": "L. Lindner",
+      "number": 12,
+      "country": "DE",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "trr_gt3_porsche_992_gt3_r",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 48,
+        "rideHeightMm": -6,
+        "camberDeg": -1.7,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 1.034,
+        "aggression": 0.79,
+        "braking": 1.043,
+        "consistency": 0.93
+      }
+    },
+    {
+      "id": "drv_006",
+      "name": "Callum Hargreaves",
+      "shortName": "C. Hargreaves",
+      "number": 60,
+      "country": "GB",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "9nepe_porsche_992_gt3_r_evo",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 56,
+        "rideHeightMm": -9,
+        "camberDeg": -2.5,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 1.012,
+        "aggression": 0.81,
+        "braking": 1.068,
+        "consistency": 0.95
+      }
+    },
+    {
+      "id": "drv_007",
+      "name": "Rafael Monteiro",
+      "shortName": "R. Monteiro",
+      "number": 96,
+      "country": "BR",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "trr_gt3_bmw_m4_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 53,
+        "rideHeightMm": -6,
+        "camberDeg": -2.4,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 1.041,
+        "aggression": 0.79,
+        "braking": 1.037,
+        "consistency": 0.93
+      }
+    },
+    {
+      "id": "drv_008",
+      "name": "Soren Lindqvist",
+      "shortName": "S. Lindqvist",
+      "number": 3,
+      "country": "SE",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "trr_gt3_aston_martin_vantage_gt3_evo",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 53,
+        "rideHeightMm": -1,
+        "camberDeg": -2.3,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 1.024,
+        "aggression": 0.77,
+        "braking": 1.047,
+        "consistency": 0.97
+      }
+    },
+    {
+      "id": "drv_009",
+      "name": "Matteo Conti",
+      "shortName": "M. Conti",
+      "number": 94,
+      "country": "IT",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "toyota_gr_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 49,
+        "rideHeightMm": -5,
+        "camberDeg": -1.7,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 1.019,
+        "aggression": 0.84,
+        "braking": 1.041,
+        "consistency": 0.96
+      }
+    },
+    {
+      "id": "drv_010",
+      "name": "Daan Vermeulen",
+      "shortName": "D. Vermeulen",
+      "number": 10,
+      "country": "NL",
+      "tier": "S",
+      "tierColor": "#facc15",
+      "carId": "cf_camaro_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 51,
+        "rideHeightMm": -1,
+        "camberDeg": -3.0,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 1.014,
+        "aggression": 0.78,
+        "braking": 1.028,
+        "consistency": 0.95
+      }
+    },
+    {
+      "id": "drv_011",
+      "name": "Carlos Mendoza",
+      "shortName": "C. Mendoza",
+      "number": 97,
+      "country": "ES",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "ferrari_488_gt3_2020",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 51,
+        "rideHeightMm": -5,
+        "camberDeg": -1.9,
+        "brakeBiasF": 62
+      },
+      "traits": {
+        "pace": 0.978,
+        "aggression": 0.87,
+        "braking": 1.009,
+        "consistency": 0.91
+      }
+    },
+    {
+      "id": "drv_012",
+      "name": "Tobias Richter",
+      "shortName": "T. Richter",
+      "number": 11,
+      "country": "DE",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_mclaren_720_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 45,
+        "weightRearPct": 47,
+        "rideHeightMm": -6,
+        "camberDeg": -2.1,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.997,
+        "aggression": 0.83,
+        "braking": 1.007,
+        "consistency": 0.88
+      }
+    },
+    {
+      "id": "drv_013",
+      "name": "Hiroshi Sato",
+      "shortName": "H. Sato",
+      "number": 80,
+      "country": "JP",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "1st_mclaren_720s_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 52,
+        "rideHeightMm": -9,
+        "camberDeg": -2.1,
+        "brakeBiasF": 62
+      },
+      "traits": {
+        "pace": 0.985,
+        "aggression": 0.85,
+        "braking": 0.996,
+        "consistency": 0.9
+      }
+    },
+    {
+      "id": "drv_014",
+      "name": "Oliver Bennett",
+      "shortName": "O. Bennett",
+      "number": 87,
+      "country": "GB",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "mclaren_720_gt3_evo_acc",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 54,
+        "rideHeightMm": 0,
+        "camberDeg": -2.7,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.997,
+        "aggression": 0.66,
+        "braking": 1.024,
+        "consistency": 0.93
+      }
+    },
+    {
+      "id": "drv_015",
+      "name": "Antoine Moreau",
+      "shortName": "A. Moreau",
+      "number": 37,
+      "country": "FR",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_mercedes-amg_gt3_evo",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 40,
+        "weightRearPct": 53,
+        "rideHeightMm": -5,
+        "camberDeg": -2.0,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.973,
+        "aggression": 0.87,
+        "braking": 0.992,
+        "consistency": 0.91
+      }
+    },
+    {
+      "id": "drv_016",
+      "name": "Lorenzo Ferretti",
+      "shortName": "L. Ferretti",
+      "number": 38,
+      "country": "IT",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_audi_r8_lms_evo_ii",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 40,
+        "weightRearPct": 56,
+        "rideHeightMm": -3,
+        "camberDeg": -1.7,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 1.004,
+        "aggression": 0.85,
+        "braking": 1.022,
+        "consistency": 0.91
+      }
+    },
+    {
+      "id": "drv_017",
+      "name": "Thiago Almeida",
+      "shortName": "T. Almeida",
+      "number": 42,
+      "country": "BR",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_corvette_z06_gt3_r",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 50,
+        "weightRearPct": 49,
+        "rideHeightMm": 0,
+        "camberDeg": -2.5,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.994,
+        "aggression": 0.87,
+        "braking": 1.021,
+        "consistency": 0.9
+      }
+    },
+    {
+      "id": "drv_018",
+      "name": "Mikkel Sorensen",
+      "shortName": "M. Sorensen",
+      "number": 6,
+      "country": "DK",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_ford_mustang_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 50,
+        "weightRearPct": 46,
+        "rideHeightMm": -8,
+        "camberDeg": -2.5,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.992,
+        "aggression": 0.82,
+        "braking": 1.008,
+        "consistency": 0.87
+      }
+    },
+    {
+      "id": "drv_019",
+      "name": "Noah Van Dijk",
+      "shortName": "N. Van Dijk",
+      "number": 14,
+      "country": "NL",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_nissan_gtr_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 48,
+        "rideHeightMm": -3,
+        "camberDeg": -1.6,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.996,
+        "aggression": 0.83,
+        "braking": 1.013,
+        "consistency": 0.94
+      }
+    },
+    {
+      "id": "drv_020",
+      "name": "Liam Gallagher",
+      "shortName": "L. Gallagher",
+      "number": 66,
+      "country": "IE",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "cf_corvette_callaway_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 46,
+        "rideHeightMm": -4,
+        "camberDeg": -2.8,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.987,
+        "aggression": 0.8,
+        "braking": 0.983,
+        "consistency": 0.86
+      }
+    },
+    {
+      "id": "drv_021",
+      "name": "Diego Herrera",
+      "shortName": "D. Herrera",
+      "number": 61,
+      "country": "MX",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "bentley_continental_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 56,
+        "rideHeightMm": -6,
+        "camberDeg": -2.4,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.98,
+        "aggression": 0.76,
+        "braking": 0.998,
+        "consistency": 0.94
+      }
+    },
+    {
+      "id": "drv_022",
+      "name": "Felix Wagner",
+      "shortName": "F. Wagner",
+      "number": 25,
+      "country": "AT",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "cf_gallardo_r-ex",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 51,
+        "rideHeightMm": -5,
+        "camberDeg": -2.2,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.99,
+        "aggression": 0.81,
+        "braking": 1.028,
+        "consistency": 0.9
+      }
+    },
+    {
+      "id": "drv_023",
+      "name": "Yuki Nakamura",
+      "shortName": "Y. Nakamura",
+      "number": 43,
+      "country": "JP",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "ferrari_488_gt3_2020",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 60,
+        "weightRearPct": 53,
+        "rideHeightMm": -10,
+        "camberDeg": -2.0,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.972,
+        "aggression": 0.75,
+        "braking": 1.009,
+        "consistency": 0.91
+      }
+    },
+    {
+      "id": "drv_024",
+      "name": "Ethan Brooks",
+      "shortName": "E. Brooks",
+      "number": 39,
+      "country": "US",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_mclaren_720_gt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 50,
+        "weightRearPct": 47,
+        "rideHeightMm": -1,
+        "camberDeg": -2.2,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.972,
+        "aggression": 0.63,
+        "braking": 0.989,
+        "consistency": 0.87
+      }
+    },
+    {
+      "id": "drv_025",
+      "name": "Hugo Morales",
+      "shortName": "H. Morales",
+      "number": 48,
+      "country": "AR",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "1st_mclaren_720s_gt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 50,
+        "rideHeightMm": -9,
+        "camberDeg": -2.6,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.997,
+        "aggression": 0.62,
+        "braking": 0.983,
+        "consistency": 0.95
+      }
+    },
+    {
+      "id": "drv_026",
+      "name": "Nico Lombardi",
+      "shortName": "N. Lombardi",
+      "number": 95,
+      "country": "CH",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "mclaren_720_gt3_evo_acc",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 40,
+        "weightRearPct": 54,
+        "rideHeightMm": -4,
+        "camberDeg": -2.0,
+        "brakeBiasF": 62
+      },
+      "traits": {
+        "pace": 0.976,
+        "aggression": 0.7,
+        "braking": 1.01,
+        "consistency": 0.92
+      }
+    },
+    {
+      "id": "drv_027",
+      "name": "Jack Mitchell",
+      "shortName": "J. Mitchell",
+      "number": 91,
+      "country": "AU",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_mercedes-amg_gt3_evo",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 47,
+        "rideHeightMm": -5,
+        "camberDeg": -2.9,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.995,
+        "aggression": 0.6,
+        "braking": 1.0,
+        "consistency": 0.91
+      }
+    },
+    {
+      "id": "drv_028",
+      "name": "Bram Peeters",
+      "shortName": "B. Peeters",
+      "number": 69,
+      "country": "BE",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_audi_r8_lms_evo_ii",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 60,
+        "weightRearPct": 52,
+        "rideHeightMm": -4,
+        "camberDeg": -1.8,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.995,
+        "aggression": 0.58,
+        "braking": 0.998,
+        "consistency": 0.9
+      }
+    },
+    {
+      "id": "drv_029",
+      "name": "Valtteri Koskinen",
+      "shortName": "V. Koskinen",
+      "number": 24,
+      "country": "FI",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_corvette_z06_gt3_r",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 60,
+        "weightRearPct": 54,
+        "rideHeightMm": -9,
+        "camberDeg": -1.7,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.988,
+        "aggression": 0.86,
+        "braking": 1.017,
+        "consistency": 0.87
+      }
+    },
+    {
+      "id": "drv_030",
+      "name": "Javier Serrano",
+      "shortName": "J. Serrano",
+      "number": 93,
+      "country": "ES",
+      "tier": "A",
+      "tierColor": "#f97316",
+      "carId": "trr_gt3_ford_mustang_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 55,
+        "rideHeightMm": -4,
+        "camberDeg": -2.4,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.993,
+        "aggression": 0.78,
+        "braking": 1.027,
+        "consistency": 0.94
+      }
+    },
+    {
+      "id": "drv_031",
+      "name": "Andrea Rinaldi",
+      "shortName": "A. Rinaldi",
+      "number": 78,
+      "country": "IT",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "lexus_rfc_gt3_2019",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 50,
+        "weightRearPct": 54,
+        "rideHeightMm": -3,
+        "camberDeg": -2.4,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.937,
+        "aggression": 0.56,
+        "braking": 0.933,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_032",
+      "name": "Jonas Becker",
+      "shortName": "J. Becker",
+      "number": 99,
+      "country": "DE",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "9nepe_bk_audi_r8_lms_2019",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 60,
+        "weightRearPct": 48,
+        "rideHeightMm": -4,
+        "camberDeg": -2.4,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.961,
+        "aggression": 0.55,
+        "braking": 0.962,
+        "consistency": 0.89
+      }
+    },
+    {
+      "id": "drv_033",
+      "name": "Renji Fujimoto",
+      "shortName": "R. Fujimoto",
+      "number": 90,
+      "country": "JP",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "9nepe_porsche_gt3_2019",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 56,
+        "rideHeightMm": -4,
+        "camberDeg": -2.7,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.955,
+        "aggression": 0.63,
+        "braking": 0.962,
+        "consistency": 0.82
+      }
+    },
+    {
+      "id": "drv_034",
+      "name": "Theo Laurent",
+      "shortName": "T. Laurent",
+      "number": 73,
+      "country": "FR",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "acme_alfa_romeo_4c_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 55,
+        "rideHeightMm": 0,
+        "camberDeg": -2.1,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.926,
+        "aggression": 0.52,
+        "braking": 0.966,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_035",
+      "name": "Harry Dawson",
+      "shortName": "H. Dawson",
+      "number": 35,
+      "country": "GB",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "ks_mclaren_650_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 40,
+        "weightRearPct": 51,
+        "rideHeightMm": -2,
+        "camberDeg": -2.7,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.924,
+        "aggression": 0.53,
+        "braking": 0.965,
+        "consistency": 0.89
+      }
+    },
+    {
+      "id": "drv_036",
+      "name": "Gabriel Costa",
+      "shortName": "G. Costa",
+      "number": 8,
+      "country": "BR",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "nov_mclaren_650_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "std",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 40,
+        "weightRearPct": 46,
+        "rideHeightMm": 4,
+        "camberDeg": -1.7,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.947,
+        "aggression": 0.71,
+        "braking": 0.948,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_037",
+      "name": "Alejandro Ruiz",
+      "shortName": "A. Ruiz",
+      "number": 44,
+      "country": "ES",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "nissan_gt3_tr_2013",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "reinforced",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 55,
+        "weightRearPct": 46,
+        "rideHeightMm": -4,
+        "camberDeg": -2.7,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.934,
+        "aggression": 0.7,
+        "braking": 0.952,
+        "consistency": 0.79
+      }
+    },
+    {
+      "id": "drv_038",
+      "name": "Sander Bakker",
+      "shortName": "S. Bakker",
+      "number": 15,
+      "country": "NL",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "iht_corvette_c6_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 60,
+        "weightRearPct": 56,
+        "rideHeightMm": 3,
+        "camberDeg": -2.5,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.948,
+        "aggression": 0.77,
+        "braking": 0.93,
+        "consistency": 0.87
+      }
+    },
+    {
+      "id": "drv_039",
+      "name": "Emil Holm",
+      "shortName": "E. Holm",
+      "number": 9,
+      "country": "SE",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "f302_audi_r8_lms",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 48,
+        "rideHeightMm": -4,
+        "camberDeg": -2.4,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.96,
+        "aggression": 0.52,
+        "braking": 0.977,
+        "consistency": 0.78
+      }
+    },
+    {
+      "id": "drv_040",
+      "name": "Luka Kovacic",
+      "shortName": "L. Kovacic",
+      "number": 64,
+      "country": "HR",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "porsche997gt3r",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 47,
+        "rideHeightMm": -3,
+        "camberDeg": -2.1,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.93,
+        "aggression": 0.75,
+        "braking": 0.969,
+        "consistency": 0.87
+      }
+    },
+    {
+      "id": "drv_041",
+      "name": "Tomasz Zielinski",
+      "shortName": "T. Zielinski",
+      "number": 81,
+      "country": "PL",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "lexus_rfc_gt3_2019",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 55,
+        "weightRearPct": 54,
+        "rideHeightMm": 8,
+        "camberDeg": -2.7,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.964,
+        "aggression": 0.39,
+        "braking": 0.95,
+        "consistency": 0.83
+      }
+    },
+    {
+      "id": "drv_042",
+      "name": "Rory Campbell",
+      "shortName": "R. Campbell",
+      "number": 77,
+      "country": "GB",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "9nepe_bk_audi_r8_lms_2019",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 50,
+        "rideHeightMm": -1,
+        "camberDeg": -2.1,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.957,
+        "aggression": 0.59,
+        "braking": 0.959,
+        "consistency": 0.79
+      }
+    },
+    {
+      "id": "drv_043",
+      "name": "Enzo Moretti",
+      "shortName": "E. Moretti",
+      "number": 65,
+      "country": "IT",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "9nepe_porsche_gt3_2019",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "reinforced",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 53,
+        "rideHeightMm": -4,
+        "camberDeg": -2.8,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 0.934,
+        "aggression": 0.51,
+        "braking": 0.969,
+        "consistency": 0.86
+      }
+    },
+    {
+      "id": "drv_044",
+      "name": "Julian Weber",
+      "shortName": "J. Weber",
+      "number": 67,
+      "country": "DE",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "acme_alfa_romeo_4c_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 50,
+        "rideHeightMm": 0,
+        "camberDeg": -2.5,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.958,
+        "aggression": 0.4,
+        "braking": 0.953,
+        "consistency": 0.86
+      }
+    },
+    {
+      "id": "drv_045",
+      "name": "Daiki Watanabe",
+      "shortName": "D. Watanabe",
+      "number": 92,
+      "country": "JP",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "ks_mclaren_650_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 50,
+        "rideHeightMm": -3,
+        "camberDeg": -1.8,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.958,
+        "aggression": 0.64,
+        "braking": 0.951,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_046",
+      "name": "Romain Girard",
+      "shortName": "R. Girard",
+      "number": 22,
+      "country": "FR",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "nov_mclaren_650_gt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 60,
+        "weightRearPct": 46,
+        "rideHeightMm": 5,
+        "camberDeg": -2.8,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.941,
+        "aggression": 0.47,
+        "braking": 0.971,
+        "consistency": 0.89
+      }
+    },
+    {
+      "id": "drv_047",
+      "name": "Mason Carter",
+      "shortName": "M. Carter",
+      "number": 1,
+      "country": "US",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "nissan_gt3_tr_2013",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "std",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 49,
+        "rideHeightMm": 3,
+        "camberDeg": -1.9,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.937,
+        "aggression": 0.76,
+        "braking": 0.969,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_048",
+      "name": "Bruno Ferreira",
+      "shortName": "B. Ferreira",
+      "number": 58,
+      "country": "PT",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "iht_corvette_c6_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 50,
+        "rideHeightMm": -3,
+        "camberDeg": -1.7,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.962,
+        "aggression": 0.65,
+        "braking": 0.976,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_049",
+      "name": "Kasper Nyman",
+      "shortName": "K. Nyman",
+      "number": 30,
+      "country": "FI",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "f302_audi_r8_lms",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 55,
+        "rideHeightMm": -4,
+        "camberDeg": -2.4,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.939,
+        "aggression": 0.5,
+        "braking": 0.964,
+        "consistency": 0.82
+      }
+    },
+    {
+      "id": "drv_050",
+      "name": "Victor Delgado",
+      "shortName": "V. Delgado",
+      "number": 2,
+      "country": "ES",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "porsche997gt3r",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 50,
+        "rideHeightMm": -4,
+        "camberDeg": -1.7,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.937,
+        "aggression": 0.72,
+        "braking": 0.958,
+        "consistency": 0.88
+      }
+    },
+    {
+      "id": "drv_051",
+      "name": "Filip Novak",
+      "shortName": "F. Novak",
+      "number": 62,
+      "country": "CZ",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "lexus_rfc_gt3_2019",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 45,
+        "weightRearPct": 49,
+        "rideHeightMm": 2,
+        "camberDeg": -2.4,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.956,
+        "aggression": 0.51,
+        "braking": 0.968,
+        "consistency": 0.85
+      }
+    },
+    {
+      "id": "drv_052",
+      "name": "Oscar Nystrom",
+      "shortName": "O. Nystrom",
+      "number": 13,
+      "country": "NO",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "9nepe_bk_audi_r8_lms_2019",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 50,
+        "rideHeightMm": -1,
+        "camberDeg": -2.4,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.923,
+        "aggression": 0.45,
+        "braking": 0.956,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_053",
+      "name": "Dylan Reid",
+      "shortName": "D. Reid",
+      "number": 34,
+      "country": "NZ",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "9nepe_porsche_gt3_2019",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 51,
+        "rideHeightMm": -1,
+        "camberDeg": -2.2,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.925,
+        "aggression": 0.69,
+        "braking": 0.987,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_054",
+      "name": "Stefan Gruber",
+      "shortName": "S. Gruber",
+      "number": 55,
+      "country": "AT",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "acme_alfa_romeo_4c_gt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 55,
+        "weightRearPct": 51,
+        "rideHeightMm": -2,
+        "camberDeg": -1.6,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.933,
+        "aggression": 0.4,
+        "braking": 0.989,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_055",
+      "name": "Paolo De Luca",
+      "shortName": "P. De Luca",
+      "number": 36,
+      "country": "IT",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "ks_mclaren_650_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "bilstein_bal",
+        "tyre": "medium",
+        "fuelL": 55,
+        "weightRearPct": 54,
+        "rideHeightMm": 8,
+        "camberDeg": -2.4,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 0.956,
+        "aggression": 0.64,
+        "braking": 0.979,
+        "consistency": 0.84
+      }
+    },
+    {
+      "id": "drv_056",
+      "name": "Kobe De Vries",
+      "shortName": "K. De Vries",
+      "number": 74,
+      "country": "BE",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "nov_mclaren_650_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 55,
+        "weightRearPct": 50,
+        "rideHeightMm": 5,
+        "camberDeg": -3.0,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.955,
+        "aggression": 0.45,
+        "braking": 0.985,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_057",
+      "name": "Samir Haddad",
+      "shortName": "S. Haddad",
+      "number": 0,
+      "country": "MA",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "nissan_gt3_tr_2013",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 46,
+        "rideHeightMm": 7,
+        "camberDeg": -1.7,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 0.936,
+        "aggression": 0.6,
+        "braking": 0.969,
+        "consistency": 0.85
+      }
+    },
+    {
+      "id": "drv_058",
+      "name": "Rodrigo Silva",
+      "shortName": "R. Silva",
+      "number": 41,
+      "country": "CL",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "iht_corvette_c6_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 50,
+        "rideHeightMm": 6,
+        "camberDeg": -2.1,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.941,
+        "aggression": 0.39,
+        "braking": 0.968,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_059",
+      "name": "Caleb Foster",
+      "shortName": "C. Foster",
+      "number": 86,
+      "country": "CA",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "f302_audi_r8_lms",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 54,
+        "rideHeightMm": 5,
+        "camberDeg": -2.2,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.934,
+        "aggression": 0.55,
+        "braking": 0.965,
+        "consistency": 0.82
+      }
+    },
+    {
+      "id": "drv_060",
+      "name": "Ivan Petrov",
+      "shortName": "I. Petrov",
+      "number": 17,
+      "country": "BG",
+      "tier": "B",
+      "tierColor": "#38bdf8",
+      "carId": "porsche997gt3r",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 40,
+        "weightRearPct": 52,
+        "rideHeightMm": 0,
+        "camberDeg": -2.3,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.955,
+        "aggression": 0.75,
+        "braking": 0.958,
+        "consistency": 0.83
+      }
+    },
+    {
+      "id": "drv_061",
+      "name": "Pablo Ortiz",
+      "shortName": "P. Ortiz",
+      "number": 23,
+      "country": "ES",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "arm_bmw_z4_gt3_2011_gt7",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 50,
+        "weightRearPct": 48,
+        "rideHeightMm": 1,
+        "camberDeg": -1.7,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.907,
+        "aggression": 0.58,
+        "braking": 0.933,
+        "consistency": 0.71
+      }
+    },
+    {
+      "id": "drv_062",
+      "name": "Moritz Klein",
+      "shortName": "M. Klein",
+      "number": 83,
+      "country": "DE",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "iht_lamborghini_gallardo_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 49,
+        "rideHeightMm": 1,
+        "camberDeg": -2.4,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.886,
+        "aggression": 0.51,
+        "braking": 0.944,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_063",
+      "name": "Simone Greco",
+      "shortName": "S. Greco",
+      "number": 84,
+      "country": "IT",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "hwa_190e_evor_26",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 55,
+        "weightRearPct": 50,
+        "rideHeightMm": -1,
+        "camberDeg": -2.1,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.88,
+        "aggression": 0.41,
+        "braking": 0.918,
+        "consistency": 0.75
+      }
+    },
+    {
+      "id": "drv_064",
+      "name": "Bastien Chevalier",
+      "shortName": "B. Chevalier",
+      "number": 52,
+      "country": "FR",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "aa_prgt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 54,
+        "rideHeightMm": -3,
+        "camberDeg": -1.9,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.898,
+        "aggression": 0.43,
+        "braking": 0.931,
+        "consistency": 0.77
+      }
+    },
+    {
+      "id": "drv_065",
+      "name": "Alfie Turner",
+      "shortName": "A. Turner",
+      "number": 32,
+      "country": "GB",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "f302_marcos_marcorelly_gts",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "std",
+        "damper": "bilstein_bal",
+        "tyre": "hard",
+        "fuelL": 55,
+        "weightRearPct": 55,
+        "rideHeightMm": -1,
+        "camberDeg": -1.9,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.897,
+        "aggression": 0.41,
+        "braking": 0.89,
+        "consistency": 0.82
+      }
+    },
+    {
+      "id": "drv_066",
+      "name": "Kaito Shimizu",
+      "shortName": "K. Shimizu",
+      "number": 46,
+      "country": "JP",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "porsche997gt3r",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 45,
+        "weightRearPct": 54,
+        "rideHeightMm": 0,
+        "camberDeg": -2.3,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.896,
+        "aggression": 0.36,
+        "braking": 0.916,
+        "consistency": 0.84
+      }
+    },
+    {
+      "id": "drv_067",
+      "name": "Pedro Nogueira",
+      "shortName": "P. Nogueira",
+      "number": 59,
+      "country": "BR",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "f302_audi_r8_lms",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 52,
+        "rideHeightMm": 6,
+        "camberDeg": -1.9,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.895,
+        "aggression": 0.3,
+        "braking": 0.913,
+        "consistency": 0.83
+      }
+    },
+    {
+      "id": "drv_068",
+      "name": "Ruben Visser",
+      "shortName": "R. Visser",
+      "number": 75,
+      "country": "NL",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "ks_mclaren_650_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 48,
+        "rideHeightMm": 8,
+        "camberDeg": -1.8,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.881,
+        "aggression": 0.61,
+        "braking": 0.93,
+        "consistency": 0.82
+      }
+    },
+    {
+      "id": "drv_069",
+      "name": "Marek Horak",
+      "shortName": "M. Horak",
+      "number": 89,
+      "country": "SK",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "arm_bmw_z4_gt3_2011_gt7",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "reinforced",
+        "damper": "bilstein_bal",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 56,
+        "rideHeightMm": -4,
+        "camberDeg": -3.0,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.898,
+        "aggression": 0.37,
+        "braking": 0.937,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_070",
+      "name": "Nikos Papadopoulos",
+      "shortName": "N. Papadopoulos",
+      "number": 20,
+      "country": "GR",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "iht_lamborghini_gallardo_gt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 51,
+        "rideHeightMm": -1,
+        "camberDeg": -1.8,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.914,
+        "aggression": 0.27,
+        "braking": 0.899,
+        "consistency": 0.72
+      }
+    },
+    {
+      "id": "drv_071",
+      "name": "Connor Walsh",
+      "shortName": "C. Walsh",
+      "number": 85,
+      "country": "IE",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "hwa_190e_evor_26",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 45,
+        "weightRearPct": 50,
+        "rideHeightMm": 8,
+        "camberDeg": -2.4,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.876,
+        "aggression": 0.26,
+        "braking": 0.923,
+        "consistency": 0.76
+      }
+    },
+    {
+      "id": "drv_072",
+      "name": "David Lindholm",
+      "shortName": "D. Lindholm",
+      "number": 45,
+      "country": "SE",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "aa_prgt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 40,
+        "weightRearPct": 52,
+        "rideHeightMm": 0,
+        "camberDeg": -2.1,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.882,
+        "aggression": 0.28,
+        "braking": 0.937,
+        "consistency": 0.82
+      }
+    },
+    {
+      "id": "drv_073",
+      "name": "Giacomo Esposito",
+      "shortName": "G. Esposito",
+      "number": 26,
+      "country": "IT",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "f302_marcos_marcorelly_gts",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 48,
+        "rideHeightMm": -4,
+        "camberDeg": -2.3,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 0.873,
+        "aggression": 0.48,
+        "braking": 0.935,
+        "consistency": 0.72
+      }
+    },
+    {
+      "id": "drv_074",
+      "name": "Leon Hoffmann",
+      "shortName": "L. Hoffmann",
+      "number": 16,
+      "country": "DE",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "porsche997gt3r",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 60,
+        "weightRearPct": 50,
+        "rideHeightMm": 6,
+        "camberDeg": -1.8,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.894,
+        "aggression": 0.57,
+        "braking": 0.895,
+        "consistency": 0.78
+      }
+    },
+    {
+      "id": "drv_075",
+      "name": "Clement Mercier",
+      "shortName": "C. Mercier",
+      "number": 19,
+      "country": "FR",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "f302_audi_r8_lms",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 56,
+        "rideHeightMm": 4,
+        "camberDeg": -2.8,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.911,
+        "aggression": 0.37,
+        "braking": 0.9,
+        "consistency": 0.75
+      }
+    },
+    {
+      "id": "drv_076",
+      "name": "Owen Parker",
+      "shortName": "O. Parker",
+      "number": 72,
+      "country": "AU",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "ks_mclaren_650_gt3",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 50,
+        "weightRearPct": 48,
+        "rideHeightMm": -2,
+        "camberDeg": -1.9,
+        "brakeBiasF": 57
+      },
+      "traits": {
+        "pace": 0.902,
+        "aggression": 0.45,
+        "braking": 0.928,
+        "consistency": 0.83
+      }
+    },
+    {
+      "id": "drv_077",
+      "name": "Sergio Vega",
+      "shortName": "S. Vega",
+      "number": 21,
+      "country": "CO",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "arm_bmw_z4_gt3_2011_gt7",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 60,
+        "weightRearPct": 47,
+        "rideHeightMm": -2,
+        "camberDeg": -2.5,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.897,
+        "aggression": 0.52,
+        "braking": 0.933,
+        "consistency": 0.77
+      }
+    },
+    {
+      "id": "drv_078",
+      "name": "Zoltan Varga",
+      "shortName": "Z. Varga",
+      "number": 7,
+      "country": "HU",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "iht_lamborghini_gallardo_gt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 46,
+        "rideHeightMm": 6,
+        "camberDeg": -2.2,
+        "brakeBiasF": 62
+      },
+      "traits": {
+        "pace": 0.911,
+        "aggression": 0.34,
+        "braking": 0.902,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_079",
+      "name": "Adrian Popescu",
+      "shortName": "A. Popescu",
+      "number": 49,
+      "country": "RO",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "hwa_190e_evor_26",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 55,
+        "weightRearPct": 48,
+        "rideHeightMm": 8,
+        "camberDeg": -3.0,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.883,
+        "aggression": 0.4,
+        "braking": 0.933,
+        "consistency": 0.76
+      }
+    },
+    {
+      "id": "drv_080",
+      "name": "Emre Yilmaz",
+      "shortName": "E. Yilmaz",
+      "number": 98,
+      "country": "TR",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "aa_prgt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "soft",
+        "fuelL": 50,
+        "weightRearPct": 52,
+        "rideHeightMm": 0,
+        "camberDeg": -2.1,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.904,
+        "aggression": 0.38,
+        "braking": 0.948,
+        "consistency": 0.71
+      }
+    },
+    {
+      "id": "drv_081",
+      "name": "Toby Ellis",
+      "shortName": "T. Ellis",
+      "number": 82,
+      "country": "GB",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "f302_marcos_marcorelly_gts",
+      "setup": {
+        "wing": "gt3_std",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 47,
+        "rideHeightMm": 1,
+        "camberDeg": -2.4,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.91,
+        "aggression": 0.54,
+        "braking": 0.931,
+        "consistency": 0.76
+      }
+    },
+    {
+      "id": "drv_082",
+      "name": "Riku Maki",
+      "shortName": "R. Maki",
+      "number": 70,
+      "country": "FI",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "porsche997gt3r",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 56,
+        "rideHeightMm": -4,
+        "camberDeg": -2.3,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.901,
+        "aggression": 0.46,
+        "braking": 0.921,
+        "consistency": 0.83
+      }
+    },
+    {
+      "id": "drv_083",
+      "name": "Hector Romero",
+      "shortName": "H. Romero",
+      "number": 88,
+      "country": "ES",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "f302_audi_r8_lms",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "ohlins_stiff",
+        "tyre": "soft",
+        "fuelL": 55,
+        "weightRearPct": 52,
+        "rideHeightMm": 2,
+        "camberDeg": -2.1,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.876,
+        "aggression": 0.3,
+        "braking": 0.95,
+        "consistency": 0.8
+      }
+    },
+    {
+      "id": "drv_084",
+      "name": "Logan Hayes",
+      "shortName": "L. Hayes",
+      "number": 53,
+      "country": "US",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "ks_mclaren_650_gt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "aero_pro",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 55,
+        "rideHeightMm": 3,
+        "camberDeg": -2.2,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.89,
+        "aggression": 0.43,
+        "braking": 0.933,
+        "consistency": 0.7
+      }
+    },
+    {
+      "id": "drv_085",
+      "name": "Niels Jansen",
+      "shortName": "N. Jansen",
+      "number": 51,
+      "country": "NL",
+      "tier": "C",
+      "tierColor": "#94a3b8",
+      "carId": "arm_bmw_z4_gt3_2011_gt7",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "std",
+        "damper": "urban_soft",
+        "tyre": "medium",
+        "fuelL": 45,
+        "weightRearPct": 52,
+        "rideHeightMm": -1,
+        "camberDeg": -2.5,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.882,
+        "aggression": 0.3,
+        "braking": 0.913,
+        "consistency": 0.81
+      }
+    },
+    {
+      "id": "drv_086",
+      "name": "Tomas Novak",
+      "shortName": "T. Novak",
+      "number": 57,
+      "country": "CZ",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "mini_jcw_challenge_evo",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 60,
+        "weightRearPct": 46,
+        "rideHeightMm": 2,
+        "camberDeg": -1.9,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.83,
+        "aggression": 0.27,
+        "braking": 0.887,
+        "consistency": 0.66
+      }
+    },
+    {
+      "id": "drv_087",
+      "name": "Kieran Doyle",
+      "shortName": "K. Doyle",
+      "number": 54,
+      "country": "IE",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "t78_vwg_tcr19",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 48,
+        "rideHeightMm": -1,
+        "camberDeg": -1.8,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.863,
+        "aggression": 0.32,
+        "braking": 0.905,
+        "consistency": 0.72
+      }
+    },
+    {
+      "id": "drv_088",
+      "name": "Luca Vitale",
+      "shortName": "L. Vitale",
+      "number": 68,
+      "country": "IT",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "f302_marcos_marcorelly_gts",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 51,
+        "rideHeightMm": -1,
+        "camberDeg": -1.6,
+        "brakeBiasF": 62
+      },
+      "traits": {
+        "pace": 0.848,
+        "aggression": 0.29,
+        "braking": 0.881,
+        "consistency": 0.75
+      }
+    },
+    {
+      "id": "drv_089",
+      "name": "Maxime Bonnet",
+      "shortName": "M. Bonnet",
+      "number": 28,
+      "country": "FR",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "aa_prgt3",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 49,
+        "rideHeightMm": 3,
+        "camberDeg": -2.8,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.827,
+        "aggression": 0.38,
+        "braking": 0.879,
+        "consistency": 0.65
+      }
+    },
+    {
+      "id": "drv_090",
+      "name": "Benny Krause",
+      "shortName": "B. Krause",
+      "number": 40,
+      "country": "DE",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "hwa_190e_evor_26",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 55,
+        "weightRearPct": 56,
+        "rideHeightMm": 1,
+        "camberDeg": -3.0,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.862,
+        "aggression": 0.17,
+        "braking": 0.864,
+        "consistency": 0.72
+      }
+    },
+    {
+      "id": "drv_091",
+      "name": "Haruto Mori",
+      "shortName": "H. Mori",
+      "number": 50,
+      "country": "JP",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "arm_bmw_z4_gt3_2011_gt7",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 55,
+        "rideHeightMm": -3,
+        "camberDeg": -1.8,
+        "brakeBiasF": 64
+      },
+      "traits": {
+        "pace": 0.848,
+        "aggression": 0.32,
+        "braking": 0.869,
+        "consistency": 0.66
+      }
+    },
+    {
+      "id": "drv_092",
+      "name": "Diogo Martins",
+      "shortName": "D. Martins",
+      "number": 56,
+      "country": "PT",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "mini_jcw_challenge_evo",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 54,
+        "rideHeightMm": -1,
+        "camberDeg": -2.5,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.84,
+        "aggression": 0.25,
+        "braking": 0.858,
+        "consistency": 0.7
+      }
+    },
+    {
+      "id": "drv_093",
+      "name": "Samir Khan",
+      "shortName": "S. Khan",
+      "number": 79,
+      "country": "GB",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "t78_vwg_tcr19",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 45,
+        "weightRearPct": 49,
+        "rideHeightMm": 2,
+        "camberDeg": -2.8,
+        "brakeBiasF": 61
+      },
+      "traits": {
+        "pace": 0.84,
+        "aggression": 0.15,
+        "braking": 0.883,
+        "consistency": 0.71
+      }
+    },
+    {
+      "id": "drv_094",
+      "name": "Mateo Rojas",
+      "shortName": "M. Rojas",
+      "number": 18,
+      "country": "UY",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "f302_marcos_marcorelly_gts",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 47,
+        "rideHeightMm": 2,
+        "camberDeg": -2.6,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.866,
+        "aggression": 0.12,
+        "braking": 0.859,
+        "consistency": 0.68
+      }
+    },
+    {
+      "id": "drv_095",
+      "name": "Jakub Dvorak",
+      "shortName": "J. Dvorak",
+      "number": 29,
+      "country": "CZ",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "aa_prgt3",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 54,
+        "rideHeightMm": 1,
+        "camberDeg": -2.1,
+        "brakeBiasF": 63
+      },
+      "traits": {
+        "pace": 0.859,
+        "aggression": 0.22,
+        "braking": 0.861,
+        "consistency": 0.69
+      }
+    },
+    {
+      "id": "drv_096",
+      "name": "Elias Berg",
+      "shortName": "E. Berg",
+      "number": 5,
+      "country": "NO",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "hwa_190e_evor_26",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 55,
+        "weightRearPct": 49,
+        "rideHeightMm": -1,
+        "camberDeg": -2.9,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.852,
+        "aggression": 0.18,
+        "braking": 0.884,
+        "consistency": 0.65
+      }
+    },
+    {
+      "id": "drv_097",
+      "name": "Rafaela Duarte",
+      "shortName": "R. Duarte",
+      "number": 63,
+      "country": "BR",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "arm_bmw_z4_gt3_2011_gt7",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 55,
+        "weightRearPct": 47,
+        "rideHeightMm": 5,
+        "camberDeg": -2.5,
+        "brakeBiasF": 60
+      },
+      "traits": {
+        "pace": 0.847,
+        "aggression": 0.31,
+        "braking": 0.908,
+        "consistency": 0.66
+      }
+    },
+    {
+      "id": "drv_098",
+      "name": "Elena Morales",
+      "shortName": "E. Morales",
+      "number": 31,
+      "country": "ES",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "mini_jcw_challenge_evo",
+      "setup": {
+        "wing": "monaco_high",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 50,
+        "weightRearPct": 53,
+        "rideHeightMm": -4,
+        "camberDeg": -1.7,
+        "brakeBiasF": 59
+      },
+      "traits": {
+        "pace": 0.84,
+        "aggression": 0.42,
+        "braking": 0.88,
+        "consistency": 0.75
+      }
+    },
+    {
+      "id": "drv_099",
+      "name": "Chloe Martin",
+      "shortName": "C. Martin",
+      "number": 47,
+      "country": "FR",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "t78_vwg_tcr19",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 40,
+        "weightRearPct": 50,
+        "rideHeightMm": -4,
+        "camberDeg": -3.0,
+        "brakeBiasF": 56
+      },
+      "traits": {
+        "pace": 0.867,
+        "aggression": 0.27,
+        "braking": 0.887,
+        "consistency": 0.75
+      }
+    },
+    {
+      "id": "drv_100",
+      "name": "Nora Lind",
+      "shortName": "N. Lind",
+      "number": 4,
+      "country": "DK",
+      "tier": "D",
+      "tierColor": "#64748b",
+      "carId": "f302_marcos_marcorelly_gts",
+      "setup": {
+        "wing": "monza_low",
+        "splitter": "reinforced",
+        "damper": "urban_soft",
+        "tyre": "hard",
+        "fuelL": 60,
+        "weightRearPct": 48,
+        "rideHeightMm": 2,
+        "camberDeg": -2.6,
+        "brakeBiasF": 58
+      },
+      "traits": {
+        "pace": 0.857,
+        "aggression": 0.25,
+        "braking": 0.894,
+        "consistency": 0.65
+      }
+    }
+  ]
+}

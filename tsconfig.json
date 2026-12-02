@@ -20,6 +20,7 @@
     "engine/worker-pool.js",
     "engine/props/pit-box-3d.js",
     "game/garage-setup.js",
+    "game/driver-roster.js",
     "game/pit-system.js",
     "game/ui/ui-garage.js"
   ],

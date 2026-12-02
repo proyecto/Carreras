@@ -88,11 +88,34 @@ function gameRestart() {
       "#2dd4bf",
     ];
 
+    const byCarId = {};
+    for (const m of finalPool) {
+      if (m && m.id) byCarId[m.id] = m;
+    }
+    const loadedCarIds = Object.keys(byCarId);
+    const gridKey = `${(TRK && TRK.id) || ""}|${rivalCount}|${loadedCarIds.join(",")}`;
+    let pickedDrivers = [];
+    if (typeof DriverRoster !== "undefined" && DriverRoster.pickForGrid) {
+      if (
+        GAME._gridDriversKey === gridKey &&
+        Array.isArray(GAME._gridDrivers) &&
+        GAME._gridDrivers.length === rivalCount
+      ) {
+        pickedDrivers = GAME._gridDrivers;
+      } else {
+        pickedDrivers = DriverRoster.pickForGrid(rivalCount, loadedCarIds);
+        GAME._gridDrivers = pickedDrivers;
+        GAME._gridDriversKey = gridKey;
+      }
+    }
+
     let nextGridSlot = 0;
     for (let k = 0; k < rivalCount; k++) {
       if (nextGridSlot === playerSlot) nextGridSlot++;
       const slot = nextGridSlot++;
-      const baseModel = finalPool[k % finalPool.length];
+      const drv = pickedDrivers[k] || null;
+      const baseModel =
+        (drv && byCarId[drv.carId]) || finalPool[k % finalPool.length];
       const modelId = baseModel ? baseModel.id : "rival";
       const useCount = modelUsage[modelId] || 0;
       modelUsage[modelId] = useCount + 1;
@@ -125,13 +148,30 @@ function gameRestart() {
               ? GS_RIVAL3
               : createGsRival();
 
-      const rDriverName = `Rival #${k + 1}`;
+      if (drv) {
+        veh.aiDriver = drv;
+        veh.aiPace = drv.traits ? drv.traits.pace : 0.95;
+        veh.aiAggression = drv.traits ? drv.traits.aggression : 0.5;
+        veh.aiBraking = drv.traits ? drv.traits.braking : 0.96;
+        veh.aiConsistency = drv.traits ? drv.traits.consistency : 0.85;
+        if (drv.setup) {
+          veh.setup = drv.setup;
+          veh.tyreCompound = drv.setup.tyre || "medium";
+        }
+      }
+
+      const rDriverName =
+        drv && typeof DriverRoster !== "undefined"
+          ? DriverRoster.formatLabel(drv)
+          : `Rival #${k + 1}`;
       const rCarName =
         rModel && (rModel.name || rModel.id)
           ? rModel.name || rModel.id
           : `RIVAL #${k + 1}`;
       const rCol =
-        rModel && rModel.accent ? rModel.accent : colors[k % colors.length];
+        (drv && drv.tierColor) ||
+        (rModel && rModel.accent) ||
+        colors[k % colors.length];
 
       const rPose = gridSlotPose(slot);
 
@@ -143,6 +183,8 @@ function gameRestart() {
         gridSlot: slot,
         model: rModel,
         gs,
+        driver: drv,
+        tier: drv ? drv.tier : "B",
         name: rDriverName,
         driverName: rDriverName,
         carName: rCarName,

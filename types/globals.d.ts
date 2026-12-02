@@ -117,6 +117,9 @@ declare const WLX: number[];
 declare const CARS: { active?: any; byId?: Record<string, any>; get?: (id: string) => any };
 declare const SHOWROOM: { active?: boolean; brands?: any[]; brandIdx?: number; carIdx?: number };
 declare var GarageSetup: any;
+declare var DriverRoster: any;
+declare var require: ((id: string) => any) | undefined;
+declare var module: { exports?: any } | undefined;
 declare function applyCarPhysics(car: any): void;
 declare const R: {
   families: Record<string, unknown>;

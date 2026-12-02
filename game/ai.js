@@ -122,10 +122,10 @@ function aiBuild() {
       l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
-  // Perfil de velocidad GT3 competitivo y limpio: 1.16 G lateral, frenada 9.5 m/s², hasta 280 km/h
+  // Perfil de velocidad GT3 competitivo y limpio: 1.16 G lateral, frenada 9.2 m/s², sin tope artificial en recta
   const aLat = 11.4;
-  const aBrk = 9.5;
-  const vMax = 78.0;
+  const aBrk = 9.2;
+  const vMax = 98.0;
   for (let i = 0; i < N; i++) {
     let k = 0;
     for (let q = -3; q <= 3; q++)
@@ -204,7 +204,21 @@ function aiKeys(t, veh = VEH, vin = null) {
     (TRK.roadR ? TRK.roadR[ia] : TRK.barR ? TRK.barR[ia] : TRK.hw) - 1.55,
   );
   const slot = V.aiSlot || 0;
-  const paceMul = veh === VEH ? 1.0 : 0.97 + ((slot * 7) % 8) * 0.01;
+  const aggr =
+    typeof V.aiAggression === "number" ? clamp(V.aiAggression, 0.1, 1.0) : 0.55;
+  const brkSkill =
+    typeof V.aiBraking === "number" ? clamp(V.aiBraking, 0.82, 1.08) : 0.98;
+  const cons =
+    typeof V.aiConsistency === "number" ? clamp(V.aiConsistency, 0.55, 1.0) : 0.9;
+  const basePace =
+    typeof V.aiPace === "number"
+      ? clamp(V.aiPace, 0.8, 1.06)
+      : veh === VEH
+        ? 1.0
+        : 0.97 + ((slot * 7) % 8) * 0.01;
+  // Variación humana según consistencia (Tier S = metrónomo, Tier D = micro-errores ocasionales)
+  const humanWave = Math.sin(t * 0.37 + slot * 2.13) * (1 - cons) * 0.055;
+  const paceMul = clamp(basePace + humanWave, 0.78, 1.06);
   const prefBias = veh === VEH ? 0 : ((slot % 3) - 1) * 0.3;
 
   let targetD = clamp(AI.line[ia] + prefBias, -maxL, maxR);
@@ -264,6 +278,8 @@ function aiKeys(t, veh = VEH, vin = null) {
     let freeR = maxR;
     let closestAhead = 1e9;
     let blockingOther = null;
+    let chaserBehind = null;
+    let closestBehind = 1e9;
 
     // En los primeros 4 s de salida, mantener carril propio para evitar toques en masa
     if (veh !== VEH && t < 4.0) {
@@ -277,10 +293,19 @@ function aiKeys(t, veh = VEH, vin = null) {
       let sDiff = o.s - V.s;
       if (sDiff < -TRK.L * 0.5) sDiff += TRK.L;
       else if (sDiff > TRK.L * 0.5) sDiff -= TRK.L;
-      if (sDiff < -6.5 || sDiff > 48) return;
+      if (sDiff < -22.0 || sDiff > 48) return;
 
       const dDiff = o.d - V.d;
       const oSpd = Math.hypot(o.vx || 0, o.vy || 0);
+
+      // Coche perseguidor detrás (para defensa del interior antes de frenada/curva)
+      if (sDiff < -2.6 && sDiff > -21.0 && Math.abs(dDiff) < 5.5) {
+        const backDist = -sDiff;
+        if ((oSpd > speed + 0.6 || backDist < 9.5) && backDist < closestBehind) {
+          closestBehind = backDist;
+          chaserBehind = { backDist, d: o.d, spd: oSpd };
+        }
+      }
 
       // Coche en paralelo o casi paralelo: prohibir invadir su carril (respeto rueda a rueda)
       if (sDiff > -6.2 && sDiff < 9.5) {
@@ -294,30 +319,19 @@ function aiKeys(t, veh = VEH, vin = null) {
       // En zona de frenada o curva, todos convergen al mismo ápice: ampliar conciencia lateral
       const inZone =
         Math.abs(AI.kline[ia]) > 0.0045 ||
-        AI.vt[(i0 + Math.min(20, Math.round((speed * 0.8) / ds))) % N] <
+        AI.vt[(i0 + Math.min(18, Math.round((speed * 0.75) / ds))) % N] <
           speed * 0.88;
-      const latTol = inZone ? 4.4 : 2.65;
+      const latTol = inZone ? 4.2 : 2.55;
 
-      // Coche delante en trayectoria: distancia física de frenada con margen de reacción proporcional a velocidad
-      if (sDiff > 1.5 && sDiff < 52) {
+      // Coche delante en trayectoria: registrar para adelantamiento o frenada de seguimiento
+      if (sDiff > 1.5 && sDiff < 50) {
         if (
           Math.abs(dDiff) < latTol ||
-          (sDiff < 32 && Math.abs(o.d - targetD) < latTol)
+          (sDiff < 36 && Math.abs(o.d - targetD) < latTol)
         ) {
           if (sDiff < closestAhead) {
             closestAhead = sDiff;
-            blockingOther = { sDiff, d: o.d, spd: oSpd };
-          }
-          const minGap = (inZone ? 6.5 : 5.5) + speed * 0.16;
-          const gap = sDiff - minGap;
-          if (gap <= 0) {
-            aiSpeedCap = Math.min(
-              aiSpeedCap,
-              Math.max(0, oSpd - Math.min(11.0, -gap * 2.0)),
-            );
-          } else {
-            const vSafe = Math.sqrt(oSpd * oSpd + 2 * 6.5 * gap);
-            aiSpeedCap = Math.min(aiSpeedCap, vSafe);
+            blockingOther = { sDiff, d: o.d, spd: oSpd, dDiff, inZone };
           }
         }
       }
@@ -334,22 +348,96 @@ function aiKeys(t, veh = VEH, vin = null) {
       }
     }
 
-    // Adelantar solo en recta o curva muy abierta y cuando exista hueco real (nunca 3 en paralelo en frenada)
+    // 1) Adelantamiento decidido en recta o curva abierta (sin frenar antes de tiempo si hay carril libre)
     const isStraightAhead =
-      Math.abs(AI.kline[i0]) < 0.007 && Math.abs(AI.kline[ia]) < 0.007;
+      Math.abs(AI.kline[i0]) < 0.0075 && Math.abs(AI.kline[ia]) < 0.0075;
     let wantOff = 0;
-    if (blockingOther && blockingOther.sDiff < 28 && t >= 5.0 && isStraightAhead) {
+    let passingClean = false;
+    if (blockingOther && blockingOther.sDiff < 42 && t >= 4.0 && isStraightAhead) {
       const roomL = blockingOther.d - freeL;
       const roomR = freeR - blockingOther.d;
-      if (roomL > 3.1 && roomL >= roomR) {
+      const prefSide = V.aiPassSide || 0;
+      if (
+        (prefSide < 0 && roomL > 2.75) ||
+        (prefSide >= 0 && roomL > 2.95 && roomL >= roomR)
+      ) {
         wantOff = blockingOther.d - 2.85 - targetD;
-      } else if (roomR > 3.1) {
+        V.aiPassSide = -1;
+        passingClean = true;
+      } else if (roomR > 2.85) {
         wantOff = blockingOther.d + 2.85 - targetD;
+        V.aiPassSide = 1;
+        passingClean = true;
+      } else {
+        V.aiPassSide = 0;
+      }
+    } else if (!blockingOther) {
+      V.aiPassSide = 0;
+    }
+
+    // Aplicar frenada newtoniana de seguimiento SOLO si NO estamos abriéndonos a un carril libre (o si estamos muy encima)
+    if (blockingOther) {
+      const stillOverlapping = Math.abs(blockingOther.dDiff) < 2.25;
+      const needHeadwayBrake =
+        !passingClean || (blockingOther.sDiff < 8.5 && stillOverlapping);
+      if (needHeadwayBrake) {
+        const minGap =
+          (blockingOther.inZone ? 6.5 : 4.8) + speed * (blockingOther.inZone ? 0.16 : 0.1);
+        const gap = blockingOther.sDiff - minGap;
+        if (gap <= 0) {
+          aiSpeedCap = Math.min(
+            aiSpeedCap,
+            Math.max(0, blockingOther.spd - Math.min(11.0, -gap * 2.0)),
+          );
+        } else {
+          const vSafe = Math.sqrt(
+            blockingOther.spd * blockingOther.spd + 2 * 7.5 * gap,
+          );
+          aiSpeedCap = Math.min(aiSpeedCap, vSafe);
+        }
       }
     }
 
+    // 2) Defensa del interior antes de curvas ("cubrir la trazada") modulada por agresividad del piloto
+    if (V.aiDefendT > 0) V.aiDefendT = Math.max(0, V.aiDefendT - 1 / 60);
+    const defendDistLimit = 10.0 + aggr * 12.0; // Tier D ~12 m, Tier S ~21 m
+    if (
+      !passingClean &&
+      chaserBehind &&
+      aggr >= 0.3 &&
+      chaserBehind.backDist <= defendDistLimit &&
+      t >= 4.5 &&
+      Math.abs(AI.kline[i0]) < 0.0075 &&
+      freeL <= freeR - 0.8
+    ) {
+      // Buscar dirección de la próxima curva entre 22 m y 90 m adelante
+      let peakK = 0;
+      const s0 = Math.max(4, Math.round(22 / ds));
+      const s1 = Math.min(42, Math.round(90 / ds));
+      for (let q = s0; q <= s1; q += 2) {
+        const kq = AI.kline[(i0 + q) % N];
+        if (Math.abs(kq) > Math.abs(peakK)) peakK = kq;
+      }
+      if (Math.abs(peakK) > 0.0065) {
+        const turnSign = peakK > 0 ? 1 : -1; // >0 = derecha (+d), <0 = izquierda (-d)
+        if (!V.aiDefendT || V.aiDefendSide === turnSign) {
+          V.aiDefendSide = turnSign;
+          V.aiDefendT = 1.4 + aggr * 0.9;
+          const defShift = Math.min(2.4, (maxL + maxR) * (0.14 + aggr * 0.12));
+          const defendD =
+            turnSign > 0
+              ? Math.min(maxR - 1.1, Math.max(targetD, AI.line[ia] + defShift))
+              : Math.max(-maxL + 1.1, Math.min(targetD, AI.line[ia] - defShift));
+          wantOff = defendD - targetD;
+        }
+      }
+    } else if (V.aiDefendT <= 0) {
+      V.aiDefendSide = 0;
+    }
+
     const prevOff = V.aiLaneOff || 0;
-    V.aiLaneOff = prevOff + clamp(wantOff - prevOff, -0.12, 0.12);
+    const maxStep = passingClean ? 0.18 + aggr * 0.1 : 0.12 + aggr * 0.08;
+    V.aiLaneOff = prevOff + clamp(wantOff - prevOff, -maxStep, maxStep);
     targetD += V.aiLaneOff;
 
     // Respetar estrictamente el pasillo libre entre coches en paralelo
@@ -390,24 +478,31 @@ function aiKeys(t, veh = VEH, vin = null) {
   );
   const steerNorm = clamp(want / sMax, -1, 1);
 
-  // Velocidad objetivo anticipada dinámica según velocidad actual
-  let vT = aiSpeedCap;
-  const lookSteps = Math.max(5, Math.min(26, Math.round((speed * 0.95) / ds)));
-  for (let q = 0; q <= lookSteps; q += 2) {
-    vT = Math.min(vT, AI.vt[(i0 + q) % N] * paceMul);
+  // Velocidad objetivo sin doble anticipación: AI.vt ya contiene la curva exacta de frenada
+  // Pilotos con mayor `braking` (Tier S) frenan más tarde; novatos (Tier D) anticipan más
+  let rawVt = AI.vt[i0];
+  const brkLook = Math.max(3, Math.min(8, Math.round(5.0 / brkSkill)));
+  for (let q = 1; q <= brkLook; q++) {
+    rawVt = Math.min(rawVt, AI.vt[(i0 + q) % N]);
   }
+  // paceMul modula el paso por curva, pero en recta SIEMPRE van a fondo (100% gas)
+  const cornerW = clamp((62 - rawVt) / 22, 0, 1);
+  const effPace = 1.0 - cornerW * (1.0 - paceMul);
+  const vT = Math.min(aiSpeedCap, rawVt * effPace);
 
-  // Acelerador pleno a salida de curva y frenada firme proporcional
+  // Acelerador al 100% en rectas y salida de curva; frenada firme proporcional en el punto exacto
   const vErr = vT - speed;
   let thr = 0,
     brk = 0;
-  if (vErr > 0.05) {
-    thr = clamp(vErr * 1.4, 0.25, 1.0);
+  if (rawVt > 60 && vErr > -0.2) {
+    thr = 1.0;
+  } else if (vErr > 0.05) {
+    thr = clamp(vErr * 1.6, 0.35, 1.0);
   } else if (vErr < -0.35) {
-    brk = clamp(-vErr * 0.72, 0.15, 1.0);
+    brk = clamp(-vErr * 0.78, 0.18, 1.0);
     if (V.vx < 1.2) brk = 0;
   } else {
-    thr = 0.45;
+    thr = 0.65;
   }
 
   const sc = AI.script;
