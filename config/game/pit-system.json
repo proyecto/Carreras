@@ -1,0 +1,24 @@
+{
+  "pitSystem": {
+    "_comment": "Constantes del sistema de boxes (limitador, cajón de parada, repostaje y plazas de rivales)",
+    "defaultSpeedLimitKmh": { "value": 80, "desc": "Límite de velocidad en pitlane por defecto (km/h)" },
+    "defaultWallD": { "value": 8.0, "desc": "Distancia lateral por defecto del muro de boxes (m)" },
+    "defaultOuterOffset": { "value": 12.0, "desc": "Anchura por defecto del carril de boxes (m)" },
+    "entryTaperFrac": { "value": 0.35, "desc": "Fracción inicial de la boca de entrada para rampa suave" },
+    "exitTaperMaxM": { "value": 35.0, "desc": "Longitud máxima de estrechamiento al final de la salida de boxes (m)" },
+    "exitTaperFrac": { "value": 0.35, "desc": "Fracción máxima de la salida usada para el estrechamiento" },
+    "boxLongitudinalTolM": { "value": 5.0, "desc": "Tolerancia longitudinal del cajón de parada (m)" },
+    "boxLateralTolM": { "value": 3.2, "desc": "Tolerancia lateral del cajón de parada (m)" },
+    "stopTriggerSpeedMs": { "value": 3.8, "desc": "Velocidad máxima para iniciar la parada al frenar en el cajón (m/s)" },
+    "baseServiceSec": { "value": 2.8, "desc": "Tiempo base de cambio de neumáticos y revisión (s)" },
+    "minServiceSec": { "value": 3.0, "desc": "Duración mínima de una parada en boxes (s)" },
+    "maxServiceSec": { "value": 7.5, "desc": "Duración máxima de una parada con repostaje completo (s)" },
+    "refuelSecPerLiter": { "value": 0.045, "desc": "Segundos añadidos por cada litro repostado" },
+    "minRefuelAddL": { "value": 25.0, "desc": "Litros mínimos añadidos en parada si ya estás cerca del objetivo" },
+    "doneFlashSec": { "value": 3.2, "desc": "Duración del aviso verde tras completar la parada (s)" },
+    "freshTyreTempC": { "value": 85, "desc": "Temperatura óptima de neumáticos nuevos salidos de calentadores (°C)" },
+    "rivalStallMinStepM": { "value": 9.0, "desc": "Separación mínima entre plazas de aparcamiento de rivales IA (m)" },
+    "rivalStallMaxStepM": { "value": 16.0, "desc": "Separación máxima entre plazas de aparcamiento de rivales IA (m)" },
+    "rivalPlayerBoxClearanceM": { "value": 8.5, "desc": "Margen libre alrededor del cajón del jugador para evitar solapes (m)" }
+  }
+}

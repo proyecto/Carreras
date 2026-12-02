@@ -209,9 +209,11 @@ function uiInit() {
     uiSet(ST.INICIO);
   }
 }
-// Cambio de estado: muestra/oculta menús, HUD y pausa sonido
+// Cambio de estado: delega transición a GameStateManager, muestra/oculta menús, HUD y pausa sonido
 function uiSet(st) {
-  if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+  if (typeof Patterns !== "undefined" && Patterns.GameStateManagerSingleton) {
+    Patterns.GameStateManagerSingleton.transition(st);
+  } else if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
     Patterns.EventBusSingleton.emit("state:changed", { to: st });
   }
   const menu = st === ST.INICIO || st === ST.PAUSA || st === ST.RESULT;

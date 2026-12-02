@@ -1,7 +1,29 @@
 {
   "physics": {
-    "_comment": "Paso de simulación y parámetros físicos por defecto del vehículo (VP)",
+    "_comment": "Paso de simulación, parámetros físicos por defecto, consumo de gasolina, desgaste y grava",
     "hz": { "value": 120, "desc": "Frecuencia de actualización física (Hz)" },
+    "fuel": {
+      "burnIdlePerSec": { "value": 0.0025, "desc": "Consumo al ralentí (L/s)" },
+      "burnThrottleBase": { "value": 0.016, "desc": "Consumo base a pleno gas (L/s)" },
+      "burnThrottleRpm": { "value": 0.022, "desc": "Consumo adicional proporcional a RPM a pleno gas (L/s)" },
+      "densityKgPerL": { "value": 0.75, "desc": "Densidad de la gasolina de competición (kg/L)" }
+    },
+    "tyres": {
+      "wearBasePerSec": { "value": 0.00016, "desc": "Desgaste base por segundo en rodadura" },
+      "wearSlipPerSec": { "value": 0.0014, "desc": "Desgaste adicional proporcional al deslizamiento (slip)" },
+      "maxWearGripLoss": { "value": 0.22, "desc": "Pérdida máxima de agarre con neumático al 100% de desgaste" }
+    },
+    "gravel": {
+      "beachMinWheels": { "value": 3, "desc": "Ruedas mínimas en grava para riesgo de empanzamiento" },
+      "beachSpeedMs": { "value": 1.8, "desc": "Velocidad por debajo de la cual el fondo plano se clava (m/s)" },
+      "beachDelaySec": { "value": 0.35, "desc": "Tiempo en grava lenta antes de quedar empanzado (s)" }
+    },
+    "suspension": {
+      "baseRollStiff": { "value": 78.0, "desc": "Rigidez angular base de balanceo de carrocería" },
+      "baseRollDamp": { "value": 9.5, "desc": "Amortiguación angular base de carrocería" },
+      "rollGain": { "value": 0.0058, "desc": "Ganancia de balanceo lateral por m/s²" },
+      "maxRollRad": { "value": 0.062, "desc": "Ángulo máximo de balanceo de carrocería (rad)" }
+    },
     "defaultVehicleParams": {
       "m": 900, "Izz": 1250, "L": 2.362, "a": 0.96, "b": 1.402, "tw": 1.33, "h": 0.5, "R": 0.281,
       "mu": 1.42, "B": 9.5, "C": 1.42, "driveF": 1.0,

@@ -112,11 +112,15 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       P.torquePeak * Math.sin((ek < 0 ? 0 : ek > 1 ? 1 : ek) * PI) -
       (ex > P.torqueDropRpm ? (ex - P.torqueDropRpm) * P.torqueDrop : 0); // = engineTorque(rpmE), embutido
   let Tdrive = throttle * (eT > 0 ? eT : 0) * ratio * P.eff; // Par total transmitido a los ejes
-  // Consumo real de gasolina (jugador) y corte de motor si el depósito llega a 0 L
+  // Consumo real de gasolina (config/game/physics.json) y corte de motor si el depósito llega a 0 L
+  const _pf = (_phC && _phC.fuel) || {};
   const isPlayerVeh = typeof VEH !== "undefined" && V === VEH;
   if (isPlayerVeh && typeof V.fuel === "number" && V.pitState !== "SERVICING") {
     const rpmNorm = Math.max(0, Math.min(1, rpmE / Math.max(1000, P.maxRpm)));
-    const fuelBurn = (0.0025 + throttle * (0.016 + 0.022 * rpmNorm)) * dt;
+    const bIdle = _pf.burnIdlePerSec ? _pf.burnIdlePerSec.value : 0.0025;
+    const bBase = _pf.burnThrottleBase ? _pf.burnThrottleBase.value : 0.016;
+    const bRpm = _pf.burnThrottleRpm ? _pf.burnThrottleRpm.value : 0.022;
+    const fuelBurn = (bIdle + throttle * (bBase + bRpm * rpmNorm)) * dt;
     V.fuel = Math.max(0, V.fuel - fuelBurn);
     if (V.fuel <= 0.001) {
       V.fuel = 0;
@@ -125,10 +129,11 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   }
   if (rpm > P.revLimitRpm) Tdrive = 0;
   if (reverse && V.vx < -11) Tdrive = 0;
-  // Masa dinámica efectiva (coche seco + gasolina restante a 0.75 kg/L)
+  // Masa dinámica efectiva (coche seco + gasolina restante)
+  const fDens = _pf.densityKgPerL ? _pf.densityKgPerL.value : P.fuelDensity || 0.75;
   const fuelKg =
     isPlayerVeh && typeof V.fuel === "number"
-      ? Math.max(0, V.fuel) * (P.fuelDensity || 0.75)
+      ? Math.max(0, V.fuel) * fDens
       : 0;
   const effM = P.m + fuelKg;
   const effIzz = P.Izz * (effM / Math.max(1, P.m));
@@ -182,6 +187,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     sn = Math.sin(V.steer);
   const lw0 = Math.min(1, Math.max(0, (speed - 0.4) / 1.8));
   const lowW = lw0 * lw0 * (3 - 2 * lw0);
+  const _pt = (_phC && _phC.tyres) || {};
+  const maxWearLoss = _pt.maxWearGripLoss ? _pt.maxWearGripLoss.value : 0.22;
+  const wearBase = _pt.wearBasePerSec ? _pt.wearBasePerSec.value : 0.00016;
+  const wearSlip = _pt.wearSlipPerSec ? _pt.wearSlipPerSec.value : 0.0014;
   const setupGripMult = isPlayerVeh
     ? (P.tyreMuMult || 1.0) * (P.camberGripMult || 1.0)
     : 1.0;
@@ -193,12 +202,12 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         1 - 0.13 * Math.max(-0.25, Math.min(1.0, (V.fz[i] - 3500) / 7000)),
       axleMu = front ? 0.96 : 1.08,
       wear = isPlayerVeh && V.tyreWear ? V.tyreWear[i] : 0,
-      wearMult = 1.0 - Math.min(0.22, wear * 0.22),
+      wearMult = 1.0 - Math.min(maxWearLoss, wear * maxWearLoss),
       mu = P.mu * ZMU[zone] * loadSens * axleMu * setupGripMult * wearMult,
       cap = mu * V.fz[i];
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       const wearStep =
-        (0.00016 + V.slip[i] * 0.0014) *
+        (wearBase + V.slip[i] * wearSlip) *
         (P.tyreWearRate || 1.0) *
         Math.min(2.0, speed / 45) *
         dt;

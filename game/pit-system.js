@@ -3,6 +3,20 @@
  * pit-system.js - Sistema de Boxes (Nivel 1: carril transitable, Nivel 2: limitador de velocidad, Nivel 3: parada en boxes).
  */
 (() => {
+  const PIT_CFG =
+    (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_PIT_SYSTEM) ||
+    (typeof require === "function"
+      ? (() => {
+          try {
+            return require("../config/game/pit-system.json");
+          } catch {
+            return {};
+          }
+        })()
+      : {});
+  const _pC = (PIT_CFG && PIT_CFG.pitSystem) || {};
+  const _pv = (k, def) => (_pC[k] && _pC[k].value !== undefined ? _pC[k].value : def);
+
   function normS(s, L) {
     if (!L || L <= 0) return 0;
     const r = s % L;
@@ -167,6 +181,9 @@
       }
       if (!veh.pitState || veh.pitState === "OUT") {
         veh.pitState = "LANE";
+        if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+          Patterns.EventBusSingleton.emit("pit:enter", { veh, speedLimitKmh: pq.speedLimitKmh });
+        }
       }
     }
 
@@ -208,6 +225,13 @@
         }
         if (veh.tireTemp) {
           for (let i = 0; i < veh.tireTemp.length; i++) veh.tireTemp[i] = 85;
+        }
+        if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+          Patterns.EventBusSingleton.emit("pit:service_done", {
+            veh,
+            pitStops: veh.pitStops,
+            fuel: veh.fuel,
+          });
         }
       }
       return;

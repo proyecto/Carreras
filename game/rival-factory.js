@@ -1,0 +1,220 @@
+"use strict";
+/**
+ * rival-factory.js - Patrón Factory para instanciación unificada de rivales en parrilla:
+ * - Rivales IA offline (desde DriverRoster de 100 pilotos)
+ * - Bots de relleno en salas online
+ * - Jugadores humanos remotos en multijugador
+ */
+(() => {
+  const RF_CFG =
+    (typeof window !== "undefined" &&
+      /** @type {any} */ (window).__CFG_GAME_RIVAL_FACTORY) ||
+    (typeof require === "function"
+      ? (() => {
+          try {
+            return require("../config/game/rival-factory.json");
+          } catch {
+            return {};
+          }
+        })()
+      : {});
+  const _rfC = (RF_CFG && RF_CFG.rivalFactory) || {};
+  const FALLBACK_COLORS = Array.isArray(_rfC.fallbackColors)
+    ? _rfC.fallbackColors
+    : [
+        "#facc15",
+        "#38bdf8",
+        "#ef4444",
+        "#a855f7",
+        "#4ade80",
+        "#fb923c",
+        "#e879f9",
+        "#2dd4bf",
+      ];
+
+  function _acquireVehicleSlot(index) {
+    const veh =
+      index === 0 && typeof VEH_RIVAL !== "undefined"
+        ? VEH_RIVAL
+        : index === 1 && typeof VEH_RIVAL2 !== "undefined"
+          ? VEH_RIVAL2
+          : index === 2 && typeof VEH_RIVAL3 !== "undefined"
+            ? VEH_RIVAL3
+            : typeof createVehicleState === "function"
+              ? createVehicleState()
+              : {};
+    const vin =
+      index === 0 && typeof VIN_RIVAL !== "undefined"
+        ? VIN_RIVAL
+        : index === 1 && typeof VIN_RIVAL2 !== "undefined"
+          ? VIN_RIVAL2
+          : index === 2 && typeof VIN_RIVAL3 !== "undefined"
+            ? VIN_RIVAL3
+            : new Float64Array(3);
+    const gs =
+      index === 0 && typeof GS_RIVAL !== "undefined"
+        ? GS_RIVAL
+        : index === 1 && typeof GS_RIVAL2 !== "undefined"
+          ? GS_RIVAL2
+          : index === 2 && typeof GS_RIVAL3 !== "undefined"
+            ? GS_RIVAL3
+            : typeof createGsRival === "function"
+              ? createGsRival()
+              : {};
+    return { veh, vin, gs };
+  }
+
+  function _cloneModel(baseModel, modelUsage) {
+    const modelId = baseModel && baseModel.id ? baseModel.id : "rival";
+    const useCount = modelUsage[modelId] || 0;
+    modelUsage[modelId] = useCount + 1;
+    if (typeof cloneCarModelForGrid === "function") {
+      return cloneCarModelForGrid(baseModel, useCount);
+    }
+    return baseModel;
+  }
+
+  /**
+   * Crea un rival IA (offline o bot de relleno online) a partir de un perfil de DriverRoster.
+   */
+  function createFromDriver(opts) {
+    const { index, slot, driver, baseModel, modelUsage, pose } = opts;
+    const rModel = _cloneModel(baseModel, modelUsage || {});
+    const { veh, vin, gs } = _acquireVehicleSlot(index);
+
+    if (driver) {
+      veh.aiDriver = driver;
+      veh.aiPace = driver.traits ? driver.traits.pace : 0.95;
+      veh.aiAggression = driver.traits ? driver.traits.aggression : 0.5;
+      veh.aiBraking = driver.traits ? driver.traits.braking : 0.96;
+      veh.aiConsistency = driver.traits ? driver.traits.consistency : 0.85;
+      if (driver.setup) {
+        veh.setup = driver.setup;
+        veh.tyreCompound = driver.setup.tyre || "medium";
+      }
+    }
+
+    const rDriverName =
+      driver && typeof DriverRoster !== "undefined" && DriverRoster.formatLabel
+        ? DriverRoster.formatLabel(driver)
+        : `Rival #${index + 1}`;
+    const rCarName =
+      rModel && (rModel.name || rModel.id)
+        ? rModel.name || rModel.id
+        : `RIVAL #${index + 1}`;
+    const rCol =
+      (driver && driver.tierColor) ||
+      (rModel && rModel.accent) ||
+      FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+
+    return {
+      veh,
+      vin,
+      ds: pose ? pose.ds : 0,
+      dd: pose ? pose.dd : 0,
+      gridSlot: slot,
+      model: rModel,
+      gs,
+      isRemote: false,
+      peerId: null,
+      driver: driver || null,
+      tier: driver ? driver.tier : "B",
+      name: rDriverName,
+      driverName: rDriverName,
+      carName: rCarName,
+      col: rCol,
+      lapStart: 0,
+      lapSeen: 0,
+      lastLapTime: -1,
+      bestLapTime: -1,
+    };
+  }
+
+  /**
+   * Crea un rival controlado por un jugador humano remoto en multijugador con el mismo contrato.
+   */
+  function createRemotePlayer(opts) {
+    const {
+      index,
+      slot,
+      playerName,
+      peerId,
+      baseModel,
+      modelUsage,
+      pose,
+      col,
+    } = opts;
+    const rModel = _cloneModel(baseModel, modelUsage || {});
+    const { veh, vin, gs } = _acquireVehicleSlot(index);
+    const label = playerName || `Jugador #${index + 1}`;
+    const rCarName =
+      rModel && (rModel.name || rModel.id) ? rModel.name || rModel.id : "GT3";
+
+    return {
+      veh,
+      vin,
+      ds: pose ? pose.ds : 0,
+      dd: pose ? pose.dd : 0,
+      gridSlot: slot,
+      model: rModel,
+      gs,
+      isRemote: true,
+      peerId: peerId || null,
+      driver: null,
+      tier: "P",
+      name: label,
+      driverName: label,
+      carName: rCarName,
+      col: col || "#38bdf8",
+      lapStart: 0,
+      lapSeen: 0,
+      lastLapTime: -1,
+      bestLapTime: -1,
+    };
+  }
+
+  /**
+   * Ensambla la parrilla completa de rivales respetando el cajón del jugador y los coches cargados.
+   */
+  function buildGrid(opts) {
+    const { rivalCount, playerSlot, finalPool, drivers, poseForSlot } = opts;
+    const byCarId = {};
+    for (let i = 0; i < finalPool.length; i++) {
+      const m = finalPool[i];
+      if (m && m.id) byCarId[m.id] = m;
+    }
+    const modelUsage = {};
+    const rivals = [];
+    let nextSlot = 0;
+    for (let k = 0; k < rivalCount; k++) {
+      if (nextSlot === playerSlot) nextSlot++;
+      const slot = nextSlot++;
+      const drv = drivers && drivers[k] ? drivers[k] : null;
+      const baseModel =
+        (drv && byCarId[drv.carId]) || finalPool[k % finalPool.length];
+      const pose = poseForSlot
+        ? poseForSlot(slot)
+        : { ds: -8 * (slot + 1), dd: 0 };
+      rivals.push(
+        createFromDriver({
+          index: k,
+          slot,
+          driver: drv,
+          baseModel,
+          modelUsage,
+          pose,
+        }),
+      );
+    }
+    return rivals;
+  }
+
+  const api = {
+    createFromDriver,
+    createRemotePlayer,
+    buildGrid,
+  };
+
+  if (typeof globalThis !== "undefined") globalThis.RivalFactory = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})();

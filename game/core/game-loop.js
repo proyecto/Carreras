@@ -75,24 +75,7 @@ function gameRestart() {
     const finalPool =
       sortedPool.length > 0 ? sortedPool : [primaryModel || CAR];
 
-    const modelUsage = {};
-    const rivals = [];
-    const colors = [
-      "#facc15",
-      "#38bdf8",
-      "#ef4444",
-      "#a855f7",
-      "#4ade80",
-      "#fb923c",
-      "#e879f9",
-      "#2dd4bf",
-    ];
-
-    const byCarId = {};
-    for (const m of finalPool) {
-      if (m && m.id) byCarId[m.id] = m;
-    }
-    const loadedCarIds = Object.keys(byCarId);
+    const loadedCarIds = finalPool.filter((m) => m && m.id).map((m) => m.id);
     const gridKey = `${(TRK && TRK.id) || ""}|${rivalCount}|${loadedCarIds.join(",")}`;
     let pickedDrivers = [];
     if (typeof DriverRoster !== "undefined" && DriverRoster.pickForGrid) {
@@ -109,92 +92,16 @@ function gameRestart() {
       }
     }
 
-    let nextGridSlot = 0;
-    for (let k = 0; k < rivalCount; k++) {
-      if (nextGridSlot === playerSlot) nextGridSlot++;
-      const slot = nextGridSlot++;
-      const drv = pickedDrivers[k] || null;
-      const baseModel =
-        (drv && byCarId[drv.carId]) || finalPool[k % finalPool.length];
-      const modelId = baseModel ? baseModel.id : "rival";
-      const useCount = modelUsage[modelId] || 0;
-      modelUsage[modelId] = useCount + 1;
-      const rModel = cloneCarModelForGrid(baseModel, useCount);
-
-      const veh =
-        k === 0 && typeof VEH_RIVAL !== "undefined"
-          ? VEH_RIVAL
-          : k === 1 && typeof VEH_RIVAL2 !== "undefined"
-            ? VEH_RIVAL2
-            : k === 2 && typeof VEH_RIVAL3 !== "undefined"
-              ? VEH_RIVAL3
-              : typeof createVehicleState === "function"
-                ? createVehicleState()
-                : {};
-      const vin =
-        k === 0 && typeof VIN_RIVAL !== "undefined"
-          ? VIN_RIVAL
-          : k === 1 && typeof VIN_RIVAL2 !== "undefined"
-            ? VIN_RIVAL2
-            : k === 2 && typeof VIN_RIVAL3 !== "undefined"
-              ? VIN_RIVAL3
-              : new Float64Array(3);
-      const gs =
-        k === 0 && typeof GS_RIVAL !== "undefined"
-          ? GS_RIVAL
-          : k === 1 && typeof GS_RIVAL2 !== "undefined"
-            ? GS_RIVAL2
-            : k === 2 && typeof GS_RIVAL3 !== "undefined"
-              ? GS_RIVAL3
-              : createGsRival();
-
-      if (drv) {
-        veh.aiDriver = drv;
-        veh.aiPace = drv.traits ? drv.traits.pace : 0.95;
-        veh.aiAggression = drv.traits ? drv.traits.aggression : 0.5;
-        veh.aiBraking = drv.traits ? drv.traits.braking : 0.96;
-        veh.aiConsistency = drv.traits ? drv.traits.consistency : 0.85;
-        if (drv.setup) {
-          veh.setup = drv.setup;
-          veh.tyreCompound = drv.setup.tyre || "medium";
-        }
-      }
-
-      const rDriverName =
-        drv && typeof DriverRoster !== "undefined"
-          ? DriverRoster.formatLabel(drv)
-          : `Rival #${k + 1}`;
-      const rCarName =
-        rModel && (rModel.name || rModel.id)
-          ? rModel.name || rModel.id
-          : `RIVAL #${k + 1}`;
-      const rCol =
-        (drv && drv.tierColor) ||
-        (rModel && rModel.accent) ||
-        colors[k % colors.length];
-
-      const rPose = gridSlotPose(slot);
-
-      rivals.push({
-        veh,
-        vin,
-        ds: rPose.ds,
-        dd: rPose.dd,
-        gridSlot: slot,
-        model: rModel,
-        gs,
-        driver: drv,
-        tier: drv ? drv.tier : "B",
-        name: rDriverName,
-        driverName: rDriverName,
-        carName: rCarName,
-        col: rCol,
-        lapStart: 0,
-        lapSeen: 0,
-        lastLapTime: -1,
-        bestLapTime: -1,
-      });
-    }
+    const rivals =
+      typeof RivalFactory !== "undefined" && RivalFactory.buildGrid
+        ? RivalFactory.buildGrid({
+            rivalCount,
+            playerSlot,
+            finalPool,
+            drivers: pickedDrivers,
+            poseForSlot: gridSlotPose,
+          })
+        : [];
 
     if (typeof gridManagerInstance !== "undefined") {
       gridManagerInstance.init(rivals);

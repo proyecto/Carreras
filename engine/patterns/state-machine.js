@@ -97,6 +97,16 @@
     }
   }
 
+  class StateShowroom extends GameStateBase {
+    constructor() {
+      super("SHOWROOM", 7);
+    }
+    enter(m) {
+      const b = getBus();
+      if (b) b.emit("state:enter_showroom");
+    }
+  }
+
   /**
    * GameStateManager: Gestor de estados de juego con transición controlada.
    */
@@ -110,6 +120,7 @@
         [4, new StateReplay()],
         [5, new StateResult()],
         [6, new StatePose()],
+        [7, new StateShowroom()],
       ]);
       this.currentState = this.states.get(0);
     }
@@ -144,6 +155,12 @@
           toName: nextState.name,
         });
       }
+    }
+
+    transition(stateId) {
+      if (!this.states.has(stateId)) return false;
+      this.setState(stateId);
+      return true;
     }
 
     isState(stateId) {

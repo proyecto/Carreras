@@ -118,6 +118,33 @@ declare const CARS: { active?: any; byId?: Record<string, any>; get?: (id: strin
 declare const SHOWROOM: { active?: boolean; brands?: any[]; brandIdx?: number; carIdx?: number };
 declare var GarageSetup: any;
 declare var DriverRoster: any;
+declare var RivalFactory: any;
+declare var VEH_RIVAL: any;
+declare var VEH_RIVAL2: any;
+declare var VEH_RIVAL3: any;
+declare var VIN_RIVAL: Float64Array;
+declare var VIN_RIVAL2: Float64Array;
+declare var VIN_RIVAL3: Float64Array;
+declare var GS_RIVAL: any;
+declare var GS_RIVAL2: any;
+declare var GS_RIVAL3: any;
+declare function createVehicleState(): any;
+declare function createGsRival(): any;
+declare function cloneCarModelForGrid(baseModel: any, instanceIndex: number): any;
+declare var Patterns: {
+  EventBus?: any;
+  EventBusSingleton?: { emit: (ev: string, data?: any) => void; on: (ev: string, fn: any) => void };
+  StorageAdapter?: any;
+  StorageAdapterSingleton?: {
+    getItem: (k: string) => string | null;
+    setItem: (k: string, v: string) => void;
+    removeItem: (k: string) => void;
+    getJSON: (k: string, def?: any) => any;
+    setJSON: (k: string, v: any) => void;
+  };
+  GameStateManager?: any;
+  GameStateManagerSingleton?: { transition: (id: number) => boolean; getState: () => number };
+};
 declare var require: ((id: string) => any) | undefined;
 declare var module: { exports?: any } | undefined;
 declare function applyCarPhysics(car: any): void;

@@ -334,6 +334,9 @@ async function showroomLoadAndDisplay(entry) {
 }
 
 function uiOpenShowroom(brandName, startCarId) {
+  if (typeof Patterns !== "undefined" && Patterns.GameStateManagerSingleton) {
+    Patterns.GameStateManagerSingleton.transition(7);
+  }
   const el = $("showroom");
   if (!el) return;
   showroomBindPointer();
@@ -414,6 +417,9 @@ function showroomStepBrand(dir) {
 function uiCloseShowroom(confirmChoice) {
   if (typeof window !== "undefined" && typeof window.uiToggleGarage === "function") {
     window.uiToggleGarage(false);
+  }
+  if (typeof Patterns !== "undefined" && Patterns.GameStateManagerSingleton) {
+    Patterns.GameStateManagerSingleton.transition(0);
   }
   if (!SHOWROOM.active) return;
   const grp = SHOWROOM.brands[SHOWROOM.brandIdx];

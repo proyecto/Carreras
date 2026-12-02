@@ -23,8 +23,8 @@ function aiBuild() {
   const limL = new Float64Array(N),
     limR = new Float64Array(N);
   for (let i = 0; i < N; i++) {
-    const rL = TRK.roadL ? TRK.roadL[i] : (TRK.barL ? TRK.barL[i] : hw + 0.65);
-    const rR = TRK.roadR ? TRK.roadR[i] : (TRK.barR ? TRK.barR[i] : hw + 0.65);
+    const rL = TRK.roadL ? TRK.roadL[i] : TRK.barL ? TRK.barL[i] : hw + 0.65;
+    const rR = TRK.roadR ? TRK.roadR[i] : TRK.barR ? TRK.barR[i] : hw + 0.65;
     limL[i] = -Math.max(1.2, rL - margin);
     limR[i] = Math.max(1.2, rR - margin);
   }
@@ -122,10 +122,10 @@ function aiBuild() {
       l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
-  // Perfil de velocidad GT3 competitivo y limpio: 1.16 G lateral, frenada 9.2 m/s², sin tope artificial en recta
-  const aLat = 11.4;
-  const aBrk = 9.2;
-  const vMax = 98.0;
+  // Perfil de velocidad GT3 leído desde config/game/ai.json
+  const aLat = _aiC.maxLatAccel ? _aiC.maxLatAccel.value : 11.4;
+  const aBrk = _aiC.maxBrakeAccel ? _aiC.maxBrakeAccel.value : 9.2;
+  const vMax = _aiC.maxSpeed ? _aiC.maxSpeed.value : 98.0;
   for (let i = 0; i < N; i++) {
     let k = 0;
     for (let q = -3; q <= 3; q++)
@@ -209,7 +209,9 @@ function aiKeys(t, veh = VEH, vin = null) {
   const brkSkill =
     typeof V.aiBraking === "number" ? clamp(V.aiBraking, 0.82, 1.08) : 0.98;
   const cons =
-    typeof V.aiConsistency === "number" ? clamp(V.aiConsistency, 0.55, 1.0) : 0.9;
+    typeof V.aiConsistency === "number"
+      ? clamp(V.aiConsistency, 0.55, 1.0)
+      : 0.9;
   const basePace =
     typeof V.aiPace === "number"
       ? clamp(V.aiPace, 0.8, 1.06)
@@ -301,7 +303,10 @@ function aiKeys(t, veh = VEH, vin = null) {
       // Coche perseguidor detrás (para defensa del interior antes de frenada/curva)
       if (sDiff < -2.6 && sDiff > -21.0 && Math.abs(dDiff) < 5.5) {
         const backDist = -sDiff;
-        if ((oSpd > speed + 0.6 || backDist < 9.5) && backDist < closestBehind) {
+        if (
+          (oSpd > speed + 0.6 || backDist < 9.5) &&
+          backDist < closestBehind
+        ) {
           closestBehind = backDist;
           chaserBehind = { backDist, d: o.d, spd: oSpd };
         }
@@ -353,7 +358,12 @@ function aiKeys(t, veh = VEH, vin = null) {
       Math.abs(AI.kline[i0]) < 0.0075 && Math.abs(AI.kline[ia]) < 0.0075;
     let wantOff = 0;
     let passingClean = false;
-    if (blockingOther && blockingOther.sDiff < 42 && t >= 4.0 && isStraightAhead) {
+    if (
+      blockingOther &&
+      blockingOther.sDiff < 42 &&
+      t >= 4.0 &&
+      isStraightAhead
+    ) {
       const roomL = blockingOther.d - freeL;
       const roomR = freeR - blockingOther.d;
       const prefSide = V.aiPassSide || 0;
@@ -382,7 +392,8 @@ function aiKeys(t, veh = VEH, vin = null) {
         !passingClean || (blockingOther.sDiff < 8.5 && stillOverlapping);
       if (needHeadwayBrake) {
         const minGap =
-          (blockingOther.inZone ? 6.5 : 4.8) + speed * (blockingOther.inZone ? 0.16 : 0.1);
+          (blockingOther.inZone ? 6.5 : 4.8) +
+          speed * (blockingOther.inZone ? 0.16 : 0.1);
         const gap = blockingOther.sDiff - minGap;
         if (gap <= 0) {
           aiSpeedCap = Math.min(
@@ -427,7 +438,10 @@ function aiKeys(t, veh = VEH, vin = null) {
           const defendD =
             turnSign > 0
               ? Math.min(maxR - 1.1, Math.max(targetD, AI.line[ia] + defShift))
-              : Math.max(-maxL + 1.1, Math.min(targetD, AI.line[ia] - defShift));
+              : Math.max(
+                  -maxL + 1.1,
+                  Math.min(targetD, AI.line[ia] - defShift),
+                );
           wantOff = defendD - targetD;
         }
       }

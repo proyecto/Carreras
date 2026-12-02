@@ -49,10 +49,16 @@ const I18N = {
         const p = new URLSearchParams(location.search);
         if (p.has("lang")) saved = p.get("lang");
       }
-      if (!saved && typeof localStorage !== "undefined") {
-        saved = localStorage.getItem(
-          _i18nC.storageKey ? _i18nC.storageKey.value : "race_game_lang",
-        );
+      const langKey = _i18nC.storageKey
+        ? _i18nC.storageKey.value
+        : "race_game_lang";
+      if (!saved) {
+        const st =
+          typeof Patterns !== "undefined" && Patterns.StorageAdapterSingleton
+            ? Patterns.StorageAdapterSingleton
+            : null;
+        if (st) saved = st.getItem(langKey);
+        else if (typeof localStorage !== "undefined") saved = localStorage.getItem(langKey);
       }
     } catch (e) {}
 
@@ -80,9 +86,12 @@ const I18N = {
     await I18N.loadLocale(code);
     I18N.lang = code;
     try {
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem("race_game_lang", code);
-      }
+      const st =
+        typeof Patterns !== "undefined" && Patterns.StorageAdapterSingleton
+          ? Patterns.StorageAdapterSingleton
+          : null;
+      if (st) st.setItem("race_game_lang", code);
+      else if (typeof localStorage !== "undefined") localStorage.setItem("race_game_lang", code);
     } catch (e) {}
     if (typeof document !== "undefined" && document.documentElement) {
       document.documentElement.lang = code;

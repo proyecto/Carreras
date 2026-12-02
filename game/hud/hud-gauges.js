@@ -1,7 +1,16 @@
 "use strict";
 // Clasificación, relojes (velocidad/RPM) y visibilidad del HUD
-const HUD_GAUGES_CFG = (typeof window !== 'undefined' && window.__CFG_GAME_HUD_HUD_GAUGES)
-  || (typeof require === 'function' ? (() => { try { return require('../../config/game/hud/hud-gauges.json'); } catch { return {}; } })() : {});
+const HUD_GAUGES_CFG =
+  (typeof window !== "undefined" && window.__CFG_GAME_HUD_HUD_GAUGES) ||
+  (typeof require === "function"
+    ? (() => {
+        try {
+          return require("../../config/game/hud/hud-gauges.json");
+        } catch {
+          return {};
+        }
+      })()
+    : {});
 const _hgC = HUD_GAUGES_CFG.hudDrawLeaderboard || {};
 function hudDrawLeaderboard() {
   const H = HUD;
@@ -117,7 +126,9 @@ function hudRead() {
 
 function hudDraw() {
   const hdCfg = HUD_GAUGES_CFG.hudDraw || {};
-  const isCockpit = typeof GS !== "undefined" && GS.cam === (hdCfg.cockpitCamId ? hdCfg.cockpitCamId.value : 3);
+  const isCockpit =
+    typeof GS !== "undefined" &&
+    GS.cam === (hdCfg.cockpitCamId ? hdCfg.cockpitCamId.value : 3);
   if (HUD.cmirror && HUD.vis) {
     HUD.cmirror.style.display = isCockpit ? "none" : "block";
   }
@@ -125,7 +136,11 @@ function hudDraw() {
     HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";
     if (HUD.vis && isCockpit) hudDrawDash();
   }
-  if (typeof document !== "undefined" && document.body && typeof VEH !== "undefined") {
+  if (
+    typeof document !== "undefined" &&
+    document.body &&
+    typeof VEH !== "undefined"
+  ) {
     const showBeached = !!(HUD.vis && VEH.beached);
     if (showBeached !== !!HUD._beachedShown) {
       HUD._beachedShown = showBeached;
@@ -169,14 +184,27 @@ function hudDraw() {
   }
 }
 
+const HUD_DIGITAL_CFG =
+  (typeof window !== "undefined" && window.__CFG_GAME_HUD_HUD_DIGITAL) ||
+  (typeof require === "function"
+    ? (() => {
+        try {
+          return require("../../config/game/hud/hud-digital.json");
+        } catch {
+          return {};
+        }
+      })()
+    : {});
+const _hdgC = (HUD_DIGITAL_CFG && HUD_DIGITAL_CFG.hudDigital) || {};
 let _dig = null;
 let _digLastCam = -1;
 
 function _tyreWearColor(wear) {
+  const th = _hdgC.tyreLifeThresholds || { good: 0.72, warn: 0.45, crit: 0.22 };
   const life = 1 - Math.max(0, Math.min(1, wear || 0));
-  if (life >= 0.72) return "#22c55e";
-  if (life >= 0.45) return "#eab308";
-  if (life >= 0.22) return "#f97316";
+  if (life >= th.good) return "#22c55e";
+  if (life >= th.warn) return "#eab308";
+  if (life >= th.crit) return "#f97316";
   return "#ef4444";
 }
 
@@ -259,23 +287,31 @@ function hudUpdateDigitalCluster() {
   if (d.el.style.display !== "flex") d.el.style.display = "flex";
 
   // Velocidad y marcha
-  const kmh = Math.max(0, Math.round(Math.hypot(VEH.vx || 0, VEH.vy || 0) * 3.6));
+  const kmh = Math.max(
+    0,
+    Math.round(Math.hypot(VEH.vx || 0, VEH.vy || 0) * 3.6),
+  );
   const gear = VEH.gear === 0 ? "R" : String(VEH.gear || 1);
   if (d.spd.textContent !== String(kmh)) d.spd.textContent = String(kmh);
   if (d.gear.textContent !== gear) d.gear.textContent = gear;
 
   // Pedales (acelerador y freno)
-  const thr = Math.max(0, Math.min(1, VEH.ctl ? VEH.ctl[0] : VEH.throttle || 0));
+  const thr = Math.max(
+    0,
+    Math.min(1, VEH.ctl ? VEH.ctl[0] : VEH.throttle || 0),
+  );
   const brk = Math.max(0, Math.min(1, VEH.ctl ? VEH.ctl[1] : VEH.brake || 0));
   d.thrFill.style.height = `${Math.round(thr * 100)}%`;
   d.brkFill.style.height = `${Math.round(brk * 100)}%`;
 
   // Barra LED de RPM (18 LEDs)
   const rpm = Math.max(0, Math.round(VEH.rpm || 0));
-  const maxRpm =
-    typeof VP !== "undefined" && VP.maxRpm ? VP.maxRpm : 7500;
+  const maxRpm = typeof VP !== "undefined" && VP.maxRpm ? VP.maxRpm : 7500;
   const minRpm = Math.max(1200, maxRpm * 0.25);
-  const rpmFrac = Math.max(0, Math.min(1, (rpm - minRpm) / Math.max(1000, maxRpm - minRpm)));
+  const rpmFrac = Math.max(
+    0,
+    Math.min(1, (rpm - minRpm) / Math.max(1000, maxRpm - minRpm)),
+  );
   const lit = Math.round(rpmFrac * 18);
   const redlineFlash = rpmFrac > 0.94 && ((Date.now() >> 7) & 1) === 0;
   for (let i = 0; i < 18; i++) {
@@ -322,7 +358,9 @@ function hudUpdateDigitalCluster() {
   d.fuelTop.style.color = col;
   d.fuelBar.style.width = `${pct.toFixed(1)}%`;
   d.fuelBar.style.background = col;
-  d.fuelSub.textContent = empty ? "Entra a boxes" : `~${(fuel / 3.0).toFixed(1)} v.`;
+  d.fuelSub.textContent = empty
+    ? "Entra a boxes"
+    : `~${(fuel / 3.0).toFixed(1)} v.`;
   d.el.style.borderColor = empty
     ? "rgba(239,68,68,0.85)"
     : low

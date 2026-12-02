@@ -1,0 +1,30 @@
+{
+  "garage": {
+    "_comment": "Constantes de configuración del Garaje / Setup en el Showroom",
+    "storageKey": { "value": "carreras_garage_setup_v1", "desc": "Clave de persistencia de setups por coche" },
+    "fuelDensityKgPerL": { "value": 0.75, "desc": "Peso por litro de combustible (kg/L)" },
+    "defaultFuelMaxL": { "value": 100, "desc": "Capacidad máxima del depósito (L)" },
+    "estFuelPerLapL": { "value": 3.0, "desc": "Consumo estimado medio por vuelta para el cálculo de autonomía (L/vuelta)" },
+    "optimalCamberDeg": { "value": -2.2, "desc": "Ángulo de camber óptimo para agarre máximo en apoyo (°)" },
+    "camberGripBonusPeak": { "value": 1.025, "desc": "Multiplicador de agarre en el camber óptimo" },
+    "camberGripSlopePerDeg": { "value": 0.014, "desc": "Pérdida de agarre por grado de desviación respecto al óptimo" },
+    "defaults": {
+      "wing": "gt3_std",
+      "splitter": "std",
+      "damper": "bilstein_bal",
+      "tyre": "medium",
+      "fuelL": 50,
+      "weightRearPct": 50,
+      "rideHeightMm": 0,
+      "camberDeg": -2.0,
+      "brakeBiasF": 60
+    },
+    "limits": {
+      "fuelL": [5, 100],
+      "weightRearPct": [35, 65],
+      "rideHeightMm": [-15, 20],
+      "camberDeg": [-4.5, 0.0],
+      "brakeBiasF": [48, 72]
+    }
+  }
+}

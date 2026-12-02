@@ -21,6 +21,7 @@
     "engine/props/pit-box-3d.js",
     "game/garage-setup.js",
     "game/driver-roster.js",
+    "game/rival-factory.js",
     "game/pit-system.js",
     "game/ui/ui-garage.js"
   ],

@@ -1,0 +1,18 @@
+{
+  "hudDigital": {
+    "_comment": "Constantes del HUD digital unificado (#hdigital): LEDs RPM, alertas de gasolina y colores de neumáticos",
+    "ledCount": { "value": 18, "desc": "Número de LEDs de la barra de revoluciones" },
+    "greenLedMax": { "value": 10, "desc": "Índice hasta el que los LEDs son verdes" },
+    "yellowLedMax": { "value": 14, "desc": "Índice hasta el que los LEDs son amarillos" },
+    "redlineFlashFrac": { "value": 0.94, "desc": "Fracción de RPM máxima para parpadeo de corte" },
+    "lowFuelL": { "value": 8.0, "desc": "Umbral de aviso ámbar de gasolina baja (L)" },
+    "emptyFuelL": { "value": 0.05, "desc": "Umbral de depósito vacío (L)" },
+    "estFuelPerLapL": { "value": 3.0, "desc": "Litros/vuelta usados para estimar autonomía en HUD" },
+    "tyreLifeThresholds": {
+      "good": 0.72,
+      "warn": 0.45,
+      "crit": 0.22
+    },
+    "cameraClasses": ["cam-chase", "cam-bonnet", "cam-tv", "cam-cockpit"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "rivalFactory": {
+    "_comment": "Constantes por defecto de la factoría de rivales (colores de reserva, rasgos por defecto y remoto)",
+    "fallbackColors": ["#facc15", "#38bdf8", "#ef4444", "#a855f7", "#4ade80", "#fb923c", "#e879f9", "#2dd4bf"],
+    "remoteDefaultColor": { "value": "#38bdf8", "desc": "Color por defecto para jugadores humanos remotos" },
+    "defaultTraits": {
+      "pace": 0.95,
+      "aggression": 0.5,
+      "braking": 0.96,
+      "consistency": 0.85
+    }
+  }
+}

@@ -39,14 +39,20 @@ const CONTROLS = {
 
   init() {
     try {
-      if (typeof localStorage !== "undefined") {
-        const saved = localStorage.getItem(this.STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          for (const act in DEFAULT_CONTROLS) {
-            if (Array.isArray(parsed[act])) {
-              this.keys[act] = [parsed[act][0] || "", parsed[act][1] || ""];
-            }
+      const st =
+        typeof Patterns !== "undefined" && Patterns.StorageAdapterSingleton
+          ? Patterns.StorageAdapterSingleton
+          : null;
+      const saved = st
+        ? st.getItem(this.STORAGE_KEY)
+        : typeof localStorage !== "undefined"
+          ? localStorage.getItem(this.STORAGE_KEY)
+          : null;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        for (const act in DEFAULT_CONTROLS) {
+          if (Array.isArray(parsed[act])) {
+            this.keys[act] = [parsed[act][0] || "", parsed[act][1] || ""];
           }
         }
       }
@@ -56,7 +62,13 @@ const CONTROLS = {
 
   save() {
     try {
-      if (typeof localStorage !== "undefined") {
+      const st =
+        typeof Patterns !== "undefined" && Patterns.StorageAdapterSingleton
+          ? Patterns.StorageAdapterSingleton
+          : null;
+      if (st) {
+        st.setJSON(this.STORAGE_KEY, this.keys);
+      } else if (typeof localStorage !== "undefined") {
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.keys));
       }
     } catch (e) {}
