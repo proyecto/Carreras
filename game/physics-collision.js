@@ -2,18 +2,30 @@
 // Colisiones con barreras, edificios y vehículos en pista
 const _COL_CFG =
   typeof ConfigLoader !== "undefined"
-    ? ConfigLoader.get("__CFG_GAME_PHYSICS_COLLISION", "../config/game/physics-collision.json")
-    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_PHYSICS_COLLISION) ||
+    ? ConfigLoader.get(
+        "__CFG_GAME_PHYSICS_COLLISION",
+        "../config/game/physics-collision.json",
+      )
+    : (typeof window !== "undefined" &&
+        /** @type {any} */ (window).__CFG_GAME_PHYSICS_COLLISION) ||
       (typeof require === "function"
-        ? (() => { try { return require("../config/game/physics-collision.json"); } catch { return {}; } })()
+        ? (() => {
+            try {
+              return require("../config/game/physics-collision.json");
+            } catch {
+              return {};
+            }
+          })()
         : {});
 function _colV(path, fb) {
-  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_COL_CFG, path, fb) : fb;
+  return typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.val(_COL_CFG, path, fb)
+    : fb;
 }
 
 function vehicleCollide(veh = VEH) {
   const V = veh,
-    P = VP,
+    P = V.vp || VP,
     c = Math.cos(V.yaw),
     s = Math.sin(V.yaw);
   const barFbM = _colV("collision.barrier.fallbackMarginM", 1.25);
@@ -25,7 +37,11 @@ function vehicleCollide(veh = VEH) {
   const pitHalfT = _colV("collision.pitWall.halfThicknessM", 0.35);
   const pitBounce = _colV("collision.pitWall.bounceFactor", 1.25);
   const pitYawDamp = _colV("collision.pitWall.yawDamping", 0.7);
-  const hasPit = typeof PitSystem !== "undefined" && TRK && TRK.pit && typeof TRK.pit.entryS === "number";
+  const hasPit =
+    typeof PitSystem !== "undefined" &&
+    TRK &&
+    TRK.pit &&
+    typeof TRK.pit.entryS === "number";
   // Determinar de qué lado del pitwall está el centro del coche antes de evaluar las 4 esquinas
   let centerPitSide = 0; // -1 = lado pista, +1 = lado boxes
   if (hasPit) {
@@ -237,7 +253,11 @@ function vehicleCarCollide(v1, v2) {
   const dx = v2.x - v1.x,
     dz = v2.z - v1.z;
   const distSq = dx * dx + dz * dz;
-  if (distSq > _colV("collision.carToCar.broadphaseDistSq", 32.0) || distSq < 1e-6) return;
+  if (
+    distSq > _colV("collision.carToCar.broadphaseDistSq", 32.0) ||
+    distSq < 1e-6
+  )
+    return;
 
   const c1 = Math.cos(v1.yaw),
     s1 = Math.sin(v1.yaw);

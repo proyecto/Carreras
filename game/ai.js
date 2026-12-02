@@ -16,9 +16,14 @@ const AI_CFG =
           })()
         : {});
 function _aiV(key, fb) {
-  if (typeof ConfigLoader !== "undefined") return ConfigLoader.val(AI_CFG, "ai." + key, fb);
+  if (typeof ConfigLoader !== "undefined")
+    return ConfigLoader.val(AI_CFG, "ai." + key, fb);
   const c = AI_CFG && AI_CFG.ai && AI_CFG.ai[key];
-  return c && typeof c === "object" && "value" in c ? c.value : c !== undefined ? c : fb;
+  return c && typeof c === "object" && "value" in c
+    ? c.value
+    : c !== undefined
+      ? c
+      : fb;
 }
 const _aiC = AI_CFG.ai || {};
 const AI = { line: null, vt: null, kline: null, enabled: false, script: null };
@@ -130,9 +135,9 @@ function aiBuild() {
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
   // Perfil de velocidad GT3 leído desde config/game/ai.json
-  const aLat = _aiC.maxLatAccel ? _aiC.maxLatAccel.value : 11.4;
-  const aBrk = _aiC.maxBrakeAccel ? _aiC.maxBrakeAccel.value : 9.2;
-  const vMax = _aiC.maxSpeed ? _aiC.maxSpeed.value : 98.0;
+  const aLat = _aiV("maxLatAccel", 16.2);
+  const aBrk = _aiV("maxBrakeAccel", 15.0);
+  const vMax = _aiV("maxSpeed", 98.0);
   for (let i = 0; i < N; i++) {
     let k = 0;
     for (let q = -3; q <= 3; q++)
@@ -378,7 +383,8 @@ function aiKeys(t, veh = VEH, vin = null) {
     const slowAbs = _aiV("slowObstacleAbsMs", 24.0);
     const isSlowObstacle =
       !!blockingOther &&
-      (blockingOther.spd < Math.min(AI.vt[i0], Math.max(speed, 22)) * slowRatio ||
+      (blockingOther.spd <
+        Math.min(AI.vt[i0], Math.max(speed, 22)) * slowRatio ||
         blockingOther.spd < slowAbs);
     const straightCurv = _aiV("straightCurvMax", 0.016);
     const isStraightOrSweeper = curK < straightCurv && aheadK < straightCurv;
@@ -386,7 +392,8 @@ function aiKeys(t, veh = VEH, vin = null) {
     let passingClean = false;
     const overtakeDist = isSlowObstacle
       ? _aiV("overtakeSlowDist", 68.0)
-      : _aiV("overtakeMaxDist", 48.0) + aggr * _aiV("overtakeAggrDistBonus", 14.0);
+      : _aiV("overtakeMaxDist", 48.0) +
+        aggr * _aiV("overtakeAggrDistBonus", 14.0);
     const canOvertakeNow =
       tLaunch >= _aiV("overtakeLaunchMinSec", 0.35) &&
       (isStraightOrSweeper ||
@@ -492,7 +499,8 @@ function aiKeys(t, veh = VEH, vin = null) {
 
     const prevOff = V.aiLaneOff || 0;
     const maxStep = passingClean
-      ? _aiV("laneChangeStepPassBase", 0.36) + aggr * _aiV("laneChangeStepPassAggr", 0.18)
+      ? _aiV("laneChangeStepPassBase", 0.36) +
+        aggr * _aiV("laneChangeStepPassAggr", 0.18)
       : _aiV("laneChangeStepNormalBase", 0.14) + aggr * 0.08;
     V.aiLaneOff = prevOff + clamp(wantOff - prevOff, -maxStep, maxStep);
     targetD += V.aiLaneOff;

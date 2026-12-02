@@ -2,7 +2,7 @@
 // Integrador principal de dinámica vehicular (motor, neumáticos Pacejka, aero y grava)
 function vehicleStep(keys, veh = VEH, vin = VIN) {
   const V = veh,
-    P = VP,
+    P = V.vp || VP,
     dt = PHYS_DT,
     g = 9.81;
   vehicleSavePrev(V);
@@ -214,8 +214,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + wearStep);
     }
     // Velocidad del parche de contacto en coordenadas del chasis
-    const vxw = V.vx - V.r * WLZ[i],
-      vyw = V.vy + V.r * WLX[i];
+    const wlx = i < 2 ? P.a : -P.b,
+      wlz = i & 1 ? P.tw * 0.5 : -P.tw * 0.5;
+    const vxw = V.vx - V.r * wlz,
+      vyw = V.vy + V.r * wlx;
     // En coordenadas de la rueda
     const vl = front ? vxw * cs + vyw * sn : vxw,
       vt = front ? -vxw * sn + vyw * cs : vyw;
@@ -312,7 +314,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       fby = front ? fx * sn + fy * cs : fy;
     Fx += fbx;
     Fy += fby;
-    Mz += WLX[i] * fby - WLZ[i] * fbx;
+    Mz += wlx * fby - wlz * fbx;
   }
   // Estabilidad aerodinámica, amortiguamiento de guinada y estabilización de frenada (EBD/ESC)
   const brakeStab =

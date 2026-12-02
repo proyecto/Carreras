@@ -76,6 +76,36 @@
     const rModel = _cloneModel(baseModel, modelUsage || {});
     const { veh, vin, gs } = _acquireVehicleSlot(index);
 
+    // Física propia del modelo real del rival (no heredar VP del coche del jugador)
+    if (typeof VP !== "undefined") {
+      const carPhys = (rModel && rModel.physics) || (baseModel && baseModel.physics) || {};
+      veh.vp = Object.assign(
+        {
+          clA: 0.0,
+          aeroSplitF: 0.4,
+          tyreMuMult: 1.0,
+          tyreWearRate: 1.0,
+          damperStiff: 1.0,
+          damperDamp: 1.0,
+          rideHeightM: 0.0,
+          camberRad: -0.035,
+          camberGripMult: 1.0,
+          fuelDensity: 0.75,
+        },
+        VP,
+        carPhys,
+      );
+      if (driver && driver.setup && driver.setup.tyre) {
+        if (driver.setup.tyre === "soft") {
+          veh.vp.tyreMuMult = 1.05;
+          veh.vp.tyreWearRate = 1.65;
+        } else if (driver.setup.tyre === "hard") {
+          veh.vp.tyreMuMult = 0.96;
+          veh.vp.tyreWearRate = 0.62;
+        }
+      }
+    }
+
     if (driver) {
       veh.aiDriver = driver;
       veh.aiPace = driver.traits ? driver.traits.pace : _rfV("defaultTraits.pace", 0.95);

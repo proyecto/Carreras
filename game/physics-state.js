@@ -162,10 +162,9 @@ function applyCarPhysics(car) {
   }
 }
 
-function engineTorque(rpm) {
-  // Curva de par motor (N·m) a partir de VP
-  const P = VP,
-    x = rpm / 1000;
+function engineTorque(rpm, P = VP) {
+  // Curva de par motor (N·m) a partir de P (o VP por defecto)
+  const x = rpm / 1000;
   const t =
     P.torqueBase +
     P.torquePeak *
@@ -311,11 +310,14 @@ function vehicleSavePrev(veh = VEH) {
 // Muestrea cota de suelo en las 4 ruedas; actualiza balanceo y cabeceo del chasis
 function vehicleGround(k, veh = VEH) {
   const V = veh,
+    P = V.vp || VP,
     c = Math.cos(V.yaw),
     s = Math.sin(V.yaw);
   for (let i = 0; i < 4; i++) {
-    const wx = V.x + c * WLX[i] - s * WLZ[i],
-      wz = V.z + s * WLX[i] + c * WLZ[i];
+    const wlx = i < 2 ? P.a : -P.b,
+      wlz = i & 1 ? P.tw * 0.5 : -P.tw * 0.5;
+    const wx = V.x + c * wlx - s * wlz,
+      wz = V.z + s * wlx + c * wlz;
     V.wx[i] = wx;
     V.wz[i] = wz;
     _gq[0] = wx;
@@ -327,9 +329,9 @@ function vehicleGround(k, veh = VEH) {
     yR = (V.wy[2] + V.wy[3]) / 2,
     yL = (V.wy[0] + V.wy[2]) / 2,
     yRt = (V.wy[1] + V.wy[3]) / 2;
-  const gy = (yF * VP.b + yR * VP.a) / VP.L,
-    gp = Math.atan2(yF - yR, VP.L),
-    gr = Math.atan2(yRt - yL, VP.tw);
+  const gy = (yF * P.b + yR * P.a) / P.L,
+    gp = Math.atan2(yF - yR, P.L),
+    gr = Math.atan2(yRt - yL, P.tw);
   V.y += (gy - V.y) * k;
   V.gPitch += (gp - V.gPitch) * k;
   V.gRoll += (gr - V.gRoll) * k;
