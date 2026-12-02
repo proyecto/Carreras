@@ -5,7 +5,7 @@
     "subtitle": "Circuit de Monaco",
     "specs": "3.287 km · 14 curvas · Monte Carlo · Monaco",
     "json": "models/tracks/monaco_gp22.json",
-    "active": true
+    "active": false
   },
   {
     "id": "acu_barcelona-city",
@@ -13,7 +13,7 @@
     "subtitle": "Barcelona City Circuit V.1.0_acu",
     "specs": "5.038 km · 18 curvas · Barcelona · Spain",
     "json": "models/tracks/acu_barcelona-city.json",
-    "active": true
+    "active": false
   },
   {
     "id": "fn_monza",
@@ -21,7 +21,7 @@
     "subtitle": "Autodromo di Monza",
     "specs": "5.753 km · 15 curvas · Monza · Italy",
     "json": "models/tracks/fn_monza.json",
-    "active": true
+    "active": false
   },
   {
     "id": "fn_nurburgring",
@@ -29,7 +29,7 @@
     "subtitle": "Nurburgring Nordschleife",
     "specs": "20.656 km · 39 curvas · Nurburg · Germany",
     "json": "models/tracks/fn_nurburgring.json",
-    "active": true
+    "active": false
   },
   {
     "id": "paul_ricard_2021",
@@ -37,7 +37,7 @@
     "subtitle": "Circuit du Castellet - Paul Ricard · F1 2021 Layout",
     "specs": "5.774 km · 11 curvas · Le Castellet · France",
     "json": "models/tracks/paul_ricard_2021.json",
-    "active": true
+    "active": false
   },
   {
     "id": "rmi_imola2001",
@@ -45,6 +45,6 @@
     "subtitle": "Autodromo Enzo e Dino Ferrari 1995-2005",
     "specs": "4.879 km · 8 curvas · Imola, Emilia-Romagna · Italy",
     "json": "models/tracks/rmi_imola2001.json",
-    "active": true
+    "active": false
   }
 ]
