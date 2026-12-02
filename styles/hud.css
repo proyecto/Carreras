@@ -65,3 +65,232 @@
   color: var(--clr-text-bright);
   white-space: nowrap;
 }
+
+/* ---- HUD Digital Unificado (Velocidad, RPM, Marcha, Gasolina y 4 Neumáticos) ---- */
+#hdigital {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 348px;
+  padding: 9px 14px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(10, 14, 22, 0.86), rgba(6, 9, 15, 0.92));
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  transition: left 0.22s ease, right 0.22s ease, bottom 0.22s ease, transform 0.22s ease;
+}
+
+/* Posicionamiento por cámara */
+#hdigital.cam-chase {
+  left: 50%;
+  right: auto;
+  bottom: 16px;
+  transform: translateX(-50%);
+}
+
+#hdigital.cam-bonnet {
+  left: auto;
+  right: 22px;
+  bottom: 18px;
+  transform: none;
+}
+
+#hdigital.cam-tv {
+  left: 22px;
+  right: auto;
+  bottom: 18px;
+  transform: none;
+}
+
+#hdigital.cam-cockpit {
+  left: auto;
+  right: 22px;
+  bottom: 18px;
+  transform: scale(0.88);
+  transform-origin: bottom right;
+}
+
+.hd-rpm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hd-leds {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 3px;
+}
+
+.hd-led {
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hd-rpm-num {
+  font: 700 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #94a3b8;
+  min-width: 56px;
+  text-align: right;
+}
+
+.hd-main {
+  display: grid;
+  grid-template-columns: 88px 1fr 94px;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Bloque izquierdo: 4 neumáticos + compuesto */
+.hd-tyres {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hd-tyre-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
+  grid-template-rows: repeat(2, 16px);
+  gap: 3px 5px;
+}
+
+.hd-tw {
+  border-radius: 3px;
+  background: #22c55e;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.hd-tyre-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hd-comp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 800 10.5px/1 system-ui, sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.hd-comp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #eab308;
+}
+
+.hd-tyre-pct {
+  font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #cbd5e1;
+}
+
+/* Bloque central: pedales + marcha + velocidad */
+.hd-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hd-pedals {
+  display: flex;
+  gap: 3px;
+  height: 36px;
+  align-items: flex-end;
+}
+
+.hd-pbar {
+  width: 5px;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hd-pfill {
+  width: 100%;
+  height: 0%;
+  border-radius: 3px;
+}
+
+.hd-pfill.is-brk { background: #ef4444; }
+.hd-pfill.is-thr { background: #22c55e; }
+
+.hd-gear {
+  width: 36px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 900 24px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #ffffff;
+}
+
+.hd-spd-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 68px;
+}
+
+.hd-spd {
+  font: 900 28px/0.95 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hd-unit {
+  margin-top: 2px;
+  font: 700 9px/1 system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  color: #64748b;
+}
+
+/* Bloque derecho: gasolina */
+.hd-fuel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.hd-fuel-top {
+  font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #38bdf8;
+}
+
+.hd-fuel-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hd-fuel-bar {
+  height: 100%;
+  width: 50%;
+  background: #38bdf8;
+  border-radius: 3px;
+}
+
+.hd-fuel-sub {
+  font: 600 9.5px/1 system-ui, sans-serif;
+  color: #94a3b8;
+}

@@ -147,58 +147,9 @@ function hudDraw() {
     if (typeof PitSystem !== "undefined") PitSystem.updateHud(HUD.vis);
   }
   const H = HUD,
-    L = H.L,
     K = H.K,
-    V = H.V,
-    an = V[0],
-    ki = ((an + 5) / 10) | 0,
-    ar = (V[1] / 10) | 0,
-    gear = V[2];
-  if (ki !== K[0] || an !== K[1] || ar !== K[2] || gear !== K[3]) {
-    K[0] = ki;
-    K[1] = an;
-    K[2] = ar;
-    K[3] = gear;
-    const g = H.g,
-      A = H.A,
-      r = L[3],
-      cy = L[1],
-      w = A.w[0];
-    g.clearRect(0, 0, L[4] * 16, L[5] * 16);
-    g.drawImage(H.face, 0, 0, L[4] * 16, L[5] * 16);
-    hudInt(g, A, ki, 3, L[0] - ((w * 3) >> 1), L[7], 16);
-    hudCh(
-      g,
-      A,
-      gear === 0 ? 14 : gear,
-      L[2] - (A.w[gear === 0 ? 14 : gear] >> 1),
-      L[7],
-      16,
-    );
-    g.beginPath();
-    const mK = L[8] || (hdCfg.defaultMaxKmh10 ? hdCfg.defaultMaxKmh10.value : 2000),
-      mR = (L[9] || (hdCfg.defaultMaxRpm ? hdCfg.defaultMaxRpm.value : 7000)) / 10;
-    const dStart = hdCfg.dialStartDeg ? hdCfg.dialStartDeg.value : 145;
-    const dSpan = hdCfg.dialSpanDeg ? hdCfg.dialSpanDeg.value : 250;
-    const nTail = hdCfg.needleTailRatio ? hdCfg.needleTailRatio.value : 0.16;
-    const nTip = hdCfg.needleTipRatio ? hdCfg.needleTipRatio.value : 0.86;
-    for (let d = 0; d < 2; d++) {
-      const a =
-          (dStart + (d ? ar * (dSpan / mR) : an * (dSpan / mK))) *
-          0.017453292519943295,
-        co = Math.cos(a),
-        si = Math.sin(a),
-        cx = L[d * 2] * 16,
-        cY = cy * 16,
-        len = r * 16;
-      g.moveTo((cx - co * len * nTail) | 0, (cY - si * len * nTail) | 0);
-      g.lineTo((cx + co * len * nTip) | 0, (cY + si * len * nTip) | 0);
-    }
-    g.stroke();
-    const hr = L[6];
-    g.drawImage(H.hub, (L[0] - hr) * 16, (cy - hr) * 16, hr * 32, hr * 32);
-    g.drawImage(H.hub, (L[2] - hr) * 16, (cy - hr) * 16, hr * 32, hr * 32);
-  }
+    V = H.V;
+  // Relojes analógicos (#hg) retirados; solo actualizamos los cachés de vuelta y dibujamos el HUD digital
   const cur = V[3],
     last = V[4],
     best = V[5];
@@ -210,36 +161,138 @@ function hudDraw() {
     // ahora reside de forma unificada en el HUD lateral (HudComponents.LapTelemetry).
   }
 
-  // Dibuja la columna lateral izquierda (curva, telemetría y minimapa) y derecha (tabla de clasificación)
+  // Dibuja la columna lateral izquierda (curva, telemetría y minimapa), derecha (clasificación) y HUD digital
   if (H.vis) {
     hudDrawMinimap();
     hudDrawLeaderboard();
-    hudUpdateFuelBadge();
+    hudUpdateDigitalCluster();
   }
 }
 
-let _fuelEl = null;
-let _fuelLastKey = "";
-function hudUpdateFuelBadge() {
-  if (typeof document === "undefined" || typeof VEH === "undefined") return;
-  if (!_fuelEl) {
-    _fuelEl = document.getElementById("hfuel");
-    if (!_fuelEl) {
-      const el = document.createElement("div");
-      el.id = "hfuel";
-      el.style.cssText =
-        "position:fixed;right:20px;bottom:192px;z-index:18;pointer-events:none;" +
-        "display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;" +
-        "background:rgba(10,12,18,0.82);backdrop-filter:blur(8px);" +
-        "border:1px solid rgba(255,255,255,0.14);color:#f8fafc;" +
-        "font:700 12px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:0.03em;";
-      document.body.appendChild(el);
-      _fuelEl = el;
-    }
+let _dig = null;
+let _digLastCam = -1;
+
+function _tyreWearColor(wear) {
+  const life = 1 - Math.max(0, Math.min(1, wear || 0));
+  if (life >= 0.72) return "#22c55e";
+  if (life >= 0.45) return "#eab308";
+  if (life >= 0.22) return "#f97316";
+  return "#ef4444";
+}
+
+function _ensureDigitalCluster() {
+  if (_dig || typeof document === "undefined") return _dig;
+  const el = document.createElement("div");
+  el.id = "hdigital";
+  el.className = "cam-chase";
+  let ledsHtml = "";
+  for (let i = 0; i < 18; i++) ledsHtml += `<span class="hd-led"></span>`;
+  el.innerHTML =
+    `<div class="hd-rpm-row">` +
+    `<div class="hd-leds">${ledsHtml}</div>` +
+    `<span class="hd-rpm-num">0 RPM</span>` +
+    `</div>` +
+    `<div class="hd-main">` +
+    `<div class="hd-tyres">` +
+    `<div class="hd-tyre-grid">` +
+    `<span class="hd-tw" data-w="0"></span><span class="hd-tw" data-w="1"></span>` +
+    `<span class="hd-tw" data-w="2"></span><span class="hd-tw" data-w="3"></span>` +
+    `</div>` +
+    `<div class="hd-tyre-meta">` +
+    `<span class="hd-comp"><span class="hd-comp-dot"></span><span class="hd-comp-txt">MED</span></span>` +
+    `<span class="hd-tyre-pct">100%</span>` +
+    `</div>` +
+    `</div>` +
+    `<div class="hd-center">` +
+    `<div class="hd-pedals">` +
+    `<span class="hd-pbar"><span class="hd-pfill is-brk"></span></span>` +
+    `<span class="hd-pbar"><span class="hd-pfill is-thr"></span></span>` +
+    `</div>` +
+    `<div class="hd-gear">N</div>` +
+    `<div class="hd-spd-wrap"><span class="hd-spd">0</span><span class="hd-unit">KM/H</span></div>` +
+    `</div>` +
+    `<div class="hd-fuel">` +
+    `<span class="hd-fuel-top">⛽ 50.0 L</span>` +
+    `<div class="hd-fuel-track"><div class="hd-fuel-bar"></div></div>` +
+    `<span class="hd-fuel-sub">~16.7 v.</span>` +
+    `</div>` +
+    `</div>`;
+  document.body.appendChild(el);
+  _dig = {
+    el,
+    leds: el.querySelectorAll(".hd-led"),
+    rpmNum: el.querySelector(".hd-rpm-num"),
+    tw: el.querySelectorAll(".hd-tw"),
+    compDot: el.querySelector(".hd-comp-dot"),
+    compTxt: el.querySelector(".hd-comp-txt"),
+    tyrePct: el.querySelector(".hd-tyre-pct"),
+    brkFill: el.querySelector(".is-brk"),
+    thrFill: el.querySelector(".is-thr"),
+    gear: el.querySelector(".hd-gear"),
+    spd: el.querySelector(".hd-spd"),
+    fuelTop: el.querySelector(".hd-fuel-top"),
+    fuelBar: el.querySelector(".hd-fuel-bar"),
+    fuelSub: el.querySelector(".hd-fuel-sub"),
+  };
+  return _dig;
+}
+
+function hudUpdateDigitalCluster() {
+  if (typeof VEH === "undefined") return;
+  const d = _ensureDigitalCluster();
+  if (!d) return;
+
+  // Posicionamiento automático según cámara activa
+  const cam = typeof GS !== "undefined" ? GS.cam | 0 : 0;
+  if (cam !== _digLastCam) {
+    _digLastCam = cam;
+    const camCls =
+      cam === 0
+        ? "cam-chase"
+        : cam === 1
+          ? "cam-bonnet"
+          : cam === 2
+            ? "cam-tv"
+            : "cam-cockpit";
+    d.el.className = camCls;
   }
-  const fuel = typeof VEH.fuel === "number" ? VEH.fuel : 50;
-  const fMax = VEH.fuelMax || 100;
-  const pct = Math.max(0, Math.min(100, (fuel / fMax) * 100));
+  if (d.el.style.display !== "flex") d.el.style.display = "flex";
+
+  // Velocidad y marcha
+  const kmh = Math.max(0, Math.round(Math.hypot(VEH.vx || 0, VEH.vy || 0) * 3.6));
+  const gear = VEH.gear === 0 ? "R" : String(VEH.gear || 1);
+  if (d.spd.textContent !== String(kmh)) d.spd.textContent = String(kmh);
+  if (d.gear.textContent !== gear) d.gear.textContent = gear;
+
+  // Pedales (acelerador y freno)
+  const thr = Math.max(0, Math.min(1, VEH.ctl ? VEH.ctl[0] : VEH.throttle || 0));
+  const brk = Math.max(0, Math.min(1, VEH.ctl ? VEH.ctl[1] : VEH.brake || 0));
+  d.thrFill.style.height = `${Math.round(thr * 100)}%`;
+  d.brkFill.style.height = `${Math.round(brk * 100)}%`;
+
+  // Barra LED de RPM (18 LEDs)
+  const rpm = Math.max(0, Math.round(VEH.rpm || 0));
+  const maxRpm =
+    typeof VP !== "undefined" && VP.maxRpm ? VP.maxRpm : 7500;
+  const minRpm = Math.max(1200, maxRpm * 0.25);
+  const rpmFrac = Math.max(0, Math.min(1, (rpm - minRpm) / Math.max(1000, maxRpm - minRpm)));
+  const lit = Math.round(rpmFrac * 18);
+  const redlineFlash = rpmFrac > 0.94 && ((Date.now() >> 7) & 1) === 0;
+  for (let i = 0; i < 18; i++) {
+    const on = i < lit;
+    d.leds[i].style.background = !on
+      ? "rgba(255,255,255,0.1)"
+      : redlineFlash
+        ? "#ffffff"
+        : i < 10
+          ? "#22c55e"
+          : i < 14
+            ? "#eab308"
+            : "#ef4444";
+  }
+  d.rpmNum.textContent = `${rpm} RPM`;
+
+  // Estado de los 4 neumáticos + compuesto
   const compId = VEH.tyreCompound || "medium";
   const compMap = {
     soft: { lbl: "SOFT", col: "#ef4444" },
@@ -247,34 +300,34 @@ function hudUpdateFuelBadge() {
     hard: { lbl: "HARD", col: "#e2e8f0" },
   };
   const comp = compMap[compId] || compMap.medium;
+  d.compDot.style.background = comp.col;
+  d.compTxt.textContent = comp.lbl;
   let avgWear = 0;
-  if (VEH.tyreWear && VEH.tyreWear.length === 4) {
-    avgWear = (VEH.tyreWear[0] + VEH.tyreWear[1] + VEH.tyreWear[2] + VEH.tyreWear[3]) * 0.25;
+  for (let i = 0; i < 4; i++) {
+    const w = VEH.tyreWear && VEH.tyreWear.length === 4 ? VEH.tyreWear[i] : 0;
+    avgWear += w;
+    d.tw[i].style.background = _tyreWearColor(w);
   }
-  const tyreLife = Math.max(0, Math.round((1 - avgWear) * 100));
-  const low = fuel < 8;
+  avgWear *= 0.25;
+  d.tyrePct.textContent = `${Math.max(0, Math.round((1 - avgWear) * 100))}%`;
+
+  // Gasolina
+  const fuel = typeof VEH.fuel === "number" ? VEH.fuel : 50;
+  const fMax = VEH.fuelMax || 100;
+  const pct = Math.max(0, Math.min(100, (fuel / fMax) * 100));
   const empty = fuel <= 0.05;
-  const fuelTxt = empty ? "SIN GASOLINA" : `${fuel.toFixed(1)} L`;
-  const key = `${fuelTxt}|${comp.lbl}|${tyreLife}|${low}`;
-  if (key === _fuelLastKey) return;
-  _fuelLastKey = key;
-  const barCol = empty ? "#ef4444" : low ? "#f59e0b" : "#38bdf8";
-  _fuelEl.style.borderColor = empty
-    ? "rgba(239,68,68,0.9)"
+  const low = fuel < 8;
+  const col = empty ? "#ef4444" : low ? "#f59e0b" : "#38bdf8";
+  d.fuelTop.textContent = empty ? "SIN GAS" : `⛽ ${fuel.toFixed(1)} L`;
+  d.fuelTop.style.color = col;
+  d.fuelBar.style.width = `${pct.toFixed(1)}%`;
+  d.fuelBar.style.background = col;
+  d.fuelSub.textContent = empty ? "Entra a boxes" : `~${(fuel / 3.0).toFixed(1)} v.`;
+  d.el.style.borderColor = empty
+    ? "rgba(239,68,68,0.85)"
     : low
-      ? "rgba(245,158,11,0.85)"
+      ? "rgba(245,158,11,0.65)"
       : "rgba(255,255,255,0.14)";
-  _fuelEl.innerHTML =
-    `<span style="display:flex;align-items:center;gap:6px">` +
-    `<span style="color:${barCol}">⛽ ${fuelTxt}</span>` +
-    `<span style="width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,0.14);overflow:hidden;display:inline-block">` +
-    `<span style="display:block;height:100%;width:${pct.toFixed(0)}%;background:${barCol}"></span></span>` +
-    `</span>` +
-    `<span style="opacity:0.35">|</span>` +
-    `<span style="display:flex;align-items:center;gap:5px">` +
-    `<span style="width:8px;height:8px;border-radius:50%;background:${comp.col};display:inline-block"></span>` +
-    `<span>${comp.lbl} ${tyreLife}%</span>` +
-    `</span>`;
 }
 
 // Estadísticas de rendimiento (tecla H): promedio de frametimes (ms)
@@ -303,11 +356,11 @@ function hudStatsFrame() {
 
 function hudShow(on) {
   HUD.vis = on;
-  HUD.cg.style.display = on ? "block" : "none";
+  HUD.cg.style.display = "none"; // Relojes analógicos retirados en favor del HUD digital (#hdigital)
   if (HUD.ct) HUD.ct.style.display = "none"; // El cartel superior se mantiene oculto permanentemente
   if (HUD.cm) HUD.cm.style.display = on ? "block" : "none";
   if (HUD.cp) HUD.cp.style.display = on ? "block" : "none";
-  if (_fuelEl) _fuelEl.style.display = on ? "flex" : "none";
+  if (_dig && _dig.el) _dig.el.style.display = on ? "flex" : "none";
   if (HUD.cmirror) {
     const isCockpit = typeof GS !== "undefined" && GS.cam === 3;
     HUD.cmirror.style.display = on && !isCockpit ? "block" : "none";
