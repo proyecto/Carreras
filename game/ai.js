@@ -283,9 +283,15 @@ function aiKeys(t, veh = VEH, vin = null) {
     let chaserBehind = null;
     let closestBehind = 1e9;
 
-    // En los primeros 4 s de salida, mantener carril propio para evitar toques en masa
-    if (veh !== VEH && t < 4.0) {
-      const holdW = 1.0 - t / 4.0;
+    const startRefT =
+      typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
+        ? GAME.raceStartTime
+        : 0;
+    const tLaunch = Math.max(0, t - startRefT);
+
+    // En el primer instante de salida (0..0.45 s), arrancar recto a fondo antes de cambiar de carril
+    if (veh !== VEH && tLaunch < 0.45) {
+      const holdW = 1.0 - tLaunch / 0.45;
       const laneHold = clamp(V.d, -maxL, maxR);
       targetD = targetD * (1 - holdW) + laneHold * holdW;
     }
@@ -353,29 +359,28 @@ function aiKeys(t, veh = VEH, vin = null) {
       }
     }
 
-    // 1) Adelantamiento decidido en recta o curva abierta (sin frenar antes de tiempo si hay carril libre)
+    // 1) Adelantamiento decidido en recta y en salida (desde 0.45 s tras apagarse el semáforo)
     const isStraightAhead =
       Math.abs(AI.kline[i0]) < 0.0075 && Math.abs(AI.kline[ia]) < 0.0075;
     let wantOff = 0;
     let passingClean = false;
-    if (
-      blockingOther &&
-      blockingOther.sDiff < 42 &&
-      t >= 4.0 &&
-      isStraightAhead
-    ) {
+    const canOvertakeNow =
+      tLaunch >= 0.45 &&
+      (isStraightAhead || (tLaunch < 6.0 && Math.abs(AI.kline[i0]) < 0.011));
+    if (blockingOther && blockingOther.sDiff < 42 && canOvertakeNow) {
       const roomL = blockingOther.d - freeL;
       const roomR = freeR - blockingOther.d;
       const prefSide = V.aiPassSide || 0;
+      const minRoom = tLaunch < 6.0 ? 2.65 : 2.9;
       if (
-        (prefSide < 0 && roomL > 2.75) ||
-        (prefSide >= 0 && roomL > 2.95 && roomL >= roomR)
+        (prefSide < 0 && roomL > minRoom - 0.1) ||
+        (prefSide >= 0 && roomL > minRoom && roomL >= roomR)
       ) {
-        wantOff = blockingOther.d - 2.85 - targetD;
+        wantOff = blockingOther.d - 2.8 - targetD;
         V.aiPassSide = -1;
         passingClean = true;
-      } else if (roomR > 2.85) {
-        wantOff = blockingOther.d + 2.85 - targetD;
+      } else if (roomR > minRoom) {
+        wantOff = blockingOther.d + 2.8 - targetD;
         V.aiPassSide = 1;
         passingClean = true;
       } else {

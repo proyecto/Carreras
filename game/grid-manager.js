@@ -44,6 +44,10 @@ class GridManager {
       VR.cooldownStartLapS = 0;
       VR.sandStuckTime = 0;
       VR.retiredInPit = false;
+      // Tiempo de reacción en salida según nivel del piloto (Tier S: ~0.07-0.12s, Tier D: ~0.24-0.34s)
+      const pace = typeof VR.aiPace === "number" ? VR.aiPace : 0.95;
+      const baseReact = Math.max(0.06, Math.min(0.32, (1.06 - pace) * 1.15));
+      VR.aiReactDelay = baseReact + Math.random() * 0.06;
       VR.spin.fill(0);
       VR.susp.fill(0);
       r.lapStart = 0;
@@ -77,12 +81,26 @@ class GridManager {
   /**
    * Actualiza las entradas de IA de todos los rivales a 60 Hz.
    */
-  stepAi(t, raceActive) {
+  stepAi(t, isStartLocked) {
+    const startT =
+      typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
+        ? GAME.raceStartTime
+        : 0;
+    const sinceLightsOut = Math.max(0, t - startT);
     for (let i = 0; i < this.rivals.length; i++) {
       const r = this.rivals[i];
       if (!r.veh) continue;
+      if (isStartLocked) {
+        r.keys = 0;
+        continue;
+      }
+      const react = typeof r.veh.aiReactDelay === "number" ? r.veh.aiReactDelay : 0.14;
+      if (sinceLightsOut < react) {
+        r.keys = 0;
+        continue;
+      }
       if (typeof aiKeys === "function") {
-        r.keys = t < 0.5 || raceActive ? 0 : aiKeys(r.veh.time, r.veh, r.vin);
+        r.keys = aiKeys(r.veh.time, r.veh, r.vin);
       } else {
         r.keys = 0;
       }

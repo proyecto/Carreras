@@ -158,10 +158,15 @@ function gameRestart() {
 // Paso de física a 120 Hz; lectura de entradas a 60 Hz
 function gameStep() {
   const t = GS.tick60 / 60;
+  const isStartLocked =
+    typeof raceDirectorInstance !== "undefined"
+      ? raceDirectorInstance.active && raceDirectorInstance.state === "countdown"
+      : RACE_START.active && RACE_START.state === "countdown";
+
   if ((GS.sub & 1) === 0) {
     let k;
     if (GS.replayOn && GS.tick60 < GS.replay.length) k = GS.replay[GS.tick60];
-    else if (GS.ai) k = t < 0.5 ? 0 : aiKeys(t, VEH, VIN);
+    else if (GS.ai) k = isStartLocked ? 0 : aiKeys(t, VEH, VIN);
     else {
       k = GS.held;
       if (GS.padKeys) k = padMerge(k);
@@ -207,13 +212,12 @@ function gameStep() {
           gridManagerInstance.rivals &&
           gridManagerInstance.rivals.length
         ) {
-          gridManagerInstance.stepAi(t, RACE_START.active);
+          gridManagerInstance.stepAi(t, isStartLocked);
           GS.rivalKeys = gridManagerInstance.rivals[0]
             ? gridManagerInstance.rivals[0].keys
             : 0;
         } else {
-          GS.rivalKeys =
-            t < 0.5 || RACE_START.active ? 0 : aiKeys(t, VEH_RIVAL, VIN_RIVAL);
+          GS.rivalKeys = isStartLocked ? 0 : aiKeys(t, VEH_RIVAL, VIN_RIVAL);
         }
       }
     }
@@ -246,24 +250,53 @@ function gameStep() {
     RACE_START.step(1 / 120, raceVehs);
   }
 
-  vehicleStep(GS.keys, VEH, VIN);
-  if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {
+  // Regla FIA de salida: ningún coche (ni jugador ni IA) puede moverse hasta que se apague el semáforo
+  if (isStartLocked) {
+    const revInput =
+      (GS.keys & K_W ? 1 : 0) || (GS.keys & K_PAD ? VIN[0] : 0);
+    const targetRpm = 900 + revInput * ((VP.revLimitRpm || 6500) * 0.68 - 900);
+    VEH.rpm += (targetRpm - VEH.rpm) * 0.14;
+    VEH.vx = 0;
+    VEH.vy = 0;
+    VEH.r = 0;
+    VEH.omega.fill(0);
+    VEH.ctl[0] = revInput;
+    VEH.ctl[1] = 0;
     if (
+      GAME.rivalEnabled !== false &&
       typeof gridManagerInstance !== "undefined" &&
-      gridManagerInstance.rivals &&
-      gridManagerInstance.rivals.length
+      gridManagerInstance.rivals
     ) {
-      gridManagerInstance.stepPhysics(
-        VEH,
-        typeof NET !== "undefined" && NET.connected,
-      );
-    } else {
-      if (typeof NET !== "undefined" && NET.connected) {
-        NET.updateRemoteVehicle(VEH_RIVAL, PHYS_DT);
-      } else {
-        vehicleStep(GS.rivalKeys, VEH_RIVAL, VIN_RIVAL);
+      for (let i = 0; i < gridManagerInstance.rivals.length; i++) {
+        const rv = gridManagerInstance.rivals[i].veh;
+        if (!rv) continue;
+        rv.vx = 0;
+        rv.vy = 0;
+        rv.r = 0;
+        rv.omega.fill(0);
+        rv.rpm += (3400 - rv.rpm) * 0.08;
       }
-      vehicleCarCollide(VEH, VEH_RIVAL);
+    }
+  } else {
+    vehicleStep(GS.keys, VEH, VIN);
+    if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {
+      if (
+        typeof gridManagerInstance !== "undefined" &&
+        gridManagerInstance.rivals &&
+        gridManagerInstance.rivals.length
+      ) {
+        gridManagerInstance.stepPhysics(
+          VEH,
+          typeof NET !== "undefined" && NET.connected,
+        );
+      } else {
+        if (typeof NET !== "undefined" && NET.connected) {
+          NET.updateRemoteVehicle(VEH_RIVAL, PHYS_DT);
+        } else {
+          vehicleStep(GS.rivalKeys, VEH_RIVAL, VIN_RIVAL);
+        }
+        vehicleCarCollide(VEH, VEH_RIVAL);
+      }
     }
   }
   if (VEH.laps !== GS.lapSeen) lapCross();

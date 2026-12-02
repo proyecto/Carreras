@@ -140,19 +140,10 @@ function onKeyDown(e) {
   )
     return;
   if (
-    typeof raceDirectorInstance !== "undefined" &&
-    raceDirectorInstance.active &&
-    raceDirectorInstance.state === "countdown"
+    e.code === "Escape" ||
+    e.code === "KeyP"
   ) {
-    if (
-      e.code === "Space" ||
-      e.code === "Enter" ||
-      e.code === "KeyW" ||
-      e.code === "ArrowUp" ||
-      (typeof CONTROLS !== "undefined" && CONTROLS.isKey("throttle", e.code))
-    ) {
-      raceDirectorInstance.skipToLightsOut();
-    }
+    // Manejado arriba
   }
   const k = KEYMAP[e.code];
   if (k) {
