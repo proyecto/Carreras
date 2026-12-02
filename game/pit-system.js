@@ -71,6 +71,30 @@
 
     // Rampa suave en boca de entrada/salida para transición sin escalones
     let outerLimit = pExit >= 0 ? exitOuterD : outerD;
+    if (
+      pExit >= 0 &&
+      Array.isArray(pit.exitOuterProfile) &&
+      pit.exitOuterProfile.length >= 2
+    ) {
+      const prof = pit.exitOuterProfile;
+      const offS = circSpan(pit.laneS1, s, L);
+      let prevS = circSpan(pit.laneS1, prof[0][0], L);
+      let prevD = prof[0][1];
+      outerLimit = prevD;
+      for (let i = 1; i < prof.length; i++) {
+        const curS = circSpan(pit.laneS1, prof[i][0], L);
+        const curD = prof[i][1];
+        if (offS <= curS) {
+          const span = Math.max(1e-3, curS - prevS);
+          const t = Math.max(0, Math.min(1, (offS - prevS) / span));
+          outerLimit = prevD + (curD - prevD) * t;
+          break;
+        }
+        prevS = curS;
+        prevD = curD;
+        outerLimit = curD;
+      }
+    }
     if (pEntry >= 0 && pEntry < 0.35) {
       const t = pEntry / 0.35;
       outerLimit = wallD + (outerD - wallD) * t;
@@ -80,7 +104,7 @@
       const taperM = Math.min(35.0, exitSpan * 0.35);
       if (remM < taperM) {
         const t = remM / Math.max(1.0, taperM);
-        outerLimit = wallD + (exitOuterD - wallD) * t;
+        outerLimit = wallD + (outerLimit - wallD) * t;
       }
     }
 

@@ -13,6 +13,7 @@ interface PitSpec {
   entryOuterD?: number;
   outerD: number;
   exitOuterD?: number;
+  exitOuterProfile?: Array<[number, number]>;
   boxS: number;
   boxD?: number;
   speedLimitKmh?: number;
