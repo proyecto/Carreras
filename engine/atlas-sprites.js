@@ -1,5 +1,16 @@
 "use strict";
-// Generación procedural de sprites de público, equipos y comisarios
+// Generación procedural de sprites de público, equipos y comisarios (config/engine/atlas-sprites.json)
+const _AS_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_ENGINE_ATLAS_SPRITES", "../config/engine/atlas-sprites.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_ENGINE_ATLAS_SPRITES) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../config/engine/atlas-sprites.json"); } catch { return {}; } })()
+        : {});
+function _asV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_AS_CFG, path, fb) : fb;
+}
+
 function personSprite(g, ox, oy, W, H, kind, rnd) {
   const TAU = typeof window !== "undefined" && window.TAU ? window.TAU : _TAU;
   const PI = typeof window !== "undefined" && window.PI ? window.PI : _PI;
@@ -15,11 +26,15 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
   g.lineCap = "round";
   g.lineJoin = "round";
   g.globalCompositeOperation = "source-over";
-  const fem = rnd() < 0.42,
-    u = (kind ? 35 : 31) * (0.93 + rnd() * 0.14),
-    big = 0.9 + rnd() * 0.26;
+  const fem = rnd() < _asV("personSprite.femaleProb", 0.42),
+    u =
+      (kind ? _asV("personSprite.unitStanding", 35) : _asV("personSprite.unitSeated", 31)) *
+      (_asV("personSprite.unitMinScale", 0.93) + rnd() * _asV("personSprite.unitJitter", 0.14)),
+    big = _asV("personSprite.buildMin", 0.9) + rnd() * _asV("personSprite.buildJitter", 0.26);
   const cx = ox + W / 2 + (rnd() - 0.5) * 6,
-    lean = (rnd() - 0.5) * (kind ? 3 : 9),
+    lean =
+      (rnd() - 0.5) *
+      (kind ? _asV("personSprite.leanStanding", 3) : _asV("personSprite.leanSeated", 9)),
     look = (rnd() - 0.5) * 0.9;
   const ty = oy + (kind ? 10 : 16) + rnd() * 8,
     hx = cx + lean,
@@ -33,7 +48,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     hipY = wy + u * 0.38,
     hipW = shw * (fem ? 0.98 : 0.92);
   const sx = cx + lean * 0.45;
-  const sleeve = rnd() < 0.45 ? 0 : 1,
+  const sleeve = rnd() < _asV("personSprite.shortSleeveProb", 0.45) ? 0 : 1,
     pose = rnd();
 
   // ---- piernas ----
@@ -232,7 +247,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     );
     g.stroke();
   }
-  if (rnd() < 0.3) {
+  if (rnd() < _asV("personSprite.zipperProb", 0.3)) {
     g.strokeStyle = CA(105, 1, 0.5);
     g.lineWidth = 1.6;
     g.beginPath();
@@ -302,10 +317,16 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     g.lineTo(x1 - nx * w1, y1 - ny * w1);
     g.stroke();
   };
+  const hipsR = _asV("personSprite.poseHipsRange", [0.55, 0.75]);
   const aw = u * (fem ? 0.14 : 0.17) * big,
-    raise = !kind && pose > 0.86 ? (rnd() < 0.5 ? -1 : 1) : 0,
-    crossed = pose < 0.2,
-    hips = kind && pose > 0.55 && pose < 0.75;
+    raise =
+      !kind && pose > _asV("personSprite.poseRaiseThreshold", 0.86)
+        ? rnd() < 0.5
+          ? -1
+          : 1
+        : 0,
+    crossed = pose < _asV("personSprite.poseCrossedThreshold", 0.2),
+    hips = kind && pose > hipsR[0] && pose < hipsR[1];
   for (const sd of [-1, 1]) {
     const ax = sx + sd * (shw - aw * 0.7),
       ay = sy + u * 0.3;
@@ -503,7 +524,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     g.fillStyle = q;
     g.fillRect(hx - rx * 1.2, hy - ry, rx * 2.4, ry * 2);
   }
-  if (!fem && rnd() < 0.3) {
+  if (!fem && rnd() < _asV("personSprite.beardProb", 0.3)) {
     g.fillStyle = CA(70, 2, 0.5);
     g.beginPath();
     g.ellipse(hx + fxo, hy + ry * 0.72, rx * 0.62, ry * 0.3, 0, 0, PI);
@@ -534,7 +555,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     );
   };
   const fr = hy - ry * (0.48 + rnd() * 0.2);
-  if (fem && hs < 0.7) {
+  if (fem && hs < _asV("personSprite.femLongHairMax", 0.7)) {
     const len = hs < 0.45 ? sy + u * (0.2 + rnd() * 0.5) : hy + ry * 0.7;
     g.fillStyle = grad(0, hy - ry, 0, len, 215, 110, 2);
     hairTop(hy);
@@ -566,7 +587,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     );
     g.closePath();
     g.fill();
-  } else if (hs < 0.62) {
+  } else if (hs < _asV("personSprite.shortHairMax", 0.62)) {
     g.fillStyle = grad(0, hy - ry * 1.2, 0, hy, 205, 120, 2);
     const sideY = hy + ry * (rnd() * 0.25 - 0.05);
     hairTop(sideY);
@@ -588,7 +609,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     );
     g.closePath();
     g.fill();
-  } else if (hs < 0.84) {
+  } else if (hs < _asV("personSprite.capMax", 0.84)) {
     const m = rnd() < 0.5 ? 1 : 2;
     g.fillStyle = grad(0, hy - ry * 1.2, 0, hy - ry * 0.3, 235, 150, m);
     hairTop(hy - ry * 0.38);
@@ -602,7 +623,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     g.beginPath();
     g.ellipse(hx + fxo, hy - ry * 0.2, rx * 0.9, ry * 0.14, 0, 0, TAU);
     g.fill();
-  } else if (hs < 0.92) {
+  } else if (hs < _asV("personSprite.hatMax", 0.92)) {
     g.fillStyle = grad(0, hy - ry * 1.3, 0, hy - ry * 0.4, 240, 170, 1);
     g.beginPath();
     g.ellipse(hx, hy - ry * 0.5, rx * 1.9, ry * 0.2, 0, 0, TAU);
@@ -620,7 +641,7 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
     g.closePath();
     g.fill();
   }
-  if (rnd() < 0.18) {
+  if (rnd() < _asV("personSprite.sunglassesProb", 0.18)) {
     g.strokeStyle = C(30, 2);
     g.lineWidth = 2.6;
     g.beginPath();
@@ -642,8 +663,12 @@ function personSprite(g, ox, oy, W, H, kind, rnd) {
  */
 function personStrip(n, kind, seed, pw, ph) {
   const PI = typeof window !== "undefined" && window.PI ? window.PI : _PI;
-  const W = n * pw * 2,
-    H = ph * 2;
+  const hiScale = _asV("personStrip.hiDpiScale", 2);
+  const clipPad = _asV("personStrip.clipPadPx", 2);
+  const dilRadii = _asV("personStrip.dilationRadii", [10, 6, 3]);
+  const dilSteps = _asV("personStrip.dilationSteps", 8);
+  const W = n * pw * hiScale,
+    H = ph * hiScale;
   const mk = () => {
     if (typeof document !== "undefined" && document.createElement) {
       const c = document.createElement("canvas");
@@ -656,21 +681,25 @@ function personStrip(n, kind, seed, pw, ph) {
   const cm = mk(),
     gm = cm && cm.getContext ? cm.getContext("2d") : null;
   if (!gm) return { data: new Uint8Array(W * H * 4), w: W, h: H };
-  gm.scale(2, 2);
+  gm.scale(hiScale, hiScale);
   const rnd = typeof mkRng === "function" ? mkRng(seed) : Math.random;
   for (let i = 0; i < n; i++) {
     gm.save();
     gm.beginPath();
-    gm.rect(i * pw + 2, 2, pw - 4, ph - 4);
+    gm.rect(i * pw + clipPad, clipPad, pw - clipPad * 2, ph - clipPad * 2);
     gm.clip();
     personSprite(gm, i * pw, 0, pw, ph, kind, rnd);
     gm.restore();
   }
   const cc = mk(),
     gc = cc.getContext("2d");
-  for (const r of [10, 6, 3]) {
-    for (let a = 0; a < 8; a++) {
-      gc.drawImage(cm, Math.cos((a * PI) / 4) * r, Math.sin((a * PI) / 4) * r);
+  for (const r of dilRadii) {
+    for (let a = 0; a < dilSteps; a++) {
+      gc.drawImage(
+        cm,
+        Math.cos((a * 2 * PI) / dilSteps) * r,
+        Math.sin((a * 2 * PI) / dilSteps) * r,
+      );
     }
   }
   gc.drawImage(cm, 0, 0);

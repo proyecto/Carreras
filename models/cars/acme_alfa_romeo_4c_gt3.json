@@ -1,0 +1,113 @@
+{
+  "id": "acme_alfa_romeo_4c_gt3",
+  "name": "Alfa Romeo 4C GT3 2024",
+  "brand": "Alfa Romeo",
+  "class": "race",
+  "subtitle": "Alfa Romeo · Race · RWD",
+  "specs": "1225kg · 501_bhp · 498_nm · --km/h · RWD",
+  "rawSpecs": {
+    "bhp": "501_bhp",
+    "torque": "498_nm",
+    "weight": "1225kg",
+    "topspeed": "--km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "_kg/hp"
+  },
+  "accent": "#ffffff",
+  "skin": "#TOLEMAN84",
+  "hubs": [
+    [
+      1.25,
+      0.3392,
+      -0.82
+    ],
+    [
+      1.25,
+      0.3392,
+      0.82
+    ],
+    [
+      -1.25,
+      0.3392,
+      -0.8075
+    ],
+    [
+      -1.25,
+      0.3392,
+      0.8075
+    ]
+  ],
+  "wheelR": 0.3475,
+  "wheelbase": 2.5,
+  "trackF": 1.64,
+  "trackR": 1.615,
+  "cockpitCam": [
+    0.05,
+    0.913,
+    -0.316
+  ],
+  "physics": {
+    "m": 1295.0,
+    "Izz": 2176.5,
+    "L": 2.5,
+    "a": 1.25,
+    "b": 1.25,
+    "tw": 1.68,
+    "h": 0.43,
+    "R": 0.3475,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      3.154,
+      2.0,
+      1.56,
+      1.291,
+      1.061,
+      0.957
+    ],
+    "final": 4.0,
+    "rev": 3.818,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 272.0,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 8.74,
+    "torqueDropRpm": 8.35,
+    "shiftUpRpm": 8083,
+    "shiftDownRpm": 5332,
+    "revLimitRpm": 8600,
+    "maxRpm": 8850,
+    "idleRpm": 1700
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 9.0,
+    "redlineRpm": 8.6
+  },
+  "sound": {
+    "cylinders": 4,
+    "redline": 8600,
+    "idleRpm": 1700,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "models/cars/models/acme_alfa_romeo_4c_gt3_part01.glb",
+  "models": [
+    "models/cars/models/acme_alfa_romeo_4c_gt3_part01.glb"
+  ],
+  "textureDir": "models/cars/textures/acme_alfa_romeo_4c_gt3/",
+  "textureCount": 60,
+  "meshCount": 64
+}

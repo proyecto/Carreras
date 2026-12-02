@@ -1,0 +1,113 @@
+{
+  "id": "t78_vwg_tcr19",
+  "name": "VW Golf GTI WTCR 2019",
+  "brand": "Volkswagen",
+  "class": "WTCR19",
+  "subtitle": "WTCR 2019 · Wtcr19 · FWD",
+  "specs": "1295 kg · 350 bhp · 420 Nm · 245km/h · FWD",
+  "rawSpecs": {
+    "bhp": "350 bhp",
+    "torque": "420 Nm",
+    "weight": "1295 kg",
+    "topspeed": "245km/h",
+    "acceleration": "5.0s 0-100",
+    "pwratio": "3.61 kg/hp"
+  },
+  "accent": "#843d29",
+  "skin": "12_R_Huff_2019",
+  "hubs": [
+    [
+      1.3325,
+      0.33,
+      -0.8284
+    ],
+    [
+      1.3325,
+      0.33,
+      0.8284
+    ],
+    [
+      -1.3325,
+      0.33,
+      -0.8284
+    ],
+    [
+      -1.3325,
+      0.33,
+      0.8284
+    ]
+  ],
+  "wheelR": 0.325,
+  "wheelbase": 2.665,
+  "trackF": 1.657,
+  "trackR": 1.657,
+  "cockpitCam": [
+    -0.247,
+    1.052,
+    -0.345
+  ],
+  "physics": {
+    "m": 1295.0,
+    "Izz": 2473.3,
+    "L": 2.665,
+    "a": 1.079,
+    "b": 1.586,
+    "tw": 1.657,
+    "h": 0.43,
+    "R": 0.325,
+    "mu": 1.784,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 1.0,
+    "gears": [
+      2.514,
+      1.815,
+      1.429,
+      1.179,
+      0.99,
+      0.867
+    ],
+    "final": 3.8,
+    "rev": 3.235,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 345.2,
+    "torquePeak": 211.6,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 6.9,
+    "torqueDropRpm": 6.75,
+    "shiftUpRpm": 6580,
+    "shiftDownRpm": 4340,
+    "revLimitRpm": 7000,
+    "maxRpm": 7250,
+    "idleRpm": 1500
+  },
+  "hud": {
+    "maxKmh": 280,
+    "maxRpm": 7.5,
+    "redlineRpm": 7.0
+  },
+  "sound": {
+    "cylinders": 6,
+    "redline": 7000,
+    "idleRpm": 1500,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "models/cars/models/t78_vwg_tcr19_part01.glb",
+  "models": [
+    "models/cars/models/t78_vwg_tcr19_part01.glb"
+  ],
+  "textureDir": "models/cars/textures/t78_vwg_tcr19/",
+  "textureCount": 25,
+  "meshCount": 32
+}

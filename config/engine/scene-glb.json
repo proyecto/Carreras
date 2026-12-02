@@ -1,0 +1,10 @@
+{
+  "sceneGlb": {
+    "_comment": "Constantes de carga de escenas GLB de circuitos, texturas concurrentes y materiales por defecto",
+    "textureConcurrency": { "value": 24, "desc": "Número máximo de peticiones concurrentes al precargar texturas DDS" },
+    "defaultRoughness": { "value": 0.72, "desc": "Rugosidad PBR por defecto cuando un material GLB no la declara" },
+    "defaultMetallic": { "value": 0.04, "desc": "Metalicidad PBR por defecto cuando un material GLB no la declara" },
+    "alphaDrawDistM": { "value": 1600.0, "desc": "Distancia máxima de dibujado para mallas con recorte alfa (árboles, vallas) (m)" },
+    "lampClusterCellM": { "value": 3.0, "desc": "Tamaño de celda espacial para agrupar cabezales de farolas detectados en GLB (m)" }
+  }
+}

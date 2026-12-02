@@ -143,6 +143,9 @@ const ctx = vm.createContext({
       idleRpm: 900,
     },
   },
+  __CFG_GAME_PHYSICS: JSON.parse(
+    fs.readFileSync(path.join(root, "config/game/physics.json"), "utf8"),
+  ),
   CARS: { active: null },
   TRACKS: { active: null },
   POSES: [],
@@ -152,11 +155,12 @@ ctx.globalThis = ctx;
 ctx.window = ctx;
 
 for (const rel of [
+  "engine/config-loader.js",
   "engine/math.js",
-  "engine/renderer.js",
-  "engine/renderer-init.js",
-  "engine/renderer-camera.js",
-  "engine/renderer-frame.js",
+  "engine/renderer/renderer.js",
+  "engine/renderer/renderer-init.js",
+  "engine/renderer/renderer-camera.js",
+  "engine/renderer/renderer-frame.js",
   "game/physics-state.js",
   "game/physics.js",
   "game/physics-collision.js",

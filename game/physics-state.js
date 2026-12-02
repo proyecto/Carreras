@@ -4,18 +4,25 @@
 // tracción delantera/trasera/total, transmisión automática/secuencial, freno de mano, peralte y colisiones.
 // Paso fijo a 120 Hz (1/120 s). Cero asignaciones de memoria durante simulación.
 const PHYSICS_CFG =
-  (typeof window !== "undefined" && window.__CFG_GAME_PHYSICS) ||
-  (typeof require === "function"
-    ? (() => {
-        try {
-          return require("../config/game/physics.json");
-        } catch {
-          return {};
-        }
-      })()
-    : {});
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_PHYSICS", "../config/game/physics.json")
+    : (typeof window !== "undefined" && window.__CFG_GAME_PHYSICS) ||
+      (typeof require === "function"
+        ? (() => {
+            try {
+              return require("../config/game/physics.json");
+            } catch {
+              return {};
+            }
+          })()
+        : {});
+function _phV(path, fb) {
+  return typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.val(PHYSICS_CFG, "physics." + path, fb)
+    : fb;
+}
 const _phC = PHYSICS_CFG.physics || {};
-const PHYS_DT = 1 / (_phC.hz ? _phC.hz.value : 120);
+const PHYS_DT = 1 / _phV("hz", 120);
 const K_W = 1,
   K_S = 2,
   K_A = 4,
@@ -35,48 +42,13 @@ const VIN = new Float64Array(3);
 const VIN_RIVAL = new Float64Array(3);
 const VIN_RIVAL2 = new Float64Array(3);
 const VIN_RIVAL3 = new Float64Array(3);
-const VP = Object.assign(
-  {
-    m: 900,
-    Izz: 1250,
-    L: 2.362,
-    a: 0.96,
-    b: 1.402,
-    tw: 1.33,
-    h: 0.5,
-    R: 0.281,
-    mu: 1.42,
-    B: 9.5,
-    C: 1.42,
-    driveF: 1.0,
-    gears: [3.91, 2.16, 1.48, 1.12, 0.9],
-    final: 4.07,
-    rev: 3.9,
-    eff: 0.9,
-    cdA: 0.62,
-    crr: 0.014,
-    brakeF: 0.64,
-    halfW: 0.78,
-    front: 1.92,
-    rear: 1.72,
-    clA: 0.0,
-    aeroSplitF: 0.4,
-    torqueBase: 180,
-    torquePeak: 118,
-    torqueDrop: 110,
-    torquePeakStart: 0.6,
-    torquePeakSpan: 5.4,
-    torqueDropRpm: 6.0,
-    shiftUpRpm: 6250,
-    shiftDownRpm: 5350,
-    revLimitRpm: 6500,
-    maxRpm: 6700,
-    idleRpm: 900,
-  },
-  _phC.defaultVehicleParams || {},
-);
+// Parámetros físicos base cargados desde config/game/physics.json (se sobreescriben con cars/<id>.json)
+const VP = Object.assign({}, _phV("defaultVehicleParams", {}));
+delete VP._comment;
 
 function createVehicleState() {
+  const initFuel = _phV("initialState.fuelL", 50);
+  const initFuelMax = _phV("initialState.fuelMaxL", 100);
   return {
     x: 0,
     z: 0,
@@ -85,7 +57,7 @@ function createVehicleState() {
     vy: 0,
     r: 0, // Posición del CG en el plano, orientación, velocidades locales (longitudinal, lateral) y guiñada
     steer: 0,
-    rpm: 900,
+    rpm: _phV("initialState.idleRpm", 900),
     gear: 1,
     throttle: 0,
     beached: false,
@@ -102,7 +74,7 @@ function createVehicleState() {
     heaveV: 0,
     y: 0,
     gPitch: 0,
-    gRoll: 0, // Altura e inclinación del suelo bdajo el coche (filtradas)
+    gRoll: 0, // Altura e inclinación del suelo bajo el coche (filtradas)
     spin: new Float32Array(4),
     omega: new Float32Array(4),
     susp: new Float32Array(4),
@@ -125,10 +97,10 @@ function createVehicleState() {
     hits: 0,
     time: 0,
     steps: 0,
-    fuel: 50,
-    fuelMax: 100,
-    fuelStart: 50,
-    tyreCompound: "medium",
+    fuel: initFuel,
+    fuelMax: initFuelMax,
+    fuelStart: initFuel,
+    tyreCompound: _phV("initialState.tyreCompound", "medium"),
     tyreWear: new Float32Array(4),
     damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
@@ -161,16 +133,21 @@ const WLX = [VP.a, VP.a, -VP.b, -VP.b],
 // Aplica parámetros físicos del coche activo (CARS.active.physics) + setup de garaje en VP, WLX y WLZ.
 function applyCarPhysics(car) {
   if (!car || !car.physics) return;
+  const defVP = _phV("defaultVehicleParams", null);
+  if (defVP && typeof defVP === "object") {
+    Object.assign(VP, defVP);
+    delete VP._comment;
+  }
   VP.clA = 0.0;
-  VP.aeroSplitF = 0.4;
+  VP.aeroSplitF = _phV("initialState.defaultAeroSplitF", 0.4);
   VP.tyreMuMult = 1.0;
   VP.tyreWearRate = 1.0;
   VP.damperStiff = 1.0;
   VP.damperDamp = 1.0;
   VP.rideHeightM = 0.0;
-  VP.camberRad = -0.035;
+  VP.camberRad = _phV("initialState.defaultCamberRad", -0.035);
   VP.camberGripMult = 1.0;
-  VP.fuelDensity = 0.75;
+  VP.fuelDensity = _phV("fuel.densityKgPerL", 0.75);
   Object.assign(VP, car.physics);
   WLX[0] = VP.a;
   WLX[1] = VP.a;
@@ -240,7 +217,11 @@ function groundQ(wi, veh = VEH) {
     let e = (ad - (lim - 0.4)) / 1.2;
     e = e < 0 ? 0 : e > 1 ? 1 : e;
     y = ty + (q[6] - ty) * e;
-    if (zone === ZONE.GRAVEL) y -= V.beached ? 0.085 : 0.045;
+    if (zone === ZONE.GRAVEL) {
+      y -= V.beached
+        ? _phV("gravel.sinkBeachedDepthM", 0.085)
+        : _phV("gravel.sinkDepthM", 0.045);
+    }
   }
   q[8] = y;
   return zone;
@@ -260,8 +241,14 @@ function groundAt(x, z, wi, veh = VEH) {
 // 4: ROUGH    - Agarre 34% (tierra y arena fuera de límites)
 // 5: PIT      - Agarre 98% (carril de boxes limpio)
 // 6: CONCRETE - Agarre 88% (asfalto pintado de escapatorias urbanas)
-const ZMU = [1.0, 0.94, 0.38, 0.26, 0.34, 0.98, 0.88];
-const ZDRAG = [0, 0.012, 0.075, 0.52, 0.14, 0, 0.008];
+const ZMU = _phV(
+  "surfaces.zoneGrip",
+  [1.0, 0.94, 0.38, 0.26, 0.34, 0.98, 0.88],
+);
+const ZDRAG = _phV(
+  "surfaces.zoneDrag",
+  [0, 0.012, 0.075, 0.52, 0.14, 0, 0.008],
+);
 
 function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   const V = veh;

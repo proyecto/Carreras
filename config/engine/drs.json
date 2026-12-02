@@ -1,0 +1,14 @@
+{
+  "drs": {
+    "_comment": "Constantes del escalador dinámico de resolución (DynamicResScaler) para mantener FPS estables",
+    "targetMs": { "value": 15.5, "desc": "Tiempo de frame objetivo en milisegundos (~64 FPS)" },
+    "minScale": { "value": 0.75, "desc": "Escala mínima permitida de resolución interna (0.75 = 75%)" },
+    "maxScale": { "value": 1.0, "desc": "Escala máxima de resolución interna (1.0 = nativa)" },
+    "emaAlpha": { "value": 0.1, "desc": "Peso del filtro exponencial suavizado del tiempo de frame" },
+    "scaleDownThreshold": { "value": 1.12, "desc": "Multiplicador de targetMs a partir del cual se baja la resolución" },
+    "scaleUpThreshold": { "value": 0.78, "desc": "Multiplicador de targetMs por debajo del cual se sube la resolución" },
+    "stepScale": { "value": 0.05, "desc": "Incremento o decremento de escala en cada ajuste" },
+    "cooldownDownFrames": { "value": 30, "desc": "Frames de espera tras reducir resolución" },
+    "cooldownUpFrames": { "value": 60, "desc": "Frames de espera tras aumentar resolución (histéresis)" }
+  }
+}

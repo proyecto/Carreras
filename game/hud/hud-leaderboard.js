@@ -8,6 +8,16 @@ const _fmtLap = (sec) => {
     cc = cs % 100;
   return m + ":" + (sc < 10 ? "0" : "") + sc + "." + (cc < 10 ? "0" : "") + cc;
 };
+const _HL_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_HUD_HUD_LEADERBOARD", "../../config/game/hud/hud-leaderboard.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_HUD_HUD_LEADERBOARD) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../../config/game/hud/hud-leaderboard.json"); } catch { return {}; } })()
+        : {});
+function _hlV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_HL_CFG, path, fb) : fb;
+}
 const HudLeaderboardTower = {
   draw(p, r, Hh, W, allCars = [], totalLaps = null) {
     if (!p || !allCars || !allCars.length) return;
@@ -20,11 +30,11 @@ const HudLeaderboardTower = {
       return fallbackW || (txt || "").length * 8;
     };
 
-    const padX = Math.round(r * 0.12);
+    const padX = Math.round(r * _hlV("hudLeaderboard.padXRatio", 0.12));
     const headerH = Math.round(r * 0.32);
-    const rowsStartY = Math.round(r * 0.2);
-    const rowStepY = Math.round(r * 0.46);
-    const cardH = Math.round(r * 0.42);
+    const rowsStartY = Math.round(r * _hlV("hudLeaderboard.rowsStartYRatio", 0.2));
+    const rowStepY = Math.round(r * _hlV("hudLeaderboard.rowStepYRatio", 0.46));
+    const cardH = Math.round(r * _hlV("hudLeaderboard.cardHRatio", 0.42));
     const cardW = W - padX * 2;
     const cardX = padX;
 

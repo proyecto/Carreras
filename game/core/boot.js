@@ -1,6 +1,9 @@
 "use strict";
 // Carga paralela de manifiestos, modelos, circuito e inicialización WebGPU
 async function loadManifests() {
+  if (typeof ConfigLoader !== "undefined" && typeof ConfigLoader.loadAll === "function") {
+    await ConfigLoader.loadAll();
+  }
   if (typeof window !== "undefined" && window.__manifestPromise) {
     await window.__manifestPromise;
   }
@@ -9,7 +12,7 @@ async function loadManifests() {
     (!window.CAR_MANIFEST || window.CAR_MANIFEST.length === 0)
   ) {
     try {
-      const resC = await fetch("cars/manifest.json");
+      const resC = await fetch("models/cars/manifest.json");
       const rawManifest = await resC.json();
       window.CAR_MANIFEST = (rawManifest || []).filter(
         (c) => c.active !== "no" && c.active !== false,
@@ -27,7 +30,7 @@ async function loadManifests() {
     (!window.TRACK_MANIFEST || window.TRACK_MANIFEST.length === 0)
   ) {
     try {
-      const resT = await fetch("tracks/manifest.json");
+      const resT = await fetch("models/tracks/manifest.json");
       const rawT = await resT.json();
       window.TRACK_MANIFEST = (rawT || []).filter(
         (t) => t.active !== "no" && t.active !== false,

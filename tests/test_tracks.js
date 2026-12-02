@@ -73,23 +73,23 @@ function runTracksTestSuite() {
     "utf8",
   );
   const landmarkFactoryCode =
-    fs.readFileSync(path.join(root, "engine/landmark-factory.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/landmark/landmark-factory.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/landmark-strip.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/landmark/landmark-strip.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/landmark-paddock.js"), "utf8");
+    fs.readFileSync(path.join(root, "engine/landmark/landmark-paddock.js"), "utf8");
   const vegAtlasCode =
-    fs.readFileSync(path.join(root, "engine/vegetation-mipmaps.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/vegetation/vegetation-mipmaps.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/vegetation-atlas.js"), "utf8");
+    fs.readFileSync(path.join(root, "engine/vegetation/vegetation-atlas.js"), "utf8");
   const vegetationFactoryCode =
-    fs.readFileSync(path.join(root, "engine/vegetation-factory.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/vegetation/vegetation-factory.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/vegetation-trees.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/vegetation/vegetation-trees.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/vegetation-flora.js"), "utf8");
+    fs.readFileSync(path.join(root, "engine/vegetation/vegetation-flora.js"), "utf8");
   const trackManifestData = JSON.parse(
-    fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
   );
 
   const ctx = {

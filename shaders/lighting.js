@@ -197,8 +197,8 @@ struct LOut { @location(0) col: vec4f }
   // Iluminación directa
   let nlc = sat(nl);
   var spec = fSchlick(f0, vh) * (dGGX(nh, al) * vSmith(nv, nlc, al));
-  // Superficies rugosas no metálicas: atenuación de lóbulo especular rasante
-  spec *= mix(1.0, 0.3 * a.a, smoothstep(0.78, 0.92, rough) * (1.0 - metal));
+  // Superficies rugosas no metálicas y follaje: atenuación de lóbulo especular rasante
+  spec *= mix(1.0, 0.3 * a.a, smoothstep(0.78, 0.92, rough) * (1.0 - metal)) * (1.0 - sat(sss * FOLIAGE_SPEC_ATT));
   var dif = diffC / PI;
   var coatAtt = 1.0;
   if (coat > 0.0) {
@@ -252,7 +252,7 @@ struct LOut { @location(0) col: vec4f }
   var irr = shIrr(N);
   let sLum = max(lum(F.sunCol.rgb), 1e-4);
   let sNrm = F.sunCol.rgb / sLum;
-  irr = mix(vec3f(lum(irr)), irr, 0.15) * 1.75 * pow(sNrm, vec3f(0.42));
+  irr = mix(vec3f(lum(irr)), irr, 0.15) * AMB_BOOST * pow(sNrm, vec3f(0.42));
   // Iluminación real descendente desde las 8 farolas más cercanas del circuito (conos de luz sobre asfalto, muros y coche)
   if (isNight) {
     let lamps = array<vec4f, 8>(F.lamp0, F.lamp1, F.lamp2, F.lamp3, F.lamp4, F.lamp5, F.lamp6, F.lamp7);
@@ -273,7 +273,7 @@ struct LOut { @location(0) col: vec4f }
     }
   }
   // Suelo mínimo de iluminación ambiental nocturna calibrado para no colapsar a negro absoluto
-  irr = max(irr, select(vec3f(0.0), vec3f(0.022, 0.026, 0.038), isNight));
+  irr = max(irr, select(vec3f(0.0), vec3f(NIGHT_FLOOR_R, NIGHT_FLOOR_G, NIGHT_FLOOR_B), isNight));
   col += diffC * irr * ao * coatAtt;
   let R = reflect(-V, N);
   let specOcc = sat(pow(nv + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao);
@@ -287,7 +287,8 @@ struct LOut { @location(0) col: vec4f }
     env = mix(env, r.rgb, r.a * sat(wet * 1.15)); envC = env;
   }
 #endif
-  col += env * envBRDF(f0, rough, nv) * specOcc * coatAtt * mix(1.0, cao, 0.7);
+  let envAtt = (1.0 - sat(sss * FOLIAGE_ENV_ATT)) * mix(1.0, 0.25, smoothstep(0.84, 0.96, rough) * (1.0 - metal));
+  col += env * envBRDF(f0, rough, nv) * specOcc * coatAtt * mix(1.0, cao, 0.7) * envAtt;
   // Barniz (Clearcoat): reflejo con rugosidad superficial realista
   // Reflejo atenuado y Fresnel limitado en ángulos rasantes para evitar artefactos en carrocería
   if (coat > 0.0) { envC = mix(vec3f(lum(envC)), envC, 0.6); col += envC * min(fSchlick1(0.08, nv), 0.26) * coat * mix(specOcc, 1.0, 0.5) * 1.4; }

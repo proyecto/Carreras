@@ -4,6 +4,17 @@
 // Selección por marca -> plataforma orbital rotatoria con giro circular de modelos (← / →)
 // e inspección 360° con ratón/táctil + zoom.
 
+const _SR_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_UI_UI_SHOWROOM", "../../config/game/ui/ui-showroom.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_UI_UI_SHOWROOM) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../../config/game/ui/ui-showroom.json"); } catch { return {}; } })()
+        : {});
+function _srV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_SR_CFG, path, fb) : fb;
+}
+
 const SHOWROOM = {
   active: false,
   brands: [],
@@ -14,9 +25,9 @@ const SHOWROOM = {
   cache: new Map(), // carId -> carModel ya construido en GPU
   loadToken: 0,
   // Cámara orbital alrededor del coche
-  yaw: 0.65,
-  pitch: 0.16,
-  dist: 4.8,
+  yaw: _srV("showroom.initialYaw", 0.65),
+  pitch: _srV("showroom.initialPitch", 0.16),
+  dist: _srV("showroom.initialDist", 4.8),
   autoRotate: true,
   dragging: false,
   lastX: 0,
@@ -97,8 +108,14 @@ function showroomBindPointer() {
     const dy = e.clientY - SHOWROOM.lastY;
     SHOWROOM.lastX = e.clientX;
     SHOWROOM.lastY = e.clientY;
-    SHOWROOM.yaw -= dx * 0.0085;
-    SHOWROOM.pitch = Math.max(0.04, Math.min(0.65, SHOWROOM.pitch + dy * 0.006));
+    SHOWROOM.yaw -= dx * _srV("showroom.dragYawSens", 0.0085);
+    SHOWROOM.pitch = Math.max(
+      _srV("showroom.pitchMin", 0.04),
+      Math.min(
+        _srV("showroom.pitchMax", 0.65),
+        SHOWROOM.pitch + dy * _srV("showroom.dragPitchSens", 0.006),
+      ),
+    );
   });
   const endDrag = () => {
     SHOWROOM.dragging = false;
@@ -111,8 +128,11 @@ function showroomBindPointer() {
       if (!SHOWROOM.active) return;
       e.preventDefault();
       SHOWROOM.dist = Math.max(
-        3.2,
-        Math.min(7.4, SHOWROOM.dist + e.deltaY * 0.0035),
+        _srV("showroom.distMin", 3.2),
+        Math.min(
+          _srV("showroom.distMax", 7.4),
+          SHOWROOM.dist + e.deltaY * _srV("showroom.wheelZoomSens", 0.0035),
+        ),
       );
     },
     { passive: false },
@@ -122,25 +142,25 @@ function showroomBindPointer() {
 function showroomCamera(q, dt) {
   if (!SHOWROOM.active) return;
   if (SHOWROOM.autoRotate && !SHOWROOM.dragging) {
-    SHOWROOM.yaw += (dt || 0.016) * 0.24;
+    SHOWROOM.yaw += (dt || 0.016) * _srV("showroom.autoRotateRadPerSec", 0.24);
   }
   const cx = GS.cx || 0;
-  const cy = (GS.cy || 0) + 0.62;
+  const cy = (GS.cy || 0) + _srV("showroom.targetHeightOffset", 0.62);
   const cz = GS.cz || 0;
   const baseYaw = (GS.yaw || 0) + SHOWROOM.yaw;
   const cp = Math.cos(SHOWROOM.pitch);
   const sp = Math.sin(SHOWROOM.pitch);
   const ex = cx + Math.cos(baseYaw) * cp * SHOWROOM.dist;
-  const ey = cy + sp * SHOWROOM.dist + 0.35;
+  const ey = cy + sp * SHOWROOM.dist + _srV("showroom.eyeHeightOffset", 0.35);
   const ez = cz + Math.sin(baseYaw) * cp * SHOWROOM.dist;
 
   q[0] = ex;
   q[1] = ey;
   q[2] = ez;
   q[3] = cx;
-  q[4] = cy + 0.05;
+  q[4] = cy + _srV("showroom.lookAtYBias", 0.05);
   q[5] = cz;
-  q[6] = 0.72; // FOV teleobjetivo suave de estudio (menos distorsión)
+  q[6] = _srV("showroom.fovRad", 0.72); // FOV teleobjetivo suave de estudio (menos distorsión)
   q[7] = 0;
 }
 

@@ -1,0 +1,24 @@
+{
+  "hudRadar": {
+    "_comment": "Constantes visuales y geométricas del panel horizontal (próxima curva, radar y minimapa)",
+    "col1Ratio": { "value": 0.36, "desc": "Proporción de ancho reservada a la columna de nombre de curva" },
+    "col2Ratio": { "value": 0.68, "desc": "Posición horizontal donde termina el radar y empieza el minimapa" },
+    "cornerPadM": { "value": 6.0, "desc": "Margen en metros antes y después de una curva para marcar estado EN CURVA" },
+    "defaultCornerLenM": { "value": 30.0, "desc": "Longitud por defecto de una curva si solo define s0 (m)" },
+    "minCurvForDir": { "value": 0.001, "desc": "Curvatura mínima para inferir dirección IZQ/DER automáticamente" },
+    "radarRangeM": { "value": 160.0, "desc": "Alcance vertical en metros representado dentro del radar de trazada" },
+    "radarGuideArcsM": { "value": [50, 100, 150], "desc": "Distancias en metros de los arcos concéntricos guía del radar" },
+    "projectionMaxM": { "value": 180.0, "desc": "Distancia máxima proyectada de la carretera por delante del coche (m)" },
+    "projectionStepM": { "value": 6.0, "desc": "Paso de muestreo longitudinal de la línea del radar (m)" },
+    "headingLookM": { "value": 12.0, "desc": "Distancia hacia delante para orientar la referencia heading-up del radar (m)" },
+    "colors": {
+      "inCorner": { "value": "#ff5a36", "desc": "Color de acento cuando el coche está dentro de la curva" },
+      "nextCornerLabel": { "value": "rgba(255,255,255,0.6)", "desc": "Color de etiqueta PRÓXIMA CURVA" },
+      "subtitle": { "value": "#facc15", "desc": "Color de dirección y distancia a la próxima curva" },
+      "radarBg": { "value": "rgba(7, 11, 17, 0.88)", "desc": "Fondo translúcido del visor de radar" },
+      "radarRoad": { "value": "rgba(255, 255, 255, 0.22)", "desc": "Color del trazo ancho de asfalto en el radar" },
+      "radarCenterline": { "value": "#facc15", "desc": "Color de la línea central guía en el radar" },
+      "playerTriangle": { "value": "#ff5a36", "desc": "Color del triángulo indicador del jugador" }
+    }
+  }
+}

@@ -38,8 +38,8 @@ async function runAcE2ETestSuite() {
   }
 
   const allAssetFiles = [
-    ...scanDirSizes(path.join(root, "tracks")),
-    ...scanDirSizes(path.join(root, "cars")),
+    ...scanDirSizes(path.join(root, "models/tracks")),
+    ...scanDirSizes(path.join(root, "models/cars")),
   ];
   const oversized = allAssetFiles.filter((f) => f.size >= MAX_GH_BYTES);
   const emptyFiles = allAssetFiles.filter((f) => f.size === 0);
@@ -714,10 +714,10 @@ async function runAcE2ETestSuite() {
   );
 
   const trackManifest = JSON.parse(
-    fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
   );
   const carManifest = JSON.parse(
-    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/cars/manifest.json"), "utf8"),
   );
   ctx.TRACK_MANIFEST = trackManifest;
   ctx.CAR_MANIFEST = carManifest;
@@ -779,7 +779,7 @@ async function runAcE2ETestSuite() {
 
   // Construir también un coche AC texturizado (Aston Martin Vantage GT3 EVO) por la ruta exacta de boot.js (loadFromJSON -> build)
   const astonCar = await ctx.CarFactory.loadFromJSON(
-    "cars/trr_gt3_aston_martin_vantage_gt3_evo.json",
+    "models/cars/trr_gt3_aston_martin_vantage_gt3_evo.json",
   );
   await astonCar.build();
   astonCar.built = true;

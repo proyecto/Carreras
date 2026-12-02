@@ -60,6 +60,13 @@
       return M;
     }
 
+    const _pbCfg =
+      typeof ConfigLoader !== "undefined"
+        ? ConfigLoader.get("__CFG_ENGINE_PROPS_PIT_BOX_3D", "../../config/engine/props/pit-box-3d.json")
+        : {};
+    const pbV = (k, fb) =>
+      typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_pbCfg, "pitBox3d." + k, fb) : fb;
+
     // 1) Líneas pintadas en el asfalto de entrada (laneS0) y salida (laneS1) del limitador
     const entryIn = wallD;
     const entryOut = pit.entryOuterD || outerD;
@@ -67,8 +74,8 @@
     const exitOut = outerD;
     /** @type {Array<[number, number[], number, number]>} */
     const lines = [
-      [pit.laneS0, [0.95, 0.72, 0.08], entryIn, entryOut],
-      [pit.laneS1, [0.15, 0.88, 0.35], exitIn, exitOut],
+      [pit.laneS0, pbV("entryLineColor", [0.95, 0.72, 0.08]), entryIn, entryOut],
+      [pit.laneS1, pbV("exitLineColor", [0.15, 0.88, 0.35]), exitIn, exitOut],
     ];
     for (const [sLine, col, dIn, dOut] of lines) {
       const lineMidD = side * ((dIn + dOut) * 0.5);
@@ -91,14 +98,16 @@
 
     // 2) Cajón de parada del jugador pintado en el asfalto en (boxS, side * boxD)
     mb.push(frameAt(pit.boxS, side * boxD));
-    const halfL = 3.2;
-    const halfW = 1.65;
-    const t = 0.22;
+    const halfL = pbV("boxHalfLengthM", 3.2);
+    const halfW = pbV("boxHalfWidthM", 1.65);
+    const t = pbV("lineThicknessM", 0.22);
+    const frontT = pbV("frontLineThicknessM", 0.32);
+    const boxCol = pbV("boxColor", [1.0, 0.78, 0.08]);
     // Marco amarillo brillante plano sobre el asfalto
     mb.mat(4, 40, 0, 130);
-    mb.color(1.0, 0.78, 0.08, 1);
+    mb.color(boxCol[0], boxCol[1], boxCol[2], 1);
     // Línea de parada delantera (más gruesa)
-    addBounds(halfL - 0.32, 0.025, -halfW, halfL, 0.055, halfW);
+    addBounds(halfL - frontT, 0.025, -halfW, halfL, 0.055, halfW);
     // Línea trasera y laterales
     addBounds(-halfL, 0.025, -halfW, -halfL + t, 0.055, halfW);
     addBounds(-halfL, 0.025, -halfW, halfL, 0.055, -halfW + t);

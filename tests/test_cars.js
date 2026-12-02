@@ -24,16 +24,16 @@ function runCarsTestSuite() {
     "utf8",
   );
   const carFactoryCode =
-    fs.readFileSync(path.join(root, "engine/car-builder-ac.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-builder-ac.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-builder-mesh.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-builder-mesh.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-factory.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-io.js"), "utf8");
+    fs.readFileSync(path.join(root, "engine/car/car-io.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
   const carManifestData = JSON.parse(
-    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/cars/manifest.json"), "utf8"),
   );
 
   const ctx = {

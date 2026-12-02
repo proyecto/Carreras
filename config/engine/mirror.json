@@ -1,0 +1,15 @@
+{
+  "mirror": {
+    "_comment": "Constantes de resolución, proyección y frustum del retrovisor digital y del cubemap de entorno",
+    "widthPx": { "value": 630, "desc": "Anchura en píxeles del canvas y textura HDR del retrovisor digital" },
+    "heightPx": { "value": 100, "desc": "Altura en píxeles del canvas y textura HDR del retrovisor digital" },
+    "nearM": { "value": 0.3, "desc": "Plano cercano (near clip) de la cámara del retrovisor (m)" },
+    "farM": { "value": 900.0, "desc": "Plano lejano (far clip) de la cámara del retrovisor (m)" },
+    "fovRad": { "value": 0.36, "desc": "Campo de visión vertical del retrovisor digital (rad)" },
+    "aspectRatio": { "value": 6.3, "desc": "Relación de aspecto horizontal/vertical de proyección del retrovisor" }
+  },
+  "cubemap": {
+    "nearM": { "value": 0.3, "desc": "Plano cercano del cubemap de reflejos de entorno (m)" },
+    "farM": { "value": 4000.0, "desc": "Plano lejano del cubemap de reflejos de entorno (m)" }
+  }
+}

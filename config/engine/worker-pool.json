@@ -1,0 +1,6 @@
+{
+  "workerPool": {
+    "_comment": "Constantes del pool de Web Workers para decodificación paralela de mallas GLB/Meshopt",
+    "maxWorkers": { "value": 4, "desc": "Número máximo de Web Workers simultáneos en el pool de assets" }
+  }
+}

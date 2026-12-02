@@ -1,5 +1,15 @@
 "use strict";
 // Sincronización binaria de telemetría WebRTC, interpolación remota y canal de eventos
+const _NS_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_NETWORK_SYNC", "../config/game/network-sync.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_NETWORK_SYNC) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../config/game/network-sync.json"); } catch { return {}; } })()
+        : {});
+function _nsV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_NS_CFG, path, fb) : fb;
+}
 const NetSyncMethods = {
   _bindDataChannel(dc, isBinary = true) {
     if (!dc) return;
@@ -114,7 +124,7 @@ const NetSyncMethods = {
     const extraDistZ = fwdZ * age;
 
     // Filtro complementario de posición para evitar saltos
-    const smoothK = 0.65;
+    const smoothK = _nsV("networkSync.smoothK", 0.65);
     const targetX = r.x + extraDistX;
     const targetZ = r.z + extraDistZ;
 
@@ -197,7 +207,7 @@ const NetSyncMethods = {
           typeof performance !== "undefined" ? performance.now() : Date.now();
         this.sendEvent({ type: "ping", t: now });
       }
-    }, 1500);
+    }, _nsV("networkSync.pingIntervalMs", 1500));
   },
 
 };

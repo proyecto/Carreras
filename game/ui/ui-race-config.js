@@ -1,5 +1,16 @@
 "use strict";
 // Configuración de rival IA, número de rivales, vueltas y selección
+const _RC_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_UI_UI_RACE_CONFIG", "../../config/game/ui/ui-race-config.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_UI_UI_RACE_CONFIG) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../../config/game/ui/ui-race-config.json"); } catch { return {}; } })()
+        : {});
+function _rcV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_RC_CFG, path, fb) : fb;
+}
+
 function uiToggleRival() {
   UI.selRival = !UI.selRival;
   if (UI.selRival && !UI.selRivalCar) {
@@ -10,14 +21,19 @@ function uiToggleRival() {
 }
 
 function uiChangeRivalCount(val) {
-  const count = Math.max(1, Math.min(30, parseInt(val, 10) || 1));
+  const minR = _rcV("raceConfig.minRivals", 1);
+  const maxR = _rcV("raceConfig.maxRivals", 30);
+  const count = Math.max(minR, Math.min(maxR, parseInt(val, 10) || minR));
   UI.selRivalCount = count;
   uiUpdateRivalDOM();
   uiUpdatePrimaryBtn();
 }
 
 function uiChangeTotalLaps(val) {
-  const laps = Math.max(1, Math.min(50, parseInt(val, 10) || 3));
+  const minL = _rcV("raceConfig.minLaps", 1);
+  const maxL = _rcV("raceConfig.maxLaps", 50);
+  const defL = _rcV("raceConfig.defaultLaps", 3);
+  const laps = Math.max(minL, Math.min(maxL, parseInt(val, 10) || defL));
   UI.selTotalLaps = laps;
   uiUpdateLapsDOM();
   uiUpdatePrimaryBtn();

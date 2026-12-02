@@ -1,0 +1,21 @@
+{
+  "gridManager": {
+    "_comment": "Constantes de parrilla, reacción de salida de la IA, vueltas y rescate en grava",
+    "spawnWallMarginM": { "value": 1.5, "desc": "Margen mínimo respecto a los bordes de pista al colocar rivales en parrilla (m)" },
+    "startReaction": {
+      "minSec": { "value": 0.06, "desc": "Tiempo de reacción mínimo de un piloto élite tras apagarse el semáforo (s)" },
+      "maxSec": { "value": 0.32, "desc": "Tiempo de reacción máximo base para pilotos novatos en salida (s)" },
+      "paceRef": { "value": 1.06, "desc": "Ritmo de referencia sobre el que se calcula la penalización de reacción" },
+      "paceScale": { "value": 1.15, "desc": "Factor multiplicador de (paceRef - pace) para tiempo de reacción" },
+      "jitterSec": { "value": 0.06, "desc": "Variación aleatoria adicional de reacción en cada salida (s)" },
+      "defaultSec": { "value": 0.14, "desc": "Retardo de reacción por defecto si el rival no tiene aiReactDelay (s)" }
+    },
+    "parkedIdleRpm": { "value": 900, "desc": "RPM al ralentí de un coche IA aparcado en su cajón de boxes" },
+    "minValidLapSec": { "value": 5.0, "desc": "Duración mínima en segundos para considerar válida una vuelta registrada" },
+    "sandRescue": {
+      "minGravelWheels": { "value": 3, "desc": "Número mínimo de ruedas en grava para iniciar contador de atasco" },
+      "maxSpeedMs": { "value": 2.5, "desc": "Velocidad máxima bajo la cual se considera atascado en grava (m/s)" },
+      "stuckSec": { "value": 60.0, "desc": "Segundos atascado en grava antes del rescate automático a boxes" }
+    }
+  }
+}

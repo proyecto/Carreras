@@ -12,8 +12,8 @@ fn cubeLit(s: Surface, wp: vec3f) -> vec3f {
   let sh0 = max(F.sh[0].rgb + F.sh[1].rgb * s.normal.y, vec3f(0.0));
   let sLum = max(lum(F.sunCol.rgb), 1e-4);
   let sNrm = F.sunCol.rgb / sLum;
-  var irr = mix(vec3f(lum(sh0)), sh0, 0.15) * 1.75 * pow(sNrm, vec3f(0.42));
-  irr = max(irr, select(vec3f(0.0), vec3f(0.022, 0.026, 0.038), isNight));
+  var irr = mix(vec3f(lum(sh0)), sh0, 0.15) * AMB_BOOST * pow(sNrm, vec3f(0.42));
+  irr = max(irr, select(vec3f(0.0), vec3f(NIGHT_FLOOR_R, NIGHT_FLOOR_G, NIGHT_FLOOR_B), isNight));
   var col = dif * (F.sunCol.rgb * (nl * sh + s.sss * 0.25 * sh) / 3.14159 + irr * s.ao) + s.albedo * s.emissive * s.emissive * 16.0;
   col += mix(vec3f(0.04), s.albedo, s.metal) * irr * 0.45 * (1.0 - s.rough);
   // Niebla atmosférica simplificada

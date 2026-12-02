@@ -1,0 +1,37 @@
+{
+  "shaders": {
+    "_comment": "Constantes visuales y PBR inyectadas como #define (SH_DEFS) en todos los shaders WGSL de iluminación, postproceso, retrovisor y follaje",
+    "exposure": {
+      "targetKeyDay": { "value": 0.16, "desc": "Luminancia clave objetivo de la exposición automática de día" },
+      "targetKeyNight": { "value": 0.048, "desc": "Luminancia clave objetivo de la exposición automática de noche" },
+      "baseGain": { "value": 0.094, "desc": "Ganancia base de exposición antes del mapeo tonal AgX" },
+      "lavgMin": { "value": 0.015, "desc": "Luminancia media mínima para limitar la ganancia en oscuridad" },
+      "lavgMax": { "value": 3.0, "desc": "Luminancia media máxima para limitar el oscurecimiento ante el sol" }
+    },
+    "mirror": {
+      "exposureBoostDay": { "value": 1.05, "desc": "Compensación multiplicativa de brillo del retrovisor de día" },
+      "exposureBoostNight": { "value": 1.25, "desc": "Compensación multiplicativa de brillo del retrovisor de noche" }
+    },
+    "tonemap": {
+      "agxContrastPow": { "value": 1.12, "desc": "Exponente de contraste cinematográfico de la curva AgX" },
+      "agxSaturation": { "value": 1.32, "desc": "Factor de saturación cromática del mapeo tonal AgX" },
+      "bloomMixDay": { "value": 0.055, "desc": "Mezcla aditiva de bloom en carreras diurnas" },
+      "bloomMixNight": { "value": 0.085, "desc": "Mezcla aditiva de bloom en carreras nocturnas (faros y farolas)" },
+      "vignetteDay": { "value": 0.42, "desc": "Intensidad del viñeteado óptico en cámara principal de día" },
+      "vignetteNight": { "value": 0.5, "desc": "Intensidad del viñeteado óptico en cámara principal de noche" }
+    },
+    "lighting": {
+      "ambientBoost": { "value": 1.75, "desc": "Multiplicador de irradiancia ambiental SH tanto en pase principal como en cubeLit" },
+      "nightFloorR": { "value": 0.022, "desc": "Suelo mínimo de iluminación ambiental nocturna (canal R)" },
+      "nightFloorG": { "value": 0.026, "desc": "Suelo mínimo de iluminación ambiental nocturna (canal G)" },
+      "nightFloorB": { "value": 0.038, "desc": "Suelo mínimo de iluminación ambiental nocturna (canal B)" }
+    },
+    "foliage": {
+      "albedoLift": { "value": 1.65, "desc": "Compensación de albedo para texturas oscuras de árboles AC" },
+      "minRoughness": { "value": 0.94, "desc": "Rugosidad mínima del follaje para evitar brillo plástico" },
+      "sssStrength": { "value": 0.45, "desc": "Intensidad de dispersión subsuperficial solar en hojas" },
+      "specAttenScale": { "value": 1.9, "desc": "Atenuación del especular solar directo sobre superficies con sss > 0" },
+      "envAttenScale": { "value": 1.95, "desc": "Atenuación del reflejo del cubemap del cielo sobre follaje (evita copas blancas)" }
+    }
+  }
+}

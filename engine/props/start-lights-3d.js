@@ -23,9 +23,16 @@
       return;
     }
 
-    // Posicionar el pórtico 18 m por delante del cajón de pole position (visible desde cabina, capó y chase)
+    const _slCfg =
+      typeof ConfigLoader !== "undefined"
+        ? ConfigLoader.get("__CFG_ENGINE_PROPS_START_LIGHTS_3D", "../../config/engine/props/start-lights-3d.json")
+        : {};
+    const slV = (k, fb) =>
+      typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_slCfg, "startLights3d." + k, fb) : fb;
+
+    // Posicionar el pórtico delante del cajón de pole position (visible desde cabina, capó y chase)
     const sGantry =
-      ((((TRK.startS || 0) + 18.0) % TRK.L) + TRK.L) % TRK.L;
+      ((((TRK.startS || 0) + slV("aheadOfPoleM", 18.0)) % TRK.L) + TRK.L) % TRK.L;
     const p = trackPos(sGantry, 0, new Float64Array(5));
     const cx = p[0],
       cy = p[1],
@@ -45,8 +52,8 @@
       TRK.barL && TRK.barL[idx] > 2.5 ? TRK.barL[idx] : TRK.hw || 6.5;
     const rawR =
       TRK.barR && TRK.barR[idx] > 2.5 ? TRK.barR[idx] : TRK.hw || 6.5;
-    const leftSpan = Math.min(22, Math.max(5.2, rawL + 0.85));
-    const rightSpan = Math.min(22, Math.max(5.2, rawR + 0.85));
+    const leftSpan = Math.min(slV("maxSpanM", 22), Math.max(slV("minSpanM", 5.2), rawL + slV("barrierClearanceM", 0.85)));
+    const rightSpan = Math.min(slV("maxSpanM", 22), Math.max(slV("minSpanM", 5.2), rawR + slV("barrierClearanceM", 0.85)));
 
     // Transformación local del pórtico:
     // +X local = dirección de marcha (ux, 0, uz), +Y local = arriba, +Z local = derecha (rx, 0, rz)

@@ -1,0 +1,113 @@
+{
+  "id": "porsche997gt3r",
+  "name": "Porsche 911 (997.2) GT3-R EVO 2013",
+  "brand": "Porsche",
+  "class": "GT3",
+  "subtitle": "Porsche · Gt3 · RWD",
+  "specs": "1237 kg · 540 bhp · 450 Nm · 260 km/h · RWD",
+  "rawSpecs": {
+    "bhp": "540 bhp",
+    "torque": "450 Nm",
+    "weight": "1237 kg",
+    "topspeed": "260 km/h",
+    "acceleration": "-- s 0–100",
+    "pwratio": "2.29 kg/hp"
+  },
+  "accent": "#a50000",
+  "skin": "agu_modding",
+  "hubs": [
+    [
+      1.4343,
+      0.3392,
+      -0.7355
+    ],
+    [
+      1.4343,
+      0.3392,
+      0.7755
+    ],
+    [
+      -0.9458,
+      0.3245,
+      -0.7435
+    ],
+    [
+      -0.9458,
+      0.3245,
+      0.7835
+    ]
+  ],
+  "wheelR": 0.3475,
+  "wheelbase": 2.38,
+  "trackF": 1.511,
+  "trackR": 1.527,
+  "cockpitCam": [
+    -0.041,
+    1.025,
+    -0.336
+  ],
+  "physics": {
+    "m": 1305.0,
+    "Izz": 1987.8,
+    "L": 2.38,
+    "a": 1.345,
+    "b": 1.035,
+    "tw": 1.667,
+    "h": 0.43,
+    "R": 0.3475,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      3.154,
+      2.294,
+      1.85,
+      1.526,
+      1.293,
+      1.097
+    ],
+    "final": 3.786,
+    "rev": 3.55,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 255.0,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 9.2,
+    "torqueDropRpm": 8.75,
+    "shiftUpRpm": 8460,
+    "shiftDownRpm": 5580,
+    "revLimitRpm": 9000,
+    "maxRpm": 9250,
+    "idleRpm": 900
+  },
+  "hud": {
+    "maxKmh": 300,
+    "maxRpm": 9.5,
+    "redlineRpm": 9.0
+  },
+  "sound": {
+    "cylinders": 6,
+    "redline": 9000,
+    "idleRpm": 900,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.08,
+    "gearWhine": 0.45
+  },
+  "model": "models/cars/models/porsche997gt3r_part01.glb",
+  "models": [
+    "models/cars/models/porsche997gt3r_part01.glb"
+  ],
+  "textureDir": "models/cars/textures/porsche997gt3r/",
+  "textureCount": 56,
+  "meshCount": 64
+}

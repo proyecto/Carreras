@@ -1,0 +1,20 @@
+{
+  "showroom": {
+    "_comment": "Constantes de la cámara orbital 360° y controles del concesionario / garaje 3D",
+    "initialYaw": { "value": 0.65, "desc": "Ángulo horizontal inicial de la cámara orbital (rad)" },
+    "initialPitch": { "value": 0.16, "desc": "Ángulo vertical inicial de la cámara orbital (rad)" },
+    "initialDist": { "value": 4.8, "desc": "Distancia inicial de la cámara al coche (m)" },
+    "fovRad": { "value": 0.72, "desc": "Campo de visión vertical teleobjetivo de estudio (rad)" },
+    "targetHeightOffset": { "value": 0.62, "desc": "Altura base del punto de enfoque sobre el suelo del coche (m)" },
+    "eyeHeightOffset": { "value": 0.35, "desc": "Desplazamiento vertical adicional del ojo de cámara (m)" },
+    "lookAtYBias": { "value": 0.05, "desc": "Ajuste vertical fino del objetivo de cámara (m)" },
+    "autoRotateRadPerSec": { "value": 0.24, "desc": "Velocidad de giro automático orbital alrededor del coche (rad/s)" },
+    "dragYawSens": { "value": 0.0085, "desc": "Sensibilidad de rotación horizontal al arrastrar con ratón/táctil" },
+    "dragPitchSens": { "value": 0.006, "desc": "Sensibilidad de inclinación vertical al arrastrar" },
+    "pitchMin": { "value": 0.04, "desc": "Ángulo mínimo de elevación de cámara orbital (rad)" },
+    "pitchMax": { "value": 0.65, "desc": "Ángulo máximo de elevación de cámara orbital (rad)" },
+    "distMin": { "value": 3.2, "desc": "Distancia mínima de zoom al coche (m)" },
+    "distMax": { "value": 7.4, "desc": "Distancia máxima de zoom al coche (m)" },
+    "wheelZoomSens": { "value": 0.0035, "desc": "Sensibilidad del zoom con rueda del ratón" }
+  }
+}

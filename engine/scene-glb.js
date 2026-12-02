@@ -205,7 +205,7 @@
     const opaqueSet = new TexturedMeshSet(famOpaque);
     const alphaSet = new TexturedMeshSet(famAlpha);
 
-    const texDir = trk.textureDir || `tracks/textures/${trk.id}/`;
+    const texDir = trk.textureDir || `models/tracks/textures/${trk.id}/`;
     const loadedParts = await Promise.all(
       trk.models.map((u) =>
         parseGlbFromUrl(u).catch((e) => {
@@ -227,10 +227,16 @@
       }
     }
 
-    // Precarga concurrente con pool controlado (24 peticiones simultáneas)
+    // Precarga concurrente con pool controlado (config/engine/scene-glb.json)
+    const _sgCfg =
+      typeof ConfigLoader !== "undefined"
+        ? ConfigLoader.get("__CFG_ENGINE_SCENE_GLB", "../config/engine/scene-glb.json")
+        : {};
+    const sgV = (k, fb) =>
+      typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_sgCfg, "sceneGlb." + k, fb) : fb;
     const texList = Array.from(uniqueTexUrls);
     const texMap = new Map();
-    const CONCURRENCY = 24;
+    const CONCURRENCY = sgV("textureConcurrency", 24);
     let cursor = 0;
     async function worker() {
       while (cursor < texList.length) {
@@ -333,11 +339,11 @@
             }
           }
           const roughB = Math.round(
-            (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.72) *
+            (pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : sgV("defaultRoughness", 0.72)) *
               255,
           );
           const metalB = Math.round(
-            (pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.04) *
+            (pbr.metallicFactor !== undefined ? pbr.metallicFactor : sgV("defaultMetallic", 0.04)) *
               255,
           );
           const emisB = Math.round((extras.emissive || 0) * 255);

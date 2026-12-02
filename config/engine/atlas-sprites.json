@@ -29,5 +29,35 @@
     },
     "defaultWidth": { "value": 4.1, "desc": "Anchura por defecto de glifo no listado en GWID" },
     "kerning": { "value": 1.05, "desc": "Espaciado entre caracteres (interletraje)" }
+  },
+  "personSprite": {
+    "_comment": "Parámetros de generación procedural de público, equipos y comisarios",
+    "femaleProb": { "value": 0.42, "desc": "Probabilidad de silueta femenina en el público/comisarios" },
+    "unitStanding": { "value": 35, "desc": "Escala base en píxeles de una figura de pie (comisarios/paddock)" },
+    "unitSeated": { "value": 31, "desc": "Escala base en píxeles de una figura sentada en grada" },
+    "unitMinScale": { "value": 0.93, "desc": "Escala mínima aleatoria aplicada a la estatura" },
+    "unitJitter": { "value": 0.14, "desc": "Variación aleatoria de estatura sobre la escala mínima" },
+    "buildMin": { "value": 0.9, "desc": "Complexión corporal mínima" },
+    "buildJitter": { "value": 0.26, "desc": "Variación aleatoria de complexión corporal" },
+    "leanStanding": { "value": 3, "desc": "Inclinación lateral máxima de figuras de pie (px)" },
+    "leanSeated": { "value": 9, "desc": "Inclinación lateral máxima de público sentado (px)" },
+    "shortSleeveProb": { "value": 0.45, "desc": "Probabilidad de manga corta frente a manga larga" },
+    "zipperProb": { "value": 0.3, "desc": "Probabilidad de cremallera/chaqueta en el torso" },
+    "beardProb": { "value": 0.3, "desc": "Probabilidad de barba en figuras masculinas" },
+    "sunglassesProb": { "value": 0.18, "desc": "Probabilidad de gafas de sol" },
+    "poseRaiseThreshold": { "value": 0.86, "desc": "Umbral de pose para levantar un brazo animando" },
+    "poseCrossedThreshold": { "value": 0.2, "desc": "Umbral de pose para brazos cruzados" },
+    "poseHipsRange": { "value": [0.55, 0.75], "desc": "Rango de pose [min, max] para manos en la cintura (de pie)" },
+    "femLongHairMax": { "value": 0.7, "desc": "Umbral de probabilidad de pelo largo/medio en figuras femeninas" },
+    "shortHairMax": { "value": 0.62, "desc": "Umbral de probabilidad de pelo corto estándar" },
+    "capMax": { "value": 0.84, "desc": "Umbral de probabilidad de gorra" },
+    "hatMax": { "value": 0.92, "desc": "Umbral de probabilidad de sombrero de ala ancha" }
+  },
+  "personStrip": {
+    "_comment": "Parámetros de renderizado y dilatación alfa de las tiras de público",
+    "hiDpiScale": { "value": 2, "desc": "Factor de sobremuestreo 2D para nitidez de sprites" },
+    "clipPadPx": { "value": 2, "desc": "Margen de recorte interior por casilla de personaje (px)" },
+    "dilationRadii": { "value": [10, 6, 3], "desc": "Radios de dilatación de color RGB para evitar halos en mipmaps (px)" },
+    "dilationSteps": { "value": 8, "desc": "Direcciones angulares por radio durante la dilatación de bordes" }
   }
 }

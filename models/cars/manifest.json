@@ -1,0 +1,392 @@
+[
+  {
+    "id": "acme_alfa_romeo_4c_gt3",
+    "name": "Alfa Romeo 4C GT3 2024",
+    "subtitle": "Alfa Romeo · Race · RWD",
+    "specs": "1225kg · 501_bhp · 498_nm · --km/h · RWD",
+    "accent": "#ffffff",
+    "json": "models/cars/acme_alfa_romeo_4c_gt3.json",
+    "active": true,
+    "brand": "Alfa Romeo"
+  },
+  {
+    "id": "arm_bmw_z4_gt3_2011_gt7",
+    "name": "Armgarage | 2011 BMW Z4 GT3",
+    "subtitle": "BMW · Race · RWD",
+    "specs": "1265kg · 530bhp · 520Nm · 280+km/h · RWD",
+    "accent": "#2b2b2b",
+    "json": "models/cars/arm_bmw_z4_gt3_2011_gt7.json",
+    "active": true,
+    "brand": "BMW"
+  },
+  {
+    "id": "trr_gt3_aston_martin_vantage_gt3_evo",
+    "name": "Aston Martin Vantage GT3 EVO",
+    "subtitle": "Aston Martin · Trrgt3 · RWD",
+    "specs": "--kg · 549 bhp · 660 Nm · --km/h · RWD",
+    "accent": "#545454",
+    "json": "models/cars/trr_gt3_aston_martin_vantage_gt3_evo.json",
+    "active": true,
+    "brand": "Aston Martin"
+  },
+  {
+    "id": "f302_audi_r8_lms",
+    "name": "Audi R8 LMS",
+    "subtitle": "Audi · Race · RWD",
+    "specs": "1250kg · 570bhp · 500+Nm · --km/h · RWD",
+    "accent": "#ffffff",
+    "json": "models/cars/f302_audi_r8_lms.json",
+    "active": true,
+    "brand": "Audi"
+  },
+  {
+    "id": "9nepe_bk_audi_r8_lms_2019",
+    "name": "Audi R8 LMS EVO",
+    "subtitle": "Audi · Race · RWD",
+    "specs": "1305 kg · 558 bhp · 550 Nm · --km/h · RWD",
+    "accent": "#c71a1f",
+    "json": "models/cars/9nepe_bk_audi_r8_lms_2019.json",
+    "active": true,
+    "brand": "Audi"
+  },
+  {
+    "id": "trr_gt3_audi_r8_lms_evo_ii",
+    "name": "Audi R8 LMS EVO II GT3",
+    "subtitle": "Audi · Trrgt3 · RWD",
+    "specs": "1270kg · 580 bhp · 602 Nm · --km/h · RWD",
+    "accent": "#ada16a",
+    "json": "models/cars/trr_gt3_audi_r8_lms_evo_ii.json",
+    "active": true,
+    "brand": "Audi"
+  },
+  {
+    "id": "bentley_continental_gt3",
+    "name": "Bentley Continental GT3",
+    "subtitle": "Bentley · Race · RWD",
+    "specs": "1300 kg · 600 bhp · 700 Nm · 280 km/h · RWD",
+    "accent": "#001819",
+    "json": "models/cars/bentley_continental_gt3.json",
+    "active": true,
+    "brand": "Bentley"
+  },
+  {
+    "id": "trr_gt3_bmw_m4_gt3",
+    "name": "BMW M4 GT3",
+    "subtitle": "BMW · Trrgt3 · RWD",
+    "specs": "1290 kg* · 549 bhp · 660 Nm · 280km/h · RWD",
+    "accent": "#55565c",
+    "json": "models/cars/trr_gt3_bmw_m4_gt3.json",
+    "active": true,
+    "brand": "BMW"
+  },
+  {
+    "id": "cf_camaro_gt3",
+    "name": "Chevrolet Camaro GT3",
+    "subtitle": "Chevrolet · Race · RWD",
+    "specs": "1365 kg · 615 bhp · 854 Nm · 270 km/h · RWD",
+    "accent": "#101010",
+    "json": "models/cars/cf_camaro_gt3.json",
+    "active": true,
+    "brand": "Chevrolet"
+  },
+  {
+    "id": "iht_corvette_c6_gt3",
+    "name": "Chevrolet Corvette C6 Z06 R GT3",
+    "subtitle": "Chevrolet · Gt3 · RWD",
+    "specs": "1272 kg · 532 bhp · 650 Nm · 280+ km/h · RWD",
+    "accent": "#e6e3e6",
+    "json": "models/cars/iht_corvette_c6_gt3.json",
+    "active": true,
+    "brand": "Chevrolet"
+  },
+  {
+    "id": "cf_corvette_callaway_gt3",
+    "name": "Chevrolet Corvette C7 GT3-R Callaway",
+    "subtitle": "Chevrolet · Race · RWD",
+    "specs": "1265kg · 587 bhp · 660 Nm · 280+km/h · RWD",
+    "accent": "#f0c20d",
+    "json": "models/cars/cf_corvette_callaway_gt3.json",
+    "active": true,
+    "brand": "Chevrolet"
+  },
+  {
+    "id": "trr_gt3_corvette_z06_gt3_r",
+    "name": "Chevrolet Corvette Z06 GT3.R",
+    "subtitle": "Chevrolet · Gt3 · RWD",
+    "specs": "1250kg · 541 bhp · 592 Nm · RWD",
+    "accent": "#f0c20d",
+    "json": "models/cars/trr_gt3_corvette_z06_gt3_r.json",
+    "active": true,
+    "brand": "Chevrolet"
+  },
+  {
+    "id": "ferrari_296_gt3",
+    "name": "Ferrari 296 GT3 2025",
+    "subtitle": "Ferrari · Race · RWD",
+    "specs": "1250 kg · 608 bhp · 712 Nm · 280+km/h · RWD",
+    "accent": "#d40f14",
+    "json": "models/cars/ferrari_296_gt3.json",
+    "active": true,
+    "brand": "Ferrari"
+  },
+  {
+    "id": "fx_ferrari_296xx",
+    "name": "Ferrari 296XX",
+    "subtitle": "Ferrari · Gt3 · RWD",
+    "specs": "1260 kg · 830 bhp · 740 Nm · 338 · RWD",
+    "accent": "#306ea0",
+    "json": "models/cars/fx_ferrari_296xx.json",
+    "active": true,
+    "brand": "Ferrari"
+  },
+  {
+    "id": "ferrari_488_gt3_2020",
+    "name": "Ferrari 488 GT3 2020",
+    "subtitle": "Ferrari · Race · RWD",
+    "specs": "1270kg · 500bhp · 640Nm · --km/h · RWD",
+    "accent": "#d40f14",
+    "json": "models/cars/ferrari_488_gt3_2020.json",
+    "active": true,
+    "brand": "Ferrari"
+  },
+  {
+    "id": "trr_gt3_ford_mustang_gt3",
+    "name": "Ford Mustang GT3",
+    "subtitle": "Ford · Trrgt3 · RWD",
+    "specs": "1300kg · 541 bhp · 592 Nm · 300+km/h · RWD",
+    "accent": "#ffd700",
+    "json": "models/cars/trr_gt3_ford_mustang_gt3.json",
+    "active": true,
+    "brand": "Ford"
+  },
+  {
+    "id": "iht_lamborghini_gallardo_gt3",
+    "name": "Lamborghini Gallardo '04 - GT3 Reiter Extenso",
+    "subtitle": "Lamborghini · Gt3 · RWD",
+    "specs": "1250kg · 560 bhp · 500Nm · 280+km/h · RWD",
+    "accent": "#ebb80a",
+    "json": "models/cars/iht_lamborghini_gallardo_gt3.json",
+    "active": true,
+    "brand": "Lamborghini"
+  },
+  {
+    "id": "cf_gallardo_r-ex",
+    "name": "Lamborghini Gallardo R-EX",
+    "subtitle": "Lamborghini · Gt3 · RWD",
+    "specs": "1250 kg · 619 bhp · 593 Nm · 280+km/h · RWD",
+    "accent": "#151415",
+    "json": "models/cars/cf_gallardo_r-ex.json",
+    "active": true,
+    "brand": "Lamborghini"
+  },
+  {
+    "id": "exmods_lamborghini_revuelto_wind_tune",
+    "name": "Lamborghini Revuelto Wind Tune",
+    "subtitle": "Lamborghini · Race · AWD",
+    "specs": "1825kg · 1303 bhp · 977 Nm · 380+km/h · AWD",
+    "accent": "#5a0000",
+    "json": "models/cars/exmods_lamborghini_revuelto_wind_tune.json",
+    "active": true,
+    "brand": "Lamborghini"
+  },
+  {
+    "id": "lexus_rfc_gt3_2019",
+    "name": "Lexus RC F GT3 2019",
+    "subtitle": "Lexus · Race · RWD",
+    "specs": "1300kg · 540bhp · 600Nm · 280+km/h · RWD",
+    "accent": "#31316b",
+    "json": "models/cars/lexus_rfc_gt3_2019.json",
+    "active": true,
+    "brand": "Lexus"
+  },
+  {
+    "id": "f302_marcos_marcorelly_gts",
+    "name": "Marcos MarcoRelly GTS",
+    "subtitle": "Marcos · Race · RWD",
+    "specs": "1075 kg · 500bhp · 640Nm · --km/h · RWD",
+    "accent": "#211c00",
+    "json": "models/cars/f302_marcos_marcorelly_gts.json",
+    "active": true,
+    "brand": "Marcos"
+  },
+  {
+    "id": "hwa_190e_evor_26",
+    "name": "Mercedes 190E EVO R 2026",
+    "subtitle": "Mercedes-Benz · Race · RWD",
+    "specs": "1355 kg* · 590 bhp · 765 Nm · 270+km/h · RWD",
+    "accent": "#dedf31",
+    "json": "models/cars/hwa_190e_evor_26.json",
+    "active": true,
+    "brand": "Mercedes-Benz"
+  },
+  {
+    "id": "trr_gt3_mercedes-amg_gt3_evo",
+    "name": "Mercedes-AMG GT3 EVO",
+    "subtitle": "Mercedes-Benz · Trrgt3 · RWD",
+    "specs": "1160 kg* · 541 bhp · 608 Nm · 280+km/h · RWD",
+    "accent": "#0065de",
+    "json": "models/cars/trr_gt3_mercedes-amg_gt3_evo.json",
+    "active": true,
+    "brand": "Mercedes-Benz"
+  },
+  {
+    "id": "trr_gt3_nissan_gtr_gt3",
+    "name": "Nissan GT-R GT3",
+    "subtitle": "Nissan · Trrgt3 · RWD",
+    "specs": "1375 kg* · 550 bhp · 678 Nm · 280+km/h · RWD",
+    "accent": "#101010",
+    "json": "models/cars/trr_gt3_nissan_gtr_gt3.json",
+    "active": true,
+    "brand": "Nissan"
+  },
+  {
+    "id": "nissan_gt3_tr_2013",
+    "name": "Nissan GT-R GT3 TR 2013",
+    "subtitle": "Nissan · Race · RWD",
+    "specs": "1250 kg · 600 bhp · 694 Nm · 280+km/h · RWD",
+    "accent": "#212021",
+    "json": "models/cars/nissan_gt3_tr_2013.json",
+    "active": true,
+    "brand": "Nissan"
+  },
+  {
+    "id": "porsche997gt3r",
+    "name": "Porsche 911 (997.2) GT3-R EVO 2013",
+    "subtitle": "Porsche · Gt3 · RWD",
+    "specs": "1237 kg · 540 bhp · 450 Nm · 260 km/h · RWD",
+    "accent": "#a50000",
+    "json": "models/cars/porsche997gt3r.json",
+    "active": true,
+    "brand": "Porsche"
+  },
+  {
+    "id": "9nepe_porsche_gt3_2019",
+    "name": "Porsche 911 GT3 R 2019 (991.2)",
+    "subtitle": "Porsche · Race · RWD",
+    "specs": "1300 kg · 550 bhp · 503 Nm · 280 km/h · RWD",
+    "accent": "#ffffff",
+    "json": "models/cars/9nepe_porsche_gt3_2019.json",
+    "active": true,
+    "brand": "Porsche"
+  },
+  {
+    "id": "trr_gt3_porsche_992_gt3_r",
+    "name": "Porsche 992 GT3 R",
+    "subtitle": "Porsche · Trrgt3 · RWD",
+    "specs": "1250kg · 544 bhp · 509 Nm · RWD",
+    "accent": "#00a950",
+    "json": "models/cars/trr_gt3_porsche_992_gt3_r.json",
+    "active": true,
+    "brand": "Porsche"
+  },
+  {
+    "id": "9nepe_porsche_992_gt3_r_evo",
+    "name": "Porsche 992 GT3 R EVO",
+    "subtitle": "Porsche · Race · RWD",
+    "specs": "1310 kg · 565 bhp · 500 Nm · --km/h · RWD",
+    "accent": "#1457d1",
+    "json": "models/cars/9nepe_porsche_992_gt3_r_evo.json",
+    "active": true,
+    "brand": "Porsche"
+  },
+  {
+    "id": "aa_prgt3",
+    "name": "Porsche RGT3",
+    "subtitle": "Porsche · Race · RWD",
+    "specs": "1238kg · 485hp · --Nm · --km/h · RWD",
+    "accent": "#1457d1",
+    "json": "models/cars/aa_prgt3.json",
+    "active": true,
+    "brand": "Porsche"
+  },
+  {
+    "id": "toyota_gr_gt3",
+    "name": "Toyota GR GT3",
+    "subtitle": "Toyota · Race · RWD",
+    "specs": "1355 kg* · 590 bhp · 765 Nm · 270+km/h · RWD",
+    "accent": "#bd2408",
+    "json": "models/cars/toyota_gr_gt3.json",
+    "active": true,
+    "brand": "Toyota"
+  },
+  {
+    "id": "ks_mclaren_650_gt3",
+    "name": "McLaren 650S GT3",
+    "brand": "McLaren",
+    "subtitle": "McLaren · Race · RWD",
+    "specs": "1240kg · 500bhp · 500Nm · 275+km/h · RWD",
+    "accent": "#e0610e",
+    "json": "models/cars/ks_mclaren_650_gt3.json",
+    "active": true
+  },
+  {
+    "id": "nov_mclaren_650_gt3",
+    "name": "McLaren 650S GT3 Nov'Angel",
+    "brand": "McLaren",
+    "subtitle": "McLaren · Race · RWD",
+    "specs": "1240kg · 500bhp · 500Nm · 275+km/h · RWD",
+    "accent": "#e0610e",
+    "json": "models/cars/nov_mclaren_650_gt3.json",
+    "active": true
+  },
+  {
+    "id": "1st_mclaren_720s_gt3",
+    "name": "McLaren 720S GT3",
+    "brand": "McLaren",
+    "subtitle": "McLaren · Race · RWD",
+    "specs": "1240kg · 500 whp · 500 Nm* · 275+km/h · RWD",
+    "accent": "#c57110",
+    "json": "models/cars/1st_mclaren_720s_gt3.json",
+    "active": true
+  },
+  {
+    "id": "trr_mclaren_720_gt3",
+    "name": "McLaren 720S GT3 (TRR)",
+    "brand": "McLaren",
+    "subtitle": "McLaren · Race · RWD",
+    "specs": "1240 kg · 500 bhp · 500 Nm · 275 km/h · RWD",
+    "accent": "#f26b0a",
+    "json": "models/cars/trr_mclaren_720_gt3.json",
+    "active": true
+  },
+  {
+    "id": "mclaren_senna_gtrlm",
+    "name": "McLaren Senna GTR LM \"Gulf\"",
+    "brand": "McLaren",
+    "subtitle": "McLaren · Street · RWD",
+    "specs": "1188 kg · 832 bhp · --- Nm · 350+ km/h · RWD",
+    "accent": "#29457b",
+    "json": "models/cars/mclaren_senna_gtrlm.json",
+    "active": true
+  },
+  {
+    "id": "mini_jcw_challenge_evo",
+    "name": "Mini Cooper JCW Challenge (F56) Evo",
+    "brand": "MINI",
+    "subtitle": "MINI · Race · FWD",
+    "specs": "1085kg · 265cv · 369Nm · 150mph · FWD",
+    "accent": "#ad6152",
+    "json": "models/cars/mini_jcw_challenge_evo.json",
+    "active": true
+  },
+  {
+    "id": "t78_vwg_tcr19",
+    "name": "VW Golf GTI WTCR 2019",
+    "brand": "Volkswagen",
+    "subtitle": "WTCR 2019 · Wtcr19 · FWD",
+    "specs": "1295 kg · 350 bhp · 420 Nm · 245km/h · FWD",
+    "accent": "#843d29",
+    "json": "models/cars/t78_vwg_tcr19.json",
+    "active": true
+  },
+  {
+    "id": "mclaren_720_gt3_evo_acc",
+    "name": "WB39 McLaren 720S GT3 EVO",
+    "brand": "McLaren",
+    "subtitle": "McLaren · Race · RWD",
+    "specs": "1240 kg · 500 bhp · 500 Nm · 275 km/h · RWD",
+    "accent": "#f26b0a",
+    "json": "models/cars/mclaren_720_gt3_evo_acc.json",
+    "active": true
+  }
+]

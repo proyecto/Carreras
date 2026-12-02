@@ -1,13 +1,16 @@
 {
   "rivalFactory": {
     "_comment": "Constantes por defecto de la factoría de rivales (colores de reserva, rasgos por defecto y remoto)",
-    "fallbackColors": ["#facc15", "#38bdf8", "#ef4444", "#a855f7", "#4ade80", "#fb923c", "#e879f9", "#2dd4bf"],
+    "fallbackColors": {
+      "value": ["#facc15", "#38bdf8", "#ef4444", "#a855f7", "#4ade80", "#fb923c", "#e879f9", "#2dd4bf"],
+      "desc": "Paleta de colores de reserva asignada a rivales cuando el piloto y el coche no definen color"
+    },
     "remoteDefaultColor": { "value": "#38bdf8", "desc": "Color por defecto para jugadores humanos remotos" },
     "defaultTraits": {
-      "pace": 0.95,
-      "aggression": 0.5,
-      "braking": 0.96,
-      "consistency": 0.85
+      "pace": { "value": 0.95, "desc": "Ritmo base por defecto cuando un piloto no define traits.pace" },
+      "aggression": { "value": 0.5, "desc": "Agresividad por defecto cuando un piloto no define traits.aggression" },
+      "braking": { "value": 0.96, "desc": "Habilidad de frenada por defecto cuando un piloto no define traits.braking" },
+      "consistency": { "value": 0.85, "desc": "Consistencia por defecto cuando un piloto no define traits.consistency" }
     }
   }
 }

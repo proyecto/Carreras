@@ -26,13 +26,13 @@ function runPhysicsTestSuite() {
     "utf8",
   );
   const carFactoryCode =
-    fs.readFileSync(path.join(root, "engine/car-builder-ac.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-builder-ac.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-builder-mesh.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-builder-mesh.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-factory.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-io.js"), "utf8");
+    fs.readFileSync(path.join(root, "engine/car/car-io.js"), "utf8");
   const trackFactoryCode =
     fs.readFileSync(path.join(root, "engine/track-factory.js"), "utf8") +
     "\n" +
@@ -52,10 +52,10 @@ function runPhysicsTestSuite() {
     fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
 
   const trackManifestList = JSON.parse(
-    fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
   );
   const carManifestList = JSON.parse(
-    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/cars/manifest.json"), "utf8"),
   );
   const activeTrackSpec = JSON.parse(
     fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),

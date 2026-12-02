@@ -7,30 +7,24 @@
  */
 (() => {
   const RF_CFG =
-    (typeof window !== "undefined" &&
-      /** @type {any} */ (window).__CFG_GAME_RIVAL_FACTORY) ||
-    (typeof require === "function"
-      ? (() => {
-          try {
-            return require("../config/game/rival-factory.json");
-          } catch {
-            return {};
-          }
-        })()
-      : {});
-  const _rfC = (RF_CFG && RF_CFG.rivalFactory) || {};
-  const FALLBACK_COLORS = Array.isArray(_rfC.fallbackColors)
-    ? _rfC.fallbackColors
-    : [
-        "#facc15",
-        "#38bdf8",
-        "#ef4444",
-        "#a855f7",
-        "#4ade80",
-        "#fb923c",
-        "#e879f9",
-        "#2dd4bf",
-      ];
+    typeof ConfigLoader !== "undefined"
+      ? ConfigLoader.get("__CFG_GAME_RIVAL_FACTORY", "../config/game/rival-factory.json")
+      : (typeof window !== "undefined" &&
+          /** @type {any} */ (window).__CFG_GAME_RIVAL_FACTORY) ||
+        (typeof require === "function"
+          ? (() => {
+              try {
+                return require("../config/game/rival-factory.json");
+              } catch {
+                return {};
+              }
+            })()
+          : {});
+  function _rfV(path, fb) {
+    return typeof ConfigLoader !== "undefined"
+      ? ConfigLoader.val(RF_CFG, "rivalFactory." + path, fb)
+      : fb;
+  }
 
   function _acquireVehicleSlot(index) {
     const veh =
@@ -84,10 +78,10 @@
 
     if (driver) {
       veh.aiDriver = driver;
-      veh.aiPace = driver.traits ? driver.traits.pace : 0.95;
-      veh.aiAggression = driver.traits ? driver.traits.aggression : 0.5;
-      veh.aiBraking = driver.traits ? driver.traits.braking : 0.96;
-      veh.aiConsistency = driver.traits ? driver.traits.consistency : 0.85;
+      veh.aiPace = driver.traits ? driver.traits.pace : _rfV("defaultTraits.pace", 0.95);
+      veh.aiAggression = driver.traits ? driver.traits.aggression : _rfV("defaultTraits.aggression", 0.5);
+      veh.aiBraking = driver.traits ? driver.traits.braking : _rfV("defaultTraits.braking", 0.96);
+      veh.aiConsistency = driver.traits ? driver.traits.consistency : _rfV("defaultTraits.consistency", 0.85);
       if (driver.setup) {
         veh.setup = driver.setup;
         veh.tyreCompound = driver.setup.tyre || "medium";
@@ -102,10 +96,11 @@
       rModel && (rModel.name || rModel.id)
         ? rModel.name || rModel.id
         : `RIVAL #${index + 1}`;
+    const palette = _rfV("fallbackColors", []);
     const rCol =
       (driver && driver.tierColor) ||
       (rModel && rModel.accent) ||
-      FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+      (palette.length ? palette[index % palette.length] : _rfV("remoteDefaultColor", "#38bdf8"));
 
     return {
       veh,

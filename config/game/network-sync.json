@@ -1,0 +1,12 @@
+{
+  "networkSync": {
+    "_comment": "Constantes de sincronización binaria WebRTC, dead-reckoning y latencia P2P",
+    "telemetryBytes": { "value": 48, "desc": "Tamaño mínimo del paquete binario Float32Array de telemetría (bytes)" },
+    "smoothK": { "value": 0.65, "desc": "Ganancia del filtro complementario de posición remota (0..1)" },
+    "pingIntervalMs": { "value": 1500, "desc": "Intervalo entre mensajes de ping para medir latencia RTT (ms)" },
+    "defaultCarId": { "value": "mercedes-amg-gt3-2020", "desc": "ID de coche por defecto en handshake si no hay coche activo" },
+    "defaultTrackId": { "value": "nurburgring-gp", "desc": "ID de circuito por defecto en handshake si no hay circuito activo" },
+    "defaultHostName": { "value": "Jugador 1 (Host)", "desc": "Nombre por defecto del anfitrión en partidas P2P" },
+    "defaultGuestName": { "value": "Jugador 2", "desc": "Nombre por defecto del invitado en partidas P2P" }
+  }
+}

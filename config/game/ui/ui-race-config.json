@@ -1,0 +1,11 @@
+{
+  "raceConfig": {
+    "_comment": "Límites y opciones del selector de rivales y vueltas en el menú de carrera",
+    "minRivals": { "value": 1, "desc": "Número mínimo seleccionable de rivales IA en carrera" },
+    "maxRivals": { "value": 30, "desc": "Número máximo seleccionable de rivales IA en carrera" },
+    "minLaps": { "value": 1, "desc": "Número mínimo de vueltas seleccionables" },
+    "maxLaps": { "value": 50, "desc": "Número máximo de vueltas seleccionables" },
+    "defaultLaps": { "value": 3, "desc": "Número de vueltas por defecto al iniciar" },
+    "lapPresetOptions": { "value": [1, 2, 3, 5, 7, 10, 15, 20], "desc": "Opciones predefinidas mostradas en el desplegable de vueltas" }
+  }
+}

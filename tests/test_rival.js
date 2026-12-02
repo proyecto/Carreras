@@ -23,15 +23,15 @@ function runRivalTestSuite() {
   const mathCode = fs.readFileSync(path.join(root, "engine/math.js"), "utf8");
   const carFactoryCode =
     fs.readFileSync(
-      path.join(root, "engine/car-builder-ac.js"),
+      path.join(root, "engine/car/car-builder-ac.js"),
       "utf8",
     ) +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-builder-mesh.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-builder-mesh.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-factory.js"), "utf8") +
+    fs.readFileSync(path.join(root, "engine/car/car-factory.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "engine/car-io.js"), "utf8");
+    fs.readFileSync(path.join(root, "engine/car/car-io.js"), "utf8");
   const trackFactoryCode =
     fs.readFileSync(
       path.join(root, "engine/track-factory.js"),
@@ -47,7 +47,7 @@ function runRivalTestSuite() {
     "\n" +
     fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const trackManifestList = JSON.parse(
-    fs.readFileSync(path.join(root, "tracks/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
   );
   const trackGpSpec = JSON.parse(
     fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
@@ -60,7 +60,7 @@ function runRivalTestSuite() {
     fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
   const aiCode = fs.readFileSync(path.join(root, "game/ai.js"), "utf8");
   const carManifestList = JSON.parse(
-    fs.readFileSync(path.join(root, "cars/manifest.json"), "utf8"),
+    fs.readFileSync(path.join(root, "models/cars/manifest.json"), "utf8"),
   );
 
   const ctx = {
@@ -291,7 +291,7 @@ function runRivalTestSuite() {
 
   // 8. Verificación de renderizado en Espejo Retrovisor Digital (MeshSet, R.isPlayerSlot, cloneCarModelForGrid)
   const rendererCode = fs.readFileSync(
-    path.join(root, "engine/renderer.js"),
+    path.join(root, "engine/renderer/renderer.js"),
     "utf8",
   );
   // Extraer R e isPlayerSlot, MeshSet de rendererCode para verificación rigurosa

@@ -1,0 +1,113 @@
+{
+  "id": "trr_gt3_audi_r8_lms_evo_ii",
+  "name": "Audi R8 LMS EVO II GT3",
+  "brand": "Audi",
+  "class": "TRRGT3",
+  "subtitle": "Audi · Trrgt3 · RWD",
+  "specs": "1270kg · 580 bhp · 602 Nm · --km/h · RWD",
+  "rawSpecs": {
+    "bhp": "580 bhp",
+    "torque": "602 Nm",
+    "weight": "1270kg",
+    "topspeed": "--km/h",
+    "acceleration": "--s 0-100",
+    "pwratio": "2.17 kg/hp"
+  },
+  "accent": "#ada16a",
+  "skin": "11",
+  "hubs": [
+    [
+      1.3501,
+      0.3372,
+      -0.826
+    ],
+    [
+      1.3501,
+      0.3372,
+      0.826
+    ],
+    [
+      -1.3499,
+      0.3518,
+      -0.8163
+    ],
+    [
+      -1.3499,
+      0.3518,
+      0.8163
+    ]
+  ],
+  "wheelR": 0.3475,
+  "wheelbase": 2.7,
+  "trackF": 1.652,
+  "trackR": 1.633,
+  "cockpitCam": [
+    0.053,
+    0.877,
+    -0.325
+  ],
+  "physics": {
+    "m": 1410.0,
+    "Izz": 2764.1,
+    "L": 2.7,
+    "a": 1.458,
+    "b": 1.242,
+    "tw": 1.68,
+    "h": 0.43,
+    "R": 0.3475,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      2.786,
+      2.125,
+      1.722,
+      1.44,
+      1.24,
+      1.074
+    ],
+    "final": 3.5,
+    "rev": 2.786,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 220.0,
+    "torquePeak": 375.4,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 8.62,
+    "torqueDropRpm": 8.25,
+    "shiftUpRpm": 7990,
+    "shiftDownRpm": 5270,
+    "revLimitRpm": 8500,
+    "maxRpm": 8750,
+    "idleRpm": 900
+  },
+  "hud": {
+    "maxKmh": 320,
+    "maxRpm": 9.0,
+    "redlineRpm": 8.5
+  },
+  "sound": {
+    "cylinders": 10,
+    "redline": 8500,
+    "idleRpm": 900,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.15,
+    "gearWhine": 0.45
+  },
+  "model": "models/cars/models/trr_gt3_audi_r8_lms_evo_ii_part01.glb",
+  "models": [
+    "models/cars/models/trr_gt3_audi_r8_lms_evo_ii_part01.glb"
+  ],
+  "textureDir": "models/cars/textures/trr_gt3_audi_r8_lms_evo_ii/",
+  "textureCount": 60,
+  "meshCount": 72
+}

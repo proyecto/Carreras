@@ -16,7 +16,13 @@
     "gravel": {
       "beachMinWheels": { "value": 3, "desc": "Ruedas mínimas en grava para riesgo de empanzamiento" },
       "beachSpeedMs": { "value": 1.8, "desc": "Velocidad por debajo de la cual el fondo plano se clava (m/s)" },
-      "beachDelaySec": { "value": 0.35, "desc": "Tiempo en grava lenta antes de quedar empanzado (s)" }
+      "beachDelaySec": { "value": 0.35, "desc": "Tiempo en grava lenta antes de quedar empanzado (s)" },
+      "sinkDepthM": { "value": 0.045, "desc": "Hundimiento de rueda al rodar sobre grava (m)" },
+      "sinkBeachedDepthM": { "value": 0.085, "desc": "Hundimiento adicional cuando el coche queda empanzado en grava (m)" }
+    },
+    "surfaces": {
+      "zoneGrip": { "value": [1.0, 0.94, 0.38, 0.26, 0.34, 0.98, 0.88], "desc": "Coeficiente de agarre (ZMU) por zona: [ASPHALT, KERB, GRASS, GRAVEL, ROUGH, PIT, CONCRETE]" },
+      "zoneDrag": { "value": [0, 0.012, 0.075, 0.52, 0.14, 0, 0.008], "desc": "Resistencia al avance / arrastre (ZDRAG) por zona: [ASPHALT, KERB, GRASS, GRAVEL, ROUGH, PIT, CONCRETE]" }
     },
     "suspension": {
       "baseRollStiff": { "value": 78.0, "desc": "Rigidez angular base de balanceo de carrocería" },
@@ -24,7 +30,17 @@
       "rollGain": { "value": 0.0058, "desc": "Ganancia de balanceo lateral por m/s²" },
       "maxRollRad": { "value": 0.062, "desc": "Ángulo máximo de balanceo de carrocería (rad)" }
     },
+    "initialState": {
+      "_comment": "Valores iniciales del estado de cada vehículo al instanciarse o reiniciarse sin setup específico",
+      "idleRpm": { "value": 900, "desc": "RPM iniciales del motor al ralentí" },
+      "fuelL": { "value": 50, "desc": "Combustible inicial por defecto en el depósito (L)" },
+      "fuelMaxL": { "value": 100, "desc": "Capacidad máxima por defecto del depósito (L)" },
+      "tyreCompound": { "value": "medium", "desc": "Compuesto de neumáticos inicial por defecto (soft | medium | hard)" },
+      "defaultAeroSplitF": { "value": 0.4, "desc": "Reparto aerodinámico delantero por defecto si el coche no lo define" },
+      "defaultCamberRad": { "value": -0.035, "desc": "Caída negativa (camber) por defecto de las ruedas (rad, ~-2°)" }
+    },
     "defaultVehicleParams": {
+      "_comment": "Plantilla física base de vehículo usada solo antes de cargar el JSON específico de cada coche en cars/",
       "m": 900, "Izz": 1250, "L": 2.362, "a": 0.96, "b": 1.402, "tw": 1.33, "h": 0.5, "R": 0.281,
       "mu": 1.42, "B": 9.5, "C": 1.42, "driveF": 1.0,
       "gears": [3.91, 2.16, 1.48, 1.12, 0.9], "final": 4.07, "rev": 3.9, "eff": 0.9,

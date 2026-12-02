@@ -1,0 +1,116 @@
+{
+  "id": "exmods_lamborghini_revuelto_wind_tune",
+  "name": "Lamborghini Revuelto Wind Tune",
+  "brand": "Lamborghini",
+  "class": "race",
+  "subtitle": "Lamborghini · Race · AWD",
+  "specs": "1825kg · 1303 bhp · 977 Nm · 380+km/h · AWD",
+  "rawSpecs": {
+    "bhp": "1303 bhp",
+    "torque": "977 Nm",
+    "weight": "1825kg",
+    "topspeed": "380+km/h",
+    "acceleration": "2.1s 0-100",
+    "pwratio": "1.4 kg/hp",
+    "range": 200
+  },
+  "accent": "#5a0000",
+  "skin": "10dark_red",
+  "hubs": [
+    [
+      1.4867,
+      0.3485,
+      -0.865
+    ],
+    [
+      1.4867,
+      0.3485,
+      0.865
+    ],
+    [
+      -1.2834,
+      0.3668,
+      -0.85
+    ],
+    [
+      -1.2834,
+      0.3668,
+      0.85
+    ]
+  ],
+  "wheelR": 0.3665,
+  "wheelbase": 2.77,
+  "trackF": 1.73,
+  "trackR": 1.7,
+  "cockpitCam": [
+    0.147,
+    0.926,
+    -0.365
+  ],
+  "physics": {
+    "m": 1847.0,
+    "Izz": 3811.0,
+    "L": 2.77,
+    "a": 1.565,
+    "b": 1.205,
+    "tw": 1.73,
+    "h": 0.43,
+    "R": 0.3665,
+    "mu": 1.591,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.35,
+    "gears": [
+      3.912,
+      2.443,
+      1.814,
+      1.465,
+      1.182,
+      0.973,
+      0.848,
+      0.623
+    ],
+    "final": 3.94,
+    "rev": 2.91,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 598.9,
+    "torquePeak": 367.0,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 10.12,
+    "torqueDropRpm": 9.6,
+    "shiftUpRpm": 9212,
+    "shiftDownRpm": 6076,
+    "revLimitRpm": 9800,
+    "maxRpm": 10050,
+    "idleRpm": 1100
+  },
+  "hud": {
+    "maxKmh": 420,
+    "maxRpm": 10.5,
+    "redlineRpm": 9.8
+  },
+  "sound": {
+    "cylinders": 12,
+    "redline": 9800,
+    "idleRpm": 1100,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.15,
+    "gearWhine": 0.45
+  },
+  "model": "models/cars/models/exmods_lamborghini_revuelto_wind_tune_part01.glb",
+  "models": [
+    "models/cars/models/exmods_lamborghini_revuelto_wind_tune_part01.glb"
+  ],
+  "textureDir": "models/cars/textures/exmods_lamborghini_revuelto_wind_tune/",
+  "textureCount": 43,
+  "meshCount": 47
+}

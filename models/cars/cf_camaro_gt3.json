@@ -1,0 +1,113 @@
+{
+  "id": "cf_camaro_gt3",
+  "name": "Chevrolet Camaro GT3",
+  "brand": "Chevrolet",
+  "class": "race",
+  "subtitle": "Chevrolet · Race · RWD",
+  "specs": "1365 kg · 615 bhp · 854 Nm · 270 km/h · RWD",
+  "rawSpecs": {
+    "bhp": "615 bhp",
+    "torque": "854 Nm",
+    "weight": "1365 kg",
+    "topspeed": "270 km/h",
+    "acceleration": "-- s 0–100",
+    "pwratio": "2.22 kg/hp"
+  },
+  "accent": "#101010",
+  "skin": "#25_Reiter_GTM_2015",
+  "hubs": [
+    [
+      1.4034,
+      0.3531,
+      -0.8258
+    ],
+    [
+      1.4034,
+      0.3531,
+      0.8259
+    ],
+    [
+      -1.4362,
+      0.356,
+      -0.8272
+    ],
+    [
+      -1.4362,
+      0.356,
+      0.8272
+    ]
+  ],
+  "wheelR": 0.3525,
+  "wheelbase": 2.84,
+  "trackF": 1.652,
+  "trackR": 1.654,
+  "cockpitCam": [
+    -0.241,
+    0.916,
+    -0.405
+  ],
+  "physics": {
+    "m": 1365.0,
+    "Izz": 2959.9,
+    "L": 2.84,
+    "a": 1.278,
+    "b": 1.562,
+    "tw": 1.704,
+    "h": 0.43,
+    "R": 0.3525,
+    "mu": 1.85,
+    "B": 11.4,
+    "C": 1.48,
+    "driveF": 0.0,
+    "gears": [
+      2.067,
+      1.611,
+      1.3,
+      1.087,
+      0.917,
+      0.769
+    ],
+    "final": 3.9,
+    "rev": 2.133,
+    "eff": 0.91,
+    "cdA": 0.72,
+    "clA": 2.65,
+    "aeroSplitF": 0.43,
+    "crr": 0.013,
+    "brakeF": 0.62,
+    "halfW": 0.99,
+    "front": 2.28,
+    "rear": 2.3,
+    "torqueBase": 523.6,
+    "torquePeak": 320.9,
+    "torqueDrop": 150.0,
+    "torquePeakStart": 1.0,
+    "torquePeakSpan": 6.32,
+    "torqueDropRpm": 6.25,
+    "shiftUpRpm": 6110,
+    "shiftDownRpm": 4030,
+    "revLimitRpm": 6500,
+    "maxRpm": 6750,
+    "idleRpm": 1100
+  },
+  "hud": {
+    "maxKmh": 300,
+    "maxRpm": 7.0,
+    "redlineRpm": 6.5
+  },
+  "sound": {
+    "cylinders": 8,
+    "redline": 6500,
+    "idleRpm": 1100,
+    "intakeGain": 1.18,
+    "exhaustTone": 1.15,
+    "gearWhine": 0.45
+  },
+  "model": "models/cars/models/cf_camaro_gt3_part01.glb",
+  "models": [
+    "models/cars/models/cf_camaro_gt3_part01.glb"
+  ],
+  "textureDir": "models/cars/textures/cf_camaro_gt3/",
+  "textureCount": 43,
+  "meshCount": 53
+}

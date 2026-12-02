@@ -1,0 +1,246 @@
+{
+  "_comment": "Manifiesto central de todos los archivos de configuración JSON cargados por engine/config-loader.js",
+  "count": 60,
+  "files": [
+    {
+      "path": "config/controls.json",
+      "global": "__CFG_CONTROLS"
+    },
+    {
+      "path": "config/engine/atlas-factory.json",
+      "global": "__CFG_ENGINE_ATLAS_FACTORY"
+    },
+    {
+      "path": "config/engine/atlas-sprites.json",
+      "global": "__CFG_ENGINE_ATLAS_SPRITES"
+    },
+    {
+      "path": "config/engine/car-factory.json",
+      "global": "__CFG_ENGINE_CAR_FACTORY"
+    },
+    {
+      "path": "config/engine/drs.json",
+      "global": "__CFG_ENGINE_DRS"
+    },
+    {
+      "path": "config/engine/gpu.json",
+      "global": "__CFG_ENGINE_GPU"
+    },
+    {
+      "path": "config/engine/landmark-factory.json",
+      "global": "__CFG_ENGINE_LANDMARK_FACTORY"
+    },
+    {
+      "path": "config/engine/mirror.json",
+      "global": "__CFG_ENGINE_MIRROR"
+    },
+    {
+      "path": "config/engine/patterns/adapters.json",
+      "global": "__CFG_ENGINE_PATTERNS_ADAPTERS"
+    },
+    {
+      "path": "config/engine/perf.json",
+      "global": "__CFG_ENGINE_PERF"
+    },
+    {
+      "path": "config/engine/post.json",
+      "global": "__CFG_ENGINE_POST"
+    },
+    {
+      "path": "config/engine/props/pit-box-3d.json",
+      "global": "__CFG_ENGINE_PROPS_PIT_BOX_3D"
+    },
+    {
+      "path": "config/engine/props/scenery.json",
+      "global": "__CFG_ENGINE_PROPS_SCENERY"
+    },
+    {
+      "path": "config/engine/props/start-lights-3d.json",
+      "global": "__CFG_ENGINE_PROPS_START_LIGHTS_3D"
+    },
+    {
+      "path": "config/engine/props/track-safety.json",
+      "global": "__CFG_ENGINE_PROPS_TRACK_SAFETY"
+    },
+    {
+      "path": "config/engine/props/urban-containment.json",
+      "global": "__CFG_ENGINE_PROPS_URBAN_CONTAINMENT"
+    },
+    {
+      "path": "config/engine/renderer.json",
+      "global": "__CFG_ENGINE_RENDERER"
+    },
+    {
+      "path": "config/engine/scene-glb.json",
+      "global": "__CFG_ENGINE_SCENE_GLB"
+    },
+    {
+      "path": "config/engine/shaders.json",
+      "global": "__CFG_ENGINE_SHADERS"
+    },
+    {
+      "path": "config/engine/sky.json",
+      "global": "__CFG_ENGINE_SKY"
+    },
+    {
+      "path": "config/engine/vegetation-atlas.json",
+      "global": "__CFG_ENGINE_VEGETATION_ATLAS"
+    },
+    {
+      "path": "config/engine/vegetation-factory.json",
+      "global": "__CFG_ENGINE_VEGETATION_FACTORY"
+    },
+    {
+      "path": "config/engine/worker-pool.json",
+      "global": "__CFG_ENGINE_WORKER_POOL"
+    },
+    {
+      "path": "config/game/ai.json",
+      "global": "__CFG_GAME_AI"
+    },
+    {
+      "path": "config/game/audio.json",
+      "global": "__CFG_GAME_AUDIO"
+    },
+    {
+      "path": "config/game/core/camera-system.json",
+      "global": "__CFG_GAME_CORE_CAMERA_SYSTEM"
+    },
+    {
+      "path": "config/game/core/game-grid.json",
+      "global": "__CFG_GAME_CORE_GAME_GRID"
+    },
+    {
+      "path": "config/game/core/game-pose.json",
+      "global": "__CFG_GAME_CORE_GAME_POSE"
+    },
+    {
+      "path": "config/game/core/game-tv.json",
+      "global": "__CFG_GAME_CORE_GAME_TV"
+    },
+    {
+      "path": "config/game/core/game.json",
+      "global": "__CFG_GAME_CORE_GAME"
+    },
+    {
+      "path": "config/game/core/main.json",
+      "global": "__CFG_GAME_CORE_MAIN"
+    },
+    {
+      "path": "config/game/drivers.json",
+      "global": "__CFG_GAME_DRIVERS"
+    },
+    {
+      "path": "config/game/fx.json",
+      "global": "__CFG_GAME_FX"
+    },
+    {
+      "path": "config/game/garage.json",
+      "global": "__CFG_GAME_GARAGE"
+    },
+    {
+      "path": "config/game/grid-manager.json",
+      "global": "__CFG_GAME_GRID_MANAGER"
+    },
+    {
+      "path": "config/game/hud/hud-corner.json",
+      "global": "__CFG_GAME_HUD_HUD_CORNER"
+    },
+    {
+      "path": "config/game/hud/hud-dash.json",
+      "global": "__CFG_GAME_HUD_HUD_DASH"
+    },
+    {
+      "path": "config/game/hud/hud-digital.json",
+      "global": "__CFG_GAME_HUD_HUD_DIGITAL"
+    },
+    {
+      "path": "config/game/hud/hud-gauges.json",
+      "global": "__CFG_GAME_HUD_HUD_GAUGES"
+    },
+    {
+      "path": "config/game/hud/hud-leaderboard.json",
+      "global": "__CFG_GAME_HUD_HUD_LEADERBOARD"
+    },
+    {
+      "path": "config/game/hud/hud-minimap.json",
+      "global": "__CFG_GAME_HUD_HUD_MINIMAP"
+    },
+    {
+      "path": "config/game/hud/hud-radar.json",
+      "global": "__CFG_GAME_HUD_HUD_RADAR"
+    },
+    {
+      "path": "config/game/i18n.json",
+      "global": "__CFG_GAME_I18N"
+    },
+    {
+      "path": "config/game/network-sync.json",
+      "global": "__CFG_GAME_NETWORK_SYNC"
+    },
+    {
+      "path": "config/game/network.json",
+      "global": "__CFG_GAME_NETWORK"
+    },
+    {
+      "path": "config/game/parts.json",
+      "global": "__CFG_GAME_PARTS"
+    },
+    {
+      "path": "config/game/physics-collision.json",
+      "global": "__CFG_GAME_PHYSICS_COLLISION"
+    },
+    {
+      "path": "config/game/physics.json",
+      "global": "__CFG_GAME_PHYSICS"
+    },
+    {
+      "path": "config/game/pit-system.json",
+      "global": "__CFG_GAME_PIT_SYSTEM"
+    },
+    {
+      "path": "config/game/race-director.json",
+      "global": "__CFG_GAME_RACE_DIRECTOR"
+    },
+    {
+      "path": "config/game/rival-factory.json",
+      "global": "__CFG_GAME_RIVAL_FACTORY"
+    },
+    {
+      "path": "config/game/ui/ui-race-config.json",
+      "global": "__CFG_GAME_UI_UI_RACE_CONFIG"
+    },
+    {
+      "path": "config/game/ui/ui-showroom.json",
+      "global": "__CFG_GAME_UI_UI_SHOWROOM"
+    },
+    {
+      "path": "config/grandstands.json",
+      "global": "__CFG_GRANDSTANDS"
+    },
+    {
+      "path": "config/paddock.json",
+      "global": "__CFG_PADDOCK"
+    },
+    {
+      "path": "config/server.json",
+      "global": "__CFG_SERVER"
+    },
+    {
+      "path": "config/vegetation-archetypes.json",
+      "global": "__CFG_VEG"
+    },
+    {
+      "path": "config/world/track-builder.json",
+      "global": "__CFG_WORLD_TRACK_BUILDER"
+    },
+    {
+      "path": "config/world/track-mesh.json",
+      "global": "__CFG_WORLD_TRACK_MESH"
+    },
+    {
+      "path": "config/world/vegetation.json",
+      "global": "__CFG_WORLD_VEGETATION"
+    }
+  ]
+}

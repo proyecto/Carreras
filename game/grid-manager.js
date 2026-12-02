@@ -10,6 +10,17 @@
  *   entre coches e interpolación cinemática de ruedas y carrocería.
  */
 
+const _GM_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_GRID_MANAGER", "../config/game/grid-manager.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_GRID_MANAGER) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../config/game/grid-manager.json"); } catch { return {}; } })()
+        : {});
+function _gmV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_GM_CFG, path, fb) : fb;
+}
+
 class GridManager {
   constructor() {
     this.rivals = [];
@@ -44,10 +55,15 @@ class GridManager {
       VR.cooldownStartLapS = 0;
       VR.sandStuckTime = 0;
       VR.retiredInPit = false;
-      // Tiempo de reacción en salida según nivel del piloto (Tier S: ~0.07-0.12s, Tier D: ~0.24-0.34s)
+      // Tiempo de reacción en salida según nivel del piloto (config/game/grid-manager.json)
       const pace = typeof VR.aiPace === "number" ? VR.aiPace : 0.95;
-      const baseReact = Math.max(0.06, Math.min(0.32, (1.06 - pace) * 1.15));
-      VR.aiReactDelay = baseReact + Math.random() * 0.06;
+      const rMin = _gmV("gridManager.startReaction.minSec", 0.06);
+      const rMax = _gmV("gridManager.startReaction.maxSec", 0.32);
+      const rRef = _gmV("gridManager.startReaction.paceRef", 1.06);
+      const rScale = _gmV("gridManager.startReaction.paceScale", 1.15);
+      const rJitter = _gmV("gridManager.startReaction.jitterSec", 0.06);
+      const baseReact = Math.max(rMin, Math.min(rMax, (rRef - pace) * rScale));
+      VR.aiReactDelay = baseReact + Math.random() * rJitter;
       VR.spin.fill(0);
       VR.susp.fill(0);
       r.lapStart = 0;
@@ -94,7 +110,7 @@ class GridManager {
         r.keys = 0;
         continue;
       }
-      const react = typeof r.veh.aiReactDelay === "number" ? r.veh.aiReactDelay : 0.14;
+      const react = typeof r.veh.aiReactDelay === "number" ? r.veh.aiReactDelay : _gmV("gridManager.startReaction.defaultSec", 0.14);
       if (sinceLightsOut < react) {
         r.keys = 0;
         continue;
@@ -189,10 +205,13 @@ class GridManager {
             }
           }
           const spd = Math.hypot(VR.vx || 0, VR.vy || 0);
-          if (VR.beached || (gravelWheels >= 3 && spd < 2.5)) {
+          const minGW = _gmV("gridManager.sandRescue.minGravelWheels", 3);
+          const maxStuckSpd = _gmV("gridManager.sandRescue.maxSpeedMs", 2.5);
+          const stuckLimitSec = _gmV("gridManager.sandRescue.stuckSec", 60.0);
+          if (VR.beached || (gravelWheels >= minGW && spd < maxStuckSpd)) {
             VR.sandStuckTime = (VR.sandStuckTime || 0) + physDt;
             if (
-              VR.sandStuckTime >= 60.0 &&
+              VR.sandStuckTime >= stuckLimitSec &&
               typeof PitSystem !== "undefined" &&
               typeof TRK !== "undefined" &&
               typeof vehicleReset === "function"

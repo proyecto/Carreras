@@ -1,10 +1,30 @@
 "use strict";
 // Colisiones con barreras, edificios y vehículos en pista
+const _COL_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_PHYSICS_COLLISION", "../config/game/physics-collision.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_PHYSICS_COLLISION) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../config/game/physics-collision.json"); } catch { return {}; } })()
+        : {});
+function _colV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_COL_CFG, path, fb) : fb;
+}
+
 function vehicleCollide(veh = VEH) {
   const V = veh,
     P = VP,
     c = Math.cos(V.yaw),
     s = Math.sin(V.yaw);
+  const barFbM = _colV("collision.barrier.fallbackMarginM", 1.25);
+  const barCornerInset = _colV("collision.barrier.cornerInsetM", 0.25);
+  const barBounce = _colV("collision.barrier.bounceFactor", 1.35);
+  const barFric = _colV("collision.barrier.tangentFriction", 0.15);
+  const barYawImp = _colV("collision.barrier.yawImpactFactor", 0.08);
+  const barYawDamp = _colV("collision.barrier.yawDamping", 0.65);
+  const pitHalfT = _colV("collision.pitWall.halfThicknessM", 0.35);
+  const pitBounce = _colV("collision.pitWall.bounceFactor", 1.25);
+  const pitYawDamp = _colV("collision.pitWall.yawDamping", 0.7);
   const hasPit = typeof PitSystem !== "undefined" && TRK && TRK.pit && typeof TRK.pit.entryS === "number";
   // Determinar de qué lado del pitwall está el centro del coche antes de evaluar las 4 esquinas
   let centerPitSide = 0; // -1 = lado pista, +1 = lado boxes
@@ -32,14 +52,14 @@ function vehicleCollide(veh = VEH) {
       f = _gq[5],
       i1 = (i0 + 1) % TRK.N;
     const bar = d < 0 ? TRK.barL : TRK.barR;
-    let b0 = bar ? bar[i0] : TRK.hw + 1.25,
-      b1 = bar ? bar[i1] : TRK.hw + 1.25;
-    if (isNaN(b0) || b0 < 1.0) b0 = TRK.hw + 1.25;
-    if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + 1.25;
-    let lim = b0 + (b1 - b0) * f - 0.25;
+    let b0 = bar ? bar[i0] : TRK.hw + barFbM,
+      b1 = bar ? bar[i1] : TRK.hw + barFbM;
+    if (isNaN(b0) || b0 < 1.0) b0 = TRK.hw + barFbM;
+    if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + barFbM;
+    let lim = b0 + (b1 - b0) * f - barCornerInset;
     const pq = hasPit ? PitSystem.query(cs, d, TRK) : null;
     if (pq && pq.inCorridor && d * pq.side > 0) {
-      lim = Math.max(lim, pq.outerLimit - 0.25);
+      lim = Math.max(lim, pq.outerLimit - barCornerInset);
     }
     const pen = (d < 0 ? -d : d) - lim;
     if (pen > 0) {
@@ -56,20 +76,20 @@ function vehicleCollide(veh = VEH) {
         wvz = V.vx * s + V.vy * c;
       const vn = wvx * nx + wvz * nz;
       if (vn < 0) {
-        wvx -= nx * vn * 1.35;
-        wvz -= nz * vn * 1.35;
+        wvx -= nx * vn * barBounce;
+        wvz -= nz * vn * barBounce;
         const tgx = -nz,
           tgz = nx,
           vt = wvx * tgx + wvz * tgz;
-        wvx -= tgx * vt * 0.15;
-        wvz -= tgz * vt * 0.15;
+        wvx -= tgx * vt * barFric;
+        wvz -= tgz * vt * barFric;
         V.vx = wvx * c + wvz * s;
         V.vy = -wvx * s + wvz * c;
         // par de guiñada por impacto en la esquina
         const rx = c * lx - s * lz,
           rz = s * lx + c * lz;
-        V.r += (rx * nz - rz * nx) * -vn * 0.08;
-        V.r *= 0.65;
+        V.r += (rx * nz - rz * nx) * -vn * barYawImp;
+        V.r *= barYawDamp;
         V.hits++;
       }
     }
@@ -79,11 +99,11 @@ function vehicleCollide(veh = VEH) {
       const sd = d * pq.side;
       let wPen = 0,
         wSg = 0;
-      if (centerPitSide < 0 && sd > pq.wallD - 0.35) {
-        wPen = sd - (pq.wallD - 0.35);
+      if (centerPitSide < 0 && sd > pq.wallD - pitHalfT) {
+        wPen = sd - (pq.wallD - pitHalfT);
         wSg = -pq.side;
-      } else if (centerPitSide > 0 && sd < pq.wallD + 0.35) {
-        wPen = pq.wallD + 0.35 - sd;
+      } else if (centerPitSide > 0 && sd < pq.wallD + pitHalfT) {
+        wPen = pq.wallD + pitHalfT - sd;
         wSg = pq.side;
       }
       if (wPen > 0) {
@@ -97,11 +117,11 @@ function vehicleCollide(veh = VEH) {
           wvz = V.vx * s + V.vy * c;
         const vn = wvx * nx + wvz * nz;
         if (vn < 0) {
-          wvx -= nx * vn * 1.25;
-          wvz -= nz * vn * 1.25;
+          wvx -= nx * vn * pitBounce;
+          wvz -= nz * vn * pitBounce;
           V.vx = wvx * c + wvz * s;
           V.vy = -wvx * s + wvz * c;
-          V.r *= 0.7;
+          V.r *= pitYawDamp;
           V.hits++;
         }
       }
@@ -217,15 +237,18 @@ function vehicleCarCollide(v1, v2) {
   const dx = v2.x - v1.x,
     dz = v2.z - v1.z;
   const distSq = dx * dx + dz * dz;
-  if (distSq > 32 || distSq < 1e-6) return; // Distancia mayor a ~5.6m: no hay contacto posible
+  if (distSq > _colV("collision.carToCar.broadphaseDistSq", 32.0) || distSq < 1e-6) return;
 
   const c1 = Math.cos(v1.yaw),
     s1 = Math.sin(v1.yaw);
   const c2 = Math.cos(v2.yaw),
     s2 = Math.sin(v2.yaw);
-  const rCol = 0.96; // Radio de cada esfera/círculo de colisión
+  const rCol = _colV("collision.carToCar.circleRadiusM", 0.96);
   const dCol = rCol * 2;
-  const offsets = [1.05, -1.05]; // Centros aproximados de los ejes delantero y trasero
+  const axOff = _colV("collision.carToCar.axleOffsetM", 1.05);
+  const offsets = [axOff, -axOff];
+  const rest = _colV("collision.carToCar.restitution", 0.22);
+  const yawTF = _colV("collision.carToCar.yawTorqueFactor", 0.001);
 
   for (let i = 0; i < 2; i++) {
     const o1 = offsets[i];
@@ -260,7 +283,6 @@ function vehicleCarCollide(v1, v2) {
         const relVn = (wvx2 - wvx1) * nx + (wvz2 - wvz1) * nz;
         if (relVn < 0) {
           // Se están acercando
-          const rest = 0.22; // Coeficiente de restitución (impacto de chapa GT)
           const impulse = -(1 + rest) * relVn * 0.5;
 
           const impX = nx * impulse,
@@ -279,8 +301,8 @@ function vehicleCarCollide(v1, v2) {
           // Par de guiñada por el punto excéntrico de colisión
           const torq1 = (c1 * o1 * nz - s1 * o1 * nx) * impulse;
           const torq2 = (c2 * o2 * nz - s2 * o2 * nx) * impulse;
-          v1.r -= torq1 * 0.001;
-          v2.r += torq2 * 0.001;
+          v1.r -= torq1 * yawTF;
+          v2.r += torq2 * yawTF;
 
           v1.hits++;
           v2.hits++;

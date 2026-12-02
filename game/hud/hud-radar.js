@@ -1,9 +1,19 @@
 "use strict";
 // Panel horizontal compacto del HUD (próxima curva, radar de trazada y minimapa)
+const _HR_CFG =
+  typeof ConfigLoader !== "undefined"
+    ? ConfigLoader.get("__CFG_GAME_HUD_HUD_RADAR", "../../config/game/hud/hud-radar.json")
+    : (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_HUD_HUD_RADAR) ||
+      (typeof require === "function"
+        ? (() => { try { return require("../../config/game/hud/hud-radar.json"); } catch { return {}; } })()
+        : {});
+function _hrV(path, fb) {
+  return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_HR_CFG, path, fb) : fb;
+}
 function hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals) {
     const H = HUD;
-    const xS1 = Math.round(W * 0.36);
-    const xS2 = Math.round(W * 0.68);
+    const xS1 = Math.round(W * _hrV("hudRadar.col1Ratio", 0.36));
+    const xS2 = Math.round(W * _hrV("hudRadar.col2Ratio", 0.68));
     const padX = Math.round(Hh * 0.14);
     const fSm = Math.max(9, Math.round(Hh * 0.14));
     const fMd = Math.max(11, Math.round(Hh * 0.18));
@@ -99,12 +109,12 @@ function hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals) {
 
     const rcx = radarX + radarW * 0.5;
     const rcy = radarY + radarH * 0.82;
-    const rScale = (radarH * 0.72) / 160;
+    const rScale = (radarH * 0.72) / _hrV("hudRadar.radarRangeM", 160.0);
 
     // Arcos guía de distancia
     m.strokeStyle = "rgba(255, 255, 255, 0.08)";
     m.lineWidth = 1;
-    for (const distM of [50, 100, 150]) {
+    for (const distM of _hrV("hudRadar.radarGuideArcsM", [50, 100, 150])) {
       m.beginPath();
       m.arc(rcx, rcy, distM * rScale, Math.PI, 0, false);
       m.stroke();
@@ -114,7 +124,7 @@ function hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals) {
     if (trk.N > 2 && trk.x && trk.z) {
       const stepDs = trk.ds || 1;
       const i0 = ((Math.floor(curM / stepDs) % trk.N) + trk.N) % trk.N;
-      const i1 = (i0 + Math.max(1, Math.round(12 / stepDs))) % trk.N;
+      const i1 = (i0 + Math.max(1, Math.round(_hrV("hudRadar.headingLookM", 12.0) / stepDs))) % trk.N;
       const fx = trk.x[i1] - trk.x[i0],
         fz = trk.z[i1] - trk.z[i0];
       const fLen = Math.hypot(fx, fz) || 1;
@@ -126,7 +136,9 @@ function hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals) {
         z0 = trk.z[i0];
 
       m.beginPath();
-      for (let distM = 0; distM <= 180; distM += 6) {
+      const projMax = _hrV("hudRadar.projectionMaxM", 180.0);
+      const projStep = _hrV("hudRadar.projectionStepM", 6.0);
+      for (let distM = 0; distM <= projMax; distM += projStep) {
         const idx = (i0 + Math.round(distM / stepDs)) % trk.N;
         const dx = trk.x[idx] - x0,
           dz = trk.z[idx] - z0;

@@ -1,0 +1,16 @@
+{
+  "startLights3d": {
+    "_comment": "Dimensiones y posicionamiento del pórtico 3D oficial FIA de semáforos de salida",
+    "aheadOfPoleM": { "value": 18.0, "desc": "Distancia por delante de la pole position donde se coloca el pórtico (m)" },
+    "minSpanM": { "value": 5.2, "desc": "Semiluz mínima desde el centro de pista hasta cada pilar lateral (m)" },
+    "maxSpanM": { "value": 22.0, "desc": "Semiluz máxima permitida del pórtico en rectas muy anchas (m)" },
+    "barrierClearanceM": { "value": 0.85, "desc": "Separación exterior de los pilares detrás de las barreras (m)" },
+    "bridgeHeightM": { "value": 5.45, "desc": "Altura libre bajo la viga superior del pórtico (m)" },
+    "bridgeThicknessM": { "value": 0.72, "desc": "Canto vertical de la celosía metálica del puente (m)" },
+    "podSpacingM": { "value": 0.92, "desc": "Separación lateral entre las 5 carcasas de semáforo FIA (m)" },
+    "podHeightM": { "value": 4.45, "desc": "Altura del centro de las carcasas de semáforo sobre la pista (m)" },
+    "podWidthM": { "value": 0.54, "desc": "Anchura de cada carcasa de semáforo (m)" },
+    "podBoxHeightM": { "value": 1.12, "desc": "Altura de cada carcasa de semáforo (m)" },
+    "podDepthM": { "value": 0.32, "desc": "Profundidad de cada carcasa de semáforo (m)" }
+  }
+}

@@ -31,8 +31,12 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let g = textureSample(tNoise, sLin, in.wpos.xz * 2.2).rg - 0.5;
     s.normal = bumpXZ(s.normal, g * 0.12);
   } else if (kind == 2u) {
-    // Follaje / palmeras: dispersión subsuperficial solar
-    s.sss = 0.45;
+    // Follaje / palmeras: acabado mate sin reflejo especular del cielo, normal suavizada hacia arriba en billboards dobles y dispersión subsuperficial solar
+    s.normal = normalize(vec3f(in.nrm.x * 0.55, abs(in.nrm.y) * 0.55 + 0.45, in.nrm.z * 0.55));
+    s.albedo = min(s.albedo * FOLIAGE_LIFT, vec3f(0.95));
+    s.rough = max(s.rough, FOLIAGE_ROUGH);
+    s.metal = 0.0;
+    s.sss = FOLIAGE_SSS;
   } else if (kind == 3u) {
     // Agua portuaria animada con ondas cruzadas y reflejo SSR/cubemap
     let w1 = textureSample(tNoise, sLin, in.wpos.xz * 0.075 + vec2f(F.wind.w * 0.018, F.wind.w * 0.013)).rg - 0.5;

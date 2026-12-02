@@ -1,0 +1,34 @@
+{
+  "collision": {
+    "_comment": "Constantes físicas de colisión contra barreras, muro de boxes, edificios y entre vehículos",
+    "barrier": {
+      "fallbackMarginM": { "value": 1.25, "desc": "Margen extra desde semiancho de pista cuando falta dato de barrera (m)" },
+      "cornerInsetM": { "value": 0.25, "desc": "Holgura interior al límite de barrera para detección de esquinas (m)" },
+      "bounceFactor": { "value": 1.35, "desc": "Factor de rebote normal contra barrera (1.0 = sin rebote, >1.0 = elástico)" },
+      "tangentFriction": { "value": 0.15, "desc": "Fricción tangencial que frena el coche al rozar la barrera" },
+      "yawImpactFactor": { "value": 0.08, "desc": "Multiplicador de par de guiñada inducido al golpear una esquina" },
+      "yawDamping": { "value": 0.65, "desc": "Amortiguación multiplicativa de la velocidad angular r tras impacto" },
+      "centerInsetM": { "value": 0.05, "desc": "Holgura adicional en la barrera infranqueable del centro de masa (m)" },
+      "centerTangentFriction": { "value": 0.2, "desc": "Fricción tangencial aplicada cuando el centro de masa toca el límite" }
+    },
+    "pitWall": {
+      "halfThicknessM": { "value": 0.35, "desc": "Semigrosor físico del muro divisor entre pista y carril de boxes (m)" },
+      "bounceFactor": { "value": 1.25, "desc": "Factor de rebote normal contra el muro de boxes" },
+      "yawDamping": { "value": 0.7, "desc": "Amortiguación de guiñada tras golpear el muro de boxes" }
+    },
+    "building": {
+      "broadphaseMarginM": { "value": 3.2, "desc": "Radio AABB alrededor del coche para filtrar colisionadores de edificios (m)" },
+      "pushEpsilonM": { "value": 0.02, "desc": "Empuje extra de separación tras penetrar un edificio (m)" },
+      "bounceFactor": { "value": 1.35, "desc": "Factor de rebote normal contra muros de edificios" },
+      "tangentFriction": { "value": 0.2, "desc": "Fricción tangencial al rozar un edificio" },
+      "yawDamping": { "value": 0.5, "desc": "Amortiguación de guiñada tras impacto contra edificio" }
+    },
+    "carToCar": {
+      "broadphaseDistSq": { "value": 32.0, "desc": "Distancia máxima al cuadrado entre centros para comprobar choque coche-coche (m²)" },
+      "circleRadiusM": { "value": 0.96, "desc": "Radio de cada círculo de colisión (eje delantero y trasero) (m)" },
+      "axleOffsetM": { "value": 1.05, "desc": "Desplazamiento longitudinal de los dos círculos de colisión respecto al centro (m)" },
+      "restitution": { "value": 0.22, "desc": "Coeficiente de restitución en impacto chapa con chapa GT" },
+      "yawTorqueFactor": { "value": 0.001, "desc": "Par de guiñada por colisión excéntrica entre dos vehículos" }
+    }
+  }
+}

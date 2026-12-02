@@ -1,0 +1,14 @@
+{
+  "pitBox3d": {
+    "_comment": "Dimensiones y colores del cajón 3D de parada en boxes y líneas del limitador de pitlane",
+    "boxHalfLengthM": { "value": 3.2, "desc": "Semilongitud longitudinal del cajón pintado en el asfalto (m)" },
+    "boxHalfWidthM": { "value": 1.65, "desc": "Semianchura lateral del cajón de parada (m)" },
+    "lineThicknessM": { "value": 0.22, "desc": "Grosor de las líneas laterales y trasera del cajón (m)" },
+    "frontLineThicknessM": { "value": 0.32, "desc": "Grosor de la línea delantera de detención (m)" },
+    "signOffsetFromBoxM": { "value": 1.15, "desc": "Distancia lateral desde el borde del cajón hasta el poste BOX (m)" },
+    "signPostHeightM": { "value": 3.1, "desc": "Altura total del poste y brazo elevado de la señal BOX (m)" },
+    "entryLineColor": { "value": [0.95, 0.72, 0.08], "desc": "Color RGB lineal de la línea y baliza de entrada del limitador" },
+    "exitLineColor": { "value": [0.15, 0.88, 0.35], "desc": "Color RGB lineal de la línea y baliza de salida del limitador" },
+    "boxColor": { "value": [1.0, 0.78, 0.08], "desc": "Color RGB lineal del marco amarillo del cajón de parada" }
+  }
+}

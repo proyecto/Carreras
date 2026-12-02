@@ -1,6 +1,13 @@
 // Declaraciones de tipos globales del motor WebGPU y del simulador Carreras.
 // Permiten a `npm run typecheck` (tsc --noEmit) validar llamadas entre módulos vanilla JS.
 
+declare const ConfigLoader: {
+  get(globalKey: string, fallbackNodePath?: string): any;
+  val<T = any>(cfgObj: any, dotPath: string, fallback: T): T;
+  loadAll(): Promise<void>;
+  isLoaded(): boolean;
+};
+
 interface PitSpec {
   side: 1 | -1;
   entryS: number;

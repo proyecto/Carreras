@@ -1,0 +1,20 @@
+{
+  "hudLeaderboard": {
+    "_comment": "Constantes de maquetación y paleta de la torre de clasificación en carrera",
+    "padXRatio": { "value": 0.12, "desc": "Margen horizontal relativo a la unidad base r del HUD" },
+    "rowsStartYRatio": { "value": 0.2, "desc": "Posición vertical inicial de las tarjetas de piloto respecto a r" },
+    "rowStepYRatio": { "value": 0.46, "desc": "Separación vertical entre filas de clasificación respecto a r" },
+    "cardHRatio": { "value": 0.42, "desc": "Altura de cada tarjeta de piloto respecto a r" },
+    "colors": {
+      "panelBg": { "value": "rgba(9, 11, 14, 0.78)", "desc": "Fondo translúcido de la torre de clasificación" },
+      "panelBorder": { "value": "rgba(255, 255, 255, 0.16)", "desc": "Borde exterior del panel" },
+      "playerBg": { "value": "rgba(255, 90, 54, 0.16)", "desc": "Fondo de la tarjeta del jugador" },
+      "playerBorder": { "value": "rgba(255, 90, 54, 0.45)", "desc": "Borde de la tarjeta del jugador" },
+      "playerAccent": { "value": "#ff5a36", "desc": "Barra de acento lateral de la tarjeta del jugador" },
+      "p1": { "value": "#facc15", "desc": "Color de posición P1 (oro)" },
+      "p2": { "value": "#cbd5e1", "desc": "Color de posición P2 (plata)" },
+      "p3": { "value": "#f59e0b", "desc": "Color de posición P3 (bronce)" },
+      "otherPos": { "value": "rgba(255, 255, 255, 0.60)", "desc": "Color de posiciones P4 en adelante" }
+    }
+  }
+}
