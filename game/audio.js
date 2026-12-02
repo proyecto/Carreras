@@ -555,17 +555,16 @@ function sndCore(sr, cfg) {
       const bfGain = carSound.backfireGain * 1.45 * dg;
       for (let i = 0; i < m; i++) {
         const env2 = bfe * bfe;
-        const raw = (wA[i] * 0.85 + wB[i] * 0.65) * env2 * 3.8;
-        const sat = raw / (1 + (raw < 0 ? -raw : raw) * 0.45);
-        t2[i] = sat;
-        // Ataque seco directo de detonación (crack de escape)
-        eg[i] += sat * bfGain * 0.18;
-        bfe *= 0.9988;
+        // Onda de presión grave de escape (sub-boom) + combustión rugosa, sin chasquido agudo de madera
+        const thump = Math.sin(bfe * 22) * env2 * 2.4;
+        const raw = (wA[i] * 0.65 + wB[i] * 0.45) * env2 * 3.1 + thump;
+        t2[i] = raw / (1 + (raw < 0 ? -raw : raw) * 0.42);
+        bfe *= 0.9993;
       }
       st[BFE] = bfe < 0.008 ? 0 : bfe;
-      // Cuerpo grave (lowpass 380 Hz) + chasquido medio-agudo (bandpass 1250 Hz)
-      F[34 * 3 + 2] = bfGain * 1.15;
-      F[35 * 3 + 2] = bfGain * 0.95;
+      // Cuerpo sub-grave de escape (lowpass resonante 130 Hz) + garganta cálida medio-grave (bandpass 310 Hz)
+      F[34 * 3 + 2] = bfGain * 1.65;
+      F[35 * 3 + 2] = bfGain * 0.45;
       svf(t2, eg, m, 34, 0, 1);
       svf(t2, eg, m, 35, 1, 1);
     }

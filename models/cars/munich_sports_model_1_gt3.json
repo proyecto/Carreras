@@ -3,9 +3,10 @@
   "name": "Model 1 GT3",
   "brand": "Munich Sports",
   "class": "GT3",
-  "subtitle": "Munich Sports · GT3 · RWD",
-  "specs": "1250kg · 550 CV · 550 Nm · 296 km/h · RWD",
+  "subtitle": "Munich Sports · GT3 · V8 Biturbo RWD",
+  "specs": "1250kg · 550 CV · V8 Biturbo · 296 km/h · RWD",
   "rawSpecs": {
+    "engine": "V8 4.0L Biturbo Longitudinal",
     "bhp": "550 CV (405 kW)",
     "weight": "1250 kg (1305 kg carrera)",
     "torque": "550 Nm @ 5900 RPM",
@@ -25,7 +26,7 @@
   "wheelbase": 2.35,
   "trackF": 1.52,
   "trackR": 1.54,
-  "cockpitCam": [0.05, 0.95, -0.28],
+  "cockpitCam": [-0.08, 0.94, -0.31],
   "physics": {
     "m": 1305,
     "Izz": 2120.0,
@@ -57,11 +58,11 @@
     "torquePeakStart": 1,
     "torquePeakSpan": 9.8,
     "torqueDropRpm": 9.0,
-    "shiftUpRpm": 8836,
-    "shiftDownRpm": 5828,
-    "revLimitRpm": 9400,
-    "maxRpm": 9650,
-    "idleRpm": 1800
+    "shiftUpRpm": 8250,
+    "shiftDownRpm": 5400,
+    "revLimitRpm": 8600,
+    "maxRpm": 8900,
+    "idleRpm": 1650
   },
   "aeroAnalysis": {
     "frontalAreaM2": 2.06,
@@ -83,23 +84,23 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 10,
-    "redlineRpm": 9.4
+    "maxRpm": 9,
+    "redlineRpm": 8.6
   },
   "sound": {
-    "cylinders": 6,
-    "redline": 9400,
-    "idleRpm": 1800,
-    "intakeGain": 1.18,
-    "exhaustTone": 1.08,
-    "gearWhine": 0.45,
-    "architecture": "flat6",
-    "cDiv": 20
+    "cylinders": 8,
+    "redline": 8600,
+    "idleRpm": 1650,
+    "intakeGain": 1.2,
+    "exhaustTone": 0.92,
+    "gearWhine": 0.44,
+    "architecture": "v8_tt",
+    "cDiv": 15
   },
   "model": "models/cars/models/munich_sports_model_1_gt3_part01.glb",
   "models": [
     "models/cars/models/munich_sports_model_1_gt3_part01.glb"
   ],
   "textureCount": 0,
-  "meshCount": 14
+  "meshCount": 15
 }

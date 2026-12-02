@@ -159,7 +159,7 @@ class PrimBuilder {
     }
     for (let i = 0; i < segs; i++) {
       const k = base + i * 2;
-      this.idx.push(k, k + 1, k + 3, k, k + 3, k + 2);
+      this.idx.push(k, k + 3, k + 1, k, k + 2, k + 3);
     }
   }
 
@@ -394,33 +394,39 @@ class PrimBuilder {
   }
 
   /**
-   * Paso de rueda / aletín ensanchado INTEGRADO (sin hueco flotante):
-   * La cara exterior nace en la chapa de la aleta (zBody) y se arquea hacia fuera (zOut)
-   * cerrando limpiamente hasta el borde interior del paso de rueda (zInner), sin dejar ranuras abiertas.
+   * Paso de rueda / aletín esculpido e INTEGRADO directamente en la carrocería:
+   * - Perfil delgado (mitad de ancho/saliente), sin aspecto de pieza pegada.
+   * - El borde exterior se mete suavemente dentro de la chapa (zBody - 0.012) para nacer de forma continua.
+   * - Los extremos inferiores se difuminan progresivamente hacia el ancho de la carrocería.
    */
-  addFenderFlare(cx, cy, rInner, rOuter, zInner, zBody, zOut, side, segs = 36) {
-    const aStart = -0.22;
-    const aEnd = Math.PI + 0.22;
+  addFenderFlare(cx, cy, rInner, rOuter, zInner, zBody, zOut, side, segs = 40) {
+    const aStart = -0.06;
+    const aEnd = Math.PI + 0.06;
     const rings = [];
     for (let i = 0; i <= segs; i++) {
-      const a = aStart + (i / segs) * (aEnd - aStart);
+      const t = i / segs;
+      const a = aStart + t * (aEnd - aStart);
       const ca = Math.cos(a),
         sa = Math.sin(a);
+      // Difuminado suave en los extremos inferiores para fundirse con el faldón y paragolpes
+      const edgeT = Math.min(1, Math.min(t, 1 - t) / 0.22);
+      const endFade = Math.sin(edgeT * Math.PI * 0.5);
+      const zFlare = zBody + (zOut - zBody) * (0.25 + 0.75 * endFade);
       const xIn = cx + ca * rInner,
         yIn = cy + sa * rInner;
-      const xMid = cx + ca * (rInner * 0.4 + rOuter * 0.6);
-      const yMid = cy + sa * (rInner * 0.4 + rOuter * 0.6);
+      const xLip = cx + ca * (rInner + (rOuter - rInner) * 0.35),
+        yLip = cy + sa * (rInner + (rOuter - rInner) * 0.35);
       const xOut = cx + ca * rOuter,
         yOut = cy + sa * rOuter;
       const s = side;
-      // Sección cerrada de 6 puntos que une la pared interior del paso de rueda con la aleta superior
+      // Sección fina de 6 puntos que nace desde dentro de la chapa (zBody - 0.012) hacia el labio del arco
       const ring = [
         [xIn, yIn, s * zInner],
-        [xIn, yIn, s * (zOut - 0.014)],
-        [xMid, yMid, s * zOut],
-        [xOut, yOut, s * (zBody + 0.015)],
+        [xIn, yIn, s * (zFlare - 0.008)],
+        [xLip, yLip, s * zFlare],
+        [xOut, yOut, s * (zBody - 0.012)],
         [xOut, yOut, s * (zInner + 0.02)],
-        [xMid, yMid, s * zInner],
+        [xLip, yLip, s * zInner],
       ];
       rings.push(s > 0 ? ring : ring.reverse());
     }
@@ -591,11 +597,11 @@ function wheelArchCutout(x) {
  */
 function makeBodyRing(x, s) {
   const cut = wheelArchCutout(x);
-  const wBot = s.wBot * (1 - cut) + 0.55 * cut;
+  const wBot = s.wBot * (1 - cut) + 0.54 * cut;
   const wSill = s.wMid * 0.96 * (1 - cut) + 0.56 * cut;
-  const wMid = s.wMid * (1 - cut * 0.34);
-  const ySill = s.ySill * (1 - cut) + 0.48 * cut;
-  const yMid = s.yMid * (1 - cut) + 0.72 * cut;
+  const wMid = s.wMid * (1 - cut * 0.05);
+  const ySill = s.ySill * (1 - cut) + 0.56 * cut;
+  const yMid = s.yMid * (1 - cut) + 0.74 * cut;
   const hasTub = s.openY != null;
   const yCenter = hasTub ? s.openY : s.yTop;
   const wInner = hasTub ? s.openW : s.wCrown * 0.45;
@@ -881,26 +887,69 @@ const bodyStations = [
   },
 ];
 
+// Subdivisión densa de bodyStations (~cada 6.5 cm en X) para que los arcos de rueda y la chapa queden 100% suaves sin pliegues
+const denseBodyStations = [];
+for (let i = 0; i < bodyStations.length - 1; i++) {
+  const a = bodyStations[i];
+  const b = bodyStations[i + 1];
+  const sameTub = (a.openY != null) === (b.openY != null);
+  const steps = sameTub
+    ? Math.max(1, Math.round(Math.abs(a.x - b.x) / 0.065))
+    : 1;
+  for (let k = 0; k < steps; k++) {
+    const t = k / steps;
+    const lerp = (u, v) => u + (v - u) * t;
+    const st = {
+      x: lerp(a.x, b.x),
+      yBot: lerp(a.yBot, b.yBot),
+      ySill: lerp(a.ySill, b.ySill),
+      yMid: lerp(a.yMid, b.yMid),
+      yBelt: lerp(a.yBelt, b.yBelt),
+      yTop: lerp(a.yTop, b.yTop),
+      wBot: lerp(a.wBot, b.wBot),
+      wMid: lerp(a.wMid, b.wMid),
+      wBelt: lerp(a.wBelt, b.wBelt),
+      wCrown: lerp(a.wCrown, b.wCrown),
+    };
+    if (a.openY != null && b.openY != null) {
+      st.openY = lerp(a.openY, b.openY);
+      st.openW = lerp(a.openW, b.openW);
+    }
+    denseBodyStations.push(st);
+  }
+}
+denseBodyStations.push(bodyStations[bodyStations.length - 1]);
+
 const bodyMain = new PrimBuilder();
 bodyMain.addLoft(
-  bodyStations.map((s) => makeBodyRing(s.x, s)),
+  denseBodyStations.map((s) => makeBodyRing(s.x, s)),
   true,
   true,
 );
 
-// Aletines protectores sólidos e integrados sobre las 4 ruedas (cierran limpiamente contra la carrocería sin huecos flotantes)
+// Pasos de rueda finos e integrados directamente en la chapa de la carrocería (mitad de saliente, sin bordes pegados)
 for (const side of [-1, 1]) {
-  bodyMain.addFenderFlare(1.2, 0.365, 0.39, 0.475, 0.56, 0.83, 0.895, side, 36);
+  bodyMain.addFenderFlare(
+    1.2,
+    0.365,
+    0.39,
+    0.445,
+    0.56,
+    0.828,
+    0.858,
+    side,
+    40,
+  );
   bodyMain.addFenderFlare(
     -1.15,
     0.365,
     0.398,
-    0.485,
+    0.455,
     0.56,
-    0.84,
-    0.9,
+    0.838,
+    0.87,
     side,
-    36,
+    40,
   );
 }
 
@@ -1003,35 +1052,7 @@ bodyMain.addCurvedPipe(
 bodyMain.addTube([2.138, 0.298, -0.275], [2.138, 0.405, -0.275], 0.01, 8);
 bodyMain.addTube([2.138, 0.298, 0.275], [2.138, 0.405, 0.275], 0.01, 8);
 
-// Espejos retrovisores exteriores aerodinámicos (gota de agua sobre la nueva línea de cintura alta)
-for (const side of [-1, 1]) {
-  bodyMain.addTube(
-    [0.62, 0.84, side * 0.78],
-    [0.56, 0.94, side * 0.89],
-    0.017,
-    8,
-  );
-  const zc = side * 0.9,
-    yc = 0.96;
-  const mkMir = (x, rx, ry) => [
-    [x, yc - ry, zc],
-    [x, yc, zc + side * rx],
-    [x, yc + ry, zc],
-    [x, yc, zc - side * rx],
-  ];
-  const mRings = [
-    mkMir(0.68, 0.014, 0.011),
-    mkMir(0.64, 0.052, 0.034),
-    mkMir(0.56, 0.068, 0.04),
-    mkMir(0.49, 0.058, 0.034),
-    mkMir(0.45, 0.016, 0.013),
-  ];
-  bodyMain.addLoft(
-    side > 0 ? mRings : mRings.map((r) => r.slice().reverse()),
-    true,
-    true,
-  );
-}
+// (Los espejos retrovisores exteriores bicolores en carbono + carrocería + cristal espejo se construyen en la sección 6c)
 
 // ---- 2) Cristales estilizados GT3 (ajustados al techo rebajado 10 cm) ----
 const glassCab = new PrimBuilder();
@@ -1070,16 +1091,96 @@ glassCab.addQuad(
   [-1.8, 0.86, -0.56],
   [-0.22, 0.97, 0],
 );
+// Ventanillas laterales traseras triangulares (cierran limpiamente el hueco entre el pilar C fastback y las aletas traseras)
+for (const side of [-1, 1]) {
+  const qTop = [
+    [-0.38, 1.145, side * 0.502],
+    [-0.82, 1.072, side * 0.555],
+    [-1.24, 0.98, side * 0.585],
+    [-1.66, 0.882, side * 0.595],
+  ];
+  const qBot = [
+    [-0.42, 0.895, side * 0.64],
+    [-0.82, 0.93, side * 0.67],
+    [-1.24, 0.925, side * 0.67],
+    [-1.66, 0.862, side * 0.625],
+  ];
+  for (let i = 0; i < qTop.length - 1; i++) {
+    if (side > 0) {
+      glassCab.addQuad(
+        qBot[i],
+        qBot[i + 1],
+        qTop[i + 1],
+        qTop[i],
+        [0, 0.35, 0.94],
+      );
+    } else {
+      glassCab.addQuad(
+        qBot[i + 1],
+        qBot[i],
+        qTop[i],
+        qTop[i + 1],
+        [0, 0.35, -0.94],
+      );
+    }
+  }
+}
 
 // ---- 3) Aerodinámica en carbono + pasos de rueda interiores mate (estrictamente dentro del arco, sin asomar) ----
 const bodyCarbon = new PrimBuilder();
 for (const side of [-1, 1]) {
-  bodyCarbon.addWheelWellLiner(1.2, 0.365, 0.388, 0.54, 0.82, side, 36);
-  bodyCarbon.addWheelWellLiner(-1.15, 0.365, 0.396, 0.54, 0.83, side, 36);
+  bodyCarbon.addWheelWellLiner(1.2, 0.365, 0.378, 0.54, 0.8, side, 36);
+  bodyCarbon.addWheelWellLiner(-1.15, 0.365, 0.386, 0.54, 0.81, side, 36);
 }
 // Marco / vierteaguas negro de carbono en la base del parabrisas y base de la luna trasera (tapa limpiamente la junta capó-habitáculo)
 bodyCarbon.addBox(0.84, 0.95, 0.83, 0.875, -0.65, 0.65);
 bodyCarbon.addBox(-1.82, -1.7, 0.83, 0.875, -0.6, 0.6);
+
+// Ranuras de ventilación horizontales estilo F40 moldeadas en la luna trasera (labio fino translúcido sin aspecto de aro flotante,
+// dejando despejada la franja central del retrovisor y el motor V8 biturbo 100% visible)
+{
+  const rearGlassY = (x) => {
+    if (x >= -1.12) {
+      const t = (-0.42 - x) / 0.7;
+      return 1.14 - t * 0.13;
+    }
+    const t = (-1.12 - x) / 0.68;
+    return 1.01 - t * 0.15;
+  };
+  const rearGlassHalfW = (x) => {
+    if (x >= -1.12) {
+      const t = (-0.42 - x) / 0.7;
+      return 0.48 + t * 0.07;
+    }
+    const t = (-1.12 - x) / 0.68;
+    return 0.55 + t * 0.01;
+  };
+
+  // 6 filas de ranuras escalonadas por lado (borde delantero oscuro de sombra + labio trasero en cristal/policarbonato)
+  const slotXs = [-0.58, -0.76, -0.95, -1.15, -1.36, -1.58];
+  for (const side of [-1, 1]) {
+    for (const xc of slotXs) {
+      const xF = xc + 0.016;
+      const xB = xc - 0.016;
+      const yF = rearGlassY(xF);
+      const yB = rearGlassY(xB);
+      const zIn = side * 0.13;
+      const zOut = side * (rearGlassHalfW(xc) - 0.055);
+      const z0 = Math.min(zIn, zOut);
+      const z1 = Math.max(zIn, zOut);
+      // Fina sombra de abertura en el borde delantero (efecto corte real en el policarbonato)
+      bodyCarbon.addBox(xF - 0.008, xF + 0.004, yF - 0.002, yF + 0.003, z0 + 0.008, z1 - 0.008);
+      // Pequeño escalón translúcido en el propio cristal/policarbonato levantándose hacia atrás
+      glassCab.addQuad(
+        [xF, yF + 0.001, z0],
+        [xF, yF + 0.001, z1],
+        [xB, yB + 0.011, z1],
+        [xB, yB + 0.011, z0],
+        [-0.25, 0.96, 0],
+      );
+    }
+  }
+}
 // Splitter delantero con borde frontal redondeado (sin esquinas cuadradas)
 {
   const splRings = [];
@@ -1108,10 +1209,8 @@ bodyCarbon.addBox(2.04, 2.115, 0.15, 0.275, -0.5, 0.5);
 bodyCarbon.addBox(2.105, 2.125, 0.205, 0.222, -0.46, 0.46);
 // Fondo oscuro del hueco de matrícula (retranqueado en X = 2.138, listo para pegatina/placa)
 bodyCarbon.addBox(2.132, 2.14, 0.304, 0.398, -0.266, 0.266);
-bodyCarbon.addBox(-0.7, 0.74, 0.09, 0.15, -0.84, -0.76);
-bodyCarbon.addBox(-0.7, 0.74, 0.09, 0.15, 0.76, 0.84);
-bodyCarbon.addBox(-0.7, -0.36, 0.34, 0.68, -0.865, -0.8);
-bodyCarbon.addBox(-0.7, -0.36, 0.34, 0.68, 0.8, 0.865);
+bodyCarbon.addBox(-0.68, 0.72, 0.09, 0.135, -0.825, -0.76);
+bodyCarbon.addBox(-0.68, 0.72, 0.09, 0.135, 0.76, 0.825);
 // Difusor trasero GT3 ENRASADO por dentro del paragolpes (en línea recta en X = -2.02 y dentro de Z = ±0.55,
 // sin sobresalir ni por detrás ni por los laterales!)
 bodyCarbon.addQuad(
@@ -1130,35 +1229,90 @@ for (const ez of [-0.44, -0.31, 0.31, 0.44]) {
   bodyCarbon.addBox(-2.03, -1.9, 0.24, 0.32, ez - 0.042, ez + 0.042);
 }
 
-// Alerón trasero bajo (Y ~ 1.02..1.05, justo por encima de la zaga en 0.85) y CURVADO/REDONDEADO
-const wingSpanSegs = 12;
-const wingLoftRings = [];
-for (let i = 0; i <= wingSpanSegs; i++) {
-  const t = (i / wingSpanSegs) * 2 - 1;
-  const z = t * 0.76;
-  const archY = 1.045 - 0.025 * (t * t);
-  const sweepX = -0.05 * (t * t);
-  const chord = 0.26 * (1 - 0.15 * t * t);
-  const thick = 0.024 * (1 - 0.25 * t * t);
-  const xLead = -1.84 + sweepX;
-  const xTrail = xLead - chord;
-  wingLoftRings.push([
-    [xLead, archY, z],
-    [xLead - chord * 0.22, archY - thick * 0.65, z],
-    [xLead - chord * 0.58, archY - thick * 0.35, z],
-    [xTrail, archY + 0.028, z],
-    [xTrail, archY + 0.04, z],
-    [xLead - chord * 0.58, archY + thick * 0.95, z],
-    [xLead - chord * 0.22, archY + thick * 1.0, z],
-    [xLead + 0.008, archY + thick * 0.35, z],
-  ]);
-}
-bodyCarbon.addLoft(wingLoftRings, true, true);
-bodyCarbon.addTube([-1.92, 0.82, -0.28], [-1.96, 1.04, -0.28], 0.018, 8);
-bodyCarbon.addTube([-1.92, 0.82, 0.28], [-1.96, 1.04, 0.28], 0.018, 8);
-for (const side of [-1, 1]) {
-  const ez = side * 0.77;
-  bodyCarbon.addBox(-2.13, -1.87, 0.96, 1.08, ez - 0.012, ez + 0.012);
+// Alerón trasero GT3 moderno "cuello de cisne" (swan-neck):
+// - Envergadura 1,68 m (Z = ±0.84), altura en aire limpio (Y ~ 1.135 m, alineado con el techo)
+// - Dos mástiles perfilados en cuello de cisne colgando el plano por ARRIBA (cara inferior de succión 100% limpia)
+// - Endplates orgánicos redondeados en forma de lágrima/ala (sin cajas cuadradas)
+{
+  const wingSpanSegs = 16;
+  const wingLoftRings = [];
+  for (let i = 0; i <= wingSpanSegs; i++) {
+    const t = (i / wingSpanSegs) * 2 - 1;
+    const z = t * 0.84;
+    const archY = 1.135 - 0.028 * (t * t);
+    const sweepX = -0.055 * (t * t);
+    const chord = 0.275 * (1 - 0.18 * t * t);
+    const thick = 0.025 * (1 - 0.24 * t * t);
+    const xLead = -1.86 + sweepX;
+    const xTrail = xLead - chord;
+    wingLoftRings.push([
+      [xLead, archY, z],
+      [xLead - chord * 0.22, archY - thick * 0.6, z],
+      [xLead - chord * 0.6, archY - thick * 0.28, z],
+      [xTrail, archY + 0.032, z],
+      [xTrail - 0.004, archY + 0.046, z], // Labio Gurney trasero
+      [xLead - chord * 0.58, archY + thick * 0.98, z],
+      [xLead - chord * 0.22, archY + thick * 1.02, z],
+      [xLead + 0.008, archY + thick * 0.35, z],
+    ]);
+  }
+  bodyCarbon.addLoft(wingLoftRings, true, true);
+
+  // Soportes aerodinámicos "cuello de cisne" (swan-neck) perfilados: suben desde la zaga, rodean el borde de ataque
+  // y sujetan el plano por su cara SUPERIOR (dejando la cara inferior aerodinámica completamente libre)
+  const swanPath = [
+    // [xCenter, yCenter, halfChordX, halfThickZ]
+    [-1.78, 0.82, 0.052, 0.011],
+    [-1.805, 0.94, 0.044, 0.0095],
+    [-1.82, 1.06, 0.04, 0.009],
+    [-1.825, 1.155, 0.036, 0.0085],
+    [-1.86, 1.188, 0.034, 0.0085],
+    [-1.935, 1.178, 0.038, 0.0095],
+    [-1.965, 1.148, 0.044, 0.012],
+  ];
+  for (const side of [-1, 1]) {
+    const zp = side * 0.26;
+    const pylonRings = swanPath.map(([xc, yc, hx, hz]) => [
+      [xc + hx, yc, zp],
+      [xc + hx * 0.25, yc, zp + hz],
+      [xc - hx * 0.65, yc, zp + hz * 0.85],
+      [xc - hx, yc, zp],
+      [xc - hx * 0.65, yc, zp - hz * 0.85],
+      [xc + hx * 0.25, yc, zp - hz],
+    ]);
+    bodyCarbon.addLoft(pylonRings, true, true);
+  }
+
+  // Endplates esculpidos y redondeados en lágrima/ala (sin esquinas cuadradas ni cajas rectas)
+  const endplateContour = [
+    [-1.88, 1.085], // Nariz delantera redondeada
+    [-1.92, 1.135],
+    [-1.99, 1.168], // Arco superior suave
+    [-2.09, 1.166],
+    [-2.175, 1.142], // Cola trasera estilizada
+    [-2.185, 1.105],
+    [-2.145, 1.042], // Recorte inferior aerodinámico curvo
+    [-2.055, 1.018],
+    [-1.955, 1.028],
+    [-1.895, 1.055],
+  ];
+  for (const side of [-1, 1]) {
+    const zIn = side * 0.836;
+    const zMid = side * 0.844;
+    const zOut = side * 0.852;
+    const z0 = Math.min(zIn, zOut);
+    const z1 = Math.max(zIn, zOut);
+    const epRings = [
+      endplateContour.map(([x, y]) => [x, y, z0]),
+      endplateContour.map(([x, y]) => [
+        x + (x < -2.03 ? -0.004 : 0.004),
+        y,
+        zMid,
+      ]),
+      endplateContour.map(([x, y]) => [x, y, z1]),
+    ];
+    bodyCarbon.addLoft(epRings, true, true);
+  }
 }
 
 // ---- 4) Interior GT3 COMPLETO (visible hasta el suelo en Y = 0.22 m!) ----
@@ -1169,6 +1323,7 @@ const bodyCouplers = new PrimBuilder();
 const headlights = new PrimBuilder();
 const taillights = new PrimBuilder();
 const wheelAccentGreen = new PrimBuilder();
+const bodyMirrorGlass = new PrimBuilder();
 // Suelo del habitáculo (alfombra/carbono oscuro) + mamparo cortafuegos trasero + paneles interiores de puerta
 bodyInterior.addBox(-0.46, 0.86, 0.21, 0.24, -0.6, 0.6);
 bodyInterior.addBox(-0.5, -0.42, 0.24, 0.85, -0.6, 0.6);
@@ -1205,8 +1360,8 @@ bodyInterior.addTube([0.27, 0.61, -0.02], [0.265, 0.65, -0.02], 0.024, 10);
 
 // Salpicadero completo ajustado a la línea de cintura GT3 alta (Y = 0.68 .. 0.85)
 bodyInterior.addBox(0.52, 0.86, 0.68, 0.85, -0.59, 0.59);
-// Visera del cuadro de instrumentos del piloto (lado izquierdo Z = -0.31)
-bodyInterior.addBox(0.5, 0.74, 0.85, 0.91, -0.49, -0.13);
+// Visera compacta del cuadro de instrumentos del piloto (baja para no tapar visibilidad)
+bodyInterior.addBox(0.52, 0.74, 0.84, 0.872, -0.48, -0.14);
 // Guantera del copiloto (lado derecho Z = +0.14 .. +0.55)
 bodyInterior.addBox(0.49, 0.55, 0.54, 0.7, 0.14, 0.55);
 
@@ -1217,7 +1372,7 @@ bodyInterior.addGT3Seat(0.31, true);
 // Volante GT3 estilo mariposa en fibra de carbono (sin marcas) con pantalla central, LEDs de RPM,
 // 4 selectores rotativos, 10 botones iluminados, encoders de pulgar y levas traseras (centrado en X=0.34, Y=0.78, Z=-0.31)
 const swX = 0.34,
-  swY = 0.78,
+  swY = 0.825,
   swZ = -0.31;
 // Columna de dirección y piña de liberación rápida (quick-release)
 bodyInterior.addTube([0.62, 0.73, swZ], [swX + 0.025, swY, swZ], 0.022, 10);
@@ -1297,7 +1452,7 @@ for (const side of [-1, 1]) {
   );
 }
 
-// Pantalla central integrada del volante + 9 LEDs superiores de cambio + 6 LEDs laterales
+// Pantalla central oscura integrada del volante (encaja justo detrás del display digital vivo #hdash del HUD)
 bodyCarbon.addBox(
   swX - 0.012,
   swX - 0.006,
@@ -1306,7 +1461,7 @@ bodyCarbon.addBox(
   swZ - 0.056,
   swZ + 0.056,
 );
-headlights.addBox(
+bodyInterior.addBox(
   swX - 0.015,
   swX - 0.01,
   swY + 0.01,
@@ -1396,9 +1551,16 @@ for (const b of btnLayout) {
   );
 }
 
-// Espejo retrovisor interior (ajustado al techo rebajado 10 cm)
-bodyInterior.addTube([0.46, 1.15, 0], [0.5, 1.08, 0], 0.009, 6);
-bodyInterior.addBox(0.48, 0.52, 1.045, 1.1, -0.11, 0.11);
+// Espejo retrovisor interior visible justo debajo de la barra superior del parabrisas (orientado al piloto)
+bodyInterior.addTube([0.44, 1.148, 0], [0.45, 1.072, 0], 0.007, 6);
+bodyInterior.addBox(0.435, 0.462, 1.032, 1.076, -0.095, 0.095);
+bodyMirrorGlass.addQuad(
+  [0.432, 1.036, 0.09],
+  [0.432, 1.036, -0.09],
+  [0.432, 1.072, -0.09],
+  [0.432, 1.072, 0.09],
+  [-0.985, 0, -0.17],
+);
 
 // ---- 5) Arneses de seguridad FIA rojos (6 puntos completos) + detalles rojos de motor ----
 for (const sz of [-0.31, 0.31]) {
@@ -1461,11 +1623,11 @@ bodyMetal.addTube([-0.39, 1.11, -0.47], [-0.39, 1.11, 0.47], rcR, 8);
 bodyMetal.addTube([-0.41, 0.86, -0.52], [-0.41, 0.86, 0.52], rcR, 8);
 bodyMetal.addTube([-0.4, 1.1, -0.46], [-0.4, 0.3, 0.53], rcR * 0.9, 8);
 bodyMetal.addTube([-0.4, 1.1, 0.46], [-0.4, 0.3, -0.53], rcR * 0.9, 8);
-bodyMetal.addTube([-0.39, 1.11, -0.47], [0.34, 1.12, -0.47], rcR, 8);
-bodyMetal.addTube([-0.39, 1.11, 0.47], [0.34, 1.12, 0.47], rcR, 8);
-bodyMetal.addTube([0.34, 1.12, -0.47], [0.34, 1.12, 0.47], rcR * 0.9, 8);
-bodyMetal.addTube([0.34, 1.12, -0.47], [0.82, 0.72, -0.58], rcR, 8);
-bodyMetal.addTube([0.34, 1.12, 0.47], [0.82, 0.72, 0.58], rcR, 8);
+bodyMetal.addTube([-0.39, 1.11, -0.47], [0.35, 1.148, -0.47], rcR * 0.9, 8);
+bodyMetal.addTube([-0.39, 1.11, 0.47], [0.35, 1.148, 0.47], rcR * 0.9, 8);
+bodyMetal.addTube([0.35, 1.148, -0.47], [0.35, 1.148, 0.47], rcR * 0.8, 8);
+bodyMetal.addTube([0.35, 1.148, -0.47], [0.82, 0.72, -0.58], rcR * 0.9, 8);
+bodyMetal.addTube([0.35, 1.148, 0.47], [0.82, 0.72, 0.58], rcR * 0.9, 8);
 bodyMetal.addTube([-0.39, 1.09, -0.46], [-1.25, 0.74, -0.45], rcR, 8);
 bodyMetal.addTube([-0.39, 1.09, 0.46], [-1.25, 0.74, 0.45], rcR, 8);
 bodyMetal.addTube([-1.15, 0.74, -0.46], [-1.15, 0.74, 0.46], rcR, 8);
@@ -1482,14 +1644,14 @@ bodyInterior.addTube([0.07, 0.665, 0.045], [0.0, 0.718, 0.045], 0.014, 10);
 bodyMetal.addBox(0.475, 0.5, 0.62, 0.645, 0.28, 0.4);
 // Encoders rotativos metálicos de pulgar (thumb wheels) en los laterales interiores del volante
 bodyMetal.addTube(
-  [0.338, 0.798, -0.31 - 0.088],
-  [0.338, 0.816, -0.31 - 0.088],
+  [swX - 0.002, swY + 0.018, swZ - 0.088],
+  [swX - 0.002, swY + 0.036, swZ - 0.088],
   0.008,
   10,
 );
 bodyMetal.addTube(
-  [0.338, 0.798, -0.31 + 0.088],
-  [0.338, 0.816, -0.31 + 0.088],
+  [swX - 0.002, swY + 0.018, swZ + 0.088],
+  [swX - 0.002, swY + 0.036, swZ + 0.088],
   0.008,
   10,
 );
@@ -1509,66 +1671,73 @@ for (const ez of [-0.44, -0.31, 0.31, 0.44]) {
   bodyMetal.addSquareExhaustTip(-2.06, -1.88, 0.28, ez, 0.1, 0.086, 0.011);
 }
 
-// ---- Motor trasero-central BITURBO complejo visible bajo la luna trasera ----
-// Bloque motor central, cárter y doble plénum de admisión
-bodyMetal.addBox(-1.46, -0.64, 0.46, 0.68, -0.32, 0.32);
-bodyMetal.addBox(-1.34, -0.7, 0.68, 0.78, -0.22, -0.05);
-bodyMetal.addBox(-1.34, -0.7, 0.68, 0.78, 0.05, 0.22);
-// 6 trompetas / colectores de admisión (3 por bancada)
-for (const rx of [-0.82, -1.04, -1.26]) {
-  bodyMetal.addTube([rx, 0.66, -0.32], [rx, 0.77, -0.14], 0.028, 8);
-  bodyMetal.addTube([rx, 0.66, 0.32], [rx, 0.77, 0.14], 0.028, 8);
+// ---- Motor V8 BITURBO longitudinal central-trasero visible bajo la luna trasera ----
+// Bloque motor central en V, cárter y caja de cambios / transaxle aleteada trasera
+bodyMetal.addBox(-1.48, -0.64, 0.46, 0.68, -0.31, 0.31);
+// Carcasa de caja de cambios / transaxle longitudinal de aluminio con aletas de refrigeración (al fondo del vano)
+bodyMetal.addBox(-1.82, -1.52, 0.52, 0.66, -0.145, 0.145);
+for (const rz of [-0.1, -0.05, 0, 0.05, 0.1]) {
+  bodyMetal.addBox(-1.8, -1.54, 0.655, 0.682, rz - 0.007, rz + 0.007);
+}
+for (const rx of [-1.74, -1.64]) {
+  bodyMetal.addBox(rx - 0.007, rx + 0.007, 0.655, 0.68, -0.135, 0.135);
+}
+
+// Característico colector de admisión central longitudinal acanalado en aluminio + rayas rojas
+bodyMetal.addBox(-1.34, -0.68, 0.69, 0.805, -0.092, 0.092);
+for (const pz of [-0.072, -0.036, 0, 0.036, 0.072]) {
+  bodyMetal.addBox(-1.32, -0.7, 0.802, 0.818, pz - 0.006, pz + 0.006);
+}
+// Rayas rojas longitudinales racing sobre el colector central acanalado
+for (const rz of [-0.054, 0.0, 0.054]) {
+  bodyHarnesses.addBox(-1.31, -0.71, 0.808, 0.822, rz - 0.005, rz + 0.005);
+}
+
+// Dos bancadas V8 en aluminio cepillado con doble raya roja longitudinal + 8 trompetas de admisión (4 por bancada)
+for (const side of [-1, 1]) {
+  const z0 = side > 0 ? 0.135 : -0.285;
+  const z1 = side > 0 ? 0.285 : -0.135;
+  const zMid = side * 0.21;
+  bodyMetal.addBox(-1.34, -0.7, 0.67, 0.775, z0, z1);
+  // Rayas rojas longitudinales sobre cada tapa de balancines V8
+  bodyHarnesses.addBox(-1.32, -0.72, 0.773, 0.785, zMid - 0.022, zMid - 0.011);
+  bodyHarnesses.addBox(-1.32, -0.72, 0.773, 0.785, zMid + 0.011, zMid + 0.022);
+}
+// 8 conductos de admisión (4 por bancada V8)
+for (const rx of [-0.76, -0.94, -1.12, -1.28]) {
+  bodyMetal.addTube([rx, 0.73, -0.21], [rx, 0.76, -0.09], 0.022, 8);
+  bodyMetal.addTube([rx, 0.73, 0.21], [rx, 0.76, 0.09], 0.022, 8);
 }
 
 // DOS TURBOCOMPRESORES gemelos bien visibles tras la luna trasera (izq y der)
-bodyMetal.addTurboSnail(-1.4, 0.8, -0.3, 1.05, -1);
-bodyMetal.addTurboSnail(-1.4, 0.8, 0.3, 1.05, 1);
+bodyMetal.addTurboSnail(-1.12, 0.79, -0.35, 1.0, -1);
+bodyMetal.addTurboSnail(-1.12, 0.79, 0.35, 1.0, 1);
 
-// Tuberías metálicas curvadas de carga (charge pipes cruzadas y en S como un twin-turbo de competición)
-bodyMetal.addCurvedPipe(
-  [
-    [-1.36, 0.86, -0.34],
-    [-1.18, 0.9, -0.38],
-    [-0.96, 0.88, -0.24],
-    [-0.78, 0.8, -0.14],
-  ],
-  0.026,
-  10,
-  2,
-);
-bodyMetal.addCurvedPipe(
-  [
-    [-1.36, 0.86, 0.34],
-    [-1.18, 0.9, 0.38],
-    [-0.96, 0.88, 0.24],
-    [-0.78, 0.8, 0.14],
-  ],
-  0.026,
-  10,
-  2,
-);
-// Tubo cruzado de admisión / equilibrado de presión entre ambos turbos
-bodyMetal.addCurvedPipe(
-  [
-    [-1.46, 0.82, -0.24],
-    [-1.56, 0.85, 0.0],
-    [-1.46, 0.82, 0.24],
-  ],
-  0.024,
-  10,
-  2,
-);
-
-// Colectores de escape tubulares serpenteando hacia las turbinas y bajando a los 4 escapes
+// Tuberías metálicas curvadas de carga (admisión/soplado desde los turbos hacia el colector central)
 for (const side of [-1, 1]) {
-  for (const hx of [-0.8, -1.02, -1.22]) {
+  bodyMetal.addCurvedPipe(
+    [
+      [-1.08, 0.83, side * 0.39],
+      [-0.92, 0.86, side * 0.36],
+      [-0.76, 0.84, side * 0.2],
+      [-0.72, 0.79, side * 0.09],
+    ],
+    0.026,
+    10,
+    2,
+  );
+}
+
+// 8 Colectores de escape tubulares V8 (4 por bancada) hacia las turbinas y bajando a los 4 escapes
+for (const side of [-1, 1]) {
+  for (const hx of [-0.76, -0.94, -1.12, -1.28]) {
     bodyMetal.addCurvedPipe(
       [
-        [hx, 0.56, side * 0.34],
-        [hx - 0.1, 0.54, side * 0.44],
-        [-1.38, 0.72, side * 0.27],
+        [hx, 0.56, side * 0.31],
+        [hx - 0.06, 0.54, side * 0.42],
+        [-1.16, 0.73, side * 0.33],
       ],
-      0.019,
+      0.018,
       8,
       2,
     );
@@ -1576,90 +1745,563 @@ for (const side of [-1, 1]) {
   // Downpipes gruesos desde cada turbina hacia las parejas de colas cuadradas traseras
   bodyMetal.addCurvedPipe(
     [
-      [-1.46, 0.76, side * 0.26],
-      [-1.66, 0.64, side * 0.38],
-      [-1.84, 0.42, side * 0.4],
+      [-1.24, 0.74, side * 0.32],
+      [-1.56, 0.62, side * 0.38],
+      [-1.82, 0.42, side * 0.4],
       [-1.96, 0.28, side * 0.39],
     ],
     0.03,
     10,
     2,
   );
-  // Intercooler lateral de aluminio tras las tomas laterales
-  bodyMetal.addBox(-1.12, -0.78, 0.46, 0.68, side * 0.42, side * 0.5);
+  // Intercooler lateral de aluminio
+  bodyMetal.addBox(-1.02, -0.68, 0.48, 0.68, side * 0.4, side * 0.48);
 }
 
-// Manguitos de silicona azul racing en las uniones de las tuberías de turbo (como en la foto de referencia!)
+// Manguitos de silicona azul racing en la admisión/soplado de ambos turbos (como en la foto de referencia)
 for (const side of [-1, 1]) {
   bodyCouplers.addTube(
-    [-1.24, 0.89, side * 0.37],
-    [-1.14, 0.9, side * 0.36],
-    0.031,
+    [-1.02, 0.85, side * 0.38],
+    [-0.93, 0.86, side * 0.36],
+    0.033,
     10,
   );
   bodyCouplers.addTube(
-    [-0.86, 0.84, side * 0.18],
-    [-0.78, 0.8, side * 0.14],
+    [-0.84, 0.85, side * 0.28],
+    [-0.76, 0.83, side * 0.2],
     0.031,
     10,
   );
-  // Filtros cónicos de admisión en la boca de cada turbo
+  // Boca azul de admisión en cada compresor
   bodyCouplers.addTube(
-    [-1.4, 0.8, side * 0.38],
-    [-1.4, 0.8, side * 0.47],
-    0.048,
+    [-1.12, 0.79, side * 0.38],
+    [-1.12, 0.79, side * 0.46],
+    0.044,
     12,
   );
 }
 
-// ---- 7) Faros LED delanteros estilo GT3 Endurance (sacados limpiamente hacia fuera de la carrocería) ----
-for (const side of [-1, 1]) {
-  // 1. Doble tira LED horizontal envolvente (sobresaliendo limpiamente por delante y por los flancos del morro)
-  const upperBlade = [
-    [2.135, 0.468, side * 0.45],
-    [2.075, 0.498, side * 0.69],
-    [1.945, 0.542, side * 0.855],
-    [1.775, 0.588, side * 0.892],
-  ];
-  const lowerBlade = [
-    [2.145, 0.412, side * 0.45],
-    [2.085, 0.442, side * 0.69],
-    [1.955, 0.486, side * 0.855],
-    [1.785, 0.532, side * 0.892],
-  ];
-  headlights.addCurvedPipe(upperBlade, 0.012, 8, 2);
-  headlights.addCurvedPipe(lowerBlade, 0.012, 8, 2);
-  // Carcasa / bisel de carbono retranqueado detrás de cada tira LED
+// ---- 6a) Subchasis tubular en X plata + conductos carbono mamparo + fontanería AN + depósito cárter seco + tapones ----
+{
+  // 1. Tomas y conductos de aire en FIBRA DE CARBONO VISTA pegados al mamparo superior (parte alta del vano motor)
+  for (const side of [-1, 1]) {
+    const z0 = side > 0 ? 0.05 : -0.45;
+    const z1 = side > 0 ? 0.45 : -0.05;
+    // Caja/conducto de carbono pegado al mamparo superior bajo las primeras ranuras de la luna
+    const ductRings = [z0, z1].map((z) => [
+      [-0.5, 0.82, z],
+      [-0.5, 1.0, z],
+      [-0.72, 0.96, z],
+      [-0.76, 0.84, z],
+    ]);
+    bodyCarbon.addLoft(ductRings, true, true);
+  }
+  // Tabique / panel superior de carbono uniendo ambas tomas contra el mamparo
+  bodyCarbon.addBox(-0.56, -0.48, 0.78, 0.99, -0.46, 0.46);
+
+  // 2. Gran cruceta estructural tubular en X en aluminio gris plata muy marcada justo por encima del V8
+  bodyMetal.addTube([-0.56, 1.03, -0.44], [-1.58, 0.84, 0.44], 0.019, 12);
+  bodyMetal.addTube([-0.56, 1.03, 0.44], [-1.58, 0.84, -0.44], 0.019, 12);
+  // Nudo central mecanizado donde cruza la X
+  bodyMetal.addTube([-1.07, 0.915, 0], [-1.07, 0.96, 0], 0.036, 14);
+
+  // 3. Largueros tubulares laterales del subchasis + cartelas/escuadras mecanizadas en las esquinas + travesaño trasero
+  for (const side of [-1, 1]) {
+    bodyMetal.addTube(
+      [-0.56, 1.01, side * 0.45],
+      [-1.58, 0.83, side * 0.46],
+      0.017,
+      10,
+    );
+    bodyMetal.addTube(
+      [-0.58, 1.01, side * 0.44],
+      [-0.58, 0.62, side * 0.44],
+      0.015,
+      8,
+    );
+    bodyMetal.addTube(
+      [-1.58, 0.83, side * 0.45],
+      [-1.58, 0.56, side * 0.44],
+      0.016,
+      8,
+    );
+    // Cartela/escuadra CNC en las esquinas traseras del subchasis
+    bodyMetal.addBox(
+      -1.63,
+      -1.53,
+      0.74,
+      0.85,
+      side > 0 ? 0.4 : -0.47,
+      side > 0 ? 0.47 : -0.4,
+    );
+    // Tirantes traseros en V bajando hacia la caja de cambios aleteada
+    bodyMetal.addTube(
+      [-1.58, 0.83, side * 0.26],
+      [-1.74, 0.64, side * 0.06],
+      0.015,
+      8,
+    );
+  }
+  // Travesaño trasero estructural del subchasis
+  bodyMetal.addTube([-1.58, 0.83, -0.46], [-1.58, 0.83, 0.46], 0.019, 10);
+
+  // 4. Gran depósito cilíndrico de aluminio (cárter seco / refrigeración) en la esquina inferior izquierda + bote auxiliar
+  bodyMetal.addTube([-1.42, 0.65, -0.27], [-1.42, 0.815, -0.27], 0.098, 20);
+  // Tapón de presión superior mecanizado
+  bodyMetal.addTube([-1.41, 0.815, -0.27], [-1.41, 0.868, -0.27], 0.028, 14);
+  // Segundo bote cilíndrico auxiliar de aluminio (respiradero) delante a la izquierda
+  bodyMetal.addTube([-1.14, 0.72, -0.37], [-1.14, 0.82, -0.37], 0.044, 14);
+  bodyMetal.addTube([-1.14, 0.82, -0.37], [-1.14, 0.842, -0.37], 0.022, 10);
+
+  // 5. Fontanería de carreras: latiguillos metálicos trenzados + manguito principal + racores AN azul y rojo
+  // Manguito principal grueso desde el depósito cilíndrico hacia el centro del bloque
   bodyCarbon.addCurvedPipe(
-    upperBlade.map(([x, y, z]) => [x - 0.014, y - 0.004, z * 0.985]),
-    0.017,
+    [
+      [-1.33, 0.8, -0.21],
+      [-1.18, 0.825, -0.11],
+      [-1.02, 0.79, -0.02],
+    ],
+    0.016,
     8,
     2,
   );
-  bodyCarbon.addCurvedPipe(
-    lowerBlade.map(([x, y, z]) => [x - 0.014, y - 0.004, z * 0.985]),
-    0.017,
+  bodyCouplers.addTube([-1.36, 0.8, -0.23], [-1.31, 0.808, -0.18], 0.023, 8);
+  bodyHarnesses.addTube([-1.31, 0.808, -0.18], [-1.27, 0.814, -0.15], 0.023, 8);
+
+  // Pareja de latiguillos metálicos trenzados curvados desde el colector central a cada bancada V8 con racores AN
+  for (const side of [-1, 1]) {
+    bodyMetal.addCurvedPipe(
+      [
+        [-1.24, 0.79, side * 0.04],
+        [-1.32, 0.785, side * 0.12],
+        [-1.26, 0.76, side * 0.19],
+      ],
+      0.0085,
+      8,
+      2,
+    );
+    // Racores anodizados azul y rojo (tipo AN) en los terminales del colector central
+    bodyCouplers.addTube(
+      [-1.22, 0.795, side * 0.032],
+      [-1.26, 0.795, side * 0.048],
+      0.014,
+      8,
+    );
+    bodyHarnesses.addTube(
+      [-1.26, 0.795, side * 0.048],
+      [-1.29, 0.792, side * 0.068],
+      0.013,
+      8,
+    );
+  }
+  // Latiguillo trenzado transversal inferior conectando el depósito con el lado derecho
+  bodyMetal.addCurvedPipe(
+    [
+      [-1.44, 0.72, -0.17],
+      [-1.48, 0.71, 0.02],
+      [-1.42, 0.72, 0.22],
+    ],
+    0.011,
     8,
     2,
   );
+  bodyCouplers.addTube([-1.44, 0.72, -0.17], [-1.46, 0.715, -0.12], 0.019, 8);
+  bodyHarnesses.addTube([-1.46, 0.715, -0.12], [-1.47, 0.712, -0.08], 0.018, 8);
 
-  // 2. Módulo principal LED trapezoidal inferior (sacado hacia delante para verse nítido bajo las tiras)
-  const podZ0 = side > 0 ? 0.52 : -0.68;
-  const podZ1 = side > 0 ? 0.68 : -0.52;
-  bodyCarbon.addBox(2.03, 2.118, 0.235, 0.358, podZ0 - 0.016, podZ1 + 0.016);
-  headlights.addBox(2.115, 2.132, 0.252, 0.34, podZ0 + 0.01, podZ1 - 0.01);
-
-  // 3. Pareja de barras auxiliares GT3 Endurance de 4 LEDs en el centro del morro (sacadas sobre el saliente)
-  const barZ0 = side > 0 ? 0.1 : -0.3;
-  const barZ1 = side > 0 ? 0.3 : -0.1;
-  bodyCarbon.addBox(2.1, 2.152, 0.432, 0.486, barZ0 - 0.012, barZ1 + 0.012);
-  for (let d = 0; d < 4; d++) {
-    const dz = barZ0 + 0.025 + d * 0.05;
-    headlights.addTube([2.146, 0.459, dz], [2.164, 0.459, dz], 0.017, 10);
+  // 6. Bocas de llenado rápido de combustible CNC en aluminio empotradas a ras en el centro del hombro trasero (Z = ±0.755)
+  for (const side of [-1, 1]) {
+    // Anclajes superiores CNC en aluminio del alerón "cuello de cisne" sobre el plano de carbono
+    const sz = side * 0.26;
+    bodyMetal.addBox(-2.01, -1.91, 1.142, 1.168, sz - 0.016, sz + 0.016);
+    const fx = -0.92,
+      fy = 0.946,
+      fz = side * 0.755;
+    // Helper de disco cilíndrico vertical sólido (con tapa superior cerrada y ligera inclinación siguiendo el hombro)
+    const addFlushCap = (prim, r, yBot, yTop, segs = 18) => {
+      const slope = -0.055 * side;
+      const topCenterIdx = prim.pos.length / 3;
+      prim.pos.push(fx, yTop, fz);
+      prim.nrm.push(0, 1, 0);
+      prim.uv.push(0.5, 0.5);
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const dx = Math.cos(a) * r;
+        const dz = Math.sin(a) * r;
+        prim.pos.push(fx + dx, yTop + dz * slope, fz + dz);
+        prim.nrm.push(0, 1, 0);
+        prim.uv.push(0.5 + 0.5 * Math.cos(a), 0.5 + 0.5 * Math.sin(a));
+      }
+      for (let i = 0; i < segs; i++) {
+        const nxt = (i + 1) % segs;
+        prim.idx.push(topCenterIdx, topCenterIdx + 1 + nxt, topCenterIdx + 1 + i);
+      }
+      prim.addTube([fx, yBot, fz], [fx, yTop, fz], r, segs);
+    };
+    // Brida exterior de aluminio CNC (sólida, centrada en Z = ±0.755 sin asomar al vano motor)
+    addFlushCap(bodyMetal, 0.04, fy - 0.012, fy + 0.004, 18);
+    // Anillo oscuro empotrado interior
+    addFlushCap(bodyCarbon, 0.029, fy - 0.002, fy + 0.006, 16);
+    // Tapón central metálico de llenado rápido
+    addFlushCap(bodyMetal, 0.017, fy + 0.002, fy + 0.009, 14);
   }
 }
-// Pantalla digital iluminada del cuadro de instrumentos GT3 (detrás del volante)
-headlights.addBox(0.5, 0.525, 0.78, 0.86, -0.41, -0.21);
+
+// ---- 6b) Doble toma aerodinámica compacta tipo NACA / nostril en el capó (enrasada, pintada y discreta) ----
+{
+  // Altura exacta del capó cerrado entre X = 1.94 y X = 1.20
+  const hoodY = (x) => {
+    if (x >= 1.66) return 0.8 - ((x - 1.66) / 0.28) * 0.13;
+    if (x >= 1.46) return 0.84 - ((x - 1.46) / 0.2) * 0.04;
+    return 0.86 - ((x - 1.2) / 0.26) * 0.02;
+  };
+
+  for (const side of [-1, 1]) {
+    const zCenter = side * 0.245;
+
+    // 1. Carena/nervio lateral esculpido en el COLOR DE LA CARROCERÍA que enmarca cada conducto NACA
+    //    (dos finas crestas aerodinámicas suaves que nacen en la boca y se funden suavemente hacia atrás en el capó)
+    const wallXs = [1.73, 1.69, 1.64, 1.56, 1.46, 1.36, 1.26];
+    for (const edge of [-1, 1]) {
+      const zBase = zCenter + edge * 0.105;
+      const ridgeRings = wallXs.map((x, idx) => {
+        const t = idx / (wallXs.length - 1); // 0 en morro -> 1 atrás fundido en el capó
+        const fade =
+          idx === 0 ? 0.0 : idx === 1 ? 0.85 : Math.pow(1 - t, 1.35);
+        const h = 0.016 * fade;
+        const ySurf = hoodY(x);
+        const wOut = 0.028 * (0.5 + 0.5 * fade);
+        const zIn = zBase - edge * 0.008;
+        const zOut = zBase + edge * wOut;
+        const z0 = Math.min(zIn, zOut);
+        const z1 = Math.max(zIn, zOut);
+        return [
+          [x, ySurf - 0.006, z0],
+          [x, ySurf + h, zBase],
+          [x, ySurf + h * 0.65, zBase + edge * wOut * 0.55],
+          [x, ySurf - 0.004, z1],
+        ];
+      });
+      bodyMain.addLoft(ridgeRings, true, true);
+    }
+
+    // 2. Boca estrecha y estilizada en carbono/rejilla oscura en la entrada del conducto (solo ~18 cm × 1.7 cm)
+    const xSlotFront = 1.705;
+    const xSlotBack = 1.625;
+    const yFront = hoodY(xSlotFront);
+    const yBack = hoodY(xSlotBack);
+    const zMin = zCenter - 0.095;
+    const zMax = zCenter + 0.095;
+
+    // Fondo oscuro del conducto NACA inclinado suavemente siguiendo el capó
+    const slotRings = [zMin, zMin + 0.012, zMax - 0.012, zMax].map((z, i) => {
+      const isEdge = i === 0 || i === 3;
+      const hFront = isEdge ? 0.002 : 0.013;
+      const hBack = isEdge ? 0.001 : 0.006;
+      return [
+        [xSlotFront, yFront - 0.003, z],
+        [xSlotFront - 0.012, yFront + hFront, z],
+        [xSlotBack, yBack + hBack, z],
+        [xSlotBack, yBack - 0.003, z],
+      ];
+    });
+    bodyCarbon.addLoft(slotRings, true, true);
+
+    // Fino bisel redondeado de borde en carbono alrededor de la ranura estrecha
+    bodyCarbon.addCurvedPipe(
+      [
+        [xSlotFront - 0.004, yFront + 0.008, zMin + 0.004],
+        [xSlotFront - 0.008, yFront + 0.013, zCenter],
+        [xSlotFront - 0.004, yFront + 0.008, zMax - 0.004],
+      ],
+      0.0055,
+      8,
+      2,
+    );
+    // Fina lama central horizontal metálica oscura dentro de la ranura
+    bodyMetal.addBox(
+      xSlotFront - 0.022,
+      xSlotFront - 0.01,
+      yFront + 0.004,
+      yFront + 0.007,
+      zMin + 0.014,
+      zMax - 0.014,
+    );
+  }
+}
+
+// ---- 6c) Líneas de corte / juntas de apertura (puertas laterales + manillas enrasadas + capó delantero + cierres rápidos) ----
+{
+  // Interpolador exacto de la superficie de bodyStations en cualquier X (para que las juntas vayan pegadas al milímetro)
+  const sampleBody = (x) => {
+    for (let i = 0; i < bodyStations.length - 1; i++) {
+      const a = bodyStations[i],
+        b = bodyStations[i + 1];
+      if ((x <= a.x && x >= b.x) || (x >= a.x && x <= b.x)) {
+        const t = (a.x - x) / (a.x - b.x || 1);
+        const lerp = (u, v) => u + (v - u) * t;
+        return {
+          ySill: lerp(a.ySill, b.ySill),
+          yMid: lerp(a.yMid, b.yMid),
+          yBelt: lerp(a.yBelt, b.yBelt),
+          yTop: lerp(a.yTop, b.yTop),
+          wSill: lerp(a.wMid * 0.96, b.wMid * 0.96),
+          wMid: lerp(a.wMid, b.wMid),
+          wBelt: lerp(a.wBelt, b.wBelt),
+          wCrown: lerp(a.wCrown, b.wCrown),
+        };
+      }
+    }
+    const last = bodyStations[bodyStations.length - 1];
+    return { ...last, wSill: last.wMid * 0.96 };
+  };
+
+  // Superficie exacta del capó en (x, z) interpolando entre el centro (yTop) y el hombro (wCrown)
+  const hoodSurfY = (x, zAbs) => {
+    const s = sampleBody(x);
+    const yCrown = s.yTop * 0.95 + s.yBelt * 0.05;
+    const zInner = s.wCrown * 0.45;
+    if (zAbs <= zInner) return s.yTop;
+    const t = Math.min(1, (zAbs - zInner) / Math.max(0.01, s.wCrown - zInner));
+    return s.yTop + (yCrown - s.yTop) * t;
+  };
+
+  const seamR = 0.0036; // Junta fina de carrocería (~7 mm de línea limpia y legible)
+
+  // 1. JUNTAS DE APERTURA DE LAS DOS PUERTAS (delantera, inferior y trasera + manillas aerodinámicas enrasadas)
+  for (const side of [-1, 1]) {
+    // Corte vertical delantero de puerta (en X = 0.72, justo detrás del paso de rueda delantero)
+    const sf = sampleBody(0.72);
+    bodyCarbon.addCurvedPipe(
+      [
+        [0.72, sf.ySill + 0.01, side * (sf.wSill + 0.003)],
+        [0.72, sf.yMid, side * (sf.wMid + 0.003)],
+        [0.72, sf.yBelt, side * (sf.wBelt + 0.003)],
+        [0.72, sf.yTop * 0.95 + sf.yBelt * 0.05, side * (sf.wCrown + 0.003)],
+      ],
+      seamR,
+      6,
+      1,
+    );
+
+    // Corte vertical trasero de puerta (inclinado deportivamente: X = -0.52 abajo -> X = -0.45 arriba)
+    const srBot = sampleBody(-0.52);
+    const srMid = sampleBody(-0.49);
+    const srTop = sampleBody(-0.45);
+    bodyCarbon.addCurvedPipe(
+      [
+        [-0.52, srBot.ySill + 0.01, side * (srBot.wSill + 0.003)],
+        [-0.49, srMid.yMid, side * (srMid.wMid + 0.003)],
+        [-0.46, srTop.yBelt, side * (srTop.wBelt + 0.003)],
+        [
+          -0.45,
+          srTop.yTop * 0.95 + srTop.yBelt * 0.05,
+          side * (srTop.wCrown + 0.003),
+        ],
+      ],
+      seamR,
+      6,
+      1,
+    );
+
+    // Corte horizontal inferior de puerta sobre el estribo/talonera (de X = 0.72 a X = -0.52)
+    const sillPts = [];
+    for (const sx of [0.72, 0.42, 0.1, -0.22, -0.52]) {
+      const s = sampleBody(sx);
+      sillPts.push([sx, s.ySill + 0.012, side * (s.wSill + 0.003)]);
+    }
+    bodyCarbon.addCurvedPipe(sillPts, seamR, 6, 1);
+
+    // Manilla de puerta aerodinámica enrasada (bolsillo oscuro + tirador fino metálico junto al corte trasero)
+    const sh = sampleBody(-0.34);
+    const hz = side * (sh.wBelt + 0.004);
+    const hz0 = side > 0 ? sh.wBelt - 0.006 : -(sh.wBelt + 0.008);
+    const hz1 = side > 0 ? sh.wBelt + 0.008 : -(sh.wBelt - 0.006);
+    bodyCarbon.addBox(-0.4, -0.26, 0.765, 0.798, hz0, hz1);
+    bodyMetal.addBox(
+      -0.385,
+      -0.275,
+      0.774,
+      0.789,
+      hz - 0.004,
+      hz + 0.004,
+    );
+  }
+
+  // 2. JUNTAS DE APERTURA DEL CAPÓ DELANTERO (laterales izq/der + línea transversal curva delantera + cierres AeroCatch)
+  const hoodSideXs = [0.94, 1.15, 1.38, 1.6, 1.78, 1.88];
+  const hoodSideZs = [0.56, 0.54, 0.52, 0.49, 0.45, 0.41];
+  for (const side of [-1, 1]) {
+    const pts = hoodSideXs.map((x, idx) => {
+      const zAbs = hoodSideZs[idx];
+      return [x, hoodSurfY(x, zAbs) + 0.003, side * zAbs];
+    });
+    bodyCarbon.addCurvedPipe(pts, seamR, 6, 1);
+  }
+  // Línea transversal frontal curva cerrando el borde delantero del capó entre los faros
+  const frontSeamPts = [
+    [1.88, -0.41],
+    [1.915, -0.22],
+    [1.928, 0.0],
+    [1.915, 0.22],
+    [1.88, 0.41],
+  ].map(([x, z]) => [x, hoodSurfY(x, Math.abs(z)) + 0.003, z]);
+  bodyCarbon.addCurvedPipe(frontSeamPts, seamR, 6, 1);
+
+  // Dos pequeños cierres rápidos empotrados de competición (AeroCatch) en las esquinas delanteras del capó
+  for (const side of [-1, 1]) {
+    const lx = 1.8,
+      lz = side * 0.34;
+    const ly = hoodSurfY(lx, Math.abs(lz));
+    bodyCarbon.addBox(lx - 0.032, lx + 0.024, ly - 0.002, ly + 0.005, lz - 0.015, lz + 0.015);
+    bodyMetal.addBox(lx - 0.018, lx + 0.012, ly + 0.002, ly + 0.007, lz - 0.007, lz + 0.007);
+  }
+
+  // 3. RETROVISORES EXTERIORES BICOLORES ESTILO HYPERCAR GT3 (brazo horizontal en carbono + carcasa inferior carbono
+  //    + cubierta superior pintada en el color del coche + amplio espejo reflectante 16 × 7.5 cm orientado al piloto!)
+  for (const side of [-1, 1]) {
+    // 3a. Brazo aerodinámico horizontal estilizado en fibra de carbono vista saliendo de la puerta junto al pilar A
+    const stalkProfile = [
+      // [xCenter, yCenter, zPos, halfChordX, halfThickY]
+      [0.8, 0.875, side * 0.78, 0.044, 0.014],
+      [0.74, 0.915, side * 0.835, 0.03, 0.011],
+      [0.67, 0.942, side * 0.895, 0.028, 0.01],
+      [0.61, 0.954, side * 0.948, 0.032, 0.012],
+    ];
+    const stalkRings = stalkProfile.map(([xc, yc, z, hx, hy]) => {
+      const ring = [
+        [xc + hx, yc, z],
+        [xc + hx * 0.3, yc + hy, z],
+        [xc - hx * 0.6, yc + hy * 0.85, z],
+        [xc - hx, yc, z],
+        [xc - hx * 0.6, yc - hy * 0.85, z],
+        [xc + hx * 0.3, yc - hy, z],
+      ];
+      return side > 0 ? ring : ring.reverse();
+    });
+    bodyCarbon.addLoft(stalkRings, true, true);
+
+    // 3b. Carcasa inferior en fibra de carbono (se funde desde el brazo hasta la punta exterior del retrovisor)
+    //     y cubierta superior abombada pintada en color carrocería (elevada +4.5 cm para verse completa desde el cockpit)
+    const capStations = [
+      // [zOffset, xFront, xBack, ySplit, yTop, yBot]
+      [0.915, 0.645, 0.545, 0.968, 1.014, 0.938],
+      [0.955, 0.675, 0.535, 0.971, 1.031, 0.931],
+      [1.005, 0.685, 0.528, 0.974, 1.038, 0.93],
+      [1.055, 0.665, 0.524, 0.978, 1.03, 0.936],
+      [1.1, 0.625, 0.522, 0.982, 1.01, 0.954],
+      [1.128, 0.578, 0.532, 0.986, 0.992, 0.978],
+    ];
+
+    // Mitad superior pintada (bodyMain)
+    const upperRings = capStations.map(([zAbs, xF, xB, yMid, yT]) => {
+      const z = side * zAbs;
+      const xPeak = xB + (xF - xB) * 0.42;
+      const ring = [
+        [xF, yMid, z],
+        [xPeak + (xF - xPeak) * 0.5, yMid + (yT - yMid) * 0.72, z],
+        [xPeak, yT, z],
+        [xB + 0.012, yT - (yT - yMid) * 0.14, z],
+        [xB, yMid, z],
+      ];
+      return side > 0 ? ring : ring.reverse();
+    });
+    bodyMain.addLoft(upperRings, true, true);
+
+    // Mitad inferior en fibra de carbono vista (bodyCarbon)
+    const lowerRings = capStations.map(([zAbs, xF, xB, yMid, , yB]) => {
+      const z = side * zAbs;
+      const xLow = xB + (xF - xB) * 0.46;
+      const ring = [
+        [xF, yMid + 0.002, z],
+        [xB, yMid + 0.002, z],
+        [xB + 0.012, yB + (yMid - yB) * 0.16, z],
+        [xLow, yB, z],
+        [xLow + (xF - xLow) * 0.55, yB + (yMid - yB) * 0.3, z],
+      ];
+      return side > 0 ? ring : ring.reverse();
+    });
+    bodyCarbon.addLoft(lowerRings, true, true);
+
+    // 3c. Amplio cristal espejo cromado reflectante (16 × 7.5 cm) mirando hacia atrás/piloto en la cara posterior
+    const zIn = side * 0.932;
+    const zOut = side * 1.09;
+    const xIn = 0.533;
+    const xOut = 0.518; // Ligera orientación hacia el piloto para reflejo limpio
+    const yBotG = 0.942;
+    const yTopG = 1.02;
+    const nrm = [-0.985, 0.0, -side * 0.17];
+    if (side > 0) {
+      bodyMirrorGlass.addQuad(
+        [xOut, yBotG, zOut],
+        [xIn, yBotG, zIn],
+        [xIn, yTopG, zIn],
+        [xOut, yTopG, zOut],
+        nrm,
+      );
+    } else {
+      bodyMirrorGlass.addQuad(
+        [xIn, yBotG, zIn],
+        [xOut, yBotG, zOut],
+        [xOut, yTopG, zOut],
+        [xIn, yTopG, zIn],
+        nrm,
+      );
+    }
+  }
+}
+
+// ---- 7) Faros LED delanteros estilo GT3 Endurance (enrasados al milímetro en la chapa del morro sin salirse) ----
+for (const side of [-1, 1]) {
+  // 1. Doble tira LED horizontal envolvente pegada al contorno exacto del morro (+1.2 cm para verse continua sin huecos)
+  const upperBlade = [
+    [2.094, 0.446, side * 0.41], // Punta interior metida suavemente en el morro
+    [2.118, 0.452, side * 0.47],
+    [2.058, 0.484, side * 0.698],
+    [1.944, 0.528, side * 0.818],
+    [1.778, 0.568, side * 0.844],
+    [1.735, 0.576, side * 0.818], // Punta trasera metida suavemente dentro de la aleta
+  ];
+  const lowerBlade = [
+    [2.1, 0.394, side * 0.41],
+    [2.124, 0.4, side * 0.47],
+    [2.064, 0.432, side * 0.716],
+    [1.95, 0.476, side * 0.828],
+    [1.785, 0.516, side * 0.85],
+    [1.742, 0.524, side * 0.822],
+  ];
+  headlights.addCurvedPipe(upperBlade, 0.011, 8, 2);
+  headlights.addCurvedPipe(lowerBlade, 0.011, 8, 2);
+  // Fino bisel oscuro enrasado justo detrás de cada tira LED (sin sobresalir de la chapa)
+  bodyCarbon.addCurvedPipe(
+    upperBlade.map(([x, y, z]) => [x - 0.005, y - 0.002, z * 0.992]),
+    0.0145,
+    8,
+    2,
+  );
+  bodyCarbon.addCurvedPipe(
+    lowerBlade.map(([x, y, z]) => [x - 0.005, y - 0.002, z * 0.992]),
+    0.0145,
+    8,
+    2,
+  );
+
+  // 2. Módulo principal LED trapezoidal inferior enrasado en el paragolpes
+  const podZ0 = side > 0 ? 0.52 : -0.66;
+  const podZ1 = side > 0 ? 0.66 : -0.52;
+  bodyCarbon.addBox(2.0, 2.092, 0.238, 0.352, podZ0 - 0.012, podZ1 + 0.012);
+  headlights.addBox(2.088, 2.104, 0.254, 0.336, podZ0 + 0.01, podZ1 - 0.01);
+
+  // 3. Pareja de barras auxiliares GT3 Endurance de 4 LEDs empotradas a ras en el centro del morro
+  const barZ0 = side > 0 ? 0.1 : -0.3;
+  const barZ1 = side > 0 ? 0.3 : -0.1;
+  bodyCarbon.addBox(2.05, 2.116, 0.432, 0.482, barZ0 - 0.01, barZ1 + 0.01);
+  for (let d = 0; d < 4; d++) {
+    const dz = barZ0 + 0.025 + d * 0.05;
+    headlights.addTube([2.112, 0.457, dz], [2.126, 0.457, dz], 0.0155, 10);
+  }
+}
+// Carcasa oscura del cuadro de instrumentos GT3 (detrás del volante, sin rectángulo blanco cegador)
+bodyCarbon.addBox(0.505, 0.525, 0.77, 0.845, -0.41, -0.21);
 
 // Doble barra de pilotos/freno LED trasera envolvente (completamente por fuera de la zaga redondeada) + luz FIA central
 const rearUpperBar = [
@@ -1695,97 +2337,131 @@ bodyCarbon.addCurvedPipe(
 bodyCarbon.addBox(-2.185, -2.125, 0.425, 0.525, -0.044, 0.044);
 taillights.addBox(-2.198, -2.18, 0.435, 0.515, -0.032, 0.032);
 
-// ---- 8) Rueda canónica centrada en (0, 0, 0): llanta ultraligera de radios en Y + disco carbocerámico ----
+// ---- 8) Rueda canónica centrada en (0, 0, 0): neumático ultra-bajo perfil (4,7 cm) + llanta 22" ultraligera de radios en Y + disco carbocerámico ----
 const wheelTire = new PrimBuilder();
 wheelTire.addWheelProfile(
   [
-    [0.212, -0.132],
-    [0.275, -0.138],
-    [0.312, -0.132],
-    [0.325, -0.112],
-    [0.325, 0.112],
-    [0.312, 0.132],
-    [0.275, 0.138],
-    [0.212, 0.132],
+    [0.275, -0.132],
+    [0.304, -0.138],
+    [0.318, -0.132],
+    [0.325, -0.116],
+    [0.325, 0.116],
+    [0.318, 0.132],
+    [0.304, 0.138],
+    [0.275, 0.132],
   ],
-  32,
+  36,
 );
 
 const wheelRim = new PrimBuilder();
-// Aro exterior HUECO (barril abierto por completo para ver los frenos a través de los radios!)
+// Aro exterior 22" HUECO (barril abierto por completo para ver los frenos a través de los radios!)
 wheelRim.addWheelProfile(
   [
-    [0.2, -0.128],
-    [0.216, -0.13],
-    [0.216, -0.112],
-    [0.2, -0.108],
-    [0.2, 0.108],
-    [0.216, 0.112],
-    [0.216, 0.13],
-    [0.2, 0.128],
+    [0.264, -0.128],
+    [0.278, -0.13],
+    [0.278, -0.112],
+    [0.264, -0.108],
+    [0.264, 0.108],
+    [0.278, 0.112],
+    [0.278, 0.13],
+    [0.264, 0.128],
   ],
-  32,
+  36,
 );
-// Buje central compacto monotuerca (center-lock)
-wheelRim.addCylinderZ(0.048, -0.055, 0.088, 18);
-wheelRim.addCylinderZ(0.026, 0.075, 0.112, 12);
-// 5 pares de radios ultraligeros en Y (10 radios finos cóncavos en ambas caras para que se vea bien en izq y der)
+// Disco de freno carbocerámico gigante (declarado aquí para compartir el material oscuro con los 5 asientos de tornillo)
+const wheelBrakeDisc = new PrimBuilder();
+// Buje central de 5 tornillos (5-lug): plato mecanizado + tapa central + 5 alojamientos y 5 tornillos hexagonales
+wheelRim.addCylinderZ(0.082, -0.072, 0.072, 24);
+// Tapa central enrasada del buje
+wheelRim.addCylinderZ(0.03, -0.086, 0.086, 18);
+// 5 radios principales que se dividen en 2 cada uno (10 brazos en Y) + 5 tornillos hexagonales en ambas caras
 for (const faceSign of [-1, 1]) {
-  const zHub = faceSign * 0.072;
-  const zSplit = faceSign * 0.092;
-  const zRim = faceSign * 0.116;
+  const zHub = faceSign * 0.074;
+  const zSplit = faceSign * 0.096;
+  const zRim = faceSign * 0.12;
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * Math.PI * 2;
-    const x0 = Math.cos(a) * 0.042,
-      y0 = Math.sin(a) * 0.042;
-    const xMid = Math.cos(a) * 0.108,
-      yMid = Math.sin(a) * 0.108;
-    // Tronco del radio desde el buje hasta la horquilla Y
-    wheelRim.addTube([x0, y0, zHub], [xMid, yMid, zSplit], 0.0085, 8);
-    // Dos brazos finos de la Y hacia el aro exterior
+    const x0 = Math.cos(a) * 0.068,
+      y0 = Math.sin(a) * 0.068;
+    const xMid = Math.cos(a) * 0.138,
+      yMid = Math.sin(a) * 0.138;
+    // Tronco del radio desde el plato central hasta la bifurcación en 2
+    wheelRim.addTube([x0, y0, zHub], [xMid, yMid, zSplit], 0.0115, 8);
+    // Dos brazos en Y hacia el aro exterior 22"
     for (const da of [-0.21, 0.21]) {
       const a2 = a + da;
       wheelRim.addTube(
         [xMid, yMid, zSplit],
-        [Math.cos(a2) * 0.206, Math.sin(a2) * 0.206, zRim],
-        0.0072,
+        [Math.cos(a2) * 0.268, Math.sin(a2) * 0.268, zRim],
+        0.0092,
         8,
       );
     }
+    // Alojamiento empotrado oscuro + tornillo hexagonal de acero (5 tornillos a 72° entre radios)
+    const aBolt = ((k + 0.5) / 5) * Math.PI * 2;
+    const bx = Math.cos(aBolt) * 0.056;
+    const by = Math.sin(aBolt) * 0.056;
+    // Asiento cónico oscuro del tornillo (usando material oscuro del disco)
+    wheelBrakeDisc.addTube(
+      [bx, by, faceSign * 0.068],
+      [bx, by, faceSign * 0.078],
+      0.0125,
+      10,
+    );
+    // Cabeza hexagonal metálica del tornillo (6 caras reales!)
+    wheelRim.addTube(
+      [bx, by, faceSign * 0.072],
+      [bx, by, faceSign * 0.088],
+      0.0082,
+      6,
+    );
   }
 }
 
-// Disco de freno carbocerámico (dentro del barril abierto de la rueda, visible tras los radios)
-const wheelBrakeDisc = new PrimBuilder();
-wheelBrakeDisc.addCylinderZ(0.168, -0.018, 0.018, 28);
+// Disco de freno carbocerámico gigante (dentro del barril 22" abierto de la rueda, muy visible tras los radios)
+wheelBrakeDisc.addCylinderZ(0.224, -0.018, 0.018, 32);
 // Campana interior del disco
-wheelRim.addCylinderZ(0.092, -0.026, 0.026, 20);
+wheelRim.addCylinderZ(0.118, -0.026, 0.026, 20);
 
 // 4 Pinzas de freno monobloque GT3 AMARILLAS fijas en los 4 bujes (no giran con la rueda!)
+// Delante van a las 12 en punto (Math.PI/2, justo sobre el eje vertical de dirección) para que al girar las ruedas
+// en el showroom o en curva sean 100% visibles y simétricas tanto en la rueda izquierda como en la derecha!
 const bodyCalipersYellow = new PrimBuilder();
 const caliperHubs = [
-  { x: 1.2, y: 0.325, z: -0.76, ang0: -0.45, ang1: 0.45 }, // FL (pinza en lado trasero del disco)
-  { x: 1.2, y: 0.325, z: 0.76, ang0: -0.45, ang1: 0.45 }, // FR
-  { x: -1.15, y: 0.325, z: -0.77, ang0: Math.PI - 0.45, ang1: Math.PI + 0.45 }, // RL (pinza hacia el centro)
-  { x: -1.15, y: 0.325, z: 0.77, ang0: Math.PI - 0.45, ang1: Math.PI + 0.45 }, // RR
+  {
+    x: 1.2,
+    y: 0.325,
+    z: -0.76,
+    ang0: Math.PI * 0.5 - 0.46,
+    ang1: Math.PI * 0.5 + 0.46,
+  }, // FL (12h, eje de dirección)
+  {
+    x: 1.2,
+    y: 0.325,
+    z: 0.76,
+    ang0: Math.PI * 0.5 - 0.46,
+    ang1: Math.PI * 0.5 + 0.46,
+  }, // FR (12h, eje de dirección)
+  { x: -1.15, y: 0.325, z: -0.77, ang0: -0.48, ang1: 0.48 }, // RL
+  { x: -1.15, y: 0.325, z: 0.77, ang0: -0.48, ang1: 0.48 }, // RR
 ];
 for (const h of caliperHubs) {
   const cRings = [];
-  const cSegs = 8;
+  const cSegs = 10;
   for (let i = 0; i <= cSegs; i++) {
     const a = h.ang0 + (i / cSegs) * (h.ang1 - h.ang0);
     const ca = Math.cos(a),
       sa = Math.sin(a);
-    const rIn = 0.122,
-      rOut = 0.184;
-    const zHalf = 0.044;
+    const rIn = 0.168,
+      rOut = 0.238;
+    const zHalf = 0.046;
     // Nota: aplicaremos +0.050 en Y para compensar el RIDE_HEIGHT_DROP de -0.050 y quedar clavadas en Y=0.325!
     const cy = h.y + 0.05;
     cRings.push([
       [h.x + ca * rIn, cy + sa * rIn, h.z - zHalf],
-      [h.x + ca * rOut, cy + sa * rOut, h.z - zHalf * 0.85],
-      [h.x + ca * rOut, cy + sa * rOut, h.z + zHalf * 0.85],
       [h.x + ca * rIn, cy + sa * rIn, h.z + zHalf],
+      [h.x + ca * rOut, cy + sa * rOut, h.z + zHalf * 0.85],
+      [h.x + ca * rOut, cy + sa * rOut, h.z - zHalf * 0.85],
     ]);
   }
   bodyCalipersYellow.addLoft(cRings, true, true);
@@ -1807,6 +2483,7 @@ const parts = [
   { name: "body_turbo_couplers", prim: bodyCouplers, matIdx: 10 },
   { name: "body_wheel_accents", prim: wheelAccentGreen, matIdx: 11 },
   { name: "body_calipers_yellow", prim: bodyCalipersYellow, matIdx: 13 },
+  { name: "body_mirror_glass", prim: bodyMirrorGlass, matIdx: 14 },
 ];
 
 const materials = [
@@ -1830,9 +2507,9 @@ const materials = [
     name: "glass_windshield",
     alphaMode: "BLEND",
     pbrMetallicRoughness: {
-      baseColorFactor: [0.06, 0.1, 0.15, 0.3],
-      metallicFactor: 0.1,
-      roughnessFactor: 0.05,
+      baseColorFactor: [0.05, 0.08, 0.12, 0.1],
+      metallicFactor: 0.08,
+      roughnessFactor: 0.03,
     },
   },
   {
@@ -1864,9 +2541,9 @@ const materials = [
   {
     name: "rim_forged_alloy",
     pbrMetallicRoughness: {
-      baseColorFactor: [0.76, 0.78, 0.82, 1.0],
-      metallicFactor: 0.92,
-      roughnessFactor: 0.18,
+      baseColorFactor: [0.85, 0.87, 0.9, 1.0],
+      metallicFactor: 0.3,
+      roughnessFactor: 0.32,
     },
   },
   {
@@ -1924,6 +2601,14 @@ const materials = [
       baseColorFactor: [0.96, 0.78, 0.04, 1.0],
       metallicFactor: 0.18,
       roughnessFactor: 0.22,
+    },
+  },
+  {
+    name: "mirror_chrome_glass",
+    pbrMetallicRoughness: {
+      baseColorFactor: [0.96, 0.98, 1.0, 1.0],
+      metallicFactor: 1.0,
+      roughnessFactor: 0.02,
     },
   },
 ];
