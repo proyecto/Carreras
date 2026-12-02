@@ -287,8 +287,12 @@ function rendererInit() {
   D.decal.colorAttachments[2].view = V.gC;
   D.decal.depthStencilAttachment.view = V.depth;
   postInit();
-  R.mirrorU = mkBuf(16, BU.U | BU.CD, new Float32Array([0.48, 0.0, 1.0, 0.0]));
-  R.mirrorBG = bgOf(R.post.dbg, 0, [V.mirrorHdr, R.sClamp, R.mirrorU]);
+  R.mirrorBG =
+    R.post && R.post.mirror && V.ex
+      ? [0, 1].map((i) =>
+          bgOf(R.post.mirror, 0, [R.frameBuf, V.mirrorHdr, V.ex[i], R.sClamp]),
+        )
+      : null;
   R.submitArr = [null];
 }
 WGSL.__probe =

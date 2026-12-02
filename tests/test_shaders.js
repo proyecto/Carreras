@@ -101,6 +101,7 @@ function runShaderTests() {
     { name: "bloom_down", defs: {}, key: "bloom" },
     { name: "expo", defs: {} },
     { name: "final", defs: {} },
+    { name: "mirror", defs: {} },
     { name: "cubesky", defs: {} },
     { name: "envblur", defs: {} },
     { name: "dbg", defs: {} },

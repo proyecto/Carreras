@@ -53,17 +53,8 @@ WGSL["expo"] =
   return vec4f(mix(prev, cur, a), 0.0, 0.0, 1.0);
 }
 `;
-WGSL["final"] =
-  `// Salida final: bloom, exposición, mapeo tonal AgX, nitidez, viñeteado, grano cinematográfico y dithering.
-#include fsq
-#include util
-@group(0) @binding(0) var<uniform> F: Frame;
-@group(0) @binding(1) var tCol: texture_2d<f32>;
-@group(0) @binding(2) var tBloom: texture_2d<f32>;
-@group(0) @binding(3) var tExp: texture_2d<f32>;
-@group(0) @binding(4) var s: sampler;
-@group(0) @binding(5) var gD: texture_depth_2d;
-// AgX (aproximación polinómica) con contraste optimizado
+WGSL["agx"] =
+  `// AgX (aproximación polinómica) con contraste y saturación cinematográfica
 fn agxContrast(x: vec3f) -> vec3f {
   let x2 = x * x; let x4 = x2 * x2;
   return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
@@ -76,12 +67,47 @@ fn agx(c: vec3f) -> vec3f {
   v = (v + 12.47393) / (4.026069 + 12.47393);
   v = agxContrast(v);
   // Contraste y saturación cinematográfica
-  let l = dot(v, vec3f(0.2126, 0.7152, 0.0722));
   v = pow(max(v, vec3f(0.0)), vec3f(1.12));
   v = mix(vec3f(dot(v, vec3f(0.2126, 0.7152, 0.0722))), v, 1.32);
   v = mi * v;
   return sat3(v);   // Codificación sRGB 2.2
 }
+`;
+WGSL["mirror"] =
+  `// Retrovisor digital: reflejo horizontal, exposición automática sincronizada, balance de blancos y mapeo tonal AgX igual que la vista principal.
+#include fsq
+#include util
+#include agx
+@group(0) @binding(0) var<uniform> F: Frame;
+@group(0) @binding(1) var tCol: texture_2d<f32>;
+@group(0) @binding(2) var tExp: texture_2d<f32>;
+@group(0) @binding(3) var s: sampler;
+@fragment fn fs(in: FsV) -> @location(0) vec4f {
+  let uv = vec2f(1.0 - in.uv.x, in.uv.y);
+  var c = textureSampleLevel(tCol, s, uv, 0.0).rgb;
+  if (any(c != c)) { return vec4f(0.0, 0.0, 0.0, 1.0); }
+  let isNight = F.sunDir.w > 0.5;
+  let targetKey = select(0.16, 0.048, isNight);
+  let lavg = clamp(textureLoad(tExp, vec2i(0), 0).r, 0.015, 3.0);
+  let ex = F.misc.z * 0.094 * pow(targetKey / lavg, 0.5) / 0.16 * select(1.05, 1.25, isNight);
+  if (!isNight) {
+    let sc = F.sunCol.rgb / max(lum(F.sunCol.rgb), 1e-4);
+    c *= pow(sc, vec3f(-0.5));
+  }
+  return vec4f(agx(max(c * ex, vec3f(0.0))), 1.0);
+}
+`;
+WGSL["final"] =
+  `// Salida final: bloom, exposición, mapeo tonal AgX, nitidez, viñeteado, grano cinematográfico y dithering.
+#include fsq
+#include util
+#include agx
+@group(0) @binding(0) var<uniform> F: Frame;
+@group(0) @binding(1) var tCol: texture_2d<f32>;
+@group(0) @binding(2) var tBloom: texture_2d<f32>;
+@group(0) @binding(3) var tExp: texture_2d<f32>;
+@group(0) @binding(4) var s: sampler;
+@group(0) @binding(5) var gD: texture_depth_2d;
 fn tone(c: vec3f) -> vec3f { return agx(c); }
 @fragment fn fs(in: FsV) -> @location(0) vec4f {
   let p = vec2i(in.pos.xy); let dim = vec2i(F.screen.xy) - 1;

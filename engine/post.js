@@ -224,6 +224,7 @@ function postInit() {
     }
   }
   P.dynA = new Uint32Array(1);
+  P.mirror = mkPost("mirror", {}, [G.fmt]);
   P.dbg = mkPost("dbg", {}, [G.fmt]);
   P.dbgBuf = mkBuf(16, BU.U, new Float32Array([1, 0, 0, 0]));
 }

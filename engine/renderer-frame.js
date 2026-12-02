@@ -119,23 +119,17 @@ function renderFrame() {
     );
     p.end();
   }
-  // Pase del espejo retrovisor digital (adelantado en el encoder)
-  if (R.mirrorCtx && R.mirror && R.mirror.active) {
-    if (doMirrorRender) {
-      const pm = apiPass(enc, D.mirrorHdr);
-      cubeSky(pm, 14);
-      drawAll(
-        pm,
-        ctxFrom(KIND.CUBE, R.mirror.vp, 5, R.mirror.eye, 0, true),
-        13,
-        R.passBGCube,
-      );
-      pm.end();
-    }
-    D.mirrorOut.colorAttachments[0].view = R.mirrorCtx
-      .getCurrentTexture()
-      .createView();
-    fsPass(enc, D.mirrorOut, R.post.dbg, R.mirrorBG);
+  // Pase del espejo retrovisor digital (escena HDR adelantada; salida tras calcular auto-exposición)
+  if (doMirrorRender) {
+    const pm = apiPass(enc, D.mirrorHdr);
+    cubeSky(pm, 14);
+    drawAll(
+      pm,
+      ctxFrom(KIND.CUBE, R.mirror.vp, 5, R.mirror.eye, 0, true),
+      13,
+      R.passBGCube,
+    );
+    pm.end();
   }
   // Cara del cubemap de entorno (1 por frame)
   {
@@ -159,6 +153,12 @@ function renderFrame() {
     p.end();
   }
   postFrame(enc);
+  if (doMirrorRender) {
+    D.mirrorOut.colorAttachments[0].view = R.mirrorCtx
+      .getCurrentTexture()
+      .createView();
+    fsPass(enc, D.mirrorOut, R.post.mirror, R.mirrorBG[R.frameIdx & 1]);
+  }
   perfResolve(enc);
   R.submitArr[0] = apiFinish(enc);
   dev.queue.submit(R.submitArr);
