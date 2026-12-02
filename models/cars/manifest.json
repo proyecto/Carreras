@@ -388,5 +388,15 @@
     "accent": "#f26b0a",
     "json": "models/cars/mclaren_720_gt3_evo_acc.json",
     "active": true
+  },
+  {
+    "id": "munich_sports_model_1_gt3",
+    "name": "Model 1 GT3",
+    "brand": "Munich Sports",
+    "subtitle": "Munich Sports · GT3 · RWD",
+    "specs": "1250kg · 544 bhp · 509 Nm · RWD",
+    "accent": "#ea3d14",
+    "json": "models/cars/munich_sports_model_1_gt3.json",
+    "active": true
   }
 ]
