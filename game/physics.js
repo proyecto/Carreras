@@ -112,8 +112,26 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       P.torquePeak * Math.sin((ek < 0 ? 0 : ek > 1 ? 1 : ek) * PI) -
       (ex > P.torqueDropRpm ? (ex - P.torqueDropRpm) * P.torqueDrop : 0); // = engineTorque(rpmE), embutido
   let Tdrive = throttle * (eT > 0 ? eT : 0) * ratio * P.eff; // Par total transmitido a los ejes
+  // Consumo real de gasolina (jugador) y corte de motor si el depósito llega a 0 L
+  const isPlayerVeh = typeof VEH !== "undefined" && V === VEH;
+  if (isPlayerVeh && typeof V.fuel === "number" && V.pitState !== "SERVICING") {
+    const rpmNorm = Math.max(0, Math.min(1, rpmE / Math.max(1000, P.maxRpm)));
+    const fuelBurn = (0.0025 + throttle * (0.016 + 0.022 * rpmNorm)) * dt;
+    V.fuel = Math.max(0, V.fuel - fuelBurn);
+    if (V.fuel <= 0.001) {
+      V.fuel = 0;
+      Tdrive = 0;
+    }
+  }
   if (rpm > P.revLimitRpm) Tdrive = 0;
   if (reverse && V.vx < -11) Tdrive = 0;
+  // Masa dinámica efectiva (coche seco + gasolina restante a 0.75 kg/L)
+  const fuelKg =
+    isPlayerVeh && typeof V.fuel === "number"
+      ? Math.max(0, V.fuel) * (P.fuelDensity || 0.75)
+      : 0;
+  const effM = P.m + fuelKg;
+  const effIzz = P.Izz * (effM / Math.max(1, P.m));
   // Sistema de control de tracción (TCS) modulado según la adherencia física real y nivel (0=OFF, 1..5)
   const tcLvl = V.tcLevel !== undefined ? V.tcLevel : 3;
   const tcMult = tcLvl === 0 ? 99 : 1.22 - tcLvl * 0.04;
@@ -131,9 +149,9 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   Tdrive -=
     (1 - throttle) * 0.012 * rpmE * Math.sign(wheelSpd) * Math.abs(ratio) * 0.1; // Freno motor
   // --- Carga vertical por rueda (peso estático + transferencia longitudinal/lateral + carga aerodinámica)
-  const W = P.m * g,
-    dFx = (P.m * V.ax * P.h) / P.L,
-    dFy = (P.m * V.ay * P.h) / P.tw;
+  const W = effM * g,
+    dFx = (effM * V.ax * P.h) / P.L,
+    dFy = (effM * V.ay * P.h) / P.tw;
   const cosg = Math.cos(V.gPitch);
   // Downforce aerodinámico: F_down = 0.5 * rho * clA * v^2 (repartido entre ejes delantero y trasero)
   const aeroDown = 0.5 * 1.2 * (P.clA || 0) * V.vx * V.vx;
@@ -164,6 +182,9 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     sn = Math.sin(V.steer);
   const lw0 = Math.min(1, Math.max(0, (speed - 0.4) / 1.8));
   const lowW = lw0 * lw0 * (3 - 2 * lw0);
+  const setupGripMult = isPlayerVeh
+    ? (P.tyreMuMult || 1.0) * (P.camberGripMult || 1.0)
+    : 1.0;
   for (let i = 0; i < 4; i++) {
     const front = i < 2,
       zone = V.wzone[i],
@@ -171,8 +192,18 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       loadSens =
         1 - 0.13 * Math.max(-0.25, Math.min(1.0, (V.fz[i] - 3500) / 7000)),
       axleMu = front ? 0.96 : 1.08,
-      mu = P.mu * ZMU[zone] * loadSens * axleMu,
+      wear = isPlayerVeh && V.tyreWear ? V.tyreWear[i] : 0,
+      wearMult = 1.0 - Math.min(0.22, wear * 0.22),
+      mu = P.mu * ZMU[zone] * loadSens * axleMu * setupGripMult * wearMult,
       cap = mu * V.fz[i];
+    if (isPlayerVeh && V.tyreWear && speed > 2.0) {
+      const wearStep =
+        (0.00016 + V.slip[i] * 0.0014) *
+        (P.tyreWearRate || 1.0) *
+        Math.min(2.0, speed / 45) *
+        dt;
+      V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + wearStep);
+    }
     // Velocidad del parche de contacto en coordenadas del chasis
     const vxw = V.vx - V.r * WLZ[i],
       vyw = V.vy + V.r * WLX[i];
@@ -276,22 +307,22 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   }
   // Estabilidad aerodinámica, amortiguamiento de guinada y estabilización de frenada (EBD/ESC)
   const brakeStab =
-    brake > 0 && !hand ? P.m * (1.8 + 0.14 * Math.abs(V.vx)) * brake : 0;
+    brake > 0 && !hand ? effM * (1.8 + 0.14 * Math.abs(V.vx)) * brake : 0;
   Mz -=
     (0.5 * 1.2 * (0.8 + (P.clA || 0) * 0.4) * P.L * P.L * Math.abs(V.vx) +
-      P.m * 1.8 +
+      effM * 1.8 +
       brakeStab) *
     V.r;
   // resistencia aerodinámica y gravedad en pendientes
   Fx -= 0.5 * 1.2 * P.cdA * V.vx * Math.abs(V.vx);
-  Fx -= P.m * g * Math.sin(V.gPitch);
-  Fy -= P.m * g * Math.sin(V.gRoll);
+  Fx -= effM * g * Math.sin(V.gPitch);
+  Fy -= effM * g * Math.sin(V.gRoll);
   // integración (sistema de referencia del chasis rotatorio)
-  const axb = Fx / P.m,
-    ayb = Fy / P.m;
+  const axb = Fx / effM,
+    ayb = Fy / effM;
   V.vx += (axb + V.r * V.vy) * dt;
   V.vy += (ayb - V.r * V.vx) * dt;
-  V.r += (Mz / P.Izz) * dt;
+  V.r += (Mz / effIzz) * dt;
   if (speed < 0.25 && !throttle && Math.abs(Tdrive) < 30) {
     V.vx *= 0.9;
     V.vy *= 0.8;
@@ -342,9 +373,11 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   vehicleCollide(V);
   if (typeof PitSystem !== "undefined") PitSystem.step(V, dt);
   // Cinemática de la carrocería sobre la suspensión: balanceo lateral, hundimiento en frenada y cabeceo
-  const kR = 78,
-    cR = 9.5;
-  const rollT = Math.min(0.062, Math.max(-0.062, V.ay * 0.0058)),
+  const dampStiff = P.damperStiff || 1.0;
+  const kR = 78 * dampStiff,
+    cR = 9.5 * (P.damperDamp || 1.0);
+  const rollScale = 0.0058 / Math.sqrt(Math.max(0.5, dampStiff));
+  const rollT = Math.min(0.062, Math.max(-0.062, V.ay * rollScale)),
     pitchT = Math.min(
       0.03,
       Math.max(-0.03, -V.ax * (V.ax < 0 ? 0.0034 : 0.003)),

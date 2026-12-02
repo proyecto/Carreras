@@ -169,6 +169,9 @@ function showroomRenderHUD() {
   const brandEl = $("sr-brand-name");
   const brandCntEl = $("sr-brand-count");
   const modelEl = $("sr-model-name");
+  if (typeof window !== "undefined" && typeof window.uiGarageRefresh === "function") {
+    window.uiGarageRefresh();
+  }
   const specsEl = $("sr-model-specs");
   const counterEl = $("sr-model-counter");
   const swatchEl = $("sr-model-swatch");
@@ -409,6 +412,9 @@ function showroomStepBrand(dir) {
 }
 
 function uiCloseShowroom(confirmChoice) {
+  if (typeof window !== "undefined" && typeof window.uiToggleGarage === "function") {
+    window.uiToggleGarage(false);
+  }
   if (!SHOWROOM.active) return;
   const grp = SHOWROOM.brands[SHOWROOM.brandIdx];
   const chosen = grp ? grp.cars[SHOWROOM.carIdx] : null;

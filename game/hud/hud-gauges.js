@@ -214,7 +214,67 @@ function hudDraw() {
   if (H.vis) {
     hudDrawMinimap();
     hudDrawLeaderboard();
+    hudUpdateFuelBadge();
   }
+}
+
+let _fuelEl = null;
+let _fuelLastKey = "";
+function hudUpdateFuelBadge() {
+  if (typeof document === "undefined" || typeof VEH === "undefined") return;
+  if (!_fuelEl) {
+    _fuelEl = document.getElementById("hfuel");
+    if (!_fuelEl) {
+      const el = document.createElement("div");
+      el.id = "hfuel";
+      el.style.cssText =
+        "position:fixed;right:20px;bottom:192px;z-index:18;pointer-events:none;" +
+        "display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;" +
+        "background:rgba(10,12,18,0.82);backdrop-filter:blur(8px);" +
+        "border:1px solid rgba(255,255,255,0.14);color:#f8fafc;" +
+        "font:700 12px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:0.03em;";
+      document.body.appendChild(el);
+      _fuelEl = el;
+    }
+  }
+  const fuel = typeof VEH.fuel === "number" ? VEH.fuel : 50;
+  const fMax = VEH.fuelMax || 100;
+  const pct = Math.max(0, Math.min(100, (fuel / fMax) * 100));
+  const compId = VEH.tyreCompound || "medium";
+  const compMap = {
+    soft: { lbl: "SOFT", col: "#ef4444" },
+    medium: { lbl: "MED", col: "#eab308" },
+    hard: { lbl: "HARD", col: "#e2e8f0" },
+  };
+  const comp = compMap[compId] || compMap.medium;
+  let avgWear = 0;
+  if (VEH.tyreWear && VEH.tyreWear.length === 4) {
+    avgWear = (VEH.tyreWear[0] + VEH.tyreWear[1] + VEH.tyreWear[2] + VEH.tyreWear[3]) * 0.25;
+  }
+  const tyreLife = Math.max(0, Math.round((1 - avgWear) * 100));
+  const low = fuel < 8;
+  const empty = fuel <= 0.05;
+  const fuelTxt = empty ? "SIN GASOLINA" : `${fuel.toFixed(1)} L`;
+  const key = `${fuelTxt}|${comp.lbl}|${tyreLife}|${low}`;
+  if (key === _fuelLastKey) return;
+  _fuelLastKey = key;
+  const barCol = empty ? "#ef4444" : low ? "#f59e0b" : "#38bdf8";
+  _fuelEl.style.borderColor = empty
+    ? "rgba(239,68,68,0.9)"
+    : low
+      ? "rgba(245,158,11,0.85)"
+      : "rgba(255,255,255,0.14)";
+  _fuelEl.innerHTML =
+    `<span style="display:flex;align-items:center;gap:6px">` +
+    `<span style="color:${barCol}">⛽ ${fuelTxt}</span>` +
+    `<span style="width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,0.14);overflow:hidden;display:inline-block">` +
+    `<span style="display:block;height:100%;width:${pct.toFixed(0)}%;background:${barCol}"></span></span>` +
+    `</span>` +
+    `<span style="opacity:0.35">|</span>` +
+    `<span style="display:flex;align-items:center;gap:5px">` +
+    `<span style="width:8px;height:8px;border-radius:50%;background:${comp.col};display:inline-block"></span>` +
+    `<span>${comp.lbl} ${tyreLife}%</span>` +
+    `</span>`;
 }
 
 // Estadísticas de rendimiento (tecla H): promedio de frametimes (ms)
@@ -247,6 +307,7 @@ function hudShow(on) {
   if (HUD.ct) HUD.ct.style.display = "none"; // El cartel superior se mantiene oculto permanentemente
   if (HUD.cm) HUD.cm.style.display = on ? "block" : "none";
   if (HUD.cp) HUD.cp.style.display = on ? "block" : "none";
+  if (_fuelEl) _fuelEl.style.display = on ? "flex" : "none";
   if (HUD.cmirror) {
     const isCockpit = typeof GS !== "undefined" && GS.cam === 3;
     HUD.cmirror.style.display = on && !isCockpit ? "block" : "none";

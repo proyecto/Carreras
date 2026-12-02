@@ -125,6 +125,12 @@ function createVehicleState() {
     hits: 0,
     time: 0,
     steps: 0,
+    fuel: 50,
+    fuelMax: 100,
+    fuelStart: 50,
+    tyreCompound: "medium",
+    tyreWear: new Float32Array(4),
+    damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
     px: 0,
@@ -152,11 +158,19 @@ const _vl = new Float64Array(4),
 const WLX = [VP.a, VP.a, -VP.b, -VP.b],
   WLZ = [-VP.tw / 2, VP.tw / 2, -VP.tw / 2, VP.tw / 2];
 
-// Aplica parámetros físicos del coche activo (CARS.active.physics) en VP, WLX y WLZ.
+// Aplica parámetros físicos del coche activo (CARS.active.physics) + setup de garaje en VP, WLX y WLZ.
 function applyCarPhysics(car) {
   if (!car || !car.physics) return;
   VP.clA = 0.0;
   VP.aeroSplitF = 0.4;
+  VP.tyreMuMult = 1.0;
+  VP.tyreWearRate = 1.0;
+  VP.damperStiff = 1.0;
+  VP.damperDamp = 1.0;
+  VP.rideHeightM = 0.0;
+  VP.camberRad = -0.035;
+  VP.camberGripMult = 1.0;
+  VP.fuelDensity = 0.75;
   Object.assign(VP, car.physics);
   WLX[0] = VP.a;
   WLX[1] = VP.a;
@@ -166,6 +180,9 @@ function applyCarPhysics(car) {
   WLZ[1] = VP.tw / 2;
   WLZ[2] = -VP.tw / 2;
   WLZ[3] = VP.tw / 2;
+  if (typeof GarageSetup !== "undefined" && GarageSetup.applyToPhysics) {
+    GarageSetup.applyToPhysics(car);
+  }
 }
 
 function engineTorque(rpm) {
@@ -262,6 +279,14 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   V.pitLimiter = false;
   V.pitTimer = 0;
   V.pitDoneFlash = 0;
+  if (typeof GarageSetup !== "undefined" && GarageSetup.initVehicle) {
+    const activeId =
+      typeof CARS !== "undefined" && CARS.active ? CARS.active.id : null;
+    GarageSetup.initVehicle(V, activeId, V !== VEH);
+  } else {
+    V.fuel = V.fuelMax || 100;
+    if (V.tyreWear) V.tyreWear.fill(0);
+  }
   V.ax = V.ay = 0;
   V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
   V.hint = -1;

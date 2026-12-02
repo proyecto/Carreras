@@ -181,6 +181,10 @@
       veh.r *= damp;
       if (Math.abs(veh.vx) < 0.02) veh.vx = 0;
       if (Math.abs(veh.vy) < 0.02) veh.vy = 0;
+      if (typeof veh.fuel === "number" && veh.pitTargetFuel > veh.fuel) {
+        const rate = veh.pitRefuelRate || 18.0;
+        veh.fuel = Math.min(veh.pitTargetFuel, veh.fuel + rate * dt);
+      }
       veh.pitTimer = Math.max(0, (veh.pitTimer || 0) - dt);
       if (veh.pitTimer <= 0) {
         veh.pitState = "DONE";
@@ -189,6 +193,19 @@
         veh.beached = false;
         veh.gravelTime = 0;
         veh.pitDoneFlash = 3.2;
+        if (typeof veh.pitTargetFuel === "number" && typeof veh.fuel === "number") {
+          veh.fuel = Math.max(veh.fuel, veh.pitTargetFuel);
+        }
+        if (veh.tyreWear) {
+          for (let i = 0; i < veh.tyreWear.length; i++) veh.tyreWear[i] = 0;
+        }
+        if (veh.damage) {
+          veh.damage.front = 0;
+          veh.damage.rear = 0;
+          veh.damage.suspL = 0;
+          veh.damage.suspR = 0;
+          veh.damage.engine = 0;
+        }
         if (veh.tireTemp) {
           for (let i = 0; i < veh.tireTemp.length; i++) veh.tireTemp[i] = 85;
         }
@@ -200,8 +217,18 @@
       veh.pitState = "BOX";
       if (spd < 3.8) {
         veh.pitState = "SERVICING";
-        veh.pitTimer = 3.5;
-        veh.pitDuration = 3.5;
+        const fuelMax = veh.fuelMax || 100;
+        const desiredFuel =
+          veh.setup && typeof veh.setup.fuelL === "number"
+            ? Math.max(veh.setup.fuelL, Math.min(fuelMax, (veh.fuel || 0) + 25))
+            : fuelMax;
+        const targetFuel = Math.min(fuelMax, Math.max(veh.fuel || 0, desiredFuel));
+        const litersToAdd = Math.max(0, targetFuel - (veh.fuel || 0));
+        const dur = Math.min(7.5, Math.max(3.0, 2.8 + litersToAdd * 0.045));
+        veh.pitTargetFuel = targetFuel;
+        veh.pitRefuelRate = litersToAdd / Math.max(0.5, dur);
+        veh.pitTimer = dur;
+        veh.pitDuration = dur;
       }
     } else if (pq.inPitZone && veh.pitState !== "DONE") {
       veh.pitState = "LANE";
@@ -277,11 +304,12 @@
       const rem = Math.max(0, v.pitTimer || 0);
       pct = Math.min(100, Math.max(0, ((dur - rem) / dur) * 100));
       title = "PARADA EN BOXES";
-      sub = `Cambiando neumáticos y reparando… ${rem.toFixed(1)} s`;
+      const fTxt = typeof v.fuel === "number" ? ` · ⛽ ${v.fuel.toFixed(0)} L` : "";
+      sub = `Repostando, neumáticos y reparando… ${rem.toFixed(1)} s${fTxt}`;
       border = "rgba(56,189,248,0.95)";
     } else if ((v.pitDoneFlash || 0) > 0) {
       title = "¡BOX COMPLETADO — SAL A PISTA!";
-      sub = `Parada #${v.pitStops || 1} · Neumáticos frescos · Límite ${v.pitSpeedLimit || 80} km/h`;
+      sub = `Parada #${v.pitStops || 1} · Repostado y neumáticos frescos · Límite ${v.pitSpeedLimit || 80} km/h`;
       border = "rgba(34,197,94,0.95)";
     } else if (v.pitState === "BOX") {
       title = "EN TU CAJÓN DE BOX";

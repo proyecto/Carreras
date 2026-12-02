@@ -60,8 +60,19 @@ interface VehicleState {
   pitBoxDist?: number;
   pitSpeedLimit?: number;
   pitDoneFlash?: number;
-  tyreWear?: number[];
+  pitTargetFuel?: number;
+  pitRefuelRate?: number;
+  fuel?: number;
+  fuelMax?: number;
+  fuelStart?: number;
+  tyreCompound?: string;
+  tyreWear?: Float32Array | number[];
+  tireTemp?: number[];
   tyreTemp?: number[];
+  damage?: { front: number; rear: number; suspL: number; suspR: number; engine: number };
+  setup?: Record<string, unknown>;
+  beached?: boolean;
+  gravelTime?: number;
   fl?: number;
   fr?: number;
   rl?: number;
@@ -101,6 +112,12 @@ declare class MeshSet {
 
 declare const TRK: TrackRuntime | null;
 declare const VEH: VehicleState;
+declare const VP: Record<string, any>;
+declare const WLX: number[];
+declare const CARS: { active?: any; byId?: Record<string, any>; get?: (id: string) => any };
+declare const SHOWROOM: { active?: boolean; brands?: any[]; brandIdx?: number; carIdx?: number };
+declare var GarageSetup: any;
+declare function applyCarPhysics(car: any): void;
 declare const R: {
   families: Record<string, unknown>;
   drawables: unknown[];

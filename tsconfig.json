@@ -19,7 +19,9 @@
     "engine/asset-worker.js",
     "engine/worker-pool.js",
     "engine/props/pit-box-3d.js",
-    "game/pit-system.js"
+    "game/garage-setup.js",
+    "game/pit-system.js",
+    "game/ui/ui-garage.js"
   ],
   "exclude": [
     "node_modules",

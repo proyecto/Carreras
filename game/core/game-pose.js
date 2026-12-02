@@ -54,9 +54,9 @@ function gamePose() {
   ROTQ[0] = -gr;
   rotXQ(T);
   m4mul(G0, G0, T);
-  // Carrocería: cabeceo y balanceo sobre la suspensión alrededor de un centro bajo
+  // Carrocería: cabeceo y balanceo sobre la suspensión alrededor de un centro bajo (+ altura de setup)
   m4ident(T);
-  T[13] = 0.18 + heave;
+  T[13] = 0.18 + heave + (P.rideHeightM || 0);
   m4mul(B, G0, T);
   ROTQ[0] = -pitch;
   rotZQ(T);
