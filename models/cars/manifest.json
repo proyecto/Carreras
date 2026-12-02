@@ -394,7 +394,7 @@
     "name": "Model 1 GT3",
     "brand": "Munich Sports",
     "subtitle": "Munich Sports · GT3 · RWD",
-    "specs": "1250kg · 544 bhp · 509 Nm · RWD",
+    "specs": "1250kg · 550 CV · 550 Nm · 296 km/h · RWD",
     "accent": "#ea3d14",
     "json": "models/cars/munich_sports_model_1_gt3.json",
     "active": true
