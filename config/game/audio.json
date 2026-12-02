@@ -80,6 +80,23 @@
         [1.0, 0.90, 0.96, 1.02, 0.88, 0.94]
       ],
       "desc": "Ganancias individuales de combustión por cilindro para cada tipo de vehículo"
+    },
+    "rivals": {
+      "_comment": "Síntesis espacial 3D de los motores de coches rivales cercanos con paneo estéreo y efecto Doppler",
+      "maxVoices": { "value": 5, "desc": "Número máximo de motores rivales sintetizados simultáneamente (los más cercanos)" },
+      "maxDistM": { "value": 75.0, "desc": "Distancia máxima a la que se escucha un motor rival (m)" },
+      "refDistM": { "value": 9.5, "desc": "Distancia de referencia de atenuación acústica de motores rivales (m)" },
+      "masterGain": { "value": 0.24, "desc": "Ganancia máxima por voz de motor rival respecto al volumen maestro" },
+      "dopplerMin": { "value": 0.78, "desc": "Límite inferior del factor Doppler al alejarse un rival" },
+      "dopplerMax": { "value": 1.32, "desc": "Límite superior del factor Doppler al acercarse un rival" }
+    },
+    "impacts": {
+      "_comment": "Síntesis procedural de golpes coche-coche (chapa metálica) y coche-escenario (barrera/muro/edificio)",
+      "cooldownMs": { "value": 75, "desc": "Tiempo mínimo entre disparos de sonido de impacto para evitar saturación (ms)" },
+      "carGain": { "value": 0.55, "desc": "Volumen base de impactos chapa contra chapa entre vehículos" },
+      "wallGain": { "value": 0.62, "desc": "Volumen base de impactos contra barreras, muro de boxes y edificios" },
+      "maxHearDistM": { "value": 55.0, "desc": "Distancia máxima para oír impactos ocurridos entre coches rivales (m)" },
+      "minImpactSpeedMs": { "value": 1.2, "desc": "Velocidad normal mínima de impacto para disparar sonido (m/s)" }
     }
   }
 }

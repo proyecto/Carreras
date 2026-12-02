@@ -107,6 +107,15 @@ function vehicleCollide(veh = VEH) {
         V.r += (rx * nz - rz * nx) * -vn * barYawImp;
         V.r *= barYawDamp;
         V.hits++;
+        if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+          Patterns.EventBusSingleton.emit("collision:wall", {
+            vn: -vn,
+            surface: "barrier",
+            involvesPlayer: V === VEH,
+            x: V.x,
+            z: V.z,
+          });
+        }
       }
     }
 
@@ -139,6 +148,15 @@ function vehicleCollide(veh = VEH) {
           V.vy = -wvx * s + wvz * c;
           V.r *= pitYawDamp;
           V.hits++;
+          if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+            Patterns.EventBusSingleton.emit("collision:wall", {
+              vn: -vn,
+              surface: "pitwall",
+              involvesPlayer: V === VEH,
+              x: V.x,
+              z: V.z,
+            });
+          }
         }
       }
     }
@@ -239,6 +257,15 @@ function vehicleCollide(veh = VEH) {
             V.vy = -wvx * s + wvz * c;
             V.r *= 0.5;
             V.hits++;
+            if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+              Patterns.EventBusSingleton.emit("collision:wall", {
+                vn: -vn,
+                surface: "building",
+                involvesPlayer: V === VEH,
+                x: V.x,
+                z: V.z,
+              });
+            }
           }
           break;
         }
@@ -329,7 +356,10 @@ function vehicleCarCollide(v1, v2) {
           if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
             Patterns.EventBusSingleton.emit("collision:vehicle", {
               impulse,
-              relVn,
+              relVn: -relVn,
+              involvesPlayer: v1 === VEH || v2 === VEH,
+              x: (v1.x + v2.x) * 0.5,
+              z: (v1.z + v2.z) * 0.5,
             });
           }
         }
