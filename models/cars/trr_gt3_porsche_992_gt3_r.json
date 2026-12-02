@@ -47,7 +47,7 @@
     -0.306
   ],
   "physics": {
-    "m": 1305.0,
+    "m": 1305,
     "Izz": 2233.9,
     "L": 2.523,
     "a": 1.418,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       3.154,
       2.353,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 283.2,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 9.66,
     "torqueDropRpm": 9.15,
     "shiftUpRpm": 8836,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 10.0,
+    "maxRpm": 10,
     "redlineRpm": 9.4
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 1800,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "flat6",
+    "cDiv": 20
   },
   "model": "models/cars/models/trr_gt3_porsche_992_gt3_r_part01.glb",
   "models": [

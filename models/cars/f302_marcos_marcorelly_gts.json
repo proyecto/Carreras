@@ -47,7 +47,7 @@
     -0.378
   ],
   "physics": {
-    "m": 1150.0,
+    "m": 1150,
     "Izz": 1841.1,
     "L": 2.44,
     "a": 1.196,
@@ -58,10 +58,10 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.5,
-      2.0,
+      2,
       1.522,
       1.2,
       1.031,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 367.5,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 6.9,
     "torqueDropRpm": 6.75,
     "shiftUpRpm": 6580,
@@ -93,7 +93,7 @@
   "hud": {
     "maxKmh": 320,
     "maxRpm": 7.5,
-    "redlineRpm": 7.0
+    "redlineRpm": 7
   },
   "sound": {
     "cylinders": 8,
@@ -101,7 +101,9 @@
     "idleRpm": 2100,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_cross",
+    "cDiv": 15
   },
   "model": "models/cars/models/f302_marcos_marcorelly_gts_part01.glb",
   "models": [

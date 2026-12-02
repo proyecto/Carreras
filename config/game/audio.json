@@ -97,6 +97,115 @@
       "wallGain": { "value": 0.62, "desc": "Volumen base de impactos contra barreras, muro de boxes y edificios" },
       "maxHearDistM": { "value": 55.0, "desc": "Distancia máxima para oír impactos ocurridos entre coches rivales (m)" },
       "minImpactSpeedMs": { "value": 1.2, "desc": "Velocidad normal mínima de impacto para disparar sonido (m/s)" }
+    },
+    "backfires": {
+      "_comment": "Petardeos de escape (pops & bangs) en reducciones de marcha y corte brusco de gas (overrun)",
+      "minOverrunRpm": { "value": 3600, "desc": "RPM mínimas para disparar petardeos al soltar acelerador" },
+      "dropRateThresh": { "value": 0.32, "desc": "Caída mínima de acelerador para disparar petardeos por overrun" },
+      "masterGain": { "value": 0.95, "desc": "Ganancia global de petardeos de escape" }
+    },
+    "tires": {
+      "_comment": "Audio progresivo de neumáticos en 3 etapas (scrub -> límite -> bloqueo/deslizamiento)",
+      "scrubStart": { "value": 0.035, "desc": "Deslizamiento mínimo donde empieza el rumor de goma cargando" },
+      "singStart": { "value": 0.14, "desc": "Deslizamiento donde el neumático empieza a 'cantar' al límite de agarre" },
+      "slideStart": { "value": 0.34, "desc": "Deslizamiento donde entra el chillido saturado de deriva o bloqueo" },
+      "scrubGain": { "value": 0.42, "desc": "Volumen de la etapa temprana de apoyo lateral (scrub)" },
+      "singGain": { "value": 0.34, "desc": "Volumen del tono progresivo al límite de agarre" },
+      "slideGain": { "value": 0.58, "desc": "Volumen del chillido intenso en pérdida de adherencia" }
+    },
+    "engineArchitectures": {
+      "_comment": "Perfiles acústicos realistas por arquitectura de motor (cilindros, resonadores, asimetría de cigüeñal, turbo, transmisión y petardeos)",
+      "i4_turbo": {
+        "nCyl": 4,
+        "cDiv": 30,
+        "freq": [108, 240, 490, 1020, 2180],
+        "q": [2.2, 3.0, 3.4, 3.0, 2.5],
+        "cylGains": [1.0, 0.82, 0.94, 0.78],
+        "drvBase": 1.45,
+        "turbo": { "baseHz": 2700, "rpmSpan": 2100, "maxRpm": 7200, "gain": 0.055, "flutter": 0.65 },
+        "hybridWhine": false,
+        "gearWhine": 0.32,
+        "backfireGain": 0.85,
+        "rivalFilterMul": 2.4
+      },
+      "flat6": {
+        "nCyl": 6,
+        "cDiv": 20,
+        "freq": [152, 315, 640, 1340, 2680],
+        "q": [2.7, 3.5, 4.1, 3.5, 2.9],
+        "cylGains": [1.0, 0.95, 0.88, 1.05, 0.93, 0.86],
+        "drvBase": 1.65,
+        "turbo": null,
+        "hybridWhine": false,
+        "gearWhine": 0.48,
+        "backfireGain": 0.78,
+        "rivalFilterMul": 3.1
+      },
+      "v6_tt": {
+        "nCyl": 6,
+        "cDiv": 20,
+        "freq": [96, 205, 435, 960, 2040],
+        "q": [2.3, 3.0, 3.5, 3.0, 2.5],
+        "cylGains": [1.0, 0.90, 0.96, 1.02, 0.88, 0.94],
+        "drvBase": 1.5,
+        "turbo": { "baseHz": 2500, "rpmSpan": 1900, "maxRpm": 8000, "gain": 0.052, "flutter": 0.55 },
+        "hybridWhine": false,
+        "gearWhine": 0.42,
+        "backfireGain": 0.9,
+        "rivalFilterMul": 2.6
+      },
+      "v8_cross": {
+        "nCyl": 8,
+        "cDiv": 15,
+        "freq": [66, 138, 280, 610, 1350],
+        "q": [2.1, 2.8, 3.4, 2.9, 2.2],
+        "cylGains": [1.0, 0.72, 0.98, 0.68, 1.05, 0.70, 0.96, 0.74],
+        "drvBase": 1.75,
+        "turbo": null,
+        "hybridWhine": false,
+        "gearWhine": 0.44,
+        "backfireGain": 1.0,
+        "rivalFilterMul": 2.1
+      },
+      "v8_flat": {
+        "nCyl": 8,
+        "cDiv": 15,
+        "freq": [122, 260, 540, 1280, 2760],
+        "q": [2.5, 3.2, 3.8, 3.2, 2.7],
+        "cylGains": [1.0, 0.97, 1.0, 0.96, 1.0, 0.98, 1.0, 0.97],
+        "drvBase": 1.6,
+        "turbo": { "baseHz": 2650, "rpmSpan": 1950, "maxRpm": 8000, "gain": 0.044, "flutter": 0.48 },
+        "hybridWhine": false,
+        "gearWhine": 0.46,
+        "backfireGain": 0.92,
+        "rivalFilterMul": 2.9
+      },
+      "v10": {
+        "nCyl": 10,
+        "cDiv": 12,
+        "freq": [175, 360, 740, 1580, 3150],
+        "q": [2.8, 3.6, 4.3, 3.6, 3.1],
+        "cylGains": [1.0, 0.94, 0.98, 0.92, 1.02, 0.96, 1.0, 0.95, 0.97, 0.93],
+        "drvBase": 1.7,
+        "turbo": null,
+        "hybridWhine": false,
+        "gearWhine": 0.5,
+        "backfireGain": 0.95,
+        "rivalFilterMul": 3.4
+      },
+      "v12_hybrid": {
+        "nCyl": 12,
+        "cDiv": 10,
+        "freq": [195, 410, 840, 1780, 3420],
+        "q": [2.9, 3.8, 4.4, 3.8, 3.2],
+        "cylGains": [1.0, 0.96, 0.99, 0.95, 1.01, 0.97, 1.0, 0.96, 0.98, 0.95, 1.01, 0.97],
+        "drvBase": 1.65,
+        "turbo": null,
+        "hybridWhine": true,
+        "gearWhine": 0.35,
+        "backfireGain": 0.88,
+        "rivalFilterMul": 3.6
+      }
     }
   }
 }

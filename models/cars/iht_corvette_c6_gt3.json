@@ -47,8 +47,8 @@
     -0.403
   ],
   "physics": {
-    "m": 1320.0,
-    "Izz": 2559.0,
+    "m": 1320,
+    "Izz": 2559,
     "L": 2.685,
     "a": 1.396,
     "b": 1.289,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.7,
       1.706,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 398.4,
     "torquePeak": 244.2,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 6.58,
     "torqueDropRpm": 6.47,
     "shiftUpRpm": 6316,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 7.0,
+    "maxRpm": 7,
     "redlineRpm": 6.72
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 1000,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_cross",
+    "cDiv": 15
   },
   "model": "models/cars/models/iht_corvette_c6_gt3_part01.glb",
   "models": [

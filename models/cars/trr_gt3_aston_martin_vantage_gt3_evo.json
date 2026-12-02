@@ -47,7 +47,7 @@
     -0.37
   ],
   "physics": {
-    "m": 1290.0,
+    "m": 1290,
     "Izz": 2652.1,
     "L": 2.765,
     "a": 1.424,
@@ -58,13 +58,13 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.263,
       1.765,
       1.438,
       1.176,
-      1.0,
+      1,
       0.864
     ],
     "final": 3.772,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 432.3,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 7.13,
     "torqueDropRpm": 6.95,
     "shiftUpRpm": 6768,
@@ -101,7 +101,9 @@
     "idleRpm": 1885,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_cross",
+    "cDiv": 15
   },
   "model": "models/cars/models/trr_gt3_aston_martin_vantage_gt3_evo_part01.glb",
   "models": [

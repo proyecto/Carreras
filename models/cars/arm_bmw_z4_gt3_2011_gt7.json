@@ -48,7 +48,7 @@
     -0.33
   ],
   "physics": {
-    "m": 1305.0,
+    "m": 1305,
     "Izz": 2175.8,
     "L": 2.49,
     "a": 1.17,
@@ -59,10 +59,10 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.5,
-      2.0,
+      2,
       1.522,
       1.2,
       1.031,
@@ -79,10 +79,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 259.5,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.91,
     "torqueDropRpm": 8.5,
     "shiftUpRpm": 8225,
@@ -93,7 +93,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 9.0,
+    "maxRpm": 9,
     "redlineRpm": 8.75
   },
   "sound": {
@@ -102,7 +102,9 @@
     "idleRpm": 2100,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_cross",
+    "cDiv": 15
   },
   "model": "models/cars/models/arm_bmw_z4_gt3_2011_gt7_part01.glb",
   "models": [

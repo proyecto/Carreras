@@ -47,8 +47,8 @@
     -0.325
   ],
   "physics": {
-    "m": 1290.0,
-    "Izz": 2473.0,
+    "m": 1290,
+    "Izz": 2473,
     "L": 2.67,
     "a": 1.468,
     "b": 1.202,
@@ -58,7 +58,7 @@
     "mu": 1.38,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.8,
       1.9,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 534.7,
     "torquePeak": 327.8,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.05,
     "torqueDropRpm": 7.75,
     "shiftUpRpm": 7520,
@@ -93,7 +93,7 @@
   "hud": {
     "maxKmh": 320,
     "maxRpm": 8.5,
-    "redlineRpm": 8.0
+    "redlineRpm": 8
   },
   "sound": {
     "cylinders": 6,
@@ -101,7 +101,9 @@
     "idleRpm": 1440,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v6_tt",
+    "cDiv": 20
   },
   "model": "models/cars/models/ferrari_296_gt3_part01.glb",
   "models": [

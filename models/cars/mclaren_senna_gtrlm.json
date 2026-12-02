@@ -47,7 +47,7 @@
     -0.32
   ],
   "physics": {
-    "m": 1263.0,
+    "m": 1263,
     "Izz": 2421.2,
     "L": 2.67,
     "a": 1.602,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       3.98,
       2.61,
@@ -81,8 +81,8 @@
     "rear": 2.3,
     "torqueBase": 505.9,
     "torquePeak": 310.1,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 7.59,
     "torqueDropRpm": 7.35,
     "shiftUpRpm": 7144,
@@ -93,16 +93,18 @@
   },
   "hud": {
     "maxKmh": 380,
-    "maxRpm": 8.0,
+    "maxRpm": 8,
     "redlineRpm": 7.6
   },
   "sound": {
-    "cylinders": 6,
+    "cylinders": 8,
     "redline": 7600,
     "idleRpm": 900,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_flat",
+    "cDiv": 15
   },
   "model": "models/cars/models/mclaren_senna_gtrlm_part01.glb",
   "models": [

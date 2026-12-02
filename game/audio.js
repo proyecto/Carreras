@@ -120,6 +120,11 @@ function sndCore(sr) {
     [31, 8000, 0.7, 1],
     [32, 90, 3, 1],
     [33, 20, 0.7, 1],
+    [34, 290, 1.4, 1],
+    [35, 1450, 1.8, 1],
+    [36, 2400, 2.6, 1],
+    [37, 620, 1.6, 1],
+    [38, 620, 1.6, 1],
   ];
   for (let i = 0; i < _flt.length; i++)
     fset(_flt[i][0], _flt[i][1], _flt[i][2], _flt[i][3]);
@@ -159,7 +164,16 @@ function sndCore(sr) {
     SQW = 102;
   const CART = 70,
     TPH = 71,
-    EPH = 72;
+    EPH = 72,
+    GPH = 73,
+    PLD = 74,
+    BFT = 75,
+    BFN = 76,
+    BFE = 77,
+    BFCD = 78,
+    TFL = 79,
+    TFP = 80,
+    TBST = 81;
   // estado inicial (também usado para zerar o sintetizador depois do aquecimento)
   // estado inicial (también usado para reiniciar el sintetizador tras el calentamiento)
   function reset() {
@@ -189,6 +203,8 @@ function sndCore(sr) {
     drvBase: 1.4,
     turbo: null,
     hybridWhine: false,
+    gearWhine: 0.35,
+    backfireGain: 0.85,
   };
   function setCarSound(s) {
     if (!s) return;
@@ -200,6 +216,8 @@ function sndCore(sr) {
     if (s.drvBase != null) carSound.drvBase = s.drvBase;
     carSound.turbo = s.turbo || null;
     carSound.hybridWhine = !!s.hybridWhine;
+    if (s.gearWhine != null) carSound.gearWhine = s.gearWhine;
+    if (s.backfireGain != null) carSound.backfireGain = s.backfireGain;
     for (let k = 0; k < 5; k++) fset(k + 1, carSound.freq[k], carSound.q[k], 1);
   }
   const trackAmbient = { foliage: 1.0, cicadas: 1.0, birds: 1.0, crowd: 1.0 };
@@ -327,8 +345,17 @@ function sndCore(sr) {
     noise(wB);
     // ---- controles suavizados
     const gear = ctl[3] | 0;
-    if (gear !== st[GP]) {
-      if (gear > 0 && st[GP] > 0) st[SHT] = 0.21 * sr;
+    const prevGear = st[GP] | 0;
+    if (gear !== prevGear) {
+      if (gear > 0 && prevGear > 0) {
+        st[SHT] = 0.21 * sr;
+        // Petardeo de escape al reducir de marcha a RPM medias/altas
+        if (gear < prevGear && st[RP] > 2800 && carSound.backfireGain > 0.05) {
+          st[BFN] = 1 + (rnd16() % 3);
+          st[BFT] = 0;
+          st[BFE] = 0.85 + 0.15 * (rnd16() / 65536);
+        }
+      }
       st[CLK] = 1;
       st[GP] = gear;
     }
@@ -336,8 +363,25 @@ function sndCore(sr) {
     if (sht > 0) st[SHT] = sht - m;
     const rp = (st[RP] +=
       ((ctl[1] < 600 ? 600 : ctl[1]) - st[RP]) * (sht > 0 ? K50 : K20 * 1.3));
+    const ldRaw = ctl[2] * 0.001;
     const ld = (st[LD] +=
-      ((sht > 0 ? 0.04 : ctl[2] * 0.001) - st[LD]) * (sht > 0 ? K8 * 2 : K20));
+      ((sht > 0 ? 0.04 : ldRaw) - st[LD]) * (sht > 0 ? K8 * 2 : K20));
+    const pld = st[PLD];
+    const ldDrop = pld - ldRaw;
+    st[PLD] = pld + (ldRaw - pld) * K50;
+    if (st[BFCD] > 0) st[BFCD] -= m;
+    // Petardeos por corte brusco de gas (overrun) desde RPM altas
+    if (
+      st[BFCD] <= 0 &&
+      rp > 3600 &&
+      ldDrop > 0.28 &&
+      ldRaw < 0.18 &&
+      carSound.backfireGain > 0.05
+    ) {
+      st[BFN] = 2 + (rnd16() % 3);
+      st[BFT] = Math.floor((0.03 + 0.04 * (rnd16() / 65536)) * sr);
+      st[BFCD] = Math.floor(0.45 * sr);
+    }
     const dp = (st[DP] += (ctl[10] * 1e-4 - st[DP]) * K50),
       dist = ctl[9] * 0.1;
     const dg = (st[DG] +=
@@ -398,27 +442,54 @@ function sndCore(sr) {
     F[23] = st[VGS + 7] * (0.5 + rp / 6500);
     svf(tk, eg, m, 7, 2, 1); // tuchos e válvulas
 
-    // Efeitos configurados por carSound:
-    // 1. Silbido de Turbo:
-    if (carSound.turbo && ld > 0.15) {
+    // Efectos configurados por carSound:
+    // 1. Silbido de Turbo + válvula de descarga (blow-off / flutter al soltar gas):
+    if (carSound.turbo) {
       const tb = carSound.turbo;
-      const turboBoost =
-        Math.max(0, ld - 0.15) *
-        1.18 *
-        (0.4 + (0.6 * rp) / (tb.maxRpm || 7000));
-      const tf =
-        (((tb.baseHz || 2600) +
-          (rp / (tb.maxRpm || 7000)) * (tb.rpmSpan || 1800)) *
-          dp) /
-        sr;
-      let tph = st[TPH];
-      const tg = turboBoost * (tb.gain || 0.045);
-      for (let i = 0; i < m; i++) {
-        tph += tf;
-        if (tph >= 1) tph -= 1;
-        eg[i] += Math.sin(6.283185307 * tph) * tg;
+      const targetBoost =
+        ld > 0.15
+          ? Math.max(0, ld - 0.15) *
+            1.18 *
+            (0.4 + (0.6 * rp) / (tb.maxRpm || 7000))
+          : 0;
+      const prevBoost = st[TBST];
+      const turboBoost = (st[TBST] += (targetBoost - prevBoost) * K50);
+      if (turboBoost > 0.02) {
+        const tf =
+          (((tb.baseHz || 2600) +
+            (rp / (tb.maxRpm || 7000)) * (tb.rpmSpan || 1800)) *
+            dp) /
+          sr;
+        let tph = st[TPH];
+        const tg = turboBoost * (tb.gain || 0.045);
+        for (let i = 0; i < m; i++) {
+          tph += tf;
+          if (tph >= 1) tph -= 1;
+          eg[i] += Math.sin(6.283185307 * tph) * tg;
+        }
+        st[TPH] = tph;
       }
-      st[TPH] = tph;
+      // Disparo de flutter al cortar gas con turbo cargado
+      if (prevBoost > 0.34 && ldRaw < 0.16 && ldDrop > 0.18 && st[TFL] < 0.08) {
+        st[TFL] = Math.min(1, prevBoost * (tb.flutter || 0.55));
+        st[TFP] = 0;
+      }
+      let tfl = st[TFL];
+      if (tfl > 0.008) {
+        let tfp = st[TFP];
+        const fMod = 18.5 / sr;
+        for (let i = 0; i < m; i++) {
+          tfp += fMod;
+          if (tfp >= 1) tfp -= 1;
+          const mod = 0.35 + 0.65 * Math.max(0, Math.sin(6.283185307 * tfp));
+          t2[i] = wA[i] * tfl * mod;
+          tfl *= 0.99935;
+        }
+        st[TFL] = tfl < 0.008 ? 0 : tfl;
+        st[TFP] = tfp;
+        F[36 * 3 + 2] = 0.24 * dg;
+        svf(t2, eg, m, 36, 1, 1);
+      }
     }
 
     // 2. Silbido de motor eléctrico híbrido:
@@ -434,6 +505,25 @@ function sndCore(sr) {
           egain;
       }
       st[EPH] = eph;
+    }
+
+    // 3. Silbido de caja de cambios de dientes rectos (straight-cut GT3 whine):
+    if (carSound.gearWhine > 0.02 && spd > 4 && gear > 0) {
+      const gwHz = (380 + spd * (15 + gear * 1.9)) * dp;
+      const gwf = gwHz / sr;
+      const loadFactor = 0.3 + 0.7 * Math.abs(ld - 0.12);
+      const camFactor = view === 1 ? 1.35 : 0.72;
+      const gwGain =
+        Math.min(1, spd / 22) * loadFactor * camFactor * carSound.gearWhine * 0.032;
+      let gph = st[GPH];
+      for (let i = 0; i < m; i++) {
+        gph += gwf;
+        if (gph >= 1) gph -= 1;
+        const s1 = Math.sin(6.283185307 * gph);
+        const s2 = Math.sin(12.566370614 * gph);
+        eg[i] += (s1 * 0.78 + s2 * 0.22) * gwGain;
+      }
+      st[GPH] = gph;
     }
 
     // tranco e estalo da troca de marcha
@@ -459,41 +549,89 @@ function sndCore(sr) {
     for (let i = 0; i < m; i++) {
       const x = eg[i] * drv;
       eg[i] = (x / (1 + (x < 0 ? -x : x) * 0.5)) * ev;
-    } // saturação: mais harmônicos com carga
+    } // saturación: más armónicos con carga
+    // 4. Petardeos de escape (post-motor en cola de escape: suenan con fuerza al cortar gas o reducir)
+    if (st[BFN] > 0) {
+      st[BFT] -= m;
+      if (st[BFT] <= 0) {
+        st[BFE] = 0.68 + 0.32 * (rnd16() / 65536);
+        st[BFN]--;
+        st[BFT] = Math.floor((0.045 + 0.08 * (rnd16() / 65536)) * sr);
+      }
+    }
+    let bfe = st[BFE];
+    if (bfe > 0.006) {
+      const bfGain = carSound.backfireGain * 0.42 * dg;
+      for (let i = 0; i < m; i++) {
+        const raw = (wA[i] * 0.7 + wB[i] * 0.5) * bfe * bfe * 2.8;
+        t2[i] = raw / (1 + (raw < 0 ? -raw : raw) * 0.55);
+        bfe *= 0.9968;
+      }
+      st[BFE] = bfe < 0.006 ? 0 : bfe;
+      F[34 * 3 + 2] = bfGain * 1.15;
+      F[35 * 3 + 2] = bfGain * 0.62;
+      svf(t2, eg, m, 34, 1, 1);
+      svf(t2, eg, m, 35, 1, 1);
+    }
     svf(eg, eg, m, 33, 2, 0);
-    // ---- Neumáticos: chirrido (~1 kHz con armónicos) + fricción por rueda proporcional al deslizamiento
+    // ---- Neumáticos progresivos en 3 etapas (estilo Assetto Corsa):
+    // 1) Scrub temprano (goma cargando en apoyo) -> 2) Singing al límite de agarre -> 3) Chillido saturado en deriva/bloqueo
     for (let s = 0; s < 2; s++) {
       const tgt = ctl[5 + s] * 0.001,
         a = (st[SQ + s] += (tgt - st[SQ + s]) * (tgt > st[SQ + s] ? K20 : K30)),
         o = s ? sR : sL,
         w = s ? wB : wA;
-      if (a < 0.004) {
+      if (a < 0.005) {
         st[SQ + s] = tgt > 0 ? a : 0;
         o.fill(0);
         continue;
-      } // Adherencia recuperada
+      }
+      const spNorm = spd < 35 ? spd / 35 : 1;
+      // Etapa 1: rumor de goma cargando (scrub) desde slip ~0.035
+      const scrub = Math.max(0, Math.min(1, (a - 0.03) / 0.22));
+      // Etapa 2: canto progresivo al límite de agarre desde slip ~0.12
+      const sing = Math.max(0, Math.min(1, (a - 0.11) / 0.32));
+      // Etapa 3: saturación de pérdida de adherencia / bloqueo desde slip ~0.32
+      const slide = Math.max(0, Math.min(1, (a - 0.32) / 0.45));
+
       const j =
-          (st[SQJ + s] += ((rnd16() / 32768 - 1) * 0.08 - st[SQJ + s]) * 0.18) +
-          (st[SQW + s] += ((rnd16() / 32768 - 1) * 2.2 - st[SQW + s]) * 0.004),
-        env = (st[SQA + s] += (rnd16() / 65536 - st[SQA + s]) * 0.05);
+          (st[SQJ + s] += ((rnd16() / 32768 - 1) * 0.075 - st[SQJ + s]) * 0.18) +
+          (st[SQW + s] += ((rnd16() / 32768 - 1) * 1.9 - st[SQW + s]) * 0.004),
+        env = (st[SQA + s] += (rnd16() / 65536 - st[SQA + s]) * 0.055);
+
+      // Tono del canto de neumático (sube de frecuencia y mordiente con el deslizamiento)
       const f =
-          ((720 + 380 * a) *
-            (0.86 + 0.22 * (spd < 35 ? spd / 35 : 1)) *
-            (s ? 1.07 : 1) *
+          ((660 + 440 * sing + 180 * slide) *
+            (0.84 + 0.24 * spNorm) *
+            (s ? 1.065 : 1) *
             (1 + j) *
             dp) /
-          sr,
-        g = Math.pow(a, 1.45) * (0.45 + 1.1 * env) * 0.3 * dg,
-        gs = Math.pow(a, 0.8) * 0.55 * dg;
+          sr;
+      const gSing =
+        Math.pow(sing, 1.35) * (0.48 + 0.95 * env) * (0.28 + 0.16 * slide) * dg;
+      const gScrub = scrub * (1 - 0.35 * slide) * 0.42 * dg;
+      const gFric = (Math.pow(sing, 0.9) * 0.32 + slide * 0.45) * dg;
+
       let ph = st[SQP + s];
       for (let i = 0; i < m; i++) {
         ph += f;
         if (ph >= 1) ph -= 1;
         const q = Math.sin(6.283185307 * ph);
-        t1[i] = (q + 0.4 * (1 - 2 * q * q) + 0.1 * (3 * q - 4 * q * q * q)) * g;
-        t2[i] = w[i] * gs;
+        // Armónicos progresivos: suave al límite, más áspero en deriva fuerte/bloqueo
+        const harm =
+          q +
+          (0.28 + 0.25 * slide) * (1 - 2 * q * q) +
+          (0.06 + 0.16 * slide) * (3 * q - 4 * q * q * q);
+        t1[i] = harm * gSing;
+        t2[i] = w[i] * gFric;
+        o[i] = w[i] * gScrub;
       }
       st[SQP + s] = ph;
+      // Filtro de scrub temprano (520..880 Hz según carga)
+      const scrubHz = 520 + 360 * scrub;
+      F[(37 + s) * 3] = 2 * Math.sin((PI * scrubHz) / sr);
+      svf(o, t1, m, 37 + s, 1, 1);
+      // Filtro de fricción aguda en deslizamiento/bloqueo
       svf(t2, t1, m, 8 + s, 1, 1);
       o.set(t1);
     }
@@ -718,12 +856,13 @@ function sndCore(sr) {
       }
     }
   }
-  return { ctl, mix, render, reset };
+  return { ctl, mix, render, reset, setCarSound, setTrackAmbient };
 }
 // ==== Conexión del sintetizador con la simulación
 const SND = {
   ctx: null,
   node: null,
+  core: null,
   P: null,
   ok: false,
   run: false,
@@ -737,6 +876,73 @@ const SND = {
   an: null,
   anBuf: null,
 };
+
+/**
+ * Resuelve el perfil acústico completo de un vehículo a partir de su `sound.architecture`
+ * (definido en config/game/audio.json) con fallback por número de cilindros.
+ */
+const _SND_ARCH_CACHE = {};
+
+function sndResolveCarSound(carModel) {
+  if (carModel && carModel._soundProfile) return carModel._soundProfile;
+  const archs = (AUDIO_CFG.audio && AUDIO_CFG.audio.engineArchitectures) || {};
+  const cs = (carModel && carModel.sound) || {};
+  let key = cs.architecture;
+  if (!key || !archs[key]) {
+    const nc = cs.cylinders || 8;
+    if (nc <= 4) key = "i4_turbo";
+    else if (nc === 6) key = "v6_tt";
+    else if (nc === 10) key = "v10";
+    else if (nc >= 12) key = "v12_hybrid";
+    else key = "v8_cross";
+  }
+  const base = archs[key] || archs.v8_cross || {
+    nCyl: 8,
+    cDiv: 15,
+    freq: [66, 138, 280, 610, 1350],
+    q: [2.1, 2.8, 3.4, 2.9, 2.2],
+    cylGains: [1.0, 0.72, 0.98, 0.68, 1.05, 0.7, 0.96, 0.74],
+    drvBase: 1.75,
+    turbo: null,
+    hybridWhine: false,
+    gearWhine: 0.44,
+    backfireGain: 0.95,
+    rivalFilterMul: 2.4,
+  };
+  const prof = {
+    architecture: key,
+    freq: base.freq,
+    q: base.q,
+    cDiv: cs.cDiv != null ? cs.cDiv : base.cDiv,
+    nCyl: base.nCyl,
+    cylGains: base.cylGains,
+    drvBase: base.drvBase,
+    turbo: base.turbo || null,
+    hybridWhine: !!base.hybridWhine,
+    gearWhine: cs.gearWhine != null ? cs.gearWhine : base.gearWhine,
+    backfireGain:
+      base.backfireGain != null
+        ? base.backfireGain * _auV("backfires.masterGain", 0.95)
+        : 0.85,
+    rivalFilterMul: base.rivalFilterMul || 2.6,
+  };
+  if (carModel) carModel._soundProfile = prof;
+  return prof;
+}
+
+function sndApplyCarSound(carModel) {
+  if (!carModel) return;
+  const profile = sndResolveCarSound(carModel);
+  _SND_EXTRA.activeCarId = carModel.id || null;
+  _SND_EXTRA.activeSound = profile;
+  try {
+    if (SND.node && SND.node.port && typeof SND.node.port.postMessage === "function") {
+      SND.node.port.postMessage({ type: "carSound", sound: profile });
+    } else if (SND.core && typeof SND.core.setCarSound === "function") {
+      SND.core.setCarSound(profile);
+    }
+  } catch (e) {}
+}
 function sndInit() {
   const p = new Float64Array(5),
     S = TRK.stand,
@@ -775,6 +981,7 @@ function sndControl() {
     } // El neumático solo chirría en asfalto/superficie dura
   }
   const kv = sp < 12 ? sp / 12 : 1,
+    kvTire = sp < 4 ? sp / 4 : 1,
     dx = GS.cx - cp[0],
     dy = GS.cy + 0.6 - cp[1],
     dz = GS.cz - cp[2],
@@ -807,8 +1014,8 @@ function sndControl() {
   c[2] = V.ctl[0] * 1000;
   c[3] = V.gear;
   c[4] = sp * 100;
-  c[5] = sl * 1000;
-  c[6] = sr * 1000;
+  c[5] = sl * kvTire * 1000;
+  c[6] = sr * kvTire * 1000;
   c[7] = loose * kv * 1000;
   c[8] = kerb * kv * 1000;
   c[9] = dist * 10;
@@ -817,24 +1024,7 @@ function sndControl() {
   c[12] = 1000 / (1 + (pd * pd) / 2025);
   c[13] = ((px * -fw[2] + pz * fw[0]) / (pd * fl)) * 1000;
   c[14] = _SND_EXTRA.busBound ? 0 : V.hits & 1023;
-  let carType = 0;
-  if (typeof CARS !== "undefined" && CARS.active) {
-    const id = CARS.active.id;
-    if (id === "porsche-911-1979") carType = 1;
-    else if (id === "bmw-m8-gte-2018") carType = 2;
-    else if (
-      id === "mclaren-x2-2018" ||
-      id === "mclaren-720s-gt3-2020" ||
-      id === "mclaren-650s-gt3-2015"
-    )
-      carType = 3;
-    else if (id === "mercedes-amg-gt3-2020") carType = 4;
-    else if (id === "porsche-992-gt3-r-2024") carType = 5;
-    else if (id === "nissan-gtr-gt3-2018") carType = 6;
-    else if (id === "audi-r8-lms-evo-2020") carType = 7;
-    else if (id === "bmw-m3-touring-2026") carType = 8;
-  }
-  c[15] = carType;
+  c[15] = 0;
 }
 // El AudioContext requiere interacción del usuario (click de inicio)
 function sndStart() {
@@ -845,7 +1035,7 @@ function sndStart() {
   _sndInitSpatialExtras(ctx);
   const fallback = () => {
     // Fallback a ScriptProcessor si no hay AudioWorklet
-    const s = sndCore(ctx.sampleRate),
+    const s = (SND.core = sndCore(ctx.sampleRate)),
       n = (SND.node = ctx.createScriptProcessor(1024, 0, 2));
     n.onaudioprocess = (e) => {
       const b = e.outputBuffer;
@@ -854,6 +1044,7 @@ function sndStart() {
     };
     n.connect(ctx.destination);
     SND.ok = true;
+    if (typeof CARS !== "undefined" && CARS.active) sndApplyCarSound(CARS.active);
   };
   if (!ctx.audioWorklet) {
     fallback();
@@ -886,6 +1077,7 @@ function sndStart() {
       SND.last.fill(-1);
       SND.ok = true;
       sndFlags();
+      if (typeof CARS !== "undefined" && CARS.active) sndApplyCarSound(CARS.active);
     })
     .catch((e) => {
       globalThis.Logger?.warn(
@@ -900,6 +1092,13 @@ function sndStart() {
 // Envía controles del frame actual como AudioParams (cero allocations)
 function sndFrame() {
   if (!SND.ok) return;
+  if (
+    typeof CARS !== "undefined" &&
+    CARS.active &&
+    CARS.active.id !== _SND_EXTRA.activeCarId
+  ) {
+    sndApplyCarSound(CARS.active);
+  }
   sndControl();
   sndUpdateRivals();
   const P = SND.P;
@@ -1004,6 +1203,8 @@ const _SND_EXTRA = {
   lastImpactMs: 0,
   busBound: false,
   candidates: [],
+  activeCarId: null,
+  activeSound: null,
 };
 
 function _sndInitSpatialExtras(ctx) {
@@ -1296,9 +1497,13 @@ function sndUpdateRivals() {
 
     const rpm = Math.max(900, rv.rpm || 1200);
     const thr = Math.max(0, Math.min(1, rv.throttle != null ? rv.throttle : rv.ctl ? rv.ctl[0] : 0.4));
-    const cDiv =
-      r.model && r.model.sound && r.model.sound.cDiv ? r.model.sound.cDiv : 18;
-    const baseHz = Math.max(38, Math.min(900, (rpm / cDiv) * dop));
+    const rProf = sndResolveCarSound(r.model);
+    const cDiv = rProf.cDiv || 18;
+    const baseHz = Math.max(38, Math.min(950, (rpm / cDiv) * dop));
+    // Armónico secundario según arquitectura: quinta (1.5x) para rugido V8 cross-plane / Flat-6, octava (2.01x) para V10/V12/flat-plane
+    const harmMul =
+      rProf.architecture === "v8_cross" || rProf.architecture === "flat6" ? 1.5 : 2.01;
+    const fltMul = rProf.rivalFilterMul || 2.6;
 
     const att = 1 / (1 + Math.pow(dist / refDist, 1.45));
     const edgeFade = dist > maxDist * 0.8 ? (maxDist - dist) / (maxDist * 0.2) : 1.0;
@@ -1306,9 +1511,9 @@ function sndUpdateRivals() {
     const pan = Math.max(-1, Math.min(1, (dx * -fw[2] + dz * fw[0]) / (dist * fl)));
 
     voice.osc1.frequency.setTargetAtTime(baseHz, now, 0.025);
-    voice.osc2.frequency.setTargetAtTime(baseHz * 2.01, now, 0.025);
+    voice.osc2.frequency.setTargetAtTime(baseHz * harmMul, now, 0.025);
     voice.flt.frequency.setTargetAtTime(
-      Math.min(3400, 260 + baseHz * (2.6 + thr * 2.4)),
+      Math.min(3800, 240 + baseHz * (fltMul + thr * 2.2)),
       now,
       0.03,
     );

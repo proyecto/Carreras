@@ -47,7 +47,7 @@
     -0.353
   ],
   "physics": {
-    "m": 1470.0,
+    "m": 1470,
     "Izz": 2989.5,
     "L": 2.75,
     "a": 1.458,
@@ -58,7 +58,7 @@
     "mu": 1.38,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.8,
       1.9,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 435.6,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 6.9,
     "torqueDropRpm": 6.75,
     "shiftUpRpm": 6580,
@@ -93,15 +93,17 @@
   "hud": {
     "maxKmh": 300,
     "maxRpm": 7.5,
-    "redlineRpm": 7.0
+    "redlineRpm": 7
   },
   "sound": {
-    "cylinders": 4,
+    "cylinders": 6,
     "redline": 7000,
     "idleRpm": 1440,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v6_tt",
+    "cDiv": 20
   },
   "model": "models/cars/models/hwa_190e_evor_26_part01.glb",
   "models": [

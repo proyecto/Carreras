@@ -47,7 +47,7 @@
     -0.327
   ],
   "physics": {
-    "m": 1303.0,
+    "m": 1303,
     "Izz": 2592.3,
     "L": 2.72,
     "a": 1.523,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.733,
       2.125,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 365.2,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.05,
     "torqueDropRpm": 7.75,
     "shiftUpRpm": 7520,
@@ -93,7 +93,7 @@
   "hud": {
     "maxKmh": 320,
     "maxRpm": 8.5,
-    "redlineRpm": 8.0
+    "redlineRpm": 8
   },
   "sound": {
     "cylinders": 8,
@@ -101,7 +101,9 @@
     "idleRpm": 900,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_flat",
+    "cDiv": 15
   },
   "model": "models/cars/models/trr_gt3_corvette_z06_gt3_r_part01.glb",
   "models": [

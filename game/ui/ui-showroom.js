@@ -332,7 +332,10 @@ async function showroomLoadAndDisplay(entry) {
       model.built = true;
     }
     if (token !== SHOWROOM.loadToken || !SHOWROOM.active) {
-      showroomSetCarVisible(model, false);
+      if (model) {
+        SHOWROOM.cache.set(entry.id, model);
+        showroomSetCarVisible(model, false);
+      }
       return;
     }
     SHOWROOM.cache.set(entry.id, model);

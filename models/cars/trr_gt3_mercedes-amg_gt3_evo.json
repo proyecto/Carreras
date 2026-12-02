@@ -48,7 +48,7 @@
     -0.403
   ],
   "physics": {
-    "m": 1355.0,
+    "m": 1355,
     "Izz": 2558.8,
     "L": 2.65,
     "a": 1.378,
@@ -59,9 +59,9 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
-      3.0,
+      3,
       2.125,
       1.667,
       1.381,
@@ -69,7 +69,7 @@
       1.083
     ],
     "final": 3.1,
-    "rev": 3.0,
+    "rev": 3,
     "eff": 0.91,
     "cdA": 0.72,
     "clA": 2.65,
@@ -79,10 +79,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 381.1,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 7.7,
     "torqueDropRpm": 7.45,
     "shiftUpRpm": 7238,
@@ -93,7 +93,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 8.0,
+    "maxRpm": 8,
     "redlineRpm": 7.7
   },
   "sound": {
@@ -102,7 +102,9 @@
     "idleRpm": 2000,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_cross",
+    "cDiv": 15
   },
   "model": "models/cars/models/trr_gt3_mercedes-amg_gt3_evo_part01.glb",
   "models": [

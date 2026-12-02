@@ -48,8 +48,8 @@
     -0.365
   ],
   "physics": {
-    "m": 1847.0,
-    "Izz": 3811.0,
+    "m": 1847,
+    "Izz": 3811,
     "L": 2.77,
     "a": 1.565,
     "b": 1.205,
@@ -82,9 +82,9 @@
     "front": 2.28,
     "rear": 2.3,
     "torqueBase": 598.9,
-    "torquePeak": 367.0,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torquePeak": 367,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 10.12,
     "torqueDropRpm": 9.6,
     "shiftUpRpm": 9212,
@@ -104,7 +104,9 @@
     "idleRpm": 1100,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v12_hybrid",
+    "cDiv": 10
   },
   "model": "models/cars/models/exmods_lamborghini_revuelto_wind_tune_part01.glb",
   "models": [

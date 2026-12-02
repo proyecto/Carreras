@@ -47,7 +47,7 @@
     -0.319
   ],
   "physics": {
-    "m": 1320.0,
+    "m": 1320,
     "Izz": 2557.1,
     "L": 2.684,
     "a": 1.458,
@@ -58,10 +58,10 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.643,
-      2.0,
+      2,
       1.56,
       1.2,
       1.031,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 371.5,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 7.47,
     "torqueDropRpm": 7.25,
     "shiftUpRpm": 7050,
@@ -92,16 +92,18 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 8.0,
+    "maxRpm": 8,
     "redlineRpm": 7.5
   },
   "sound": {
-    "cylinders": 6,
+    "cylinders": 8,
     "redline": 7500,
     "idleRpm": 1440,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_flat",
+    "cDiv": 15
   },
   "model": "models/cars/models/ks_mclaren_650_gt3_part01.glb",
   "models": [

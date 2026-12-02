@@ -47,7 +47,7 @@
     -0.342
   ],
   "physics": {
-    "m": 1395.0,
+    "m": 1395,
     "Izz": 2634.4,
     "L": 2.65,
     "a": 1.338,
@@ -58,7 +58,7 @@
     "mu": 1.557,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       3.35,
       2.29,
@@ -82,8 +82,8 @@
     "rear": 2.3,
     "torqueBase": 477.3,
     "torquePeak": 709.5,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.62,
     "torqueDropRpm": 8.25,
     "shiftUpRpm": 7990,
@@ -94,7 +94,7 @@
   },
   "hud": {
     "maxKmh": 380,
-    "maxRpm": 9.0,
+    "maxRpm": 9,
     "redlineRpm": 8.5
   },
   "sound": {
@@ -103,7 +103,9 @@
     "idleRpm": 900,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v6_tt",
+    "cDiv": 20
   },
   "model": "models/cars/models/fx_ferrari_296xx_part01.glb",
   "models": [

@@ -47,7 +47,7 @@
     -0.336
   ],
   "physics": {
-    "m": 1305.0,
+    "m": 1305,
     "Izz": 1987.8,
     "L": 2.38,
     "a": 1.345,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       3.154,
       2.294,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
-    "torquePeak": 255.0,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueBase": 220,
+    "torquePeak": 255,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 9.2,
     "torqueDropRpm": 8.75,
     "shiftUpRpm": 8460,
@@ -93,7 +93,7 @@
   "hud": {
     "maxKmh": 300,
     "maxRpm": 9.5,
-    "redlineRpm": 9.0
+    "redlineRpm": 9
   },
   "sound": {
     "cylinders": 6,
@@ -101,7 +101,9 @@
     "idleRpm": 900,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "flat6",
+    "cDiv": 20
   },
   "model": "models/cars/models/porsche997gt3r_part01.glb",
   "models": [

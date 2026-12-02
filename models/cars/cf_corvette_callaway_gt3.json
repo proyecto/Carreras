@@ -47,7 +47,7 @@
     -0.347
   ],
   "physics": {
-    "m": 1325.0,
+    "m": 1325,
     "Izz": 2559.1,
     "L": 2.68,
     "a": 1.394,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.571,
       2.062,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 404.3,
     "torquePeak": 247.8,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 7.7,
     "torqueDropRpm": 7.45,
     "shiftUpRpm": 7238,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 8.0,
+    "maxRpm": 8,
     "redlineRpm": 7.7
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 1500,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_cross",
+    "cDiv": 15
   },
   "model": "models/cars/models/cf_corvette_callaway_gt3_part01.glb",
   "models": [

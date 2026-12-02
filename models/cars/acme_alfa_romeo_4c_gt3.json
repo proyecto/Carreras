@@ -47,7 +47,7 @@
     -0.316
   ],
   "physics": {
-    "m": 1295.0,
+    "m": 1295,
     "Izz": 2176.5,
     "L": 2.5,
     "a": 1.25,
@@ -58,16 +58,16 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       3.154,
-      2.0,
+      2,
       1.56,
       1.291,
       1.061,
       0.957
     ],
-    "final": 4.0,
+    "final": 4,
     "rev": 3.818,
     "eff": 0.91,
     "cdA": 0.72,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
-    "torquePeak": 272.0,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueBase": 220,
+    "torquePeak": 272,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.74,
     "torqueDropRpm": 8.35,
     "shiftUpRpm": 8083,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 9.0,
+    "maxRpm": 9,
     "redlineRpm": 8.6
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 1700,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "i4_turbo",
+    "cDiv": 30
   },
   "model": "models/cars/models/acme_alfa_romeo_4c_gt3_part01.glb",
   "models": [

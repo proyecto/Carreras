@@ -47,7 +47,7 @@
     -0.359
   ],
   "physics": {
-    "m": 1250.0,
+    "m": 1250,
     "Izz": 2211.5,
     "L": 2.565,
     "a": 1.436,
@@ -58,9 +58,9 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
-      2.0,
+      2,
       1.65,
       1.409,
       1.217,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 363.5,
     "torquePeak": 222.8,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.51,
     "torqueDropRpm": 8.15,
     "shiftUpRpm": 7896,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 9.0,
+    "maxRpm": 9,
     "redlineRpm": 8.4
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 1440,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v10",
+    "cDiv": 12
   },
   "model": "models/cars/models/cf_gallardo_r-ex_part01.glb",
   "models": [

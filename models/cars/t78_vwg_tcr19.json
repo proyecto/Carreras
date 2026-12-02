@@ -47,7 +47,7 @@
     -0.345
   ],
   "physics": {
-    "m": 1295.0,
+    "m": 1295,
     "Izz": 2473.3,
     "L": 2.665,
     "a": 1.079,
@@ -58,7 +58,7 @@
     "mu": 1.52,
     "B": 10.6,
     "C": 1.44,
-    "driveF": 1.0,
+    "driveF": 1,
     "gears": [
       2.514,
       1.815,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 265,
     "torquePeak": 165,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 6.9,
     "torqueDropRpm": 6.75,
     "shiftUpRpm": 6580,
@@ -93,15 +93,17 @@
   "hud": {
     "maxKmh": 280,
     "maxRpm": 7.5,
-    "redlineRpm": 7.0
+    "redlineRpm": 7
   },
   "sound": {
-    "cylinders": 6,
+    "cylinders": 4,
     "redline": 7000,
     "idleRpm": 1500,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "i4_turbo",
+    "cDiv": 30
   },
   "model": "models/cars/models/t78_vwg_tcr19_part01.glb",
   "models": [

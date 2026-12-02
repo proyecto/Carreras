@@ -47,7 +47,7 @@
     -0.325
   ],
   "physics": {
-    "m": 1410.0,
+    "m": 1410,
     "Izz": 2764.1,
     "L": 2.7,
     "a": 1.458,
@@ -58,7 +58,7 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.786,
       2.125,
@@ -78,10 +78,10 @@
     "halfW": 0.99,
     "front": 2.28,
     "rear": 2.3,
-    "torqueBase": 220.0,
+    "torqueBase": 220,
     "torquePeak": 375.4,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.62,
     "torqueDropRpm": 8.25,
     "shiftUpRpm": 7990,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 9.0,
+    "maxRpm": 9,
     "redlineRpm": 8.5
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 900,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v10",
+    "cDiv": 12
   },
   "model": "models/cars/models/trr_gt3_audi_r8_lms_evo_ii_part01.glb",
   "models": [

@@ -12,18 +12,77 @@ const GAME_GRID_CFG =
       })()
     : {});
 const _ggC = GAME_GRID_CFG.poseRival || {};
+function _setCarModelOwnVisible(model, vis) {
+  if (!model) return;
+  const slots = [];
+  if (model.slotBody > 0) slots.push(model.slotBody);
+  if (Array.isArray(model.slotWheel)) {
+    for (let i = 0; i < 4; i++) {
+      if (model.slotWheel[i] > 0) slots.push(model.slotWheel[i]);
+    }
+  }
+  const hasSlot = (sl) => slots.length === 0 || slots.indexOf(sl) !== -1;
+  if (model.set && Array.isArray(model.set.items)) {
+    for (const it of model.set.items) {
+      if (hasSlot(it.slot)) it.on = !!vis;
+    }
+  }
+  if (model.glass && Array.isArray(model.glass.items)) {
+    for (const it of model.glass.items) {
+      if (hasSlot(it.slot)) it.on = !!vis;
+    }
+  }
+  if (!vis && typeof objModel === "function") {
+    for (let i = 0; i < slots.length; i++) {
+      const sl = slots[i];
+      objModel(sl)[13] = -5000;
+      if (typeof objPrev === "function") objPrev(sl)[13] = -5000;
+    }
+  }
+}
+
 function resetAllGridClones() {
+  const playerCar =
+    (typeof CARS !== "undefined" && CARS.active) ||
+    (typeof CAR !== "undefined" ? CAR : null);
   if (typeof CARS !== "undefined" && Array.isArray(CARS.list)) {
     for (const m of CARS.list) {
-      if (m && m._gridClones) {
+      if (!m) continue;
+      if (m._gridClones) {
         for (const k of Object.keys(m._gridClones)) {
           const cl = m._gridClones[k];
           if (cl && Array.isArray(cl._clonedItems)) {
             for (const it of cl._clonedItems) it.on = false;
           }
+          if (cl && typeof objModel === "function") {
+            if (cl.slotBody > 0) {
+              objModel(cl.slotBody)[13] = -5000;
+              if (typeof objPrev === "function") objPrev(cl.slotBody)[13] = -5000;
+            }
+            if (Array.isArray(cl.slotWheel)) {
+              for (let w = 0; w < 4; w++) {
+                const sl = cl.slotWheel[w];
+                if (sl > 0) {
+                  objModel(sl)[13] = -5000;
+                  if (typeof objPrev === "function") objPrev(sl)[13] = -5000;
+                }
+              }
+            }
+          }
         }
       }
+      // Ocultar también el modelo base de cualquier coche que no sea el del jugador
+      // para evitar coches "fantasma" estáticos si ese modelo no se asigna en esta parrilla.
+      if (m !== playerCar) {
+        _setCarModelOwnVisible(m, false);
+      } else {
+        _setCarModelOwnVisible(m, true);
+      }
     }
+  }
+  // Ocultar cualquier vista previa que haya quedado en caché del concesionario 3D
+  if (typeof showroomHideAllCars === "function") {
+    showroomHideAllCars(playerCar);
   }
 }
 
@@ -34,7 +93,10 @@ function cloneCarModelForGrid(baseModel, instanceIndex) {
     (typeof CARS !== "undefined" &&
       (baseModel === CARS.active ||
         (CARS.active && baseModel.id === CARS.active.id)));
-  if (!isPlayerCar && (!instanceIndex || instanceIndex === 0)) return baseModel;
+  if (!isPlayerCar && (!instanceIndex || instanceIndex === 0)) {
+    _setCarModelOwnVisible(baseModel, true);
+    return baseModel;
+  }
 
   const cacheKey = String(instanceIndex || 0);
   if (!baseModel._gridClones) baseModel._gridClones = {};

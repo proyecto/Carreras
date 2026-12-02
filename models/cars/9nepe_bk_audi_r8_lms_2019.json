@@ -47,7 +47,7 @@
     -0.325
   ],
   "physics": {
-    "m": 1380.0,
+    "m": 1380,
     "Izz": 2725.4,
     "L": 2.71,
     "a": 1.463,
@@ -58,16 +58,16 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       3.154,
-      2.0,
+      2,
       1.56,
       1.241,
       1.031,
       0.857
     ],
-    "final": 4.0,
+    "final": 4,
     "rev": 3.818,
     "eff": 0.91,
     "cdA": 0.72,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 337.1,
     "torquePeak": 206.6,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 8.62,
     "torqueDropRpm": 8.25,
     "shiftUpRpm": 7990,
@@ -92,7 +92,7 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 9.0,
+    "maxRpm": 9,
     "redlineRpm": 8.5
   },
   "sound": {
@@ -101,7 +101,9 @@
     "idleRpm": 1350,
     "intakeGain": 1.18,
     "exhaustTone": 1.15,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v10",
+    "cDiv": 12
   },
   "model": "models/cars/models/9nepe_bk_audi_r8_lms_2019_part01.glb",
   "models": [

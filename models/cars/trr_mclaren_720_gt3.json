@@ -58,10 +58,10 @@
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
-    "driveF": 0.0,
+    "driveF": 0,
     "gears": [
       2.769,
-      2.0,
+      2,
       1.556,
       1.333,
       1.115,
@@ -80,8 +80,8 @@
     "rear": 2.3,
     "torqueBase": 383.5,
     "torquePeak": 255.7,
-    "torqueDrop": 150.0,
-    "torquePeakStart": 1.0,
+    "torqueDrop": 150,
+    "torquePeakStart": 1,
     "torquePeakSpan": 7.47,
     "torqueDropRpm": 7.25,
     "shiftUpRpm": 7050,
@@ -92,16 +92,18 @@
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 8.0,
+    "maxRpm": 8,
     "redlineRpm": 7.5
   },
   "sound": {
-    "cylinders": 6,
+    "cylinders": 8,
     "redline": 7500,
     "idleRpm": 900,
     "intakeGain": 1.18,
     "exhaustTone": 1.08,
-    "gearWhine": 0.45
+    "gearWhine": 0.45,
+    "architecture": "v8_flat",
+    "cDiv": 15
   },
   "model": "models/cars/models/trr_mclaren_720_gt3_part01.glb",
   "models": [

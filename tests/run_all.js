@@ -7,6 +7,7 @@ const { runShaderTests } = require("./test_shaders");
 const { runControlsTestSuite } = require("./test_controls");
 const { runRivalTestSuite } = require("./test_rival");
 const { runAcE2ETestSuite } = require("./test_ac_e2e");
+const { runAudioTestSuite } = require("./test_audio");
 const { totalAsserts: patternsAsserts } = require("./test_patterns");
 const { totalAsserts: networkAsserts } = require("./test_network");
 const { totalAsserts: solidAsserts } = require("./test_solid_modules");
@@ -56,6 +57,10 @@ let totalFailed = 0;
     const e2eRes = await runAcE2ETestSuite();
     totalPassed += e2eRes.passed;
     totalFailed += e2eRes.failed;
+
+    const audioRes = runAudioTestSuite();
+    totalPassed += audioRes.passed;
+    totalFailed += audioRes.failed;
 
     totalPassed += patternsAsserts;
     totalPassed += networkAsserts;
