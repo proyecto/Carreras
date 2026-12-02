@@ -32,10 +32,37 @@ function _auV(path, fb) {
     : fb;
 }
 const _auC = AUDIO_CFG.audio || {};
-function sndCore(sr) {
-  const VOL = 0.4;
-  const AMB = 0.5;
-  const NC = 32,
+function _sndCoreCfg() {
+  const archs = _auC.engineArchitectures || {};
+  const defArch = archs.i4_turbo || {};
+  return {
+    masterVolume: _auV("masterVolume", 0.4),
+    ambientGain: _auV("ambientGain", 0.5),
+    blockSize: _auV("blockSize", 32),
+    cylinderGains: _auV("cylinderGains", [1, 0.8, 0.92, 0.74]),
+    cameraResonatorGains: _auV("cameraResonatorGains", []),
+    filters: _auV("filters", []),
+    birdRngSeed: _auV("birdRngSeed", 20261116),
+    birdPhrases: _auV("birdPhrases", []),
+    defaultCarSound: {
+      freq: defArch.freq || [105, 235, 470, 980, 2100],
+      q: defArch.q || [2.2, 3.0, 3.5, 3.0, 2.5],
+      cDiv: defArch.cDiv != null ? defArch.cDiv : 30,
+      nCyl: defArch.nCyl != null ? defArch.nCyl : 4,
+      cylGains: defArch.cylGains || [1, 0.8, 0.92, 0.74],
+      drvBase: defArch.drvBase != null ? defArch.drvBase : 1.4,
+      turbo: defArch.turbo || null,
+      hybridWhine: !!defArch.hybridWhine,
+      gearWhine: defArch.gearWhine != null ? defArch.gearWhine : 0.35,
+      backfireGain: defArch.backfireGain != null ? defArch.backfireGain : 0.85,
+    },
+  };
+}
+function sndCore(sr, cfg) {
+  const C = cfg || (typeof _sndCoreCfg === "function" ? _sndCoreCfg() : {});
+  const VOL = C.masterVolume != null ? C.masterVolume : 0.4;
+  const AMB = C.ambientGain != null ? C.ambientGain : 0.5;
+  const NC = C.blockSize || 32,
     PI = Math.PI,
     NPH = 40,
     PH0 = 128,
@@ -67,12 +94,9 @@ function sndCore(sr) {
     R4 = mk(),
     L5 = mk(),
     R5 = mk(); // Buses estéreo: viento, ambiente, público
-  const CG = new Float64Array([1, 0.8, 0.92, 0.74]); // Cilindros asimétricos: armónicos y pulsos de combustión
-  // Ganancias de resonadores del motor por cámara: [directo, 105, 235, 470, 980, 2100 Hz, admisión, escape]
-  const VG = new Float64Array([
-    0.45, 1.0, 0.85, 0.6, 0.46, 0.26, 0.34, 0.06, 0.4, 0.55, 0.7, 0.85, 0.7,
-    0.42, 0.7, 0.3, 0.45, 0.8, 0.8, 0.7, 0.55, 0.32, 0.4, 0.1,
-  ]);
+  const CG = new Float64Array(C.cylinderGains || [1, 0.8, 0.92, 0.74]);
+  // Ganancias de resonadores del motor por cámara (desde config/game/audio.json)
+  const VG = new Float64Array(C.cameraResonatorGains || new Array(24).fill(0.5));
   const kc = (t) => 1 - Math.exp(-NC / (sr * t)),
     K8 = kc(0.008),
     K20 = kc(0.02),
@@ -84,48 +108,8 @@ function sndCore(sr) {
     F[3 * k + 1] = 1 / Q;
     F[3 * k + 2] = g;
   };
-  // Filtros de frecuencia
-  const _flt = [
-    [0, 22, 0.7, 1],
-    [1, 105, 2.2, 1],
-    [2, 235, 3, 1],
-    [3, 470, 3.5, 1],
-    [4, 980, 3, 1],
-    [5, 2100, 2.5, 1],
-    [6, 1400, 1.1, 1],
-    [7, 3400, 0.8, 1],
-    [8, 1900, 1.4, 1],
-    [9, 1900, 1.4, 1],
-    [10, 300, 0.7, 1],
-    [11, 300, 0.7, 1],
-    [12, 200, 0.7, 1],
-    [13, 650, 0.8, 1],
-    [14, 2600, 1.6, 1],
-    [15, 82, 5, 1],
-    [16, 310, 2.2, 1],
-    [17, 190, 1.2, 1],
-    [18, 1300, 1.5, 1],
-    [19, 3100, 0.6, 1],
-    [20, 3600, 0.6, 1],
-    [21, 5200, 22, 1],
-    [22, 6300, 26, 1],
-    [23, 540, 2.4, 1],
-    [24, 1150, 3, 0.8],
-    [25, 2500, 3, 0.35],
-    [26, 600, 2.4, 1],
-    [27, 1250, 3, 0.8],
-    [28, 2700, 3, 0.35],
-    [29, 1750, 1.1, 1],
-    [30, 8000, 0.7, 1],
-    [31, 8000, 0.7, 1],
-    [32, 90, 3, 1],
-    [33, 20, 0.7, 1],
-    [34, 290, 1.4, 1],
-    [35, 1450, 1.8, 1],
-    [36, 2400, 2.6, 1],
-    [37, 620, 1.6, 1],
-    [38, 620, 1.6, 1],
-  ];
+  // Banco de filtros SVF cargado desde config/game/audio.json
+  const _flt = C.filters || [];
   for (let i = 0; i < _flt.length; i++)
     fset(_flt[i][0], _flt[i][1], _flt[i][2], _flt[i][3]);
   // índices do estado
@@ -194,17 +178,18 @@ function sndCore(sr) {
     st[EPH] = 0;
   }
   reset();
+  const _dcs = C.defaultCarSound || {};
   const carSound = {
-    freq: [105, 235, 470, 980, 2100],
-    q: [2.2, 3.0, 3.5, 3.0, 2.5],
-    cDiv: 30,
-    nCyl: 4,
-    cylGains: [1.0, 0.8, 0.92, 0.74],
-    drvBase: 1.4,
-    turbo: null,
-    hybridWhine: false,
-    gearWhine: 0.35,
-    backfireGain: 0.85,
+    freq: _dcs.freq || [105, 235, 470, 980, 2100],
+    q: _dcs.q || [2.2, 3.0, 3.5, 3.0, 2.5],
+    cDiv: _dcs.cDiv != null ? _dcs.cDiv : 30,
+    nCyl: _dcs.nCyl != null ? _dcs.nCyl : 4,
+    cylGains: _dcs.cylGains || [1.0, 0.8, 0.92, 0.74],
+    drvBase: _dcs.drvBase != null ? _dcs.drvBase : 1.4,
+    turbo: _dcs.turbo || null,
+    hybridWhine: !!_dcs.hybridWhine,
+    gearWhine: _dcs.gearWhine != null ? _dcs.gearWhine : 0.35,
+    backfireGain: _dcs.backfireGain != null ? _dcs.backfireGain : 0.85,
   };
   function setCarSound(s) {
     if (!s) return;
@@ -271,9 +256,9 @@ function sndCore(sr) {
   // silbidos deslizantes, cantos de tres notas y trinos. Tres voces sortean frases. El disparo de una nota es código
   // poco frecuente (nunca llega a optimizarse), por eso solo usa enteros y copias dentro del vector de estado: así no asigna memoria.
   {
-    let q = 20261116;
+    let q = C.birdRngSeed || 20261116;
     const r = () => (q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-    const _bp = [
+    const _bp = C.birdPhrases && C.birdPhrases.length ? C.birdPhrases : [
       [0.11, 2350, 2550, 0.035, 0],
       [0.09, 3050, 2900, 0.035, 0],
       [0.27, 2750, 2050, 0.035, 0],
@@ -346,14 +331,20 @@ function sndCore(sr) {
     // ---- controles suavizados
     const gear = ctl[3] | 0;
     const prevGear = st[GP] | 0;
+    const ldRaw = ctl[2] * 0.001;
     if (gear !== prevGear) {
       if (gear > 0 && prevGear > 0) {
         st[SHT] = 0.21 * sr;
-        // Petardeo de escape al reducir de marcha a RPM medias/altas
-        if (gear < prevGear && st[RP] > 2800 && carSound.backfireGain > 0.05) {
-          st[BFN] = 1 + (rnd16() % 3);
-          st[BFT] = 0;
-          st[BFE] = 0.85 + 0.15 * (rnd16() / 65536);
+        // Petardeos de escape: ráfaga al reducir marcha o detonación seca de corte de encendido al subir a altas RPM
+        if (carSound.backfireGain > 0.05) {
+          if (gear < prevGear && st[RP] > 2600) {
+            st[BFN] = 2 + (rnd16() % 3);
+            st[BFT] = Math.floor((0.06 + 0.07 * (rnd16() / 65536)) * sr);
+            st[BFE] = 0.92 + 0.08 * (rnd16() / 65536);
+          } else if (gear > prevGear && st[RP] > 5200 && ldRaw > 0.55) {
+            // Corte de encendido secuencial GT3 (flat-shift bang)
+            st[BFE] = 0.95;
+          }
         }
       }
       st[CLK] = 1;
@@ -363,24 +354,24 @@ function sndCore(sr) {
     if (sht > 0) st[SHT] = sht - m;
     const rp = (st[RP] +=
       ((ctl[1] < 600 ? 600 : ctl[1]) - st[RP]) * (sht > 0 ? K50 : K20 * 1.3));
-    const ldRaw = ctl[2] * 0.001;
     const ld = (st[LD] +=
       ((sht > 0 ? 0.04 : ldRaw) - st[LD]) * (sht > 0 ? K8 * 2 : K20));
     const pld = st[PLD];
     const ldDrop = pld - ldRaw;
-    st[PLD] = pld + (ldRaw - pld) * K50;
+    st[PLD] = pld + (ldRaw - pld) * K200;
     if (st[BFCD] > 0) st[BFCD] -= m;
-    // Petardeos por corte brusco de gas (overrun) desde RPM altas
+    // Petardeos por corte brusco de gas (overrun) desde RPM medias/altas
     if (
       st[BFCD] <= 0 &&
-      rp > 3600 &&
-      ldDrop > 0.28 &&
-      ldRaw < 0.18 &&
+      rp > 3200 &&
+      ldDrop > 0.22 &&
+      ldRaw < 0.22 &&
       carSound.backfireGain > 0.05
     ) {
-      st[BFN] = 2 + (rnd16() % 3);
-      st[BFT] = Math.floor((0.03 + 0.04 * (rnd16() / 65536)) * sr);
-      st[BFCD] = Math.floor(0.45 * sr);
+      st[BFN] = 2 + (rnd16() % 4);
+      st[BFT] = Math.floor((0.05 + 0.06 * (rnd16() / 65536)) * sr);
+      st[BFE] = 0.85 + 0.15 * (rnd16() / 65536);
+      st[BFCD] = Math.floor(0.42 * sr);
     }
     const dp = (st[DP] += (ctl[10] * 1e-4 - st[DP]) * K50),
       dist = ctl[9] * 0.1;
@@ -550,27 +541,32 @@ function sndCore(sr) {
       const x = eg[i] * drv;
       eg[i] = (x / (1 + (x < 0 ? -x : x) * 0.5)) * ev;
     } // saturación: más armónicos con carga
-    // 4. Petardeos de escape (post-motor en cola de escape: suenan con fuerza al cortar gas o reducir)
+    // 4. Petardeos de escape (post-motor en cola de escape: detonaciones secas al reducir, cortar gas o flat-shift)
     if (st[BFN] > 0) {
       st[BFT] -= m;
       if (st[BFT] <= 0) {
-        st[BFE] = 0.68 + 0.32 * (rnd16() / 65536);
+        st[BFE] = 0.72 + 0.28 * (rnd16() / 65536);
         st[BFN]--;
-        st[BFT] = Math.floor((0.045 + 0.08 * (rnd16() / 65536)) * sr);
+        st[BFT] = Math.floor((0.055 + 0.095 * (rnd16() / 65536)) * sr);
       }
     }
     let bfe = st[BFE];
-    if (bfe > 0.006) {
-      const bfGain = carSound.backfireGain * 0.42 * dg;
+    if (bfe > 0.008) {
+      const bfGain = carSound.backfireGain * 1.45 * dg;
       for (let i = 0; i < m; i++) {
-        const raw = (wA[i] * 0.7 + wB[i] * 0.5) * bfe * bfe * 2.8;
-        t2[i] = raw / (1 + (raw < 0 ? -raw : raw) * 0.55);
-        bfe *= 0.9968;
+        const env2 = bfe * bfe;
+        const raw = (wA[i] * 0.85 + wB[i] * 0.65) * env2 * 3.8;
+        const sat = raw / (1 + (raw < 0 ? -raw : raw) * 0.45);
+        t2[i] = sat;
+        // Ataque seco directo de detonación (crack de escape)
+        eg[i] += sat * bfGain * 0.18;
+        bfe *= 0.9988;
       }
-      st[BFE] = bfe < 0.006 ? 0 : bfe;
+      st[BFE] = bfe < 0.008 ? 0 : bfe;
+      // Cuerpo grave (lowpass 380 Hz) + chasquido medio-agudo (bandpass 1250 Hz)
       F[34 * 3 + 2] = bfGain * 1.15;
-      F[35 * 3 + 2] = bfGain * 0.62;
-      svf(t2, eg, m, 34, 1, 1);
+      F[35 * 3 + 2] = bfGain * 0.95;
+      svf(t2, eg, m, 34, 0, 1);
       svf(t2, eg, m, 35, 1, 1);
     }
     svf(eg, eg, m, 33, 2, 0);
@@ -1033,9 +1029,10 @@ function sndStart() {
   if (!AC) return;
   const ctx = (SND.ctx = new AC({ latencyHint: "interactive" }));
   _sndInitSpatialExtras(ctx);
+  const coreCfg = _sndCoreCfg();
   const fallback = () => {
     // Fallback a ScriptProcessor si no hay AudioWorklet
-    const s = (SND.core = sndCore(ctx.sampleRate)),
+    const s = (SND.core = sndCore(ctx.sampleRate, coreCfg)),
       n = (SND.node = ctx.createScriptProcessor(1024, 0, 2));
     n.onaudioprocess = (e) => {
       const b = e.outputBuffer;
@@ -1050,11 +1047,13 @@ function sndStart() {
     fallback();
     return;
   }
-  // Precalentamiento del sintetizador para optimización anticipada en V8
+  // Precalentamiento del sintetizador para optimización anticipada en V8 (inyecta config desde config/game/audio.json)
   const code =
-    "const mk=" +
+    "const CFG=" +
+    JSON.stringify(coreCfg) +
+    ";const mk=" +
     sndCore.toString() +
-    ';const N=[];for(let i=0;i<16;i++)N.push("p"+i);registerProcessor("uno",class extends AudioWorkletProcessor{static get parameterDescriptors(){return N.map(n=>({name:n,defaultValue:0,automationRate:"k-rate"}))}constructor(){super();const s=this.s=mk(sampleRate),a=new Float32Array(128),b=new Float32Array(128),c=s.ctl;this.port.onmessage=e=>{if(e.data&&e.data.type==="carSound")s.setCarSound(e.data.sound);if(e.data&&e.data.type==="trackAmbient")s.setTrackAmbient(e.data.ambient);};for(let i=0;i<1600;i++){c[0]=1|(i>>8)%3<<2;c[1]=900+i*37%5600;c[2]=i*13%1001;c[3]=(i>>6)%6;c[4]=i*29%5000;c[5]=i&256?i*7%1000:0;c[6]=i&512?i*11%1000:0;c[7]=i&128?500:0;c[8]=i&64?500:0;c[9]=i*3%900;c[10]=9000+i*17%2000;c[11]=i*29%5000;c[12]=i*5%1000;c[13]=i*19%2000-1000;c[14]=i>>5;s.render(a,b,0,128)}s.reset()}process(i,o,p){const s=this.s,c=s.ctl,q=o[0];for(let k=0;k<16;k++)c[k]=p[N[k]][0];s.render(q[0],q[1],0,q[0].length);return true}})';
+    ';const N=[];for(let i=0;i<16;i++)N.push("p"+i);registerProcessor("uno",class extends AudioWorkletProcessor{static get parameterDescriptors(){return N.map(n=>({name:n,defaultValue:0,automationRate:"k-rate"}))}constructor(){super();const s=this.s=mk(sampleRate,CFG),a=new Float32Array(128),b=new Float32Array(128),c=s.ctl;this.port.onmessage=e=>{if(e.data&&e.data.type==="carSound")s.setCarSound(e.data.sound);if(e.data&&e.data.type==="trackAmbient")s.setTrackAmbient(e.data.ambient);};for(let i=0;i<1600;i++){c[0]=1|(i>>8)%3<<2;c[1]=900+i*37%5600;c[2]=i*13%1001;c[3]=(i>>6)%6;c[4]=i*29%5000;c[5]=i&256?i*7%1000:0;c[6]=i&512?i*11%1000:0;c[7]=i&128?500:0;c[8]=i&64?500:0;c[9]=i*3%900;c[10]=9000+i*17%2000;c[11]=i*29%5000;c[12]=i*5%1000;c[13]=i*19%2000-1000;c[14]=i>>5;s.render(a,b,0,128)}s.reset()}process(i,o,p){const s=this.s,c=s.ctl,q=o[0];for(let k=0;k<16;k++)c[k]=p[N[k]][0];s.render(q[0],q[1],0,q[0].length);return true}})';
   // Carga de AudioWorklet vía URL data: o blob: con fallback robusto
   const mod = (u) => ctx.audioWorklet.addModule(u);
   mod("data:application/javascript;charset=utf-8," + encodeURIComponent(code))
@@ -1150,7 +1149,7 @@ function sndRecTick() {
 // mix: máscara de capas (63 = todas).
 function sndOffline(mix, mudoDe, pausaDe) {
   const n = SND.recN,
-    S = sndCore(48000),
+    S = sndCore(48000, _sndCoreCfg()),
     L = new Float32Array(n * 800),
     Rr = new Float32Array(n * 800),
     pcm = (SND.pcm = new Int16Array(n * 1600)),
