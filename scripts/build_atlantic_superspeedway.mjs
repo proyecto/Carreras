@@ -242,6 +242,8 @@ const crowdBlue = new PrimBuilder();
 const crowdWhite = new PrimBuilder();
 const crowdYellow = new PrimBuilder();
 const crowdDark = new PrimBuilder();
+const crowdOrange = new PrimBuilder();
+const crowdGreen = new PrimBuilder();
 
 // ---- 5) Construir la superficie de pista peraltada de 4 carriles + arcén + líneas + muro SAFER + valla ----
 const RING_SEGS = 480;
@@ -570,6 +572,20 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
   const TIER_RISE = 1.65;
   const D_BASE = HW + 3.4; // Justo detrás del muro SAFER y la valla de contención
   const seatPalette = [gstandSeatsRed, gstandSeatsWhite, gstandSeatsBlue, gstandSeatsYellow];
+  const standCrowdPalette = [
+    crowdRed,
+    crowdWhite,
+    crowdBlue,
+    crowdYellow,
+    crowdDark,
+    crowdOrange,
+    crowdGreen,
+  ];
+  let standSeed = 424242;
+  const standRand = () => {
+    standSeed = (standSeed * 1664525 + 1013904223) >>> 0;
+    return standSeed / 4294967296;
+  };
 
   for (let i = 0; i < BOWL_SEGS; i++) {
     const s0 = i * BOWL_STEP;
@@ -583,7 +599,7 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     const f1t = worldPt(s1, D_BASE, 2.2, false);
     gstandConcrete.addQuad(f0b, f0t, f1t, f1b);
 
-    // 12 gradas escalonadas con público/asientos multicolor rodeando los 360°
+    // 12 gradas escalonadas con público denso 3D rodeando los 360°
     for (let t = 0; t < N_TIERS; t++) {
       const dA = D_BASE + t * TIER_DEPTH;
       const dB = D_BASE + (t + 1) * TIER_DEPTH;
@@ -603,6 +619,46 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
         : seatPalette[(t * 3 + Math.floor(i / 4)) % seatPalette.length];
       prim.addQuad(p00, p01, p11, p10);
       gstandConcrete.addQuad(p01, r0t, r1t, p11);
+
+      // Público 3D abarrotando la grada (~17 000 espectadores en 360°, 2 filas por escalón)
+      if (!isAisle) {
+        for (let row = 0; row < 2; row++) {
+          const dRow = dA + 0.65 + row * 1.45;
+          const yRow = yA + row * 0.48;
+          // ~6 espectadores por tramo de ~17 m y fila (denso, hombro con hombro)
+          const nSpec = 6;
+          const segSpan = (s1 - s0) / nSpec;
+          for (let k = 0; k < nSpec; k++) {
+            if (standRand() > 0.86) continue; // 86% de ocupación (estadio lleno con huecos naturales)
+            const sMid = s0 + (k + 0.2 + standRand() * 0.6) * segSpan;
+            const dSpec = dRow + (standRand() - 0.5) * 0.35;
+            const torsoH = 0.62 + standRand() * 0.34;
+            const halfW = 0.34 + standRand() * 0.12;
+            const headW = 0.18;
+            const headH = 0.28;
+            const shirtPrim =
+              standCrowdPalette[Math.floor(standRand() * standCrowdPalette.length)];
+
+            // Torso mirando hacia la pista (-D) + hombros (+Y)
+            const t0 = worldPt(sMid - halfW, dSpec, yRow + 0.15, false);
+            const t1 = worldPt(sMid - halfW, dSpec, yRow + 0.15 + torsoH, false);
+            const t2 = worldPt(sMid + halfW, dSpec, yRow + 0.15 + torsoH, false);
+            const t3 = worldPt(sMid + halfW, dSpec, yRow + 0.15, false);
+            shirtPrim.addQuad(t0, t1, t2, t3);
+
+            const sh1 = worldPt(sMid - halfW, dSpec + 0.38, yRow + 0.15 + torsoH, false);
+            const sh2 = worldPt(sMid + halfW, dSpec + 0.38, yRow + 0.15 + torsoH, false);
+            shirtPrim.addQuad(t1, sh1, sh2, t2);
+
+            // Cabeza mirando hacia la pista (-D)
+            const h0 = worldPt(sMid - headW, dSpec + 0.05, yRow + 0.15 + torsoH, false);
+            const h1 = worldPt(sMid - headW, dSpec + 0.05, yRow + 0.15 + torsoH + headH, false);
+            const h2 = worldPt(sMid + headW, dSpec + 0.05, yRow + 0.15 + torsoH + headH, false);
+            const h3 = worldPt(sMid + headW, dSpec + 0.05, yRow + 0.15 + torsoH, false);
+            crowdWhite.addQuad(h0, h1, h2, h3);
+          }
+        }
+      }
     }
 
     // Anillo superior de palcos VIP / prensa con cristales oscuros + cubierta volada 360°
@@ -846,6 +902,8 @@ const parts = [
   { name: "crowd_white", prim: crowdWhite, matIdx: 32 },
   { name: "crowd_yellow", prim: crowdYellow, matIdx: 33 },
   { name: "crowd_dark", prim: crowdDark, matIdx: 34 },
+  { name: "crowd_orange", prim: crowdOrange, matIdx: 35 },
+  { name: "crowd_green", prim: crowdGreen, matIdx: 36 },
 ];
 
 const materials = [
@@ -884,6 +942,8 @@ const materials = [
   { name: "crowd_white", pbrMetallicRoughness: { baseColorFactor: [0.9, 0.88, 0.84, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
   { name: "crowd_yellow", pbrMetallicRoughness: { baseColorFactor: [0.94, 0.78, 0.16, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
   { name: "crowd_dark", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.17, 0.2, 1], metallicFactor: 0.0, roughnessFactor: 0.88 } },
+  { name: "crowd_orange", pbrMetallicRoughness: { baseColorFactor: [0.94, 0.42, 0.1, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
+  { name: "crowd_green", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.62, 0.26, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
 ];
 
 const chunks = [];
@@ -1041,13 +1101,14 @@ for (let i = 0; i < N_SAMPLES; i++) {
   barR.push(round3(HW - 0.05));
   offR.push(0.1);
   gravR.push(0);
-  // Interior (d < 0 = barL): límite estricto pegado a los bloques 3D New Jersey en todo el óvalo;
-  // PitSystem abre el corredor interior EXCLUSIVAMENTE entre entryS (10 m) y exitS (630 m) para boxes!
-  roadL.push(round3(HW + APRON_W));
+  // Interior (d < 0):
+  // - roadL = 10.2 m (justo en la doble línea amarilla interior: PROHIBIDO bajar al arcén para ganar tiempo!)
+  // - barL = 15.35 m (muro físico de bloques 3D New Jersey; el arcén queda solo para boxes/emergencias)
+  roadL.push(round3(HW - 0.8));
   barL.push(round3(HW + APRON_W - 0.15));
   offL.push(0.5);
   gravL.push(0);
-  // Línea óptima IA: trazada interior rápida pegada a la doble línea amarilla (-8.5 m en rectas -> -12.0 m en ápices)
+  // Línea óptima IA: siempre POR ENCIMA de la doble línea amarilla (-6.2 m en rectas -> -8.6 m en ápices)
   const apex1 = STRAIGHT_LEN + TURN_LEN * 0.5;
   const apex2 = 2 * STRAIGHT_LEN + TURN_LEN * 1.5;
   const dApex = Math.min(
@@ -1055,7 +1116,7 @@ for (let i = 0; i < N_SAMPLES; i++) {
     Math.min(Math.abs(s - apex2), TOTAL_LEN - Math.abs(s - apex2)),
   );
   const apexW = 0.5 * (1 + Math.cos(Math.PI * Math.min(1, dApex / (TOTAL_LEN * 0.25))));
-  aiLine.push(round3(-8.5 - 3.5 * apexW));
+  aiLine.push(round3(-6.2 - 2.4 * apexW));
 }
 
 const trackJson = {
@@ -1143,6 +1204,7 @@ const trackJson = {
     boxD: 22.5,
     speedLimitKmh: 80,
   },
+  yellowLineRule: true,
   stand: { s0: 0, s1: round3(TOTAL_LEN), d0: 15, d1: 56 },
   terrain: { type: "flat" },
   models: ["models/tracks/models/atlantic_superspeedway_part01.glb"],

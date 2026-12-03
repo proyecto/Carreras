@@ -236,7 +236,13 @@ class GridManager {
                   : typeof GAME !== "undefined" && GAME.raceStartTime
                     ? GAME.raceStartTime
                     : 0;
-              r.finishTime = Math.max(0.01, t - rStart);
+              const unservedPen =
+                VR.passThroughPending &&
+                typeof PitSystem !== "undefined" &&
+                typeof PitSystem.getUnservedPenaltySec === "function"
+                  ? PitSystem.getUnservedPenaltySec()
+                  : 0;
+              r.finishTime = Math.max(0.01, t - rStart) + unservedPen;
               VR.aiPitMode = "COOLDOWN";
               VR.cooldownStartLapS = VR.lapS || 0;
             }

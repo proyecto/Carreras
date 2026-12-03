@@ -258,6 +258,33 @@ function aiKeys(t, veh = VEH, vin = null) {
   let aiSpeedCap = 1e9;
   let inPitGuidance = false;
 
+  // Cumplimiento automático de sanción Pass-Through para la IA (entra a boxes, cruza a 80 km/h sin parar y vuelve a pista)
+  if (
+    V.aiPitMode === "PASS_THROUGH" &&
+    typeof PitSystem !== "undefined" &&
+    TRK.pit &&
+    typeof TRK.pit.entryS === "number"
+  ) {
+    const pit = TRK.pit;
+    const pq = PitSystem.query(V.s, V.d, TRK);
+    const dToEntry = PitSystem.circSignedDist(V.s, pit.entryS, TRK.L);
+    const side = pit.side < 0 ? -1 : 1;
+    const pitFastLaneD = side * ((pit.wallD || 15.5) + 4.8);
+    if (pq.inPitZone) {
+      inPitGuidance = true;
+      aiSpeedCap = (pit.speedLimitKmh || 80) / 3.6 - 0.6;
+      targetD = pitFastLaneD;
+    } else if (pq.inCorridor) {
+      inPitGuidance = true;
+      aiSpeedCap = (pit.speedLimitKmh || 80) / 3.6 + 6.0;
+      targetD = pitFastLaneD;
+    } else if (dToEntry <= 200 && dToEntry >= -20) {
+      inPitGuidance = true;
+      targetD = side * ((pit.wallD || 15.5) - 1.2);
+      aiSpeedCap = Math.max(26.0, Math.min(55.0, 22.0 + Math.max(0, dToEntry) * 0.18));
+    }
+  }
+
   // Vuelta extra tras terminar carrera -> entrada a boxes y aparcamiento en su cajón
   if (
     (V.aiPitMode === "COOLDOWN" || V.aiPitMode === "PIT_IN") &&

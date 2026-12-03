@@ -323,6 +323,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
           : null,
       corners: Array.isArray(spec.corners) ? spec.corners : [],
       pit: spec.pit || { s0: -110, s1: 160, wallD: effHw + 0.8 },
+      yellowLineRule: !!spec.yellowLineRule,
       stand: spec.stand || { s0: -80, s1: 80, d0: -16, d1: -36 },
       buildingColliders: spec.buildingColliders || [],
     };

@@ -26,7 +26,7 @@ function gameRestart() {
   const edgeR = TRK.roadR || TRK.barR;
 
   function gridSlotPose(slot) {
-    const ds = -3.0 - slot * 8.0;
+    const ds = -0.5 - slot * 8.0;
     let targetD = (slot % 2 === 0 ? poleSign : -poleSign) * laneOff;
     if (edgeL && edgeR && TRK.N > 0 && TRK.L > 0) {
       const sGrid =
@@ -133,7 +133,7 @@ function gameRestart() {
     }
   } else {
     GAME.playerGridSlot = 0;
-    vehicleReset(TRK.L + TRK.startS - 3.0, TRK.startD, 0, VEH, VIN);
+    vehicleReset(TRK.L + TRK.startS - 0.5, TRK.startD, 0, VEH, VIN);
     if (typeof gridManagerInstance !== "undefined") {
       gridManagerInstance.init([]);
     }
@@ -361,7 +361,14 @@ function lapCross() {
             : null;
       if (!rs || rs.state !== "finished") {
         if (rs) rs.state = "finished";
-        const raceTime = Math.max(0.01, t - (GAME.raceStartTime || 0));
+        const unservedPen =
+          V.passThroughPending &&
+          typeof PitSystem !== "undefined" &&
+          typeof PitSystem.getUnservedPenaltySec === "function"
+            ? PitSystem.getUnservedPenaltySec()
+            : 0;
+        const raceTime =
+          Math.max(0.01, t - (GAME.raceStartTime || 0)) + unservedPen;
         const finishPayload = {
           totalLaps,
           time: raceTime,

@@ -19,6 +19,21 @@
     "freshTyreTempC": { "value": 85, "desc": "Temperatura óptima de neumáticos nuevos salidos de calentadores (°C)" },
     "rivalStallMinStepM": { "value": 9.0, "desc": "Separación mínima entre plazas de aparcamiento de rivales IA (m)" },
     "rivalStallMaxStepM": { "value": 16.0, "desc": "Separación máxima entre plazas de aparcamiento de rivales IA (m)" },
-    "rivalPlayerBoxClearanceM": { "value": 8.5, "desc": "Margen libre alrededor del cajón del jugador para evitar solapes (m)" }
+    "rivalPlayerBoxClearanceM": { "value": 8.5, "desc": "Margen libre alrededor del cajón del jugador para evitar solapes (m)" },
+    "yellowLinePenalty": {
+      "enabled": { "value": true, "desc": "Activa sanción de Pass-Through por bajar de la doble línea amarilla sin justificación" },
+      "minSpeedMs": { "value": 18.0, "desc": "Velocidad mínima para sancionar (evita penalizar averías o maniobras lentas, m/s)" },
+      "graceSec": { "value": 0.45, "desc": "Tiempo continuado bajo la línea amarilla antes de imponer Pass-Through (s)" },
+      "marginPastRoadM": { "value": 0.35, "desc": "Margen lateral bajo roadL para confirmar infracción de línea amarilla (m)" },
+      "pitEntrySafeBeforeM": { "value": 120.0, "desc": "Metros antes de la entrada de boxes donde bajar a la línea amarilla está justificado" },
+      "pitExitSafeAfterM": { "value": 75.0, "desc": "Metros tras la salida de boxes donde reincorporarse desde el arcén está justificado" },
+      "avoidCrashSideDistM": { "value": 2.9, "desc": "Distancia lateral a un coche exterior que justifica bajar por esquiva de choque (m)" },
+      "avoidCrashLongDistM": { "value": 6.5, "desc": "Solape longitudinal con un coche exterior para considerar esquiva justificada (m)" },
+      "pushOffGraceSec": { "value": 0.35, "desc": "Tiempo empujando a otro coche bajo la línea amarilla para sancionar al agresor con Pass-Through (s)" },
+      "serveLapsWindow": { "value": 3, "desc": "Vueltas disponibles para cumplir el Pass-Through antes de penalización de tiempo" },
+      "minPitZoneSec": { "value": 3.0, "desc": "Segundos mínimos rodando por el carril limitado de boxes para dar por cumplido el Pass-Through" },
+      "unservedTimePenaltySec": { "value": 30.0, "desc": "Penalización de tiempo al final de carrera si no se cumplió el Pass-Through (s)" },
+      "clearFlashSec": { "value": 3.5, "desc": "Duración del aviso verde tras cumplir el Pass-Through (s)" }
+    }
   }
 }

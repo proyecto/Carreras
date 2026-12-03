@@ -4,7 +4,8 @@
  */
 (() => {
   const PIT_CFG =
-    (typeof window !== "undefined" && /** @type {any} */ (window).__CFG_GAME_PIT_SYSTEM) ||
+    (typeof window !== "undefined" &&
+      /** @type {any} */ (window).__CFG_GAME_PIT_SYSTEM) ||
     (typeof require === "function"
       ? (() => {
           try {
@@ -15,7 +16,11 @@
         })()
       : {});
   const _pC = (PIT_CFG && PIT_CFG.pitSystem) || {};
-  const _pv = (k, def) => (_pC[k] && _pC[k].value !== undefined ? _pC[k].value : def);
+  const _pv = (k, def) =>
+    _pC[k] && _pC[k].value !== undefined ? _pC[k].value : def;
+  const _ypC = (_pC && _pC.yellowLinePenalty) || {};
+  const _ypv = (k, def) =>
+    _ypC[k] && _ypC[k].value !== undefined ? _ypC[k].value : def;
 
   function normS(s, L) {
     if (!L || L <= 0) return 0;
@@ -153,6 +158,188 @@
     return sd > 0 && sd <= q.outerLimit + 0.5;
   }
 
+  function findForcingCarBelowYellowLine(veh, L) {
+    const sideTol = _ypv("avoidCrashSideDistM", 2.9);
+    const longTol = _ypv("avoidCrashLongDistM", 6.5);
+    let closest = null;
+    let bestDd = 1e9;
+    const checkOther = (o) => {
+      if (!o || o === veh || o.aiPitMode === "PARKED") return;
+      const sd = Math.abs(circSignedDist(veh.s, o.s, L));
+      if (sd > longTol) return;
+      // Coche exterior (a la derecha de veh, empujando hacia el interior -d)
+      const dd = o.d - veh.d;
+      if (dd > 0.2 && dd < sideTol && dd < bestDd) {
+        bestDd = dd;
+        closest = o;
+      }
+    };
+    if (typeof VEH !== "undefined") checkOther(VEH);
+    const gm = /** @type {any} */ (globalThis).gridManagerInstance;
+    if (gm && Array.isArray(gm.rivals)) {
+      for (let i = 0; i < gm.rivals.length; i++) {
+        const r = gm.rivals[i];
+        if (r && r.veh) checkOther(r.veh);
+      }
+    } else if (typeof VEH_RIVAL !== "undefined") {
+      checkOther(VEH_RIVAL);
+    }
+    return closest;
+  }
+
+  function issuePassThrough(target, reason) {
+    if (!target || target.passThroughPending) return;
+    const beep = /** @type {any} */ (globalThis).sndBeep;
+    target.yellowLineTimer = 0;
+    target.pushOffTimer = 0;
+    target.passThroughPending = true;
+    target.passThroughReason = reason || "yellow_line";
+    target.passThroughPitTime = 0;
+    target.passThroughDeadlineLap =
+      (target.laps || 0) + _ypv("serveLapsWindow", 3);
+    const isPlayer = typeof VEH !== "undefined" && target === VEH;
+    if (!isPlayer) {
+      target.aiPitMode = "PASS_THROUGH";
+    } else if (typeof beep === "function") {
+      beep(520, 0.25, 0.32);
+    }
+    if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+      Patterns.EventBusSingleton.emit("penalty:pass_through", {
+        veh: target,
+        isPlayer,
+        reason: target.passThroughReason,
+        deadlineLap: target.passThroughDeadlineLap,
+      });
+    }
+  }
+
+  function stepYellowLinePenalty(veh, dt, pq) {
+    if (veh.passThroughClearFlash > 0) {
+      veh.passThroughClearFlash = Math.max(0, veh.passThroughClearFlash - dt);
+    }
+    if (veh.pushOffTimer > 0) {
+      veh.pushOffTimer = Math.max(0, veh.pushOffTimer - dt * 0.6);
+    }
+    if (
+      !TRK ||
+      !(/** @type {any} */ (TRK).yellowLineRule) ||
+      !_ypv("enabled", true)
+    )
+      return;
+    const L = TRK.L || 0;
+    if (L <= 0) return;
+    const beep = /** @type {any} */ (globalThis).sndBeep;
+
+    // 1) Cumplimiento de Pass-Through pendiente al atravesar el carril limitado de boxes
+    if (veh.passThroughPending) {
+      const minPitSec = _ypv("minPitZoneSec", 3.0);
+      if (pq.inPitZone) {
+        veh.passThroughPitTime = (veh.passThroughPitTime || 0) + dt;
+        if (
+          veh.passThroughPitTime >= minPitSec &&
+          TRK.pit &&
+          circSignedDist(veh.s, TRK.pit.laneS1, L) < 35
+        ) {
+          veh.passThroughPending = false;
+          veh.passThroughPitTime = 0;
+          veh.passThroughClearFlash = _ypv("clearFlashSec", 3.5);
+          if (veh.aiPitMode === "PASS_THROUGH") veh.aiPitMode = "RACE";
+          if (
+            typeof VEH !== "undefined" &&
+            veh === VEH &&
+            typeof beep === "function"
+          ) {
+            beep(980, 0.22, 0.28);
+          }
+        }
+      } else if ((veh.passThroughPitTime || 0) >= minPitSec) {
+        veh.passThroughPending = false;
+        veh.passThroughPitTime = 0;
+        veh.passThroughClearFlash = _ypv("clearFlashSec", 3.5);
+        if (veh.aiPitMode === "PASS_THROUGH") veh.aiPitMode = "RACE";
+        if (
+          typeof VEH !== "undefined" &&
+          veh === VEH &&
+          typeof beep === "function"
+        ) {
+          beep(980, 0.22, 0.28);
+        }
+      }
+      return;
+    }
+
+    // 2) Detección de infracción no justificada bajo la doble línea amarilla (d < -(roadL + margin))
+    if (
+      pq.inCorridor ||
+      veh.aiPitMode === "COOLDOWN" ||
+      veh.aiPitMode === "PIT_IN" ||
+      veh.aiPitMode === "PARKED"
+    ) {
+      veh.yellowLineTimer = 0;
+      return;
+    }
+    const spd = Math.hypot(veh.vx || 0, veh.vy || 0);
+    if (spd < _ypv("minSpeedMs", 18.0)) {
+      veh.yellowLineTimer = Math.max(0, (veh.yellowLineTimer || 0) - dt * 2.0);
+      return;
+    }
+
+    // Excepciones justificadas: aproximación a entrada de boxes, reincorporación tras salida, o esquiva forzada
+    const pit = TRK.pit;
+    if (
+      pit &&
+      typeof pit.entryS === "number" &&
+      typeof pit.exitS === "number"
+    ) {
+      const toEntry = circSignedDist(veh.s, pit.entryS, L);
+      if (toEntry >= 0 && toEntry <= _ypv("pitEntrySafeBeforeM", 120.0)) {
+        veh.yellowLineTimer = 0;
+        return;
+      }
+      const fromExit = circSignedDist(pit.exitS, veh.s, L);
+      if (fromExit >= 0 && fromExit <= _ypv("pitExitSafeAfterM", 75.0)) {
+        veh.yellowLineTimer = 0;
+        return;
+      }
+    }
+
+    const idx =
+      TRK.N > 0
+        ? ((Math.floor(veh.s / (TRK.ds || 3.0)) % TRK.N) + TRK.N) % TRK.N
+        : 0;
+    const roadLHere = TRK.roadL ? TRK.roadL[idx] : TRK.hw || 10.2;
+    const margin = _ypv("marginPastRoadM", 0.35);
+
+    if (veh.d < -(roadLHere + margin)) {
+      const forcer = findForcingCarBelowYellowLine(veh, L);
+      if (forcer) {
+        // Víctima exonerada: el que empuja y obliga a salirse recibe el Pass-Through
+        veh.yellowLineTimer = Math.max(
+          0,
+          (veh.yellowLineTimer || 0) - dt * 2.0,
+        );
+        if (
+          !forcer.passThroughPending &&
+          forcer.aiPitMode !== "COOLDOWN" &&
+          forcer.aiPitMode !== "PIT_IN" &&
+          forcer.aiPitMode !== "PARKED"
+        ) {
+          forcer.pushOffTimer = (forcer.pushOffTimer || 0) + dt * 1.6;
+          if (forcer.pushOffTimer >= _ypv("pushOffGraceSec", 0.35)) {
+            issuePassThrough(forcer, "forcing_off_track");
+          }
+        }
+        return;
+      }
+      veh.yellowLineTimer = (veh.yellowLineTimer || 0) + dt;
+      if (veh.yellowLineTimer >= _ypv("graceSec", 0.45)) {
+        issuePassThrough(veh, "yellow_line");
+      }
+    } else {
+      veh.yellowLineTimer = Math.max(0, (veh.yellowLineTimer || 0) - dt * 2.0);
+    }
+  }
+
   function step(veh, dt) {
     if (!veh || typeof TRK === "undefined" || !TRK) return;
     const pq = query(veh.s, veh.d, TRK);
@@ -161,6 +348,8 @@
     veh.pitSpeedLimit = pq.speedLimitKmh;
     if (veh.pitDoneFlash > 0)
       veh.pitDoneFlash = Math.max(0, veh.pitDoneFlash - dt);
+
+    stepYellowLinePenalty(veh, dt, pq);
 
     if (!pq.inCorridor) {
       if (veh.pitState && veh.pitState !== "OUT") {
@@ -182,7 +371,10 @@
       if (!veh.pitState || veh.pitState === "OUT") {
         veh.pitState = "LANE";
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
-          Patterns.EventBusSingleton.emit("pit:enter", { veh, speedLimitKmh: pq.speedLimitKmh });
+          Patterns.EventBusSingleton.emit("pit:enter", {
+            veh,
+            speedLimitKmh: pq.speedLimitKmh,
+          });
         }
       }
     }
@@ -210,7 +402,10 @@
         veh.beached = false;
         veh.gravelTime = 0;
         veh.pitDoneFlash = 3.2;
-        if (typeof veh.pitTargetFuel === "number" && typeof veh.fuel === "number") {
+        if (
+          typeof veh.pitTargetFuel === "number" &&
+          typeof veh.fuel === "number"
+        ) {
           veh.fuel = Math.max(veh.fuel, veh.pitTargetFuel);
         }
         if (veh.tyreWear) {
@@ -246,7 +441,10 @@
           veh.setup && typeof veh.setup.fuelL === "number"
             ? Math.max(veh.setup.fuelL, Math.min(fuelMax, (veh.fuel || 0) + 25))
             : fuelMax;
-        const targetFuel = Math.min(fuelMax, Math.max(veh.fuel || 0, desiredFuel));
+        const targetFuel = Math.min(
+          fuelMax,
+          Math.max(veh.fuel || 0, desiredFuel),
+        );
         const litersToAdd = Math.max(0, targetFuel - (veh.fuel || 0));
         const dur = Math.min(7.5, Math.max(3.0, 2.8 + litersToAdd * 0.045));
         veh.pitTargetFuel = targetFuel;
@@ -272,13 +470,15 @@
       typeof VEH === "undefined"
     )
       return;
-    const v = VEH;
+    const v = /** @type {any} */ (VEH);
     const active = !!(
       visible &&
       (v.pitLimiter ||
         v.pitState === "SERVICING" ||
         v.pitState === "BOX" ||
-        (v.pitDoneFlash || 0) > 0)
+        (v.pitDoneFlash || 0) > 0 ||
+        v.passThroughPending ||
+        (v.passThroughClearFlash || 0) > 0)
     );
     if (!active) {
       if (_hudEl && _lastKey !== "OFF") {
@@ -328,9 +528,32 @@
       const rem = Math.max(0, v.pitTimer || 0);
       pct = Math.min(100, Math.max(0, ((dur - rem) / dur) * 100));
       title = "PARADA EN BOXES";
-      const fTxt = typeof v.fuel === "number" ? ` · ⛽ ${v.fuel.toFixed(0)} L` : "";
+      const fTxt =
+        typeof v.fuel === "number" ? ` · ⛽ ${v.fuel.toFixed(0)} L` : "";
       sub = `Repostando, neumáticos y reparando… ${rem.toFixed(1)} s${fTxt}`;
       border = "rgba(56,189,248,0.95)";
+    } else if (v.passThroughPending && v.pitLimiter) {
+      const minSec = _ypv("minPitZoneSec", 3.0);
+      pct = Math.min(
+        100,
+        Math.max(0, ((v.passThroughPitTime || 0) / minSec) * 100),
+      );
+      title = `CUMPLIENDO PASS-THROUGH — ${v.pitSpeedLimit || 80} KM/H`;
+      sub = "Atraviesa la calle de boxes sin parar hasta la salida";
+      border = "rgba(249,115,22,0.95)";
+    } else if ((v.passThroughClearFlash || 0) > 0) {
+      title = "PASS-THROUGH CUMPLIDO";
+      sub = "Sanción saldada — incorpórate a pista con seguridad";
+      border = "rgba(34,197,94,0.95)";
+    } else if (v.passThroughPending) {
+      const limLap = v.passThroughDeadlineLap || (v.laps || 0) + 3;
+      const reasonTxt =
+        v.passThroughReason === "forcing_off_track"
+          ? "Empujaste a un rival fuera de pista"
+          : "Línea amarilla rebasada sin justificación";
+      title = "PENALIZACIÓN: PASS-THROUGH";
+      sub = `${reasonTxt} · Pasa por boxes sin parar (antes V.${limLap})`;
+      border = "rgba(239,68,68,0.95)";
     } else if ((v.pitDoneFlash || 0) > 0) {
       title = "¡BOX COMPLETADO — SAL A PISTA!";
       sub = `Parada #${v.pitStops || 1} · Repostado y neumáticos frescos · Límite ${v.pitSpeedLimit || 80} km/h`;
@@ -395,11 +618,16 @@
     };
   }
 
+  function getUnservedPenaltySec() {
+    return _ypv("unservedTimePenaltySec", 30.0);
+  }
+
   if (typeof globalThis !== "undefined") {
     globalThis.PitSystem = {
       query,
       isPitAsphalt,
       getRivalStall,
+      getUnservedPenaltySec,
       step,
       updateHud,
       normS,

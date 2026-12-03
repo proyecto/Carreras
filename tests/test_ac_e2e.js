@@ -934,7 +934,8 @@ async function runAcE2ETestSuite() {
   }
 
   const distDriven = (((ctx.VEH.s - startSPlayer) % trk.L) + trk.L) % trk.L;
-  const crossedStartFinish = ctx.VEH.s < startSPlayer && ctx.VEH.lapS > 35;
+  const crossedStartFinish =
+    (ctx.VEH.startedLine || ctx.VEH.s < startSPlayer) && ctx.VEH.lapS > 35;
 
   // Probar también aplicación de poses fotográficas del circuito
   if (typeof ctx.poseApply === "function") {

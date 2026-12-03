@@ -266,6 +266,13 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   V.pitLimiter = false;
   V.pitTimer = 0;
   V.pitDoneFlash = 0;
+  V.yellowLineTimer = 0;
+  V.pushOffTimer = 0;
+  V.passThroughPending = false;
+  V.passThroughReason = "";
+  V.passThroughPitTime = 0;
+  V.passThroughClearFlash = 0;
+  V.passThroughDeadlineLap = 0;
   if (typeof GarageSetup !== "undefined" && GarageSetup.initVehicle) {
     const activeId =
       typeof CARS !== "undefined" && CARS.active ? CARS.active.id : null;
