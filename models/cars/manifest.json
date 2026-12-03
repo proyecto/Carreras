@@ -398,5 +398,15 @@
     "accent": "#ea3d14",
     "json": "models/cars/munich_sports_model_1_gt3.json",
     "active": true
+  },
+  {
+    "id": "my_lord_the_special_one",
+    "name": "The Special One",
+    "brand": "My Lord",
+    "subtitle": "My Lord · GT3 · V10 5.0L Atmosférico RWD",
+    "specs": "1260kg · 560 CV · V10 Atmosférico · 310 km/h · RWD",
+    "accent": "#1138a8",
+    "json": "models/cars/my_lord_the_special_one.json",
+    "active": true
   }
 ]
