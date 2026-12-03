@@ -408,5 +408,15 @@
     "accent": "#1138a8",
     "json": "models/cars/my_lord_the_special_one.json",
     "active": true
+  },
+  {
+    "id": "my_lord_sovereign_gt3",
+    "name": "Sovereign GT3",
+    "brand": "My Lord",
+    "subtitle": "My Lord · GT3 · V8 5.0L Central-Trasero RWD",
+    "specs": "1235kg · 565 CV · V8 5.0L Central · 314 km/h · RWD",
+    "accent": "#f23814",
+    "json": "models/cars/my_lord_sovereign_gt3.json",
+    "active": true
   }
 ]

@@ -656,58 +656,12 @@ function wheelArchCutY(x, zAbs) {
   const hoodYCenter = (x) => deckCenterY(x);
   const hoodYEdge = (x) => beltYAt(x);
 
-  // Franja central Azul Real
-  buildDeckBand(
-    xStart,
-    xEnd,
-    NX,
-    () => -0.145,
-    () => 0.145,
-    bodyBlue,
-    hoodZEdge,
-    hoodYCenter,
-    hoodYEdge,
-  );
-  // Ribetes Oro a izquierda y derecha
-  buildDeckBand(
-    xStart,
-    xEnd,
-    NX,
-    () => -0.182,
-    () => -0.145,
-    bodyGold,
-    hoodZEdge,
-    hoodYCenter,
-    hoodYEdge,
-  );
-  buildDeckBand(
-    xStart,
-    xEnd,
-    NX,
-    () => 0.145,
-    () => 0.182,
-    bodyGold,
-    hoodZEdge,
-    hoodYCenter,
-    hoodYEdge,
-  );
-  // Laterales del capó en Blanco Perla
+  // Capó completo en Blanco Perla limpio
   buildDeckBand(
     xStart,
     xEnd,
     NX,
     (x, ze) => -ze,
-    () => -0.182,
-    bodyPearl,
-    hoodZEdge,
-    hoodYCenter,
-    hoodYEdge,
-  );
-  buildDeckBand(
-    xStart,
-    xEnd,
-    NX,
-    () => 0.182,
     (x, ze) => ze,
     bodyPearl,
     hoodZEdge,
@@ -781,28 +735,9 @@ function wheelArchCutY(x, zAbs) {
     targetPrim.addGrid(grid, false);
   }
 
-  buildRearBand(
-    () => -0.145,
-    () => 0.145,
-    bodyBlue,
-  );
-  buildRearBand(
-    () => -0.182,
-    () => -0.145,
-    bodyGold,
-  );
-  buildRearBand(
-    () => 0.145,
-    () => 0.182,
-    bodyGold,
-  );
+  // Cola trasera completa en Blanco Perla limpio
   buildRearBand(
     (x, ze) => -ze,
-    () => -0.182,
-    bodyPearl,
-  );
-  buildRearBand(
-    () => 0.182,
     (x, ze) => ze,
     bodyPearl,
   );
@@ -866,29 +801,9 @@ function wheelArchCutY(x, zAbs) {
     targetPrim.addGrid(grid, false);
   }
 
-  // Piel superior del techo (Blanco Perla + franja Azul Real + ribetes Oro)
-  buildRoofBand(
-    () => -0.145,
-    () => 0.145,
-    bodyBlue,
-  );
-  buildRoofBand(
-    () => -0.182,
-    () => -0.145,
-    bodyGold,
-  );
-  buildRoofBand(
-    () => 0.145,
-    () => 0.182,
-    bodyGold,
-  );
+  // Piel superior del techo completa en Blanco Perla limpio
   buildRoofBand(
     (x, ze) => -ze,
-    () => -0.182,
-    bodyPearl,
-  );
-  buildRoofBand(
-    () => 0.182,
     (x, ze) => ze,
     bodyPearl,
   );
@@ -1234,12 +1149,8 @@ function wheelArchCutY(x, zAbs) {
   }
 
   const hwR = 0.855;
-  // Labio superior continuo (y = 0.78 .. 0.895) con franja central Azul Real y ribetes Oro
-  buildRearPaintedBand(0.78, 0.895, 4, -hwR, -0.182, 8, bodyPearl);
-  buildRearPaintedBand(0.78, 0.895, 4, -0.182, -0.145, 2, bodyGold);
-  buildRearPaintedBand(0.78, 0.895, 4, -0.145, 0.145, 4, bodyBlue);
-  buildRearPaintedBand(0.78, 0.895, 4, 0.145, 0.182, 2, bodyGold);
-  buildRearPaintedBand(0.78, 0.895, 4, 0.182, hwR, 8, bodyPearl);
+  // Labio superior continuo (y = 0.78 .. 0.895) en Blanco Perla limpio
+  buildRearPaintedBand(0.78, 0.895, 4, -hwR, hwR, 18, bodyPearl);
 
   // Esquinas pintadas envolviendo el lateral de los pilotos (y = 0.56 .. 0.78, |z| = 0.77 .. 0.865)
   buildRearPaintedBand(0.56, 0.78, 4, -0.865, -0.775, 3, bodyPearl);
@@ -1249,79 +1160,96 @@ function wheelArchCutY(x, zAbs) {
   buildRearPaintedBand(0.36, 0.58, 5, -0.88, -0.34, 8, bodyPearl);
   buildRearPaintedBand(0.36, 0.58, 5, 0.34, 0.88, 8, bodyPearl);
   // Banda estrecha superior del paragolpes sobre el hueco central de matrícula (y = 0.51 .. 0.58)
-  buildRearPaintedBand(0.51, 0.58, 2, -0.34, -0.182, 3, bodyPearl);
-  buildRearPaintedBand(0.51, 0.58, 2, -0.182, -0.145, 2, bodyGold);
-  buildRearPaintedBand(0.51, 0.58, 2, -0.145, 0.145, 4, bodyBlue);
-  buildRearPaintedBand(0.51, 0.58, 2, 0.145, 0.182, 2, bodyGold);
-  buildRearPaintedBand(0.51, 0.58, 2, 0.182, 0.34, 3, bodyPearl);
+  buildRearPaintedBand(0.51, 0.58, 2, -0.34, 0.34, 10, bodyPearl);
 
-  // Franja decorativa lateral Azul Real + Oro en el paragolpes trasero
-  buildRearPaintedBand(0.42, 0.465, 2, -0.885, -0.34, 6, bodyBlue);
-  buildRearPaintedBand(0.465, 0.482, 1, -0.885, -0.34, 6, bodyGold);
-  buildRearPaintedBand(0.42, 0.465, 2, 0.34, 0.885, 6, bodyBlue);
-  buildRearPaintedBand(0.465, 0.482, 1, 0.34, 0.885, 6, bodyGold);
-
-  // 6b. Panel central oscuro de carbono entre pilotos (y = 0.58 .. 0.78, z = -0.78 .. +0.78)
-  // Forma trapezoidal ligeramente empotrada estilo Mustang GT3
+  // 6b. Centro del portón en Blanco Perla carrocería (rompe el panel negro) + 2 nichos compactos de carbono solo tras los pilotos
   {
-    const grid = [];
-    for (let iv = 0; iv <= 5; iv++) {
-      const y = lerp(0.58, 0.785, iv / 5);
-      const row = [];
-      for (let j = 0; j <= 16; j++) {
-        const z = lerp(-0.78, 0.78, j / 16);
-        const x = rearWrapX(z, y) + 0.032; // Empotrado 3.2cm respecto al borde pintado
-        row.push([x, y, z]);
-      }
-      grid.push(row);
-    }
-    bodyCarbon.addGrid(grid, true);
+    // Portón central pintado en Blanco Perla (z = -0.485 .. +0.485, y = 0.575 .. 0.785)
+    buildRearPaintedBand(0.575, 0.785, 5, -0.485, 0.485, 12, bodyPearl);
 
-    // Emblema dorado sutil en el centro del panel de carbono
-    bodyGold.addBox(X_REAR - 0.002, X_REAR + 0.025, 0.655, 0.705, -0.07, 0.07);
+    // Dos nichos oscuros compactos de carbono únicamente detrás de los módulos laterales de pilotos (|z| = 0.485 .. 0.78)
+    for (const side of [-1, 1]) {
+      const zA = side === -1 ? -0.78 : 0.485;
+      const zB = side === -1 ? -0.485 : 0.78;
+      const grid = [];
+      for (let iv = 0; iv <= 5; iv++) {
+        const y = lerp(0.58, 0.785, iv / 5);
+        const row = [];
+        for (let j = 0; j <= 6; j++) {
+          const z = lerp(zA, zB, j / 6);
+          const x = rearWrapX(z, y) + 0.026;
+          row.push([x, y, z]);
+        }
+        grid.push(row);
+      }
+      bodyCarbon.addGrid(grid, true);
+    }
+
+    // Emblema dorado "My Lord" sobre el centro blanco del portón
+    bodyGold.addBox(X_REAR - 0.012, X_REAR + 0.018, 0.645, 0.695, -0.065, 0.065);
   }
 
-  // 6c. Pilotos traseros TRI-BARRA verticales inclinados (3 barras LED por lado, icónicos GT3)
-  for (const side of [-1, 1]) {
-    // 3 barras por lado: interior, central y exterior
-    const barOffsets = [0.47, 0.58, 0.69];
-    for (let b = 0; b < 3; b++) {
-      const zCenter = side * barOffsets[b];
-      const zHalf = 0.026;
-      const yBot = 0.605;
-      const yMid = 0.688;
-      const yTop = 0.768;
-      // Inclinación tipo chevron hacia afuera en el centro (firma moderna tri-barra)
-      const tiltOut = side * 0.018;
-      const xBot = rearWrapX(zCenter, yBot) + 0.008;
-      const xMid = rearWrapX(zCenter, yMid) - 0.01; // Sobresale sutilmente en el vértice
-      const xTop = rearWrapX(zCenter, yTop) + 0.006;
+  // 6c. Firma luminosa trasera original "My Lord": barra horizontal LED continua + extremos en C invertida
+  {
+    // Barra horizontal superior continua de lado a lado (z = -0.76 .. +0.76) siguiendo la curvatura rearWrapX
+    const barRings = [];
+    const N_BAR = 24;
+    const yBarBot = 0.722;
+    const yBarTop = 0.754;
+    for (let j = 0; j <= N_BAR; j++) {
+      const z = lerp(-0.76, 0.76, j / N_BAR);
+      const xF = rearWrapX(z, 0.738) - 0.004;
+      const xB = xF + 0.032;
+      barRings.push([
+        [xB, yBarBot, z],
+        [xF, yBarBot, z],
+        [xF, yBarTop, z],
+        [xB, yBarTop, z],
+      ]);
+    }
+    taillights.addLoft(barRings, true, true);
 
-      // Parte inferior de la barra LED
+    // Módulos laterales en C invertida (cierran el extremo exterior y vuelven hacia adentro como segunda hoja LED)
+    for (const side of [-1, 1]) {
+      const zOut = side * 0.752;
+      const zIn = side * 0.50;
+      const zHalf = 0.014;
+      // Tramo vertical exterior fino conectando barra superior (0.74) con hoja inferior (0.625)
+      const xTop = rearWrapX(zOut, 0.738) - 0.004;
+      const xBot = rearWrapX(zOut, 0.625) - 0.004;
       taillights.addLoft(
         [
           [
-            [xBot + 0.028, yBot, zCenter - zHalf],
-            [xBot + 0.028, yBot, zCenter + zHalf],
-            [xBot, yBot, zCenter + zHalf],
-            [xBot, yBot, zCenter - zHalf],
+            [xBot + 0.030, 0.618, zOut - zHalf],
+            [xBot + 0.030, 0.618, zOut + zHalf],
+            [xBot, 0.618, zOut + zHalf],
+            [xBot, 0.618, zOut - zHalf],
           ],
           [
-            [xMid + 0.028, yMid, zCenter + tiltOut - zHalf],
-            [xMid + 0.028, yMid, zCenter + tiltOut + zHalf],
-            [xMid, yMid, zCenter + tiltOut + zHalf],
-            [xMid, yMid, zCenter + tiltOut - zHalf],
-          ],
-          [
-            [xTop + 0.028, yTop, zCenter - zHalf],
-            [xTop + 0.028, yTop, zCenter + zHalf],
-            [xTop, yTop, zCenter + zHalf],
-            [xTop, yTop, zCenter - zHalf],
+            [xTop + 0.030, 0.742, zOut - zHalf],
+            [xTop + 0.030, 0.742, zOut + zHalf],
+            [xTop, 0.742, zOut + zHalf],
+            [xTop, 0.742, zOut - zHalf],
           ],
         ],
         true,
         true,
       );
+
+      // Hoja horizontal inferior envolvente en C invertida (zOut -> zIn)
+      const lowRings = [];
+      for (let j = 0; j <= 8; j++) {
+        const z = lerp(Math.min(zIn, zOut), Math.max(zIn, zOut), j / 8);
+        const xF = rearWrapX(z, 0.630) - 0.004;
+        const xB = xF + 0.030;
+        lowRings.push([
+          [xB, 0.618, z],
+          [xF, 0.618, z],
+          [xF, 0.642, z],
+          [xB, 0.642, z],
+        ]);
+      }
+      taillights.addLoft(lowRings, true, true);
     }
   }
 
@@ -1498,14 +1426,11 @@ function wheelArchCutY(x, zAbs) {
   // Fondo plano integral
   bodyCarbon.addBox(-2.2, 2.22, 0.065, 0.092, -0.84, 0.84);
 
-  // Taloneras laterales con aleta vertical y línea Azul Real / Oro
+  // Taloneras laterales de carbono con aleta vertical
   for (const side of [-1, 1]) {
     const zMin = side === 1 ? 0.82 : -0.965;
     const zMax = side === 1 ? 0.965 : -0.82;
     bodyCarbon.addBox(-0.92, 0.98, 0.072, 0.135, zMin, zMax);
-    const zOut = side === 1 ? 0.955 : -0.972;
-    bodyBlue.addBox(-0.88, 0.92, 0.125, 0.162, zOut, zOut + 0.017);
-    bodyGold.addBox(-0.88, 0.92, 0.162, 0.18, zOut, zOut + 0.017);
     // Aleta vertical trasera ante rueda posterior
     bodyCarbon.addBox(
       -0.96,

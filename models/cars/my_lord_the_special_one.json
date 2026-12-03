@@ -16,7 +16,7 @@
     "seats": "Sparco ADV XT (FIA 8862-2009) Carbono"
   },
   "accent": "#1138a8",
-  "skin": "Pearl White Royal Blue & Gold",
+  "skin": "Pearl White",
   "hubs": [
     [1.38, 0.335, -0.81],
     [1.38, 0.335, 0.81],
@@ -103,5 +103,5 @@
     "models/cars/models/my_lord_the_special_one_part01.glb"
   ],
   "textureCount": 0,
-  "meshCount": 20
+  "meshCount": 19
 }
