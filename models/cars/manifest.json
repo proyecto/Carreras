@@ -418,5 +418,15 @@
     "accent": "#f23814",
     "json": "models/cars/my_lord_sovereign_gt3.json",
     "active": true
+  },
+  {
+    "id": "il_cavallo_italiano_il_commendatore",
+    "name": "Il Commendatore",
+    "brand": "Il Cavallo Italiano",
+    "subtitle": "Il Cavallo Italiano · V12 6.0L Atmosférico RWD",
+    "specs": "1255kg · 660 CV · V12 6.0L Central · 350 km/h · RWD",
+    "accent": "#d41212",
+    "json": "models/cars/il_cavallo_italiano_il_commendatore.json",
+    "active": true
   }
 ]
