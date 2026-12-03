@@ -43,7 +43,7 @@ function gameRestart() {
     const rivalCount = Math.max(
       1,
       Math.min(
-        30,
+        29,
         GAME.rivalCount ||
           (typeof window !== "undefined" && window.__rivalCount) ||
           1,
@@ -93,6 +93,14 @@ function gameRestart() {
         pickedDrivers = DriverRoster.pickForGrid(rivalCount, loadedCarIds);
         GAME._gridDrivers = pickedDrivers;
         GAME._gridDriversKey = gridKey;
+      }
+      if (typeof DriverRoster.playerTeam === "function") {
+        GAME.playerTeam = DriverRoster.playerTeam();
+        VEH.teamBoxIndex = 0;
+        if (GAME.playerTeam) {
+          VEH.teamId = GAME.playerTeam.id;
+          VEH.teamName = GAME.playerTeam.name;
+        }
       }
     }
 

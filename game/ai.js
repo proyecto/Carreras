@@ -258,7 +258,9 @@ function aiKeys(t, veh = VEH, vin = null) {
   let aiSpeedCap = 1e9;
   let inPitGuidance = false;
 
-  // Cumplimiento automático de sanción Pass-Through para la IA (entra a boxes, cruza a 80 km/h sin parar y vuelve a pista)
+  // Cumplimiento automático de sanción Pass-Through para la IA:
+  // entra por la boca respetando el muro diagonal, reduce a 80 km/h en el carril rápido SIN parar ni esperar,
+  // y se reincorpora limpiamente por la salida de boxes.
   if (
     V.aiPitMode === "PASS_THROUGH" &&
     typeof PitSystem !== "undefined" &&
@@ -268,24 +270,88 @@ function aiKeys(t, veh = VEH, vin = null) {
     const pit = TRK.pit;
     const pq = PitSystem.query(V.s, V.d, TRK);
     const dToEntry = PitSystem.circSignedDist(V.s, pit.entryS, TRK.L);
+    const dToLane0 = PitSystem.circSignedDist(V.s, pit.laneS0, TRK.L);
+    const dFromLane1 = PitSystem.circSignedDist(pit.laneS1, V.s, TRK.L);
     const side = pit.side < 0 ? -1 : 1;
-    const pitFastLaneD = side * ((pit.wallD || 15.5) + 4.8);
+    const wallD = pit.wallD || 15.5;
+    const limMs = (pit.speedLimitKmh || 80) / 3.6;
+    // 3 sub-carriles dentro del carril rápido de boxes para fluidez sin atascos si entran varios coches a la vez
+    const desiredFastAbsD = wallD + 2.8 + (slot % 3) * 1.45;
+
     if (pq.inPitZone) {
       inPitGuidance = true;
-      aiSpeedCap = (pit.speedLimitKmh || 80) / 3.6 - 0.6;
-      targetD = pitFastLaneD;
+      aiSpeedCap = limMs - 0.3;
+      const safeOuter = Math.max(wallD + 2.2, (pq.outerLimit || wallD + 12) - 2.0);
+      targetD = side * Math.min(desiredFastAbsD, safeOuter);
     } else if (pq.inCorridor) {
       inPitGuidance = true;
-      aiSpeedCap = (pit.speedLimitKmh || 80) / 3.6 + 6.0;
-      targetD = pitFastLaneD;
-    } else if (dToEntry <= 200 && dToEntry >= -20) {
+      if (dFromLane1 >= 0) {
+        // Boca de salida de boxes: acelerar suavemente siguiendo el estrechamiento diagonal hacia la pista
+        aiSpeedCap = limMs + 14.0;
+        const exitSafeAbsD = Math.max(
+          wallD - 2.5,
+          Math.min(desiredFastAbsD, (pq.outerLimit || wallD + 12) - 2.2),
+        );
+        targetD = side * exitSafeAbsD;
+      } else {
+        // Boca de entrada de boxes: seguir la rampa diagonal sin chocar contra el muro interior ni el pitwall
+        const safeOuter = Math.max(wallD - 2.0, (pq.outerLimit || wallD) - 2.2);
+        const entryTargetAbsD =
+          dToLane0 < 55
+            ? Math.min(desiredFastAbsD, safeOuter)
+            : Math.min(wallD + 1.8, safeOuter);
+        targetD = side * entryTargetAbsD;
+        // Frenada progresiva para llegar clavado a 80 km/h justo en la línea amarilla (laneS0)
+        aiSpeedCap = Math.max(
+          limMs,
+          Math.min(limMs + 18.0, limMs + Math.max(0, dToLane0 - 8) * 0.22),
+        );
+      }
+    } else if (dToEntry <= 220 && dToEntry >= -20) {
       inPitGuidance = true;
-      targetD = side * ((pit.wallD || 15.5) - 1.2);
-      aiSpeedCap = Math.max(26.0, Math.min(55.0, 22.0 + Math.max(0, dToEntry) * 0.18));
+      // Bajar al arcén con las 4 ruedas por debajo de la línea naranja de compromiso antes de commitS
+      targetD = side * (wallD - 2.4);
+      aiSpeedCap = Math.max(
+        limMs + 8.0,
+        Math.min(58.0, limMs + 6.0 + Math.max(0, dToEntry) * 0.16),
+      );
+    }
+
+    // Seguimiento fluido en carril rápido de boxes: mantener distancia segura sin detenerse nunca
+    if (
+      inPitGuidance &&
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance &&
+      Array.isArray(gridManagerInstance.rivals)
+    ) {
+      let minPitGap = 1e9;
+      let leadPitSpd = 1e9;
+      const checkPitLead = (o) => {
+        if (!o || o === V || o.aiPitMode === "PARKED") return;
+        const sDiff = PitSystem.circSignedDist(V.s, o.s, TRK.L);
+        if (sDiff > 1.5 && sDiff < 24.0 && Math.abs(o.d - V.d) < 2.2) {
+          if (sDiff < minPitGap) {
+            minPitGap = sDiff;
+            leadPitSpd = Math.hypot(o.vx || 0, o.vy || 0);
+          }
+        }
+      };
+      if (typeof VEH !== "undefined") checkPitLead(VEH);
+      for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
+        checkPitLead(gridManagerInstance.rivals[r].veh);
+      }
+      if (minPitGap < 14.0) {
+        const safeFollow = Math.max(
+          6.0,
+          leadPitSpd - Math.max(0, (7.5 - minPitGap) * 1.4),
+        );
+        aiSpeedCap = Math.min(aiSpeedCap, safeFollow);
+      }
     }
   }
 
-  // Vuelta extra tras terminar carrera -> entrada a boxes y aparcamiento en su cajón
+  // Vuelta extra tras terminar carrera -> entrada a boxes y aparcamiento en el box de SU equipo
+  // (como máximo espera a su propio compañero si ocupa su mismo box; nunca a otros equipos)
   if (
     (V.aiPitMode === "COOLDOWN" || V.aiPitMode === "PIT_IN") &&
     typeof PitSystem !== "undefined" &&
@@ -293,7 +359,7 @@ function aiKeys(t, veh = VEH, vin = null) {
     typeof TRK.pit.entryS === "number"
   ) {
     const pit = TRK.pit;
-    const stall = PitSystem.getRivalStall(slot, TRK);
+    const stall = PitSystem.getRivalStall(slot, TRK, V);
     if (V.aiPitMode === "COOLDOWN") {
       aiSpeedCap = 34.0;
       const doneExtra =
@@ -307,25 +373,53 @@ function aiKeys(t, veh = VEH, vin = null) {
       inPitGuidance = true;
       const pq = PitSystem.query(V.s, V.d, TRK);
       const dToStall = PitSystem.circSignedDist(V.s, stall.s, TRK.L);
+      const limMs = (pit.speedLimitKmh || 80) / 3.6;
       if (pq.inPitZone) {
-        const limMs = (pit.speedLimitKmh || 80) / 3.6;
-        aiSpeedCap = limMs - 0.8;
-        targetD = dToStall < 28 ? stall.d : stall.laneD;
-        if (dToStall < 26) {
+        aiSpeedCap = limMs - 0.6;
+        // Comprobar ÚNICAMENTE si el compañero del mismo equipo ocupa ya el box compartido
+        let teammateInBox = false;
+        if (
+          V.teamId &&
+          typeof gridManagerInstance !== "undefined" &&
+          gridManagerInstance &&
+          Array.isArray(gridManagerInstance.rivals)
+        ) {
+          for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
+            const o = gridManagerInstance.rivals[r].veh;
+            if (
+              o &&
+              o !== V &&
+              o.teamId === V.teamId &&
+              Math.abs(PitSystem.circSignedDist(o.s, stall.s, TRK.L)) < 6.5 &&
+              Math.hypot(o.vx || 0, o.vy || 0) < 3.0
+            ) {
+              teammateInBox = true;
+              break;
+            }
+          }
+        }
+        const stopTargetS = teammateInBox ? dToStall - 6.5 : dToStall;
+        targetD = stopTargetS < 28 ? stall.d : stall.laneD;
+        if (stopTargetS < 26) {
           aiSpeedCap = Math.max(
             0,
-            Math.min(aiSpeedCap, Math.max(0, dToStall) * 0.55),
+            Math.min(aiSpeedCap, Math.max(0, stopTargetS) * 0.55),
           );
         }
-        if (dToStall <= 3.5 && dToStall >= -4.5 && speed < 2.2) {
-          V.aiPitMode = "PARKED";
-          return emitAnalog(0, 1, 0);
+        if (stopTargetS <= 3.5 && stopTargetS >= -4.5 && speed < 2.2) {
+          if (!teammateInBox) {
+            V.aiPitMode = "PARKED";
+            return emitAnalog(0, 1, 0);
+          }
+          aiSpeedCap = 0;
         }
       } else if (pq.inCorridor) {
-        targetD = stall.laneD;
-        aiSpeedCap = Math.min(26.0, (pit.speedLimitKmh || 80) / 3.6 + 4.0);
+        const wallD = pit.wallD || 15.5;
+        const safeOuter = Math.max(wallD - 2.0, (pq.outerLimit || wallD) - 2.2);
+        targetD = stall.side * Math.min(Math.abs(stall.laneD), safeOuter);
+        aiSpeedCap = Math.min(26.0, limMs + 4.0);
       } else {
-        targetD = stall.side < 0 ? -maxL + 0.15 : maxR - 0.15;
+        targetD = stall.side < 0 ? -maxL - 2.0 : maxR + 2.0;
         aiSpeedCap = 28.0;
       }
     }

@@ -21,6 +21,9 @@
   const _ypC = (_pC && _pC.yellowLinePenalty) || {};
   const _ypv = (k, def) =>
     _ypC[k] && _ypC[k].value !== undefined ? _ypC[k].value : def;
+  const _clC = (_pC && _pC.commitmentLine) || {};
+  const _clv = (k, def) =>
+    _clC[k] && _clC[k].value !== undefined ? _clC[k].value : def;
 
   function normS(s, L) {
     if (!L || L <= 0) return 0;
@@ -235,7 +238,10 @@
       const minPitSec = _ypv("minPitZoneSec", 3.0);
       if (pq.inPitZone) {
         veh.passThroughPitTime = (veh.passThroughPitTime || 0) + dt;
+        // Para el jugador, avisar en cuanto completa el tramo limitado cerca de la salida
         if (
+          typeof VEH !== "undefined" &&
+          veh === VEH &&
           veh.passThroughPitTime >= minPitSec &&
           TRK.pit &&
           circSignedDist(veh.s, TRK.pit.laneS1, L) < 35
@@ -243,16 +249,10 @@
           veh.passThroughPending = false;
           veh.passThroughPitTime = 0;
           veh.passThroughClearFlash = _ypv("clearFlashSec", 3.5);
-          if (veh.aiPitMode === "PASS_THROUGH") veh.aiPitMode = "RACE";
-          if (
-            typeof VEH !== "undefined" &&
-            veh === VEH &&
-            typeof beep === "function"
-          ) {
-            beep(980, 0.22, 0.28);
-          }
+          if (typeof beep === "function") beep(980, 0.22, 0.28);
         }
-      } else if ((veh.passThroughPitTime || 0) >= minPitSec) {
+      } else if (!pq.inCorridor && (veh.passThroughPitTime || 0) >= minPitSec) {
+        // Al salir completamente del corredor de boxes (pasado exitS), dar por cumplido y devolver la IA a RACE
         veh.passThroughPending = false;
         veh.passThroughPitTime = 0;
         veh.passThroughClearFlash = _ypv("clearFlashSec", 3.5);
@@ -340,6 +340,92 @@
     }
   }
 
+  function stepCommitmentLine(veh, pq) {
+    const pit = TRK ? /** @type {any} */ (TRK.pit) : null;
+    if (!TRK || !pit || typeof pit.commitS !== "number") return;
+    if (!_clv("enabled", true)) return;
+    const L = TRK.L || 0;
+    if (L <= 0) return;
+
+    const side = pit.side < 0 ? -1 : 1;
+    const commitS = pit.commitS;
+    const commitD =
+      typeof pit.commitD === "number"
+        ? pit.commitD
+        : (TRK.hw || 11.0) - 0.8;
+    const halfW = _clv("halfCarWidthM", 0.9);
+    const abortMargin = _clv("abortTrackMarginM", 1.0);
+    const minSpd = _clv("minSpeedMs", 10.0);
+
+    const prevS =
+      typeof veh.pitCommitPrevS === "number" && veh.pitCommitPrevS >= 0
+        ? veh.pitCommitPrevS
+        : veh.s;
+    const curS = veh.s;
+    veh.pitCommitPrevS = curS;
+
+    if (
+      veh.aiPitMode === "COOLDOWN" ||
+      veh.aiPitMode === "PIT_IN" ||
+      veh.aiPitMode === "PARKED"
+    ) {
+      veh.pitCommitState = "NONE";
+      return;
+    }
+
+    const spd = Math.hypot(veh.vx || 0, veh.vy || 0);
+    const prevToCommit = circSignedDist(prevS, commitS, L);
+    const curToCommit = circSignedDist(curS, commitS, L);
+
+    // 1) Cruce frontal de la línea/caja naranja de compromiso (prevS <= commitS < curS)
+    if (
+      prevToCommit >= 0 &&
+      prevToCommit < 25 &&
+      curToCommit < 0 &&
+      curToCommit > -25 &&
+      spd >= minSpd
+    ) {
+      // Las 4 ruedas deben estar por debajo de commitD (en el lado side de boxes)
+      const sd = veh.d * side;
+      const allFourBelow = sd >= commitD + halfW;
+      veh.pitCommitState = allFourBelow ? "COMMITTED" : "STAYED_OUT";
+      return;
+    }
+
+    const st = veh.pitCommitState || "NONE";
+    if (st === "NONE") return;
+
+    const pastLane0 = circSignedDist(pit.laneS0, curS, L);
+    // 2) Entró en la calle de boxes (pq.inPitZone)
+    if (pq.inPitZone) {
+      if (st === "STAYED_OUT") {
+        // Entró a boxes SIN haber cruzado la línea naranja con las 4 ruedas por debajo -> PASS-THROUGH!
+        issuePassThrough(veh, "commitment_missed");
+      }
+      veh.pitCommitState = "NONE";
+      return;
+    }
+
+    // 3) Si se comprometió a entrar (COMMITTED) pero volvió a pista y superó el inicio del muro de boxes
+    if (st === "COMMITTED") {
+      const sd = veh.d * side;
+      if (pastLane0 >= 0 && pastLane0 < 80) {
+        // Cruzó la línea de compromiso y se arrepintió volviendo a pista -> PASS-THROUGH!
+        issuePassThrough(veh, "commitment_abort");
+        veh.pitCommitState = "NONE";
+      } else if (sd < commitD - abortMargin && pastLane0 > -25) {
+        issuePassThrough(veh, "commitment_abort");
+        veh.pitCommitState = "NONE";
+      }
+      return;
+    }
+
+    // 4) Siguió en pista limpiamente más allá de la entrada de boxes
+    if (st === "STAYED_OUT" && pastLane0 >= 25 && pastLane0 < 120) {
+      veh.pitCommitState = "NONE";
+    }
+  }
+
   function step(veh, dt) {
     if (!veh || typeof TRK === "undefined" || !TRK) return;
     const pq = query(veh.s, veh.d, TRK);
@@ -349,6 +435,7 @@
     if (veh.pitDoneFlash > 0)
       veh.pitDoneFlash = Math.max(0, veh.pitDoneFlash - dt);
 
+    stepCommitmentLine(veh, pq);
     stepYellowLinePenalty(veh, dt, pq);
 
     if (!pq.inCorridor) {
@@ -550,7 +637,11 @@
       const reasonTxt =
         v.passThroughReason === "forcing_off_track"
           ? "Empujaste a un rival fuera de pista"
-          : "Línea amarilla rebasada sin justificación";
+          : v.passThroughReason === "commitment_abort"
+            ? "Cruzaste la línea de compromiso y volviste a pista"
+            : v.passThroughReason === "commitment_missed"
+              ? "Entraste a boxes sin cruzar la línea de compromiso"
+              : "Línea amarilla rebasada sin justificación";
       title = "PENALIZACIÓN: PASS-THROUGH";
       sub = `${reasonTxt} · Pasa por boxes sin parar (antes V.${limLap})`;
       border = "rgba(239,68,68,0.95)";
@@ -592,7 +683,47 @@
     }
   }
 
-  function getRivalStall(slotIdx, trk) {
+  /**
+   * Devuelve la posición exacta del box asignado a un equipo (0..14 -> 1 box dedicado por equipo).
+   */
+  function getTeamStall(teamBoxIndex, trk) {
+    const info = getPitSpec(trk);
+    if (!info || info.L <= 0) return null;
+    const pit = /** @type {any} */ (info.pit);
+    const L = info.L;
+    const side = pit.side < 0 ? -1 : 1;
+    const wallD = pit.wallD || 8.0;
+    const outerD = pit.outerD || wallD + 12.0;
+    const innerD = pit.laneInnerD || wallD;
+    const dStall = side * (typeof pit.boxD === "number" ? pit.boxD : Math.max(innerD + 2.8, outerD - 3.0));
+    const laneD = side * ((innerD + outerD) * 0.5);
+    const boxIdx = Math.max(0, teamBoxIndex | 0);
+    let sStall;
+    if (
+      typeof pit.boxCount === "number" &&
+      pit.boxCount > 0 &&
+      typeof pit.boxStartS === "number" &&
+      typeof pit.boxSpacing === "number"
+    ) {
+      sStall = normS(pit.boxStartS + (boxIdx % pit.boxCount) * pit.boxSpacing, L);
+    } else {
+      const span = Math.max(24, circSpan(pit.laneS0, pit.laneS1, L) - 24);
+      const step = span / 15;
+      sStall = normS(pit.laneS0 + 12 + (boxIdx % 15) * step, L);
+    }
+    return {
+      boxIndex: boxIdx,
+      s: sStall,
+      d: dStall,
+      side,
+      laneD,
+    };
+  }
+
+  function getRivalStall(slotIdx, trk, veh) {
+    if (veh && typeof veh.teamBoxIndex === "number") {
+      return getTeamStall(veh.teamBoxIndex, trk);
+    }
     const info = getPitSpec(trk);
     if (!info || info.L <= 0) return null;
     const { pit, L } = info;
@@ -602,7 +733,6 @@
     const span = Math.max(24, circSpan(pit.laneS0, pit.laneS1, L) - 24);
     const step = Math.max(9.0, Math.min(16.0, span / 12));
     const idx = Math.max(0, slotIdx | 0);
-    // Distribuir cajones a lo largo del pitlane evitando el cajón del jugador
     let off = 14 + ((idx * step) % span);
     let sStall = normS(pit.laneS0 + off, L);
     if (Math.abs(circSignedDist(sStall, pit.boxS, L)) < 8.5) {
@@ -626,6 +756,7 @@
     globalThis.PitSystem = {
       query,
       isPitAsphalt,
+      getTeamStall,
       getRivalStall,
       getUnservedPenaltySec,
       step,

@@ -212,6 +212,7 @@ const roadApron = new PrimBuilder();
 const pitAsphalt = new PrimBuilder();
 const roadMarkWhite = new PrimBuilder();
 const roadMarkYellow = new PrimBuilder();
+const roadMarkOrange = new PrimBuilder();
 const grassInfield = new PrimBuilder();
 const wallSafer = new PrimBuilder();
 const wallAccentRed = new PrimBuilder();
@@ -448,10 +449,10 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
   }
 }
 
-// Perímetro interior completo del óvalo (d = -HW - APRON_W = -15.5 m) EXCEPTO la boca de boxes (s ∈ [240, 1060])
+// Perímetro interior completo del óvalo (d = -HW - APRON_W = -15.5 m) EXCEPTO la boca de boxes (s ∈ [225, 1075])
 {
-  const PIT_OPEN_S0 = 240.0; // X = -410 en Frontstretch de 1.3 km (entrada a boxes)
-  const PIT_OPEN_S1 = 1060.0; // X = +410 en Frontstretch de 1.3 km (salida de boxes)
+  const PIT_OPEN_S0 = 225.0; // X = -425 en Frontstretch de 1.3 km (entrada a boxes)
+  const PIT_OPEN_S1 = 1075.0; // X = +425 en Frontstretch de 1.3 km (salida de boxes)
   const innerSpan = TOTAL_LEN - (PIT_OPEN_S1 - PIT_OPEN_S0);
   const nBlocks = Math.round(innerSpan / 4.25);
   const stepBlock = innerSpan / nBlocks;
@@ -469,59 +470,71 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
 }
 
 // ---- 7) Pit Lane completo en el interior de la recta principal de 1.3 km (Frontstretch, Z = +TURN_R) ----
-// Entrada desde s=240 (X=-410), calle de boxes de 16 m (d = -15.5 .. -31.5 m), muro divisor Jersey (X=-290..+290), 14 boxes y salida en s=1060 (X=+410)
+// Entrada desde s=225 (X=-425), calle de boxes de 16 m (d = -15.5 .. -31.5 m), muro divisor Jersey (X=-305..+305), 15 boxes (1 por equipo) y salida en s=1075 (X=+425)
 {
   const pitZTrackEdge = TURN_R - HW - APRON_W; // Z = 235 - 15.5 = 219.5
   const pitZInner = pitZTrackEdge - 16.0; // Z = 203.5 (calle de boxes + cajones de 16 m de ancho)
 
   // Asfalto continuo de la calle de boxes y bocas de entrada/salida (plano a Y = 0.005 m)
-  pitAsphalt.addWorldBox(-295, 295, -0.15, 0.005, pitZInner, pitZTrackEdge + 0.5);
-  // Rampas diagonales de entrada (izquierda, X = -415..-290) y salida (derecha, X = +290..+415)
+  pitAsphalt.addWorldBox(-310, 310, -0.15, 0.005, pitZInner, pitZTrackEdge + 0.5);
+  // Rampas diagonales de entrada (izquierda, X = -430..-305) y salida (derecha, X = +305..+430)
   pitAsphalt.addQuad(
-    [-415, 0.005, pitZTrackEdge + 0.4],
-    [-290, 0.005, pitZTrackEdge + 0.4],
-    [-290, 0.005, pitZInner],
-    [-415, 0.005, pitZTrackEdge - 0.5],
+    [-430, 0.005, pitZTrackEdge + 0.4],
+    [-305, 0.005, pitZTrackEdge + 0.4],
+    [-305, 0.005, pitZInner],
+    [-430, 0.005, pitZTrackEdge - 0.5],
     [0, 1, 0],
   );
   pitAsphalt.addQuad(
-    [290, 0.005, pitZTrackEdge + 0.4],
-    [415, 0.005, pitZTrackEdge + 0.4],
-    [415, 0.005, pitZTrackEdge - 0.5],
-    [290, 0.005, pitZInner],
+    [305, 0.005, pitZTrackEdge + 0.4],
+    [430, 0.005, pitZTrackEdge + 0.4],
+    [430, 0.005, pitZTrackEdge - 0.5],
+    [305, 0.005, pitZInner],
     [0, 1, 0],
   );
 
-  // Muro separador de boxes (pit wall) construido con bloques 3D New Jersey (X = -290 .. +290)
-  addJerseyLine(-290, pitZTrackEdge, 290, pitZTrackEdge, 0, 1, true, 0);
+  // Muro separador de boxes (pit wall) construido con bloques 3D New Jersey (X = -305 .. +305)
+  addJerseyLine(-305, pitZTrackEdge, 305, pitZTrackEdge, 0, 1, true, 0);
 
   // Bloques 3D New Jersey cerrando el borde interior diagonal de entrada y salida de boxes (sin huecos hacia el infield)
   {
-    const dxIn = -290 - (-410);
+    const dxIn = -305 - (-425);
     const dzIn = pitZInner - pitZTrackEdge;
     const lenIn = Math.hypot(dxIn, dzIn);
-    addJerseyLine(-410, pitZTrackEdge, -290, pitZInner, -dzIn / lenIn, dxIn / lenIn, false, 0);
+    addJerseyLine(-425, pitZTrackEdge, -305, pitZInner, -dzIn / lenIn, dxIn / lenIn, false, 0);
 
-    const dxOut = 410 - 290;
+    const dxOut = 425 - 305;
     const dzOut = pitZTrackEdge - pitZInner;
     const lenOut = Math.hypot(dxOut, dzOut);
-    addJerseyLine(290, pitZInner, 410, pitZTrackEdge, -dzOut / lenOut, dxOut / lenOut, false, 1);
+    addJerseyLine(305, pitZInner, 425, pitZTrackEdge, -dzOut / lenOut, dxOut / lenOut, false, 1);
 
     // Bordillo de bloques New Jersey al fondo del pit lane frente a los garajes (Z = pitZInner)
-    addJerseyLine(-290, pitZInner, 290, pitZInner, 0, 1, false, 0);
+    addJerseyLine(-305, pitZInner, 305, pitZInner, 0, 1, false, 0);
   }
 
-  // Línea amarilla de límite de velocidad de boxes (entrada X = -290, salida X = +290)
-  roadMarkYellow.addWorldBox(-292, -289, 0.01, 0.03, pitZInner, pitZTrackEdge);
-  roadMarkYellow.addWorldBox(289, 292, 0.01, 0.03, pitZInner, pitZTrackEdge);
-  // Línea blanca separando carril rápido y carril de parada en boxes
-  roadMarkWhite.addWorldBox(-310, 310, 0.01, 0.03, pitZInner + 6.5, pitZInner + 6.9);
+  // Línea amarilla de límite de velocidad de boxes (entrada X = -305, salida X = +305)
+  roadMarkYellow.addWorldBox(-307, -304, 0.01, 0.03, pitZInner, pitZTrackEdge);
+  roadMarkYellow.addWorldBox(304, 307, 0.01, 0.03, pitZInner, pitZTrackEdge);
 
-  // 14 cajones de boxes + edificios de garajes + marquesina continua en el lado interior
-  pitboxBuilding.addWorldBox(-288, 288, 0, 5.8, pitZInner - 12.0, pitZInner - 0.8);
-  gstandRoof.addWorldBox(-290, 290, 5.5, 6.2, pitZInner - 12.5, pitZInner + 2.6);
-  for (let b = 0; b < 14; b++) {
-    const bx = -260 + b * 40;
+  // Línea / Caja naranja de compromiso (Commitment Line + Cono naranja en s = 235 m -> X = -415 m)
+  {
+    const commitX = -415.0; // s = 235 m en Frontstretch (10 m después de abrirse la boca de boxes)
+    const zYellowLine = TURN_R - HW + 0.8; // Z = 224.8 (doble línea amarilla interior)
+    roadMarkOrange.addWorldBox(commitX - 3.2, commitX + 3.2, 0.012, 0.038, pitZTrackEdge + 0.2, zYellowLine - 0.1);
+    roadMarkWhite.addWorldBox(commitX - 3.6, commitX - 3.2, 0.012, 0.036, pitZTrackEdge + 0.2, zYellowLine - 0.1);
+    roadMarkWhite.addWorldBox(commitX + 3.2, commitX + 3.6, 0.012, 0.036, pitZTrackEdge + 0.2, zYellowLine - 0.1);
+    roadMarkOrange.addWorldBox(commitX - 0.45, commitX + 0.45, 0.02, 0.22, zYellowLine - 0.45, zYellowLine + 0.45);
+    roadMarkOrange.addWorldBox(commitX - 0.28, commitX + 0.28, 0.22, 0.85, zYellowLine - 0.28, zYellowLine + 0.28);
+    roadMarkWhite.addWorldBox(commitX - 0.30, commitX + 0.30, 0.48, 0.64, zYellowLine - 0.30, zYellowLine + 0.30);
+  }
+  // Línea blanca separando carril rápido y carril de parada en boxes
+  roadMarkWhite.addWorldBox(-325, 325, 0.01, 0.03, pitZInner + 6.5, pitZInner + 6.9);
+
+  // 15 cajones de boxes (1 por equipo, 30 coches máx.) + edificios de garajes + marquesina continua
+  pitboxBuilding.addWorldBox(-306, 306, 0, 5.8, pitZInner - 12.0, pitZInner - 0.8);
+  gstandRoof.addWorldBox(-308, 308, 5.5, 6.2, pitZInner - 12.5, pitZInner + 2.6);
+  for (let b = 0; b < 15; b++) {
+    const bx = -280 + b * 40;
     roadMarkWhite.addWorldBox(bx - 6, bx + 6, 0.01, 0.03, pitZInner + 0.4, pitZInner + 0.7);
     roadMarkWhite.addWorldBox(bx - 6.2, bx - 5.9, 0.01, 0.03, pitZInner + 0.4, pitZInner + 5.8);
     roadMarkWhite.addWorldBox(bx + 5.9, bx + 6.2, 0.01, 0.03, pitZInner + 0.4, pitZInner + 5.8);
@@ -833,7 +846,7 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
   // Gente apoyada a lo largo de TODA la barrera interior de bloques New Jersey (recta trasera y curvas)
   for (let s = 0; s < TOTAL_LEN; s += 7.5) {
     // Saltar la boca abierta de boxes (en boxes la gente está detrás del muro separador y en garajes)
-    if (s > 235 && s < 1065) continue;
+    if (s > 220 && s < 1080) continue;
     const cluster = rand() < 0.72 ? (rand() < 0.45 ? 2 : 1) : 0;
     for (let c = 0; c < cluster; c++) {
       const sOff = s + (rand() - 0.5) * 4.0;
@@ -904,6 +917,7 @@ const parts = [
   { name: "crowd_dark", prim: crowdDark, matIdx: 34 },
   { name: "crowd_orange", prim: crowdOrange, matIdx: 35 },
   { name: "crowd_green", prim: crowdGreen, matIdx: 36 },
+  { name: "road_mark_orange", prim: roadMarkOrange, matIdx: 37 },
 ];
 
 const materials = [
@@ -944,6 +958,7 @@ const materials = [
   { name: "crowd_dark", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.17, 0.2, 1], metallicFactor: 0.0, roughnessFactor: 0.88 } },
   { name: "crowd_orange", pbrMetallicRoughness: { baseColorFactor: [0.94, 0.42, 0.1, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
   { name: "crowd_green", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.62, 0.26, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
+  { name: "road_mark_orange", pbrMetallicRoughness: { baseColorFactor: [0.99, 0.36, 0.04, 1], metallicFactor: 0.0, roughnessFactor: 0.58 }, emissiveFactor: [0.18, 0.05, 0.0] },
 ];
 
 const chunks = [];
@@ -1194,14 +1209,19 @@ const trackJson = {
   ],
   pit: {
     side: -1,
-    entryS: 240,
-    laneS0: 360,
-    laneS1: 940,
-    exitS: 1060,
+    entryS: 225,
+    commitS: 235,
+    commitD: round3(HW - 0.8),
+    laneS0: 345,
+    laneS1: 955,
+    exitS: 1075,
     wallD: round3(HW + APRON_W),
     outerD: 30.8,
-    boxS: round3(STRAIGHT_LEN * 0.5),
-    boxD: 22.5,
+    boxS: 370,
+    boxD: 28.0,
+    boxCount: 15,
+    boxStartS: 370,
+    boxSpacing: 40,
     speedLimitKmh: 80,
   },
   yellowLineRule: true,

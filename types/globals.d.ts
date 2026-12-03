@@ -125,6 +125,8 @@ declare const CARS: { active?: any; byId?: Record<string, any>; get?: (id: strin
 declare const SHOWROOM: { active?: boolean; brands?: any[]; brandIdx?: number; carIdx?: number };
 declare var GarageSetup: any;
 declare var DriverRoster: any;
+declare var DriverFactory: any;
+declare var TeamFactory: any;
 declare var RivalFactory: any;
 declare var VEH_RIVAL: any;
 declare var VEH_RIVAL2: any;

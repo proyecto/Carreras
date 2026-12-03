@@ -1,0 +1,38 @@
+{
+  "teams": {
+    "_comment": "Configuración de equipos (50 equipos de 2 pilotos a partir del catálogo de 100 pilotos, 1 box por equipo, máx. 30 coches = 15 equipos)",
+    "driversPerTeam": { "value": 2, "desc": "Número de pilotos por equipo" },
+    "maxGridTeams": { "value": 15, "desc": "Máximo de equipos simultáneos en parrilla (15 boxes)" },
+    "maxRivals": { "value": 29, "desc": "Máximo de rivales IA en carrera (29 + jugador = 30 coches)" },
+    "tierSortJitter": { "value": 1.4, "desc": "Aleatoriedad al ordenar la parrilla inicial por Tier" },
+    "defaultTraits": {
+      "pace": { "value": 0.95, "desc": "Ritmo base por defecto si un piloto no lo define" },
+      "aggression": { "value": 0.50, "desc": "Agresividad base por defecto" },
+      "braking": { "value": 0.96, "desc": "Frenada base por defecto" },
+      "consistency": { "value": 0.85, "desc": "Consistencia base por defecto" }
+    },
+    "names": {
+      "value": [
+        "Munich Sports Factory", "Apex Motorsport", "Valkyrie Racing", "Scuderia Sol", "Nordic GT",
+        "Silverstone Works", "Kurokawa Racing", "Bavaria Corsa", "Atlantis Speed", "Monza Squadra",
+        "Alpine Dynamics", "Vortex GT", "Titan Motorsports", "Cobra Racing", "Horizon Motorsport",
+        "Iberia GT", "Helios Racing", "Falcon Engineering", "Stratos Team", "Pegasus Corsa",
+        "Tempest Racing", "Orion Motorsport", "Kestrel GT", "Mirage Works", "Borealis Racing",
+        "Eiger Motorsport", "Canyon Speed", "Vanguard GT", "Spectre Racing", "Zenith Motorsport",
+        "Solstice Racing", "Aegis Corsa", "Hyperion GT", "Catalina Racing", "Draco Motorsport",
+        "Lumen Speed", "Valiant Racing", "Polaris GT", "Chronos Motorsport", "Sirocco Racing",
+        "Meridian GT", "Atlas Works", "Nova Motorsport", "Corsair Racing", "Obsidian GT",
+        "Trident Speed", "Aurelia Racing", "Phoenix Works", "Summit Motorsport", "Velocity GT"
+      ],
+      "desc": "Catálogo de 50 nombres de escuderías para emparejar a los 100 pilotos"
+    },
+    "colors": {
+      "value": [
+        "#ea3d14", "#2563eb", "#16a34a", "#eab308", "#9333ea",
+        "#0891b2", "#dc2626", "#f97316", "#0284c7", "#059669",
+        "#ca8a04", "#7c3aed", "#db2777", "#4f46e5", "#0d9488"
+      ],
+      "desc": "Paleta de colores distintivos de equipo para HUD, boxes y clasificación"
+    }
+  }
+}

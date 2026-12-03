@@ -268,6 +268,8 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   V.pitDoneFlash = 0;
   V.yellowLineTimer = 0;
   V.pushOffTimer = 0;
+  V.pitCommitState = "NONE";
+  V.pitCommitPrevS = -1;
   V.passThroughPending = false;
   V.passThroughReason = "";
   V.passThroughPitTime = 0;

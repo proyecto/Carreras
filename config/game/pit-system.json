@@ -26,7 +26,7 @@
       "graceSec": { "value": 0.45, "desc": "Tiempo continuado bajo la línea amarilla antes de imponer Pass-Through (s)" },
       "marginPastRoadM": { "value": 0.35, "desc": "Margen lateral bajo roadL para confirmar infracción de línea amarilla (m)" },
       "pitEntrySafeBeforeM": { "value": 120.0, "desc": "Metros antes de la entrada de boxes donde bajar a la línea amarilla está justificado" },
-      "pitExitSafeAfterM": { "value": 75.0, "desc": "Metros tras la salida de boxes donde reincorporarse desde el arcén está justificado" },
+      "pitExitSafeAfterM": { "value": 140.0, "desc": "Metros tras la salida de boxes donde reincorporarse desde el arcén está justificado" },
       "avoidCrashSideDistM": { "value": 2.9, "desc": "Distancia lateral a un coche exterior que justifica bajar por esquiva de choque (m)" },
       "avoidCrashLongDistM": { "value": 6.5, "desc": "Solape longitudinal con un coche exterior para considerar esquiva justificada (m)" },
       "pushOffGraceSec": { "value": 0.35, "desc": "Tiempo empujando a otro coche bajo la línea amarilla para sancionar al agresor con Pass-Through (s)" },
@@ -34,6 +34,12 @@
       "minPitZoneSec": { "value": 3.0, "desc": "Segundos mínimos rodando por el carril limitado de boxes para dar por cumplido el Pass-Through" },
       "unservedTimePenaltySec": { "value": 30.0, "desc": "Penalización de tiempo al final de carrera si no se cumplió el Pass-Through (s)" },
       "clearFlashSec": { "value": 3.5, "desc": "Duración del aviso verde tras cumplir el Pass-Through (s)" }
+    },
+    "commitmentLine": {
+      "enabled": { "value": true, "desc": "Activa la regla de la línea/caja naranja de compromiso a la entrada de boxes" },
+      "halfCarWidthM": { "value": 0.90, "desc": "Semiancho del coche para exigir las 4 ruedas por debajo de la línea de compromiso (m)" },
+      "abortTrackMarginM": { "value": 1.0, "desc": "Margen por encima de commitD para detectar arrepentimiento y vuelta a pista (m)" },
+      "minSpeedMs": { "value": 10.0, "desc": "Velocidad mínima para evaluar la línea de compromiso (m/s)" }
     }
   }
 }

@@ -1,22 +1,54 @@
 "use strict";
 /**
- * driver-roster.js - Catálogo de 100 pilotos IA persistentes (Tiers S / A / B / C / D).
- * Cada piloto tiene siempre el mismo nombre, dorsal, país, coche, setup y rasgos de personalidad
- * (pace, aggression, braking, consistency). Reutilizable tanto en offline como en online.
+ * driver-roster.js - Catálogo de 100 pilotos IA persistentes (Tiers S / A / B / C / D)
+ * y 50 equipos aleatorios de 2 corredores, delegando la instanciación a DriverFactory y TeamFactory.
  */
 (() => {
+  const _DF =
+    typeof DriverFactory !== "undefined"
+      ? DriverFactory
+      : typeof require === "function"
+        ? (() => {
+            try {
+              return require("./driver-factory.js");
+            } catch {
+              return null;
+            }
+          })()
+        : null;
+  const _TF =
+    typeof TeamFactory !== "undefined"
+      ? TeamFactory
+      : typeof require === "function"
+        ? (() => {
+            try {
+              return require("./team-factory.js");
+            } catch {
+              return null;
+            }
+          })()
+        : null;
+
   /** @type {any[]} */
   let _drivers = [];
   /** @type {Record<string, any>} */
   let _byId = {};
+  /** @type {any[]} */
+  let _teams = [];
+  /** @type {any} */
+  let _playerTeam = null;
 
   function _index(list) {
-    _drivers = Array.isArray(list) ? list : [];
+    const raw = Array.isArray(list) ? list : [];
+    _drivers = _DF && _DF.createBatch ? _DF.createBatch(raw) : raw.slice();
     _byId = {};
     for (let i = 0; i < _drivers.length; i++) {
       const d = _drivers[i];
       if (d && d.id) _byId[d.id] = d;
     }
+    _teams =
+      _TF && _TF.buildRandomTeams ? _TF.buildRandomTeams(_drivers) : [];
+    _playerTeam = _teams[0] || null;
   }
 
   // Carga síncrona en Node (tests) o asíncrona en navegador
@@ -31,7 +63,9 @@
 
   let _ready = Promise.resolve(_drivers);
   if (typeof fetch === "function" && typeof window !== "undefined") {
-    const ver = window.CACHE_VERSION ? `?v=${encodeURIComponent(window.CACHE_VERSION)}` : "";
+    const ver = window.CACHE_VERSION
+      ? `?v=${encodeURIComponent(window.CACHE_VERSION)}`
+      : "";
     _ready = fetch(`config/game/drivers.json${ver}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
@@ -41,66 +75,24 @@
       .catch(() => _drivers);
   }
 
-  function _makeRng(seed) {
-    if (typeof seed !== "number" || !Number.isFinite(seed)) {
-      return () => Math.random();
-    }
-    let s = (seed | 0) || 1337;
-    return () => {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      return s / 4294967296;
-    };
-  }
-
-  function _shuffle(arr, rnd) {
-    const out = arr.slice();
-    for (let i = out.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      const tmp = out[i];
-      out[i] = out[j];
-      out[j] = tmp;
-    }
-    return out;
-  }
-
   /**
-   * Selecciona `count` pilotos únicos para una parrilla.
-   * Prioriza pilotos cuyo `carId` fijo esté entre los coches cargados (`loadedCarIds`).
+   * Selecciona hasta 29 pilotos IA agrupados por equipos de 2 corredores (máx. 30 coches = 15 equipos / 15 boxes).
    * @param {number} count
-   * @param {string[]} [loadedCarIds]
+   * @param {string[]} [_loadedCarIds]
    * @param {number} [seed]
    */
-  function pickForGrid(count, loadedCarIds, seed) {
-    const n = Math.max(0, count | 0);
-    if (n === 0 || _drivers.length === 0) return [];
-    const rnd = _makeRng(seed);
-    const loadedSet =
-      Array.isArray(loadedCarIds) && loadedCarIds.length > 0
-        ? new Set(loadedCarIds)
-        : null;
-
-    const matching = loadedSet
-      ? _drivers.filter((d) => loadedSet.has(d.carId))
-      : _drivers.slice();
-    const rest = loadedSet
-      ? _drivers.filter((d) => !loadedSet.has(d.carId))
-      : [];
-
-    // Mezclar por tiers para garantizar variedad realista (algún Tier S temible + A/B/C/D)
-    const pool = _shuffle(matching, rnd).concat(_shuffle(rest, rnd));
-    const picked = pool.slice(0, Math.min(n, pool.length));
-
-    // Ordenar ligeramente la parrilla por Tier/pace con algo de aleatoriedad (los S suelen salir arriba)
-    const tierRank = { S: 0, A: 1, B: 2, C: 3, D: 4 };
-    picked.sort((a, b) => {
-      const ra = (tierRank[a.tier] ?? 2) + (rnd() - 0.5) * 1.4;
-      const rb = (tierRank[b.tier] ?? 2) + (rnd() - 0.5) * 1.4;
-      return ra - rb;
-    });
-    return picked;
+  function pickForGrid(count, _loadedCarIds, seed) {
+    if (!_TF || !_TF.assignGridBoxes) return [];
+    if (_teams.length === 0 && _drivers.length > 0 && _TF.buildRandomTeams) {
+      _teams = _TF.buildRandomTeams(_drivers, seed);
+    }
+    const res = _TF.assignGridBoxes(_teams, count, seed);
+    _playerTeam = res.playerTeam || _playerTeam;
+    return res.drivers;
   }
 
   function formatLabel(driver) {
+    if (_DF && _DF.formatLabel) return _DF.formatLabel(driver);
     if (!driver) return "Rival";
     const num = String(driver.number ?? 0).padStart(2, "0");
     return `[${driver.tier || "B"}] #${num} ${driver.shortName || driver.name}`;
@@ -112,6 +104,12 @@
     },
     all() {
       return _drivers;
+    },
+    teams() {
+      return _teams;
+    },
+    playerTeam() {
+      return _playerTeam;
     },
     byId(id) {
       return (id && _byId[id]) || null;

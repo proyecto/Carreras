@@ -108,6 +108,11 @@
 
     if (driver) {
       veh.aiDriver = driver;
+      veh.teamId = driver.teamId || null;
+      veh.teamName = driver.teamName || null;
+      veh.teamColor = driver.teamColor || null;
+      veh.teamBoxIndex =
+        typeof driver.teamBoxIndex === "number" ? driver.teamBoxIndex : Math.floor((index || 0) / 2);
       veh.aiPace = driver.traits ? driver.traits.pace : _rfV("defaultTraits.pace", 0.95);
       veh.aiAggression = driver.traits ? driver.traits.aggression : _rfV("defaultTraits.aggression", 0.5);
       veh.aiBraking = driver.traits ? driver.traits.braking : _rfV("defaultTraits.braking", 0.96);
