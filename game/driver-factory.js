@@ -105,10 +105,13 @@
    * @param {boolean} [isPlayerTeammate]
    */
   function assignToTeam(driver, team, boxIndex, isPlayerTeammate = false) {
+    const teamCar = team && team.carId ? team.carId : null;
     return create(driver, {
       teamId: team ? team.id : null,
       teamName: team ? team.name : null,
       teamColor: team ? team.color : null,
+      teamCarId: teamCar,
+      carId: teamCar || (driver && driver.carId) || null,
       teamBoxIndex: typeof boxIndex === "number" ? boxIndex : -1,
       isPlayerTeammate: !!isPlayerTeammate,
     });

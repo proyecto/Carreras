@@ -76,17 +76,39 @@
   }
 
   /**
-   * Selecciona hasta 29 pilotos IA agrupados por equipos de 2 corredores (máx. 30 coches = 15 equipos / 15 boxes).
-   * @param {number} count
-   * @param {string[]} [_loadedCarIds]
+   * Recalcula el coche asignado a cada uno de los 50 equipos a partir del catálogo actual de coches activos.
+   * @param {string[]} activeCarIds
    * @param {number} [seed]
    */
-  function pickForGrid(count, _loadedCarIds, seed) {
+  function syncTeamCars(activeCarIds, seed) {
+    if (!_TF || !_TF.assignCarsToTeams) return _teams;
+    if (_teams.length === 0 && _drivers.length > 0 && _TF.buildRandomTeams) {
+      _teams = _TF.buildRandomTeams(_drivers, seed, activeCarIds);
+      return _teams;
+    }
+    return _TF.assignCarsToTeams(_teams, activeCarIds, seed);
+  }
+
+  /**
+   * Selecciona hasta 29 pilotos IA agrupados por equipos de 2 corredores (máx. 30 coches = 15 equipos / 15 boxes).
+   * El coche lo decide el equipo (y se recalcula automáticamente si cambia la lista de coches activos).
+   * @param {number} count
+   * @param {string[]} [loadedCarIds]
+   * @param {number} [seed]
+   * @param {string|null} [playerCarId]
+   */
+  function pickForGrid(count, loadedCarIds, seed, playerCarId) {
     if (!_TF || !_TF.assignGridBoxes) return [];
     if (_teams.length === 0 && _drivers.length > 0 && _TF.buildRandomTeams) {
-      _teams = _TF.buildRandomTeams(_drivers, seed);
+      _teams = _TF.buildRandomTeams(_drivers, seed, loadedCarIds);
     }
-    const res = _TF.assignGridBoxes(_teams, count, seed);
+    const res = _TF.assignGridBoxes(
+      _teams,
+      count,
+      seed,
+      loadedCarIds,
+      playerCarId || null,
+    );
     _playerTeam = res.playerTeam || _playerTeam;
     return res.drivers;
   }
@@ -114,6 +136,7 @@
     byId(id) {
       return (id && _byId[id]) || null;
     },
+    syncTeamCars,
     pickForGrid,
     formatLabel,
   };

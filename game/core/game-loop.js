@@ -57,30 +57,35 @@ function gameRestart() {
     const pPose = gridSlotPose(playerSlot);
     vehicleReset(TRK.L + TRK.startS + pPose.ds, pPose.d, 0, VEH, VIN);
     const activeId = (CARS.active && CARS.active.id) || (CAR && CAR.id);
+    // Incluir TODOS los coches activos construidos (también el del jugador) para repartirlos por equipos
     const availableModels =
       CARS.list && CARS.list.length > 0
-        ? CARS.list.filter(
-            (c) => c && c.id !== activeId && typeof c.build === "function",
-          )
+        ? CARS.list.filter((c) => c && typeof c.build === "function")
         : [];
     const pool =
       availableModels.length > 0
         ? availableModels
         : CARS.list && CARS.list.length > 0
           ? CARS.list
-          : [rivalObj()];
+          : [CAR || rivalObj()];
 
-    const primaryModel = rivalObj();
     const sortedPool = [];
-    if (primaryModel) sortedPool.push(primaryModel);
+    const seenPoolIds = new Set();
     for (const m of pool) {
-      if (m && (!primaryModel || m.id !== primaryModel.id)) sortedPool.push(m);
+      if (m && m.id && !seenPoolIds.has(m.id)) {
+        seenPoolIds.add(m.id);
+        sortedPool.push(m);
+      }
+    }
+    if (CAR && CAR.id && !seenPoolIds.has(CAR.id)) {
+      seenPoolIds.add(CAR.id);
+      sortedPool.push(CAR);
     }
     const finalPool =
-      sortedPool.length > 0 ? sortedPool : [primaryModel || CAR];
+      sortedPool.length > 0 ? sortedPool : [CAR || rivalObj()];
 
     const loadedCarIds = finalPool.filter((m) => m && m.id).map((m) => m.id);
-    const gridKey = `${(TRK && TRK.id) || ""}|${rivalCount}|${loadedCarIds.join(",")}`;
+    const gridKey = `${(TRK && TRK.id) || ""}|${rivalCount}|${activeId || ""}|${loadedCarIds.slice().sort().join(",")}`;
     let pickedDrivers = [];
     if (typeof DriverRoster !== "undefined" && DriverRoster.pickForGrid) {
       if (
@@ -90,7 +95,12 @@ function gameRestart() {
       ) {
         pickedDrivers = GAME._gridDrivers;
       } else {
-        pickedDrivers = DriverRoster.pickForGrid(rivalCount, loadedCarIds);
+        pickedDrivers = DriverRoster.pickForGrid(
+          rivalCount,
+          loadedCarIds,
+          undefined,
+          activeId || null,
+        );
         GAME._gridDrivers = pickedDrivers;
         GAME._gridDriversKey = gridKey;
       }

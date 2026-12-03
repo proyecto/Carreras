@@ -220,8 +220,9 @@
       if (nextSlot === playerSlot) nextSlot++;
       const slot = nextSlot++;
       const drv = drivers && drivers[k] ? drivers[k] : null;
+      const teamCarKey = drv ? drv.teamCarId || drv.carId : null;
       const baseModel =
-        (drv && byCarId[drv.carId]) || finalPool[k % finalPool.length];
+        (teamCarKey && byCarId[teamCarKey]) || finalPool[k % finalPool.length];
       const pose = poseForSlot
         ? poseForSlot(slot)
         : { ds: -8 * (slot + 1), dd: 0 };

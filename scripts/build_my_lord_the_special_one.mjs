@@ -475,17 +475,17 @@ const BELT_Y_CURVE = [
   [-2.26, 0.88],
   [-1.85, 0.9],
   [-1.28, 0.89], // Hombro trasero musculoso
-  [-0.6, 0.84],
-  [0.25, 0.805],
-  [0.82, 0.795], // Base parabrisas
+  [-0.6, 0.85],
+  [0.25, 0.835],
+  [0.82, 0.835], // Base parabrisas
 ];
 
-// Curva analítica monolítica y aerodinámica para todo el morro/capó (x >= 0.82): CERO ondulaciones y holgura real sobre rueda delantera
+// Curva analítica monolítica y aerodinámica para todo el morro/capó (x >= 0.82): +9.0 cm de margen sobre la rueda delantera para frenadas fuertes y baches
 function beltYAt(x) {
   if (x <= 0.82) return evalCurve(BELT_Y_CURVE, x);
   const t = clamp((x - 0.82) / (X_FRONT - 0.82), 0, 1);
-  // Perfil largo tipo Mustang GT3: plano/musculoso sobre el paso de rueda (x=1.38 -> y=0.748, +4.3cm libres tras rebaje) y caída suave al morro
-  return 0.795 - 0.415 * Math.pow(t, 2.15);
+  // A x=1.38 (eje delantero) -> y=0.795 (0.760 tras rebaje = +9.0 cm sobre el neumático de 0.670 m, aguanta frenazos y baches a tope de compresión)
+  return 0.835 - 0.435 * Math.pow(t, 2.35);
 }
 
 // Borde superior exacto en Z de los costados (v = 1) para soldar el capó sin rendija
