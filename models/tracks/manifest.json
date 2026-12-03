@@ -46,5 +46,13 @@
     "specs": "4.879 km · 8 curvas · Imola, Emilia-Romagna · Italy",
     "json": "models/tracks/rmi_imola2001.json",
     "active": false
+  },
+  {
+    "id": "atlantic_superspeedway",
+    "name": "Atlantic Superspeedway",
+    "subtitle": "High-Banked 4-Lane Oval · 28° Banking",
+    "specs": "4.077 km · Rectas 1.3 km · 2 curvas peraltadas (28°) · 4 carriles (22m) · Boxes",
+    "json": "models/tracks/atlantic_superspeedway.json",
+    "active": true
   }
 ]

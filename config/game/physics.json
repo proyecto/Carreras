@@ -13,6 +13,17 @@
       "wearSlipPerSec": { "value": 0.0014, "desc": "Desgaste adicional proporcional al deslizamiento (slip)" },
       "maxWearGripLoss": { "value": 0.22, "desc": "Pérdida máxima de agarre con neumático al 100% de desgaste" }
     },
+    "aeroWake": {
+      "minDistM": { "value": 4.0, "desc": "Distancia longitudinal mínima para máxima estela aerodinámica (m)" },
+      "maxDistM": { "value": 70.0, "desc": "Alcance máximo del rebufo y aire sucio detrás de un coche (m)" },
+      "baseHalfWidthM": { "value": 2.6, "desc": "Semiancho base del cono de estela justo detrás del coche (m)" },
+      "coneExpandPerM": { "value": 0.055, "desc": "Expansión lateral del cono de aire sucio por metro de distancia" },
+      "minSpeedMs": { "value": 18.0, "desc": "Velocidad mínima a partir de la cual se activa el efecto aerodinámico (m/s)" },
+      "maxDragReduction": { "value": 0.52, "desc": "Reducción máxima de resistencia aerodinámica (cdA) en pleno rebufo (52%)" },
+      "maxDirtyAirFrontLoss": { "value": 0.60, "desc": "Pérdida máxima de carga aerodinámica delantera (subviraje por aire sucio, 60%)" },
+      "maxDirtyAirRearLoss": { "value": 0.24, "desc": "Pérdida máxima de carga aerodinámica trasera en aire sucio (24%)" },
+      "maxDirtyAirFrontMuLoss": { "value": 0.16, "desc": "Pérdida adicional de mordiente en tren delantero por turbulencia en curva rápida (16%)" }
+    },
     "gravel": {
       "beachMinWheels": { "value": 3, "desc": "Ruedas mínimas en grava para riesgo de empanzamiento" },
       "beachSpeedMs": { "value": 1.8, "desc": "Velocidad por debajo de la cual el fondo plano se clava (m/s)" },

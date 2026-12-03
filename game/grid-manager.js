@@ -64,9 +64,43 @@ class GridManager {
       const rJitter = _gmV("gridManager.startReaction.jitterSec", 0.06);
       const baseReact = Math.max(rMin, Math.min(rMax, (rRef - pace) * rScale));
       VR.aiReactDelay = baseReact + Math.random() * rJitter;
+      // Estrategia de salida inteligente + aleatoria según posición en parrilla y nivel del piloto:
+      // Los buenos pilotos que salen atrás saben que el pelotón se cierra por el interior y buscan el exterior libre
+      const gridRank = Math.max(0, Math.round(-(r.ds || 0) / 8.0));
+      const trackHW = (trk && trk.hw) || 6.0;
+      const aggrVal = typeof VR.aiAggression === "number" ? VR.aiAggression : 0.55;
+      const roll = Math.random();
+      let startLane = 0;
+      if (gridRank >= 4) {
+        // A más atrás salga y mejor piloto sea, mayor probabilidad de atacar por el exterior (+d)
+        const outsideProb = Math.min(
+          0.78,
+          0.28 + (pace - 0.94) * 3.0 + aggrVal * 0.22 + Math.min(0.18, (gridRank - 4) * 0.02),
+        );
+        if (roll < outsideProb) {
+          // Ataque por el exterior o carril medio-alto (escalado al ancho real de la pista)
+          startLane = trackHW * (0.28 + Math.random() * 0.52);
+        } else if (roll < outsideProb + 0.16) {
+          // Carril central buscando huecos
+          startLane = (Math.random() - 0.5) * trackHW * 0.4;
+        } else {
+          // Interior clásico
+          startLane = -trackHW * (0.35 + Math.random() * 0.4);
+        }
+      } else {
+        // Primeras filas: mantener su carril de parrilla limpio sin cruzarse delante de la fila inmediata
+        startLane = (r.dd || 0) + (Math.random() - 0.5) * 0.5;
+      }
+      VR.aiStartLane = startLane;
+      VR.aiStartDur = 5.5 + Math.random() * 5.0; // 5.5..10.5 s antes de converger a la trazada óptima
       VR.spin.fill(0);
       VR.susp.fill(0);
-      r.lapStart = 0;
+      VR.startedLine = false;
+      VR.startLineTime = 0;
+      VR.lastCrossTime = 0;
+      VR.lapStartDist = 0;
+      r.raceStartTime = -1;
+      r.lapStart = -1;
       r.lapSeen = 0;
       r.lastLapTime = -1;
       r.bestLapTime = -1;
@@ -99,9 +133,11 @@ class GridManager {
    */
   stepAi(t, isStartLocked) {
     const startT =
-      typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
-        ? GAME.raceStartTime
-        : 0;
+      typeof GAME !== "undefined" && typeof GAME.lightsOutTime === "number"
+        ? GAME.lightsOutTime
+        : typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
+          ? GAME.raceStartTime
+          : 0;
     const sinceLightsOut = Math.max(0, t - startT);
     for (let i = 0; i < this.rivals.length; i++) {
       const r = this.rivals[i];
@@ -167,12 +203,19 @@ class GridManager {
           vehicleStep(r.keys || 0, VR, r.vin);
         }
         if (VR) {
+          if (VR.startedLine && r.raceStartTime < 0) {
+            r.raceStartTime = VR.startLineTime || VR.time;
+            r.lapStart = r.raceStartTime;
+          }
           const laps = VR.laps || 0;
           const lapSeen = r.lapSeen || 0;
           if (laps > lapSeen) {
-            const t = VR.time;
-            if (lapSeen > 0 || (r.lapStart !== undefined && r.lapStart >= 0)) {
-              const lt = t - (r.lapStart || 0);
+            const t =
+              typeof VR.lastCrossTime === "number" && VR.lastCrossTime > 0
+                ? VR.lastCrossTime
+                : VR.time;
+            if (r.lapStart >= 0) {
+              const lt = t - r.lapStart;
               if (lt > 5.0) {
                 r.lastLapTime = lt;
                 if (!r.bestLapTime || r.bestLapTime < 0 || lt < r.bestLapTime) {
@@ -188,9 +231,11 @@ class GridManager {
                 : null;
             if (totalLaps && laps >= totalLaps && !(r.finishTime > 0)) {
               const rStart =
-                typeof GAME !== "undefined" && GAME.raceStartTime
-                  ? GAME.raceStartTime
-                  : 0;
+                r.raceStartTime >= 0
+                  ? r.raceStartTime
+                  : typeof GAME !== "undefined" && GAME.raceStartTime
+                    ? GAME.raceStartTime
+                    : 0;
               r.finishTime = Math.max(0.01, t - rStart);
               VR.aiPitMode = "COOLDOWN";
               VR.cooldownStartLapS = VR.lapS || 0;

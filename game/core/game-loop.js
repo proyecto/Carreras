@@ -7,6 +7,10 @@ function gameRestart() {
   V.offCount = 0;
   V.hits = 0;
   V.laps = 0;
+  V.startedLine = false;
+  V.startLineTime = 0;
+  V.lastCrossTime = 0;
+  V.lapStartDist = 0;
   V.time = 0;
   V.steps = 0;
   V.spin.fill(0);
@@ -22,7 +26,7 @@ function gameRestart() {
   const edgeR = TRK.roadR || TRK.barR;
 
   function gridSlotPose(slot) {
-    const ds = -slot * 8.0;
+    const ds = -3.0 - slot * 8.0;
     let targetD = (slot % 2 === 0 ? poleSign : -poleSign) * laneOff;
     if (edgeL && edgeR && TRK.N > 0 && TRK.L > 0) {
       const sGrid =
@@ -129,7 +133,7 @@ function gameRestart() {
     }
   } else {
     GAME.playerGridSlot = 0;
-    vehicleReset(TRK.L + TRK.startS, TRK.startD, 0, VEH, VIN);
+    vehicleReset(TRK.L + TRK.startS - 3.0, TRK.startD, 0, VEH, VIN);
     if (typeof gridManagerInstance !== "undefined") {
       gridManagerInstance.init([]);
     }
@@ -148,8 +152,9 @@ function gameRestart() {
   if (typeof fxReset === "function") fxReset();
   GS.lapSeen = GS.lapMax = 0;
   LAP[0] = LAP[1] = LAP[2] = 0;
-  LAP[3] = 1;
+  LAP[3] = 0;
   GAME.raceStartTime = 0;
+  GAME.lightsOutTime = 0;
   raceStartTrigger();
   GS.alpha = 1;
   gamePose();
@@ -299,6 +304,11 @@ function gameStep() {
       }
     }
   }
+  if (VEH.startedLine && LAP[3] === 0) {
+    LAP[0] = VEH.startLineTime || VEH.time;
+    LAP[3] = 1;
+    GAME.raceStartTime = LAP[0];
+  }
   if (VEH.laps !== GS.lapSeen) lapCross();
   if (GS.fxOn && typeof fxStep === "function") fxStep();
 }
@@ -318,9 +328,10 @@ function padMerge(k) {
 function lapCross() {
   const V = VEH;
   if (V.laps > GS.lapMax) {
-    const st = V.vx * PHYS_DT,
-      fr = st > 1e-6 ? V.s / st : 0,
-      t = V.time - (fr < 0 ? 0 : fr > 1 ? 1 : fr) * PHYS_DT;
+    const t =
+      typeof V.lastCrossTime === "number" && V.lastCrossTime > 0
+        ? V.lastCrossTime
+        : V.time;
     if (LAP[3] === 1) {
       const lt = t - LAP[0];
       LAP[1] = lt;

@@ -134,15 +134,29 @@ function aiBuild() {
       l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
-  // Perfil de velocidad GT3 leído desde config/game/ai.json
+  // Perfil de velocidad GT3 leído desde config/game/ai.json (con física de peralte real)
   const aLat = _aiV("maxLatAccel", 16.2);
   const aBrk = _aiV("maxBrakeAccel", 15.0);
   const vMax = _aiV("maxSpeed", 98.0);
   for (let i = 0; i < N; i++) {
     let k = 0;
-    for (let q = -3; q <= 3; q++)
-      k = Math.max(k, Math.abs(kl[(i + q + N) % N]));
-    vt[i] = Math.min(vMax, Math.sqrt(aLat / Math.max(k, 1e-4)));
+    let kSigned = kl[i];
+    for (let q = -3; q <= 3; q++) {
+      const kq = kl[(i + q + N) % N];
+      if (Math.abs(kq) > k) {
+        k = Math.abs(kq);
+        kSigned = kq;
+      }
+    }
+    const bankHere = TRK.bank ? TRK.bank[i] : 0;
+    let effALat = aLat;
+    if (Math.abs(bankHere) > 1e-4 && k > 1e-5) {
+      // Peralte favorable cuando signo(kl) === signo(bank) (exterior más alto: gravedad + carga normal extra)
+      const bSign = kSigned * bankHere >= 0 ? 1 : -1;
+      const tanB = Math.min(0.75, Math.abs(bankHere)) * bSign;
+      effALat = Math.max(4.0, aLat + 6.5 * tanB);
+    }
+    vt[i] = Math.min(vMax, Math.sqrt(effALat / Math.max(k, 1e-4)));
   }
   for (let pass = 0; pass < 3; pass++)
     for (let i = N - 1; i >= 0; i--) {
@@ -301,17 +315,34 @@ function aiKeys(t, veh = VEH, vin = null) {
     let closestBehind = 1e9;
 
     const startRefT =
-      typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
-        ? GAME.raceStartTime
-        : 0;
+      typeof GAME !== "undefined" && typeof GAME.lightsOutTime === "number"
+        ? GAME.lightsOutTime
+        : typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
+          ? GAME.raceStartTime
+          : 0;
     const tLaunch = Math.max(0, t - startRefT);
 
-    // En el primer instante de salida (0..0.45 s), arrancar recto a fondo antes de cambiar de carril
-    if (veh !== VEH && tLaunch < 0.45) {
-      const holdW = 1.0 - tLaunch / 0.45;
-      const laneHold = clamp(V.d, -maxL, maxR);
-      targetD = targetD * (1 - holdW) + laneHold * holdW;
+    // Estrategia inteligente de salida: en vez de lanzarse todos al interior en fila india,
+    // cada piloto elige un carril inicial (especialmente los buenos pilotos que salen atrás,
+    // que buscan el exterior limpio para remontar) y se funde suavemente hacia la trazada ideal.
+    if (veh !== VEH) {
+      const startDur = V.aiStartDur || 7.5;
+      if (tLaunch < 0.45) {
+        const holdW = 1.0 - tLaunch / 0.45;
+        const laneHold = clamp(V.d, -maxL, maxR);
+        targetD = targetD * (1 - holdW) + laneHold * holdW;
+      } else if (tLaunch < startDur && typeof V.aiStartLane === "number") {
+        // Peso pleno al principio y transición suave hacia la trazada ideal al final de la salida
+        const fade = tLaunch < startDur * 0.65
+          ? 1.0
+          : 1.0 - (tLaunch - startDur * 0.65) / (startDur * 0.35);
+        const startLaneD = clamp(V.aiStartLane, -maxL + 0.4, maxR - 0.4);
+        targetD = targetD * (1 - fade) + startLaneD * fade;
+      }
     }
+
+    let crowdInAhead = 0;
+    let crowdOutAhead = 0;
 
     const considerCar = (o) => {
       if (!o || o === V || o.aiPitMode === "PARKED") return;
@@ -351,6 +382,12 @@ function aiKeys(t, veh = VEH, vin = null) {
           speed * 0.84;
       const latTol = inZone ? 3.6 : 2.35;
 
+      // Conteo de densidad de tráfico por carril delante (interior vs exterior) para abrirse antes de atascarse
+      if (sDiff > 2.0 && sDiff < 55.0) {
+        if (o.d < 0) crowdInAhead++;
+        else crowdOutAhead++;
+      }
+
       // Coche delante en trayectoria: detectar pronto (hasta 72 m) para abrirse sin levantar el pie
       if (sDiff > 1.2 && sDiff < 72) {
         if (
@@ -373,6 +410,17 @@ function aiKeys(t, veh = VEH, vin = null) {
     ) {
       for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
         considerCar(gridManagerInstance.rivals[r].veh);
+      }
+    }
+
+    // Lectura táctica de densidad en salida: si el interior está saturado (2+ coches), desviarse hacia el exterior libre
+    if (veh !== VEH && tLaunch >= 0.45 && tLaunch < 10.0) {
+      if (crowdInAhead >= 2 && crowdInAhead > crowdOutAhead && targetD < 1.5 && freeR > 2.0) {
+        const altOut = Math.min(freeR - 0.4, Math.max(targetD + 3.8, 2.8 + aggr * 4.5));
+        targetD = targetD * 0.45 + altOut * 0.55;
+      } else if (crowdOutAhead >= 2 && crowdOutAhead > crowdInAhead && targetD > -1.5 && freeL < -2.0) {
+        const altIn = Math.max(freeL + 0.4, Math.min(targetD - 3.8, -2.8 - aggr * 4.5));
+        targetD = targetD * 0.45 + altIn * 0.55;
       }
     }
 
@@ -408,9 +456,13 @@ function aiKeys(t, veh = VEH, vin = null) {
           ? _aiV("overtakeMinRoomSlowM", 2.15)
           : _aiV("overtakeMinRoomM", 2.35);
       const passGap = _aiV("overtakeLateralOffset", 2.55);
+      // Preferencia táctica: en salida o con interior más congestionado, favorecer el lado más despejado
+      const scoreL = roomL - crowdInAhead * 1.4;
+      const scoreR = roomR - crowdOutAhead * 1.4;
       if (
         (prefSide < 0 && roomL > minRoom - 0.15) ||
-        (prefSide >= 0 && roomL > minRoom && roomL >= roomR)
+        (prefSide === 0 && roomL > minRoom && scoreL >= scoreR) ||
+        (prefSide > 0 && roomR <= minRoom && roomL > minRoom)
       ) {
         const passD = Math.max(freeL + 0.15, blockingOther.d - passGap);
         wantOff = passD - targetD;
@@ -532,9 +584,12 @@ function aiKeys(t, veh = VEH, vin = null) {
     distL = Math.max(1.5, Math.hypot(lx, lz)),
     eta = Math.atan2(lz, lx);
   let want = Math.atan((2 * VP.L * Math.sin(eta)) / distL);
-  // Contravolante suave ante deslizamiento trasero
+  // Feedforward de ángulo de deriva en curva rápida + contravolante SOLO contra exceso de guiñada (no contra el giro nominal)
+  const kRef = AI.kline[ia] || 0;
+  const rExcess = V.r - V.vx * kRef;
   const slip = Math.atan2(V.vy, Math.max(V.vx, 4.0));
-  want += clamp(slip * 0.45 - V.r * 0.03, -0.22, 0.22);
+  want += clamp(kRef * V.vx * V.vx * 0.0015, -0.07, 0.07);
+  want += clamp(slip * 0.45 - rExcess * 0.03, -0.22, 0.22);
 
   // Escala analógica exacta respecto a sMax de physics.js (cero banda muerta, cero zigzagueo)
   const sMax = Math.min(
@@ -550,12 +605,13 @@ function aiKeys(t, veh = VEH, vin = null) {
   for (let q = 1; q <= brkLook; q++) {
     rawVt = Math.min(rawVt, AI.vt[(i0 + q) % N]);
   }
-  // paceMul modula el paso por curva, pero en recta SIEMPRE van a fondo (100% gas)
-  const cornerW = clamp((62 - rawVt) / 22, 0, 1);
+  // paceMul modula el paso por curva (incluyendo curvas rápidas peraltadas para diferenciar Tier S vs C)
+  const inFastTurn = Math.abs(AI.kline[i0]) > 0.002;
+  const cornerW = clamp((76 - rawVt) / 26, inFastTurn ? 0.35 : 0, 1);
   const effPace = 1.0 - cornerW * (1.0 - paceMul);
   const vT = Math.min(aiSpeedCap, rawVt * effPace);
 
-  // Acelerador al 100% en rectas y salida de curva; frenada firme proporcional en el punto exacto
+  // Acelerador al 100% en rectas y salida de curva; en curva rápida (>187 km/h) modular gas sin frenazos bruscos
   const vErr = vT - speed;
   let thr = 0,
     brk = 0;
@@ -563,6 +619,8 @@ function aiKeys(t, veh = VEH, vin = null) {
     thr = 1.0;
   } else if (vErr > 0.05) {
     thr = clamp(vErr * 1.6, 0.35, 1.0);
+  } else if (rawVt > 52 && vErr > -2.8) {
+    thr = clamp(0.82 + vErr * 0.32, 0.0, 0.88);
   } else if (vErr < -0.35) {
     brk = clamp(-vErr * 0.78, 0.18, 1.0);
     if (V.vx < 1.2) brk = 0;

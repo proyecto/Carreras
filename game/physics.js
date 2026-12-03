@@ -1,5 +1,53 @@
 "use strict";
 // Integrador principal de dinámica vehicular (motor, neumáticos Pacejka, aero y grava)
+// Rebufo (slipstream) y aire sucio (dirty air) en estela de coches precedentes (cero asignaciones)
+function computeAeroWake(V) {
+  const _aw = (_phC && _phC.aeroWake) || {};
+  const minSpd = _aw.minSpeedMs ? _aw.minSpeedMs.value : 18.0;
+  if (V.vx <= minSpd || !TRK || !TRK.L) return 0;
+  const minD = _aw.minDistM ? _aw.minDistM.value : 4.2;
+  const maxD = _aw.maxDistM ? _aw.maxDistM.value : 42.0;
+  const baseHW = _aw.baseHalfWidthM ? _aw.baseHalfWidthM.value : 2.0;
+  const coneExp = _aw.coneExpandPerM ? _aw.coneExpandPerM.value : 0.045;
+  const L = TRK.L;
+  const span = Math.max(1.0, maxD - minD);
+  let totalWake = 0;
+
+  const evalLead = (O) => {
+    if (!O || O === V || O.aiPitMode === "PARKED") return;
+    let sDiff = O.s - V.s;
+    if (sDiff < -L * 0.5) sDiff += L;
+    else if (sDiff > L * 0.5) sDiff -= L;
+    if (sDiff < minD || sDiff > maxD) return;
+    const dDiff = Math.abs(O.d - V.d);
+    const wakeHW = baseHW + (sDiff - minD) * coneExp;
+    if (dDiff >= wakeHW) return;
+    const longT = 1.0 - (sDiff - minD) / span;
+    const longW = longT * Math.pow(longT, 0.15);
+    const latW = 0.5 * (1.0 + Math.cos(PI * (dDiff / wakeHW)));
+    totalWake += longW * latW;
+  };
+
+  if (typeof VEH !== "undefined") evalLead(VEH);
+  if (
+    typeof gridManagerInstance !== "undefined" &&
+    gridManagerInstance &&
+    Array.isArray(gridManagerInstance.rivals) &&
+    gridManagerInstance.rivals.length > 0
+  ) {
+    for (let k = 0; k < gridManagerInstance.rivals.length; k++) {
+      const r = gridManagerInstance.rivals[k];
+      if (r && r.veh) evalLead(r.veh);
+    }
+  } else if (typeof VEH_RIVAL !== "undefined") {
+    evalLead(VEH_RIVAL);
+  }
+
+  if (totalWake <= 0) return 0;
+  const spdW = Math.min(1.0, (V.vx - minSpd) / 30.0);
+  return Math.min(1.0, totalWake) * spdW;
+}
+
 function vehicleStep(keys, veh = VEH, vin = VIN) {
   const V = veh,
     P = V.vp || VP,
@@ -158,11 +206,22 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     dFx = (effM * V.ax * P.h) / P.L,
     dFy = (effM * V.ay * P.h) / P.tw;
   const cosg = Math.cos(V.gPitch);
-  // Downforce aerodinámico: F_down = 0.5 * rho * clA * v^2 (repartido entre ejes delantero y trasero)
+  // Estela aerodinámica: rebufo en recta (menos drag) + aire sucio en curva (pérdida de carga delantera/trasera)
+  const _awC = (_phC && _phC.aeroWake) || {};
+  const aeroWake = computeAeroWake(V);
+  V.aeroWake = aeroWake;
+  const maxDragRed = _awC.maxDragReduction ? _awC.maxDragReduction.value : 0.3;
+  const maxDirtyF = _awC.maxDirtyAirFrontLoss
+    ? _awC.maxDirtyAirFrontLoss.value
+    : 0.32;
+  const maxDirtyR = _awC.maxDirtyAirRearLoss
+    ? _awC.maxDirtyAirRearLoss.value
+    : 0.16;
+  // Downforce aerodinámico: F_down = 0.5 * rho * clA * v^2 (reducido por aire sucio, especialmente en el tren delantero)
   const aeroDown = 0.5 * 1.2 * (P.clA || 0) * V.vx * V.vx;
   const aSplit = P.aeroSplitF !== undefined ? P.aeroSplitF : 0.4;
-  const dFzAeroF = aeroDown * aSplit * 0.5;
-  const dFzAeroR = aeroDown * (1 - aSplit) * 0.5;
+  const dFzAeroF = aeroDown * aSplit * 0.5 * (1.0 - aeroWake * maxDirtyF);
+  const dFzAeroR = aeroDown * (1 - aSplit) * 0.5 * (1.0 - aeroWake * maxDirtyR);
   V.fz[0] = Math.max(
     60,
     (((W * P.b) / P.L) * cosg - dFx) * 0.5 + dFy * 0.56 + dFzAeroF,
@@ -324,8 +383,9 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       effM * 1.8 +
       brakeStab) *
     V.r;
-  // resistencia aerodinámica y gravedad en pendientes
-  Fx -= 0.5 * 1.2 * P.cdA * V.vx * Math.abs(V.vx);
+  // resistencia aerodinámica (reducida por rebufo/slipstream) y gravedad en pendientes
+  const effCdA = P.cdA * (1.0 - aeroWake * maxDragRed);
+  Fx -= 0.5 * 1.2 * effCdA * V.vx * Math.abs(V.vx);
   Fx -= effM * g * Math.sin(V.gPitch);
   Fy -= effM * g * Math.sin(V.gRoll);
   // integración (sistema de referencia del chasis rotatorio)
@@ -422,13 +482,26 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   V.ctl[1] = brake;
   V.time += dt;
   V.steps++;
-  let ds = V.s - V.lastS;
-  if (ds < -TRK.L / 2) {
-    ds += TRK.L;
-    // Evitar falso incremento al cruzar s=0 justo tras arrancar desde startS < 0 (Mónaco, Barcelona)
-    if (V.lapS + ds >= TRK.L * (V.laps + 0.5)) V.laps++;
-  } else if (ds > TRK.L / 2) {
-    ds -= TRK.L;
+  const L = TRK.L || 1;
+  const lineS = (((TRK.startS || 0) % L) + L) % L;
+  const relPrev = (((V.lastS - lineS) % L) + L) % L;
+  const relCurr = (((V.s - lineS) % L) + L) % L;
+  let ds = relCurr - relPrev;
+  if (ds < -L / 2) {
+    ds += L;
+    const fr = ds > 1e-6 ? Math.max(0, Math.min(1, relCurr / ds)) : 0;
+    const tCross = V.time - fr * dt;
+    if (!V.startedLine) {
+      V.startedLine = true;
+      V.startLineTime = tCross;
+      V.lastCrossTime = tCross;
+      V.lapStartDist = V.lapS + ds;
+    } else if (V.lapS + ds - (V.lapStartDist || 0) >= L * (V.laps + 0.5)) {
+      V.laps++;
+      V.lastCrossTime = tCross;
+    }
+  } else if (ds > L / 2) {
+    ds -= L;
     if (V.laps > 0) V.laps--;
   }
   V.lapS += ds;

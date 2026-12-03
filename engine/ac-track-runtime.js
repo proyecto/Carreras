@@ -476,9 +476,11 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const i0 = _tmpQ[4] | 0;
       const f = _tmpQ[5];
       const i1 = (i0 + 1) % N;
-      let gy = y[i0] + (y[i1] - y[i0]) * f;
+      const d = _tmpQ[3];
+      const b = bank[i0] + (bank[i1] - bank[i0]) * f;
+      const clampedD = d < -hw ? -hw : d > hw ? hw : d;
+      let gy = y[i0] + (y[i1] - y[i0]) * f - clampedD * b;
       if (trkObj.groundGrid) {
-        const d = _tmpQ[3];
         gy = sampleGroundGrid(
           trkObj.groundGrid,
           q[0],

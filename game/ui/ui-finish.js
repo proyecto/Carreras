@@ -80,9 +80,11 @@ function rfBuildResults(payload) {
         let estimated = false;
         if (!finished) {
           const rStart =
-            typeof GAME !== "undefined" && GAME.raceStartTime
-              ? GAME.raceStartTime
-              : 0;
+            typeof r.raceStartTime === "number" && r.raceStartTime >= 0
+              ? r.raceStartTime
+              : typeof GAME !== "undefined" && GAME.raceStartTime
+                ? GAME.raceStartTime
+                : 0;
           const elapsed = Math.max(1, (r.veh.time || pTime) - rStart);
           const avgSpd = Math.max(18, prog / elapsed);
           const rem = Math.max(0, raceDist - prog);
@@ -90,9 +92,11 @@ function rfBuildResults(payload) {
           estimated = true;
         } else if (totalTime <= 0) {
           const rStart =
-            typeof GAME !== "undefined" && GAME.raceStartTime
-              ? GAME.raceStartTime
-              : 0;
+            typeof r.raceStartTime === "number" && r.raceStartTime >= 0
+              ? r.raceStartTime
+              : typeof GAME !== "undefined" && GAME.raceStartTime
+                ? GAME.raceStartTime
+                : 0;
           totalTime = Math.max(0.01, (r.veh.time || pTime) - rStart);
         }
         rows.push({

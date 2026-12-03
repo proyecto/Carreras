@@ -82,9 +82,8 @@ const TrackFactory = {
     if (!TRK || !TRK.y) return 0;
     const y = this.trkAt(TRK.y, i0, f, TRK.N);
     const b = TRK.bank ? this.trkAt(TRK.bank, i0, f, TRK.N) : 0;
-    const apron = typeof APRON !== "undefined" ? APRON : 3.5;
-    const lim = (TRK.hw || 6.0) + apron;
-    const clampedD = d < -lim ? -lim : d > lim ? lim : d;
+    const bankLim = TRK.hw || 6.0;
+    const clampedD = d < -bankLim ? -bankLim : d > bankLim ? bankLim : d;
     return y - clampedD * b;
   },
 

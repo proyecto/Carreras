@@ -193,11 +193,12 @@ function groundQ(wi, veh = VEH) {
   }
   const zone = zoneAtQ(q),
     roadEdge = TRK.roadL ? (d < 0 ? TRK.roadL[i0] : TRK.roadR[i0]) : TRK.hw,
-    lim = roadEdge + APRON;
+    lim = roadEdge + APRON,
+    bankLim = TRK.hw || 6.0;
   const ty =
     TRK.y[i0] +
     (TRK.y[i1] - TRK.y[i0]) * f -
-    (d < -lim ? -lim : d > lim ? lim : d) *
+    (d < -bankLim ? -bankLim : d > bankLim ? bankLim : d) *
       (TRK.bank[i0] + (TRK.bank[i1] - TRK.bank[i0]) * f);
   let y = ty;
   if (ad <= lim - 0.4) {
