@@ -18,11 +18,19 @@
       "maxDistM": { "value": 70.0, "desc": "Alcance máximo del rebufo y aire sucio detrás de un coche (m)" },
       "baseHalfWidthM": { "value": 2.6, "desc": "Semiancho base del cono de estela justo detrás del coche (m)" },
       "coneExpandPerM": { "value": 0.055, "desc": "Expansión lateral del cono de aire sucio por metro de distancia" },
+      "longDecayExp": { "value": 0.65, "desc": "Exponente de caída longitudinal del rebufo (<1 mantiene tirón fuerte a media distancia)" },
       "minSpeedMs": { "value": 18.0, "desc": "Velocidad mínima a partir de la cual se activa el efecto aerodinámico (m/s)" },
+      "fullSpeedSpanMs": { "value": 30.0, "desc": "Rango de velocidad sobre minSpeedMs para alcanzar el 100% de intensidad de estela (m/s)" },
       "maxDragReduction": { "value": 0.52, "desc": "Reducción máxima de resistencia aerodinámica (cdA) en pleno rebufo (52%)" },
       "maxDirtyAirFrontLoss": { "value": 0.60, "desc": "Pérdida máxima de carga aerodinámica delantera (subviraje por aire sucio, 60%)" },
       "maxDirtyAirRearLoss": { "value": 0.24, "desc": "Pérdida máxima de carga aerodinámica trasera en aire sucio (24%)" },
-      "maxDirtyAirFrontMuLoss": { "value": 0.16, "desc": "Pérdida adicional de mordiente en tren delantero por turbulencia en curva rápida (16%)" }
+      "maxDirtyAirFrontMuLoss": { "value": 0.16, "desc": "Pérdida adicional de mordiente en tren delantero por turbulencia en curva rápida (16%)" },
+      "dirtyMuRefSpeedMs": { "value": 55.0, "desc": "Velocidad de referencia para alcanzar la máxima pérdida de mordiente delantera en aire sucio (m/s)" },
+      "buffetMinWake": { "value": 0.15, "desc": "Intensidad mínima de estela para activar la vibración aerodinámica (buffeting)" },
+      "buffetMinSpeedMs": { "value": 35.0, "desc": "Velocidad mínima para notar la vibración por aire sucio (m/s)" },
+      "buffetAmpM": { "value": 0.008, "desc": "Amplitud de vibración vertical del chasis en aire sucio (m)" },
+      "buffetTimeFreq": { "value": 47.0, "desc": "Frecuencia temporal de la turbulencia aerodinámica (rad/s)" },
+      "buffetDistFreq": { "value": 0.35, "desc": "Frecuencia espacial de la turbulencia aerodinámica (rad/m)" }
     },
     "gravel": {
       "beachMinWheels": { "value": 3, "desc": "Ruedas mínimas en grava para riesgo de empanzamiento" },

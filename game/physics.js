@@ -1,14 +1,16 @@
 "use strict";
 // Integrador principal de dinámica vehicular (motor, neumáticos Pacejka, aero y grava)
 // Rebufo (slipstream) y aire sucio (dirty air) en estela de coches precedentes (cero asignaciones)
+// Todos los parámetros de estela se leen desde config/game/physics.json (physics.aeroWake)
 function computeAeroWake(V) {
-  const _aw = (_phC && _phC.aeroWake) || {};
-  const minSpd = _aw.minSpeedMs ? _aw.minSpeedMs.value : 18.0;
+  const minSpd = _phV("aeroWake.minSpeedMs", 18.0);
   if (V.vx <= minSpd || !TRK || !TRK.L) return 0;
-  const minD = _aw.minDistM ? _aw.minDistM.value : 4.2;
-  const maxD = _aw.maxDistM ? _aw.maxDistM.value : 42.0;
-  const baseHW = _aw.baseHalfWidthM ? _aw.baseHalfWidthM.value : 2.0;
-  const coneExp = _aw.coneExpandPerM ? _aw.coneExpandPerM.value : 0.045;
+  const minD = _phV("aeroWake.minDistM", 4.0);
+  const maxD = _phV("aeroWake.maxDistM", 70.0);
+  const baseHW = _phV("aeroWake.baseHalfWidthM", 2.6);
+  const coneExp = _phV("aeroWake.coneExpandPerM", 0.055);
+  const longExp = _phV("aeroWake.longDecayExp", 0.65);
+  const fullSpan = _phV("aeroWake.fullSpeedSpanMs", 30.0);
   const L = TRK.L;
   const span = Math.max(1.0, maxD - minD);
   let totalWake = 0;
@@ -23,7 +25,7 @@ function computeAeroWake(V) {
     const wakeHW = baseHW + (sDiff - minD) * coneExp;
     if (dDiff >= wakeHW) return;
     const longT = 1.0 - (sDiff - minD) / span;
-    const longW = longT * Math.pow(longT, 0.15);
+    const longW = Math.pow(longT, longExp);
     const latW = 0.5 * (1.0 + Math.cos(PI * (dDiff / wakeHW)));
     totalWake += longW * latW;
   };
@@ -44,7 +46,7 @@ function computeAeroWake(V) {
   }
 
   if (totalWake <= 0) return 0;
-  const spdW = Math.min(1.0, (V.vx - minSpd) / 30.0);
+  const spdW = Math.min(1.0, (V.vx - minSpd) / Math.max(1.0, fullSpan));
   return Math.min(1.0, totalWake) * spdW;
 }
 
@@ -207,16 +209,13 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     dFy = (effM * V.ay * P.h) / P.tw;
   const cosg = Math.cos(V.gPitch);
   // Estela aerodinámica: rebufo en recta (menos drag) + aire sucio en curva (pérdida de carga delantera/trasera)
-  const _awC = (_phC && _phC.aeroWake) || {};
   const aeroWake = computeAeroWake(V);
   V.aeroWake = aeroWake;
-  const maxDragRed = _awC.maxDragReduction ? _awC.maxDragReduction.value : 0.3;
-  const maxDirtyF = _awC.maxDirtyAirFrontLoss
-    ? _awC.maxDirtyAirFrontLoss.value
-    : 0.32;
-  const maxDirtyR = _awC.maxDirtyAirRearLoss
-    ? _awC.maxDirtyAirRearLoss.value
-    : 0.16;
+  const maxDragRed = _phV("aeroWake.maxDragReduction", 0.52);
+  const maxDirtyF = _phV("aeroWake.maxDirtyAirFrontLoss", 0.6);
+  const maxDirtyR = _phV("aeroWake.maxDirtyAirRearLoss", 0.24);
+  const maxDirtyMuF = _phV("aeroWake.maxDirtyAirFrontMuLoss", 0.16);
+  const dirtyMuRefSpd = Math.max(1.0, _phV("aeroWake.dirtyMuRefSpeedMs", 55.0));
   // Downforce aerodinámico: F_down = 0.5 * rho * clA * v^2 (reducido por aire sucio, especialmente en el tren delantero)
   const aeroDown = 0.5 * 1.2 * (P.clA || 0) * V.vx * V.vx;
   const aSplit = P.aeroSplitF !== undefined ? P.aeroSplitF : 0.4;
@@ -262,7 +261,18 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       axleMu = front ? 0.96 : 1.08,
       wear = isPlayerVeh && V.tyreWear ? V.tyreWear[i] : 0,
       wearMult = 1.0 - Math.min(maxWearLoss, wear * maxWearLoss),
-      mu = P.mu * ZMU[zone] * loadSens * axleMu * setupGripMult * wearMult,
+      dirtyMuMult =
+        front && aeroWake > 0
+          ? 1.0 - aeroWake * maxDirtyMuF * Math.min(1.0, Math.max(0, V.vx / dirtyMuRefSpd))
+          : 1.0,
+      mu =
+        P.mu *
+        ZMU[zone] *
+        loadSens *
+        axleMu *
+        setupGripMult *
+        wearMult *
+        dirtyMuMult,
       cap = mu * V.fz[i];
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       const wearStep =
@@ -468,13 +478,24 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
             V.wzone[i] === ZONE.GRASS
           ? 1
           : 0;
+  const buffetMinW = _phV("aeroWake.buffetMinWake", 0.15);
+  const buffetMinSpd = _phV("aeroWake.buffetMinSpeedMs", 35.0);
+  const wakeBuffet =
+    aeroWake > buffetMinW && speed > buffetMinSpd
+      ? aeroWake *
+        _phV("aeroWake.buffetAmpM", 0.008) *
+        Math.sin(
+          V.time * _phV("aeroWake.buffetTimeFreq", 47.0) +
+            V.s * _phV("aeroWake.buffetDistFreq", 0.35),
+        )
+      : 0;
   const hT =
-    rough > 0
+    (rough > 0
       ? Math.sin(V.time * 61) *
         0.004 *
         rough *
         Math.min(1, Math.max(0, speed / 8))
-      : 0;
+      : 0) + wakeBuffet;
   V.heaveV += ((hT - V.heave) * 220 - V.heaveV * 14) * dt;
   V.heave += V.heaveV * dt;
   // estadísticas de la vuelta
