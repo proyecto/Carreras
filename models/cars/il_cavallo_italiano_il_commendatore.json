@@ -94,7 +94,7 @@
     "intakeGain": 1.28,
     "exhaustTone": 1.18,
     "gearWhine": 0.42,
-    "architecture": "v12",
+    "architecture": "v12_hybrid",
     "cDiv": 10
   },
   "model": "models/cars/models/il_cavallo_italiano_il_commendatore_part01.glb",

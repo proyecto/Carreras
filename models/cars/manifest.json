@@ -428,5 +428,15 @@
     "accent": "#d41212",
     "json": "models/cars/il_cavallo_italiano_il_commendatore.json",
     "active": true
+  },
+  {
+    "id": "ninja_motors_katana_gt3",
+    "name": "Katana GT3",
+    "brand": "Ninja Motors",
+    "subtitle": "Ninja Motors · GT3 · V6 3.8L Biturbo RWD",
+    "specs": "1285kg · 575 CV · V6 3.8L Biturbo · 312 km/h · RWD",
+    "accent": "#e6192e",
+    "json": "models/cars/ninja_motors_katana_gt3.json",
+    "active": true
   }
 ]
