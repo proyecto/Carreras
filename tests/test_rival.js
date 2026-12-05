@@ -61,6 +61,8 @@ function runRivalTestSuite() {
   const aiCode = [
     "game/ai/ai-path.js",
     "game/ai/ai-pit.js",
+    "game/ai/ai-racecraft.js",
+    "game/ai/ai-speed.js",
     "game/ai/ai.js",
   ]
     .map((file) => fs.readFileSync(path.join(root, file), "utf8"))
@@ -126,8 +128,25 @@ function runRivalTestSuite() {
 
   vm.runInContext(aiCode, ctx);
   vm.runInContext(
-    "this.aiBuild = aiBuild; this.aiKeys = aiKeys; this.aiBuild();",
+    "this.aiBuild = aiBuild; this.aiKeys = aiKeys; this.AI = AI; this.AI_SPEED_INPUTS = AI_SPEED_INPUTS; this.aiBuild();",
     ctx,
+  );
+
+  const speedInputs = new Float32Array(2);
+  ctx.aiSpeedControl(80, 21.9, 21.9, 21.9, true, speedInputs);
+  assert(
+    speedInputs[0] === 0 && speedInputs[1] === 0,
+    "El limitador de boxes no pide acelerador al alcanzar la velocidad objetivo",
+  );
+  ctx.aiSpeedControl(80, 21.9, 20.0, 20.0, true, speedInputs);
+  assert(
+    speedInputs[0] > 0 && speedInputs[1] === 0,
+    "El control limitado acelera suavemente si está por debajo del límite",
+  );
+  ctx.aiSpeedControl(80, 21.9, 22.5, 22.5, true, speedInputs);
+  assert(
+    speedInputs[0] === 0 && speedInputs[1] > 0,
+    "El control limitado frena si supera la velocidad máxima",
   );
 
   const VEH = ctx.window.VEH || ctx.VEH;
@@ -144,6 +163,42 @@ function runRivalTestSuite() {
   );
 
   const TRK = ctx.TRK;
+  const savedVt = ctx.AI.vt.slice();
+  const savedPitGuidance = ctx.aiPitGuidance;
+  const savedSpeedControl = ctx.aiSpeedControl;
+  let cappedTargetReached = false;
+  ctx.AI.vt.fill(80);
+  ctx.aiPitGuidance = () => ({
+    targetD: 0,
+    aiSpeedCap: 21.9,
+    inPitGuidance: true,
+    parked: false,
+  });
+  ctx.aiSpeedControl = (...args) => {
+    cappedTargetReached = args[4];
+    savedSpeedControl(...args);
+  };
+  ctx.aiKeys(0, {
+    x: TRK.x[0],
+    z: TRK.z[0],
+    s: 0,
+    d: 0,
+    vx: 21.9,
+    vy: 0,
+    yaw: 0,
+    r: 0,
+    aiPace: 1,
+  });
+  assert(
+    cappedTargetReached &&
+      ctx.AI_SPEED_INPUTS[0] === 0 &&
+      ctx.AI_SPEED_INPUTS[1] === 0,
+    "aiKeys aplica el límite externo de velocidad al llegar al objetivo",
+  );
+  ctx.AI.vt.set(savedVt);
+  ctx.aiPitGuidance = savedPitGuidance;
+  ctx.aiSpeedControl = savedSpeedControl;
+
   // 1. Verificación de posición en parrilla escalonada F1
   const poleD = trackGp.startD || 0;
   const p2D = Math.abs(poleD) > 0.8 ? -poleD : poleD + 3.2;

@@ -1,0 +1,280 @@
+"use strict";
+
+function aiRacecraft({
+  V,
+  isPlayer,
+  t,
+  speed,
+  N,
+  ds,
+  i0,
+  ia,
+  maxL,
+  maxR,
+  aggr,
+  targetD,
+  aiSpeedCap,
+}) {
+  let freeL = -maxL;
+  let freeR = maxR;
+  let closestAhead = 1e9;
+  let blockingOther = null;
+  let chaserBehind = null;
+  let closestBehind = 1e9;
+
+  const startRefT =
+    typeof GAME !== "undefined" && typeof GAME.lightsOutTime === "number"
+      ? GAME.lightsOutTime
+      : typeof GAME !== "undefined" && typeof GAME.raceStartTime === "number"
+        ? GAME.raceStartTime
+        : 0;
+  const tLaunch = Math.max(0, t - startRefT);
+
+  if (!isPlayer) {
+    const startDur = V.aiStartDur || 7.5;
+    if (tLaunch < 0.45) {
+      const holdW = 1.0 - tLaunch / 0.45;
+      const laneHold = clamp(V.d, -maxL, maxR);
+      targetD = targetD * (1 - holdW) + laneHold * holdW;
+    } else if (tLaunch < startDur && typeof V.aiStartLane === "number") {
+      const fade =
+        tLaunch < startDur * 0.65
+          ? 1.0
+          : 1.0 - (tLaunch - startDur * 0.65) / (startDur * 0.35);
+      const startLaneD = clamp(V.aiStartLane, -maxL + 0.4, maxR - 0.4);
+      targetD = targetD * (1 - fade) + startLaneD * fade;
+    }
+  }
+
+  let crowdInAhead = 0;
+  let crowdOutAhead = 0;
+
+  const considerCar = (o) => {
+    if (!o || o === V || o.aiPitMode === "PARKED") return;
+    let sDiff = o.s - V.s;
+    if (sDiff < -TRK.L * 0.5) sDiff += TRK.L;
+    else if (sDiff > TRK.L * 0.5) sDiff -= TRK.L;
+    if (sDiff < -22.0 || sDiff > 74) return;
+
+    const dDiff = o.d - V.d;
+    const oSpd = Math.hypot(o.vx || 0, o.vy || 0);
+
+    if (sDiff < -2.6 && sDiff > -21.0 && Math.abs(dDiff) < 5.5) {
+      const backDist = -sDiff;
+      if ((oSpd > speed + 0.6 || backDist < 9.5) && backDist < closestBehind) {
+        closestBehind = backDist;
+        chaserBehind = { backDist, d: o.d, spd: oSpd };
+      }
+    }
+
+    if (sDiff > -5.4 && sDiff < 5.4) {
+      if (dDiff < -0.1 && dDiff > -4.2) {
+        freeL = Math.max(freeL, o.d + 2.35);
+      } else if (dDiff > 0.1 && dDiff < 4.2) {
+        freeR = Math.min(freeR, o.d - 2.35);
+      }
+    }
+
+    const inZone =
+      Math.abs(AI.kline[ia]) > 0.011 ||
+      AI.vt[(i0 + Math.min(16, Math.round((speed * 0.7) / ds))) % N] <
+        speed * 0.84;
+    const latTol = inZone ? 3.6 : 2.35;
+
+    if (sDiff > 2.0 && sDiff < 55.0) {
+      if (o.d < 0) crowdInAhead++;
+      else crowdOutAhead++;
+    }
+
+    if (sDiff > 1.2 && sDiff < 72) {
+      if (
+        Math.abs(dDiff) < latTol ||
+        (sDiff < 46 && Math.abs(o.d - targetD) < latTol)
+      ) {
+        if (sDiff < closestAhead) {
+          closestAhead = sDiff;
+          blockingOther = { sDiff, d: o.d, spd: oSpd, dDiff, inZone };
+        }
+      }
+    }
+  };
+
+  if (typeof VEH !== "undefined") considerCar(VEH);
+  if (
+    typeof gridManagerInstance !== "undefined" &&
+    gridManagerInstance &&
+    Array.isArray(gridManagerInstance.rivals)
+  ) {
+    for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
+      considerCar(gridManagerInstance.rivals[r].veh);
+    }
+  }
+
+  if (!isPlayer && tLaunch >= 0.45 && tLaunch < 10.0) {
+    if (
+      crowdInAhead >= 2 &&
+      crowdInAhead > crowdOutAhead &&
+      targetD < 1.5 &&
+      freeR > 2.0
+    ) {
+      const altOut = Math.min(
+        freeR - 0.4,
+        Math.max(targetD + 3.8, 2.8 + aggr * 4.5),
+      );
+      targetD = targetD * 0.45 + altOut * 0.55;
+    } else if (
+      crowdOutAhead >= 2 &&
+      crowdOutAhead > crowdInAhead &&
+      targetD > -1.5 &&
+      freeL < -2.0
+    ) {
+      const altIn = Math.max(
+        freeL + 0.4,
+        Math.min(targetD - 3.8, -2.8 - aggr * 4.5),
+      );
+      targetD = targetD * 0.45 + altIn * 0.55;
+    }
+  }
+
+  const curK = Math.abs(AI.kline[i0]);
+  const aheadK = Math.abs(AI.kline[ia]);
+  const slowRatio = _aiV("slowObstacleSpeedRatio", 0.82);
+  const slowAbs = _aiV("slowObstacleAbsMs", 24.0);
+  const isSlowObstacle =
+    !!blockingOther &&
+    (blockingOther.spd <
+      Math.min(AI.vt[i0], Math.max(speed, 22)) * slowRatio ||
+      blockingOther.spd < slowAbs);
+  const straightCurv = _aiV("straightCurvMax", 0.016);
+  const isStraightOrSweeper = curK < straightCurv && aheadK < straightCurv;
+  let wantOff = 0;
+  let passingClean = false;
+  const overtakeDist = isSlowObstacle
+    ? _aiV("overtakeSlowDist", 68.0)
+    : _aiV("overtakeMaxDist", 48.0) +
+      aggr * _aiV("overtakeAggrDistBonus", 14.0);
+  const canOvertakeNow =
+    tLaunch >= _aiV("overtakeLaunchMinSec", 0.35) &&
+    (isStraightOrSweeper ||
+      (isSlowObstacle && curK < _aiV("slowObstacleCurvMax", 0.028)) ||
+      (tLaunch < 6.0 && curK < 0.018));
+  if (blockingOther && blockingOther.sDiff < overtakeDist && canOvertakeNow) {
+    const roomL = blockingOther.d - freeL;
+    const roomR = freeR - blockingOther.d;
+    const prefSide = V.aiPassSide || 0;
+    const minRoom =
+      isSlowObstacle || tLaunch < 6.0
+        ? _aiV("overtakeMinRoomSlowM", 2.15)
+        : _aiV("overtakeMinRoomM", 2.35);
+    const passGap = _aiV("overtakeLateralOffset", 2.55);
+    const scoreL = roomL - crowdInAhead * 1.4;
+    const scoreR = roomR - crowdOutAhead * 1.4;
+    if (
+      (prefSide < 0 && roomL > minRoom - 0.15) ||
+      (prefSide === 0 && roomL > minRoom && scoreL >= scoreR) ||
+      (prefSide > 0 && roomR <= minRoom && roomL > minRoom)
+    ) {
+      const passD = Math.max(freeL + 0.15, blockingOther.d - passGap);
+      wantOff = passD - targetD;
+      V.aiPassSide = -1;
+      passingClean = true;
+    } else if (roomR > minRoom) {
+      const passD = Math.min(freeR - 0.15, blockingOther.d + passGap);
+      wantOff = passD - targetD;
+      V.aiPassSide = 1;
+      passingClean = true;
+    } else {
+      V.aiPassSide = 0;
+    }
+  } else if (!blockingOther) {
+    V.aiPassSide = 0;
+  }
+
+  if (blockingOther) {
+    const stillDirectlyBehind =
+      Math.abs(blockingOther.dDiff) < _aiV("headwayOverlapLatM", 1.9);
+    const needHeadwayBrake =
+      !passingClean ||
+      (blockingOther.sDiff < _aiV("headwayEmergencyDistM", 5.6) &&
+        stillDirectlyBehind);
+    if (needHeadwayBrake) {
+      const minGap =
+        (blockingOther.inZone ? 6.0 : 4.2) +
+        speed * (blockingOther.inZone ? 0.14 : 0.08);
+      const gap = blockingOther.sDiff - minGap;
+      const brkDecel = _aiV("headwayBrakeDecel", 9.0);
+      if (gap <= 0) {
+        aiSpeedCap = Math.min(
+          aiSpeedCap,
+          Math.max(0, blockingOther.spd - Math.min(11.0, -gap * 2.0)),
+        );
+      } else {
+        const vSafe = Math.sqrt(
+          blockingOther.spd * blockingOther.spd + 2 * brkDecel * gap,
+        );
+        aiSpeedCap = Math.min(aiSpeedCap, vSafe);
+      }
+    }
+  }
+
+  if (V.aiDefendT > 0) V.aiDefendT = Math.max(0, V.aiDefendT - 1 / 60);
+  const defendDistLimit = 10.0 + aggr * 12.0;
+  if (
+    !passingClean &&
+    chaserBehind &&
+    aggr >= 0.3 &&
+    chaserBehind.backDist <= defendDistLimit &&
+    t >= 4.5 &&
+    Math.abs(AI.kline[i0]) < 0.0075 &&
+    freeL <= freeR - 0.8
+  ) {
+    let peakK = 0;
+    const s0 = Math.max(4, Math.round(22 / ds));
+    const s1 = Math.min(42, Math.round(90 / ds));
+    for (let q = s0; q <= s1; q += 2) {
+      const kq = AI.kline[(i0 + q) % N];
+      if (Math.abs(kq) > Math.abs(peakK)) peakK = kq;
+    }
+    if (Math.abs(peakK) > 0.0065) {
+      const turnSign = peakK > 0 ? 1 : -1;
+      if (!V.aiDefendT || V.aiDefendSide === turnSign) {
+        V.aiDefendSide = turnSign;
+        V.aiDefendT = 1.4 + aggr * 0.9;
+        const defShift = Math.min(2.4, (maxL + maxR) * (0.14 + aggr * 0.12));
+        const defendD =
+          turnSign > 0
+            ? Math.min(maxR - 1.1, Math.max(targetD, AI.line[ia] + defShift))
+            : Math.max(
+                -maxL + 1.1,
+                Math.min(targetD, AI.line[ia] - defShift),
+              );
+        wantOff = defendD - targetD;
+      }
+    }
+  } else if (V.aiDefendT <= 0) {
+    V.aiDefendSide = 0;
+  }
+
+  const prevOff = V.aiLaneOff || 0;
+  const maxStep = passingClean
+    ? _aiV("laneChangeStepPassBase", 0.36) +
+      aggr * _aiV("laneChangeStepPassAggr", 0.18)
+    : _aiV("laneChangeStepNormalBase", 0.14) + aggr * 0.08;
+  V.aiLaneOff = prevOff + clamp(wantOff - prevOff, -maxStep, maxStep);
+  targetD += V.aiLaneOff;
+
+  if (freeL <= freeR) {
+    targetD = clamp(targetD, freeL, freeR);
+  } else {
+    targetD = clamp((freeL + freeR) * 0.5, -maxL, maxR);
+  }
+
+  const curEdgeL = TRK.roadL ? TRK.roadL[i0] : TRK.hw;
+  const curEdgeR = TRK.roadR ? TRK.roadR[i0] : TRK.hw;
+  if (V.d < -curEdgeL - 0.2 || V.d > curEdgeR + 0.2) {
+    aiSpeedCap = Math.min(aiSpeedCap, _aiV("offTrackSpeedCapMs", 22.0));
+    targetD = clamp(targetD, -curEdgeL + 1.6, curEdgeR - 1.6);
+  }
+
+  return { targetD, aiSpeedCap };
+}
