@@ -56,10 +56,19 @@ function runTracksTestSuite() {
     path.join(root, "engine/props/scenery.js"),
     "utf8",
   );
-  const urbanContainmentCode = fs.readFileSync(
-    path.join(root, "engine/props/urban-containment.js"),
-    "utf8",
-  );
+  const urbanContainmentCode = [
+    "urban-containment/perimeter.js",
+    "urban-containment/pit-wall.js",
+    "urban-containment/runoffs.js",
+    "urban-containment/landmarks.js",
+    "urban-containment/canyon.js",
+    "urban-containment/lighting.js",
+    "urban-containment.js",
+  ]
+    .map((file) =>
+      fs.readFileSync(path.join(root, "engine/props", file), "utf8"),
+    )
+    .join("\n");
   const propFactoryCode = fs.readFileSync(
     path.join(root, "engine/prop-factory.js"),
     "utf8",
@@ -163,6 +172,63 @@ function runTracksTestSuite() {
     vegetationFactoryCode,
   ]) {
     vm.runInContext(src, ctx);
+    if (src === urbanContainmentCode) {
+      ctx.trackLocateQ = (_hint, point) => {
+        point[3] = Math.abs(point[1]);
+      };
+      const makeMesh = () => ({
+        ni: 0,
+        mat() {},
+        color() {},
+        box() {
+          this.ni += 24;
+        },
+        quad() {
+          this.ni += 6;
+        },
+        cyl() {
+          this.ni += 48;
+        },
+        tube() {
+          this.ni += 12;
+        },
+        push() {},
+        pop() {},
+      });
+      const urbanTrack = {
+        L: 5600,
+        ds: 1,
+        N: 5600,
+        barL: new Float32Array(5600).fill(10),
+        barR: new Float32Array(5600).fill(10),
+        pit: { s0: 0, s1: 100, wallD: 10, bldS0: 0, bldS1: 100 },
+        buildingColliders: [],
+      };
+      const urbanContext = {
+        mb: makeMesh(),
+        md: makeMesh(),
+        TRK: urbanTrack,
+        hw: 7,
+        frame: (s, d) => ({ s, d }),
+        P: (s, d) => [s, 0, d, 1, 0],
+        S1: { add() {} },
+        S2: { add() {} },
+        REG: {},
+        mkRng: () => {
+          let seed = 1;
+          return () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        },
+      };
+      ctx.UrbanContainmentProps.createVegasUrbanProps(urbanContext);
+      assert(
+        urbanContext.mb.ni > 0 && urbanContext.md.ni > 0,
+        "Los módulos de contención urbana generan geometría",
+      );
+      assert(
+        urbanTrack.buildingColliders.length > 0,
+        "El cañón urbano registra sus colisionadores",
+      );
+    }
   }
 
   for (const item of trackManifestData) {
