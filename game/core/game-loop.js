@@ -219,9 +219,9 @@ function gameStep() {
       VEH.tcLevel = ((VEH.tcLevel !== undefined ? VEH.tcLevel : 3) + 1) % 6;
     }
     if (edge & K_R) {
-      // Restablece el coche al centro de la pista
+      // Recoloca el coche sin reiniciar el estado de los neumáticos
       const s = VEH.s;
-      vehicleReset(s, clamp(VEH.d, -2, 2), 0, VEH, VIN);
+      vehicleReset(s, clamp(VEH.d, -2, 2), 0, VEH, VIN, false);
       GS.cut = true;
       GS.chaseInit = false;
     }

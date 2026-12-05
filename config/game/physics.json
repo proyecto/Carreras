@@ -11,7 +11,16 @@
     "tyres": {
       "wearBasePerSec": { "value": 0.00016, "desc": "Desgaste base por segundo en rodadura" },
       "wearSlipPerSec": { "value": 0.0014, "desc": "Desgaste adicional proporcional al deslizamiento (slip)" },
-      "maxWearGripLoss": { "value": 0.22, "desc": "Pérdida máxima de agarre con neumático al 100% de desgaste" }
+      "maxWearGripLoss": { "value": 0.22, "desc": "Pérdida máxima de agarre con neumático al 100% de desgaste" },
+      "ambientTempC": { "value": 20, "desc": "Temperatura ambiente de referencia (°C)" },
+      "coldPressureBar": { "value": 1.4, "desc": "Presión en frío antes del calentamiento (bar)" },
+      "optimalPressureBar": { "value": 1.9, "desc": "Presión de funcionamiento óptima (bar)" },
+      "surfaceHeatTimeSec": { "value": 5, "desc": "Constante de calentamiento y enfriamiento de la banda (s)" },
+      "coreHeatTimeSec": { "value": 28, "desc": "Constante de calentamiento y enfriamiento interno (s)" },
+      "serviceTempC": { "value": 85, "desc": "Temperatura de los neumáticos nuevos al terminar el servicio en boxes (°C)" },
+      "tempGripRangeC": { "value": 60, "desc": "Rango térmico de referencia para calcular el agarre (°C)" },
+      "maxTempGripLoss": { "value": 0.22, "desc": "Pérdida máxima de agarre fuera de la ventana térmica" },
+      "pressureGripLossPerBar": { "value": 0.16, "desc": "Pérdida de agarre por bar de diferencia respecto a la presión óptima" }
     },
     "aeroWake": {
       "minDistM": { "value": 4.0, "desc": "Distancia longitudinal mínima para máxima estela aerodinámica (m)" },

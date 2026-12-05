@@ -244,6 +244,19 @@ function _ensureDigitalCluster() {
     `<div class="hd-fuel-track"><div class="hd-fuel-bar"></div></div>` +
     `<span class="hd-fuel-sub">~16.7 v.</span>` +
     `</div>` +
+    `</div>` +
+    `<div class="hd-tyre-details" aria-label="Telemetría individual de neumáticos">` +
+    ["FL", "FR", "RL", "RR"]
+      .map(
+        (wheel) =>
+          `<div class="hd-wheel" title="Presión en bar, temperatura interna y exterior en °C, y desgaste">` +
+          `<div class="hd-wheel-head"><span class="hd-wheel-label">${wheel}</span><span class="hd-wheel-comp">MED</span></div>` +
+          `<div class="hd-wheel-pressure"><span>P</span><b data-field="pressure">1.50</b><small>bar</small></div>` +
+          `<div class="hd-wheel-temperatures"><span>I <b data-field="core">20°</b></span><span>E <b data-field="surface">20°</b></span></div>` +
+          `<div class="hd-wheel-wear"><span>DESG</span><b data-field="wear">100%</b></div>` +
+          `</div>`,
+      )
+      .join("") +
     `</div>`;
   document.body.appendChild(el);
   _dig = {
@@ -254,6 +267,13 @@ function _ensureDigitalCluster() {
     compDot: el.querySelector(".hd-comp-dot"),
     compTxt: el.querySelector(".hd-comp-txt"),
     tyrePct: el.querySelector(".hd-tyre-pct"),
+    wheelDetails: Array.from(el.querySelectorAll(".hd-wheel")).map((wheel) => ({
+      comp: wheel.querySelector(".hd-wheel-comp"),
+      pressure: wheel.querySelector('[data-field="pressure"]'),
+      core: wheel.querySelector('[data-field="core"]'),
+      surface: wheel.querySelector('[data-field="surface"]'),
+      wear: wheel.querySelector('[data-field="wear"]'),
+    })),
     brkFill: el.querySelector(".is-brk"),
     thrFill: el.querySelector(".is-thr"),
     gear: el.querySelector(".hd-gear"),
@@ -343,6 +363,25 @@ function hudUpdateDigitalCluster() {
     const w = VEH.tyreWear && VEH.tyreWear.length === 4 ? VEH.tyreWear[i] : 0;
     avgWear += w;
     d.tw[i].style.background = _tyreWearColor(w);
+    const detail = d.wheelDetails[i];
+    if (detail) {
+      const pressure = VEH.tyrePressure && VEH.tyrePressure[i];
+      const coreTemp = VEH.tyreCoreTemp && VEH.tyreCoreTemp[i];
+      const surfaceTemp = VEH.tyreSurfaceTemp && VEH.tyreSurfaceTemp[i];
+      detail.comp.textContent = comp.lbl;
+      detail.comp.style.color = comp.col;
+      detail.pressure.textContent = Number.isFinite(pressure)
+        ? pressure.toFixed(2)
+        : "--";
+      detail.core.textContent = Number.isFinite(coreTemp)
+        ? `${Math.round(coreTemp)}°`
+        : "--";
+      detail.surface.textContent = Number.isFinite(surfaceTemp)
+        ? `${Math.round(surfaceTemp)}°`
+        : "--";
+      detail.wear.textContent = `${Math.max(0, Math.round((1 - w) * 100))}%`;
+      detail.wear.style.color = _tyreWearColor(w);
+    }
   }
   avgWear *= 0.25;
   d.tyrePct.textContent = `${Math.max(0, Math.round((1 - avgWear) * 100))}%`;

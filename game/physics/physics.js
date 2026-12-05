@@ -269,6 +269,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     60,
     (((W * P.a) / P.L) * cosg + dFx) * 0.5 - dFy * 0.44 + dFzAeroR,
   );
+  if (isPlayerVeh && typeof TyreModel !== "undefined")
+    TyreModel.step(V, dt, speed, brake);
   // --- Fuerzas de neumáticos (curvas de fricción Pacejka)
   let Fx = 0,
     Fy = 0,
@@ -284,6 +286,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const setupGripMult = isPlayerVeh
     ? (P.tyreMuMult || 1.0) * (P.camberGripMult || 1.0)
     : 1.0;
+  const tyreOptimalTemp =
+    isPlayerVeh && typeof TyreModel !== "undefined"
+      ? TyreModel.optimalTempFor(V)
+      : 85;
   for (let i = 0; i < 4; i++) {
     const front = i < 2,
       zone = V.wzone[i],
@@ -297,6 +303,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         front && aeroWake > 0
           ? 1.0 - aeroWake * maxDirtyMuF * Math.min(1.0, Math.max(0, V.vx / dirtyMuRefSpd))
           : 1.0,
+      tyreConditionMult =
+        isPlayerVeh && typeof TyreModel !== "undefined"
+          ? TyreModel.gripFactor(V, i, tyreOptimalTemp)
+          : 1.0,
       mu =
         P.mu *
         ZMU[zone] *
@@ -304,6 +314,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         axleMu *
         setupGripMult *
         wearMult *
+        tyreConditionMult *
         dirtyMuMult,
       cap = mu * V.fz[i];
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {

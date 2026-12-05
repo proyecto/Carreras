@@ -495,18 +495,14 @@
         ) {
           veh.fuel = Math.max(veh.fuel, veh.pitTargetFuel);
         }
-        if (veh.tyreWear) {
-          for (let i = 0; i < veh.tyreWear.length; i++) veh.tyreWear[i] = 0;
-        }
+        if (typeof TyreModel !== "undefined") TyreModel.service(veh);
+        else if (veh.tyreWear) veh.tyreWear.fill(0);
         if (veh.damage) {
           veh.damage.front = 0;
           veh.damage.rear = 0;
           veh.damage.suspL = 0;
           veh.damage.suspR = 0;
           veh.damage.engine = 0;
-        }
-        if (veh.tireTemp) {
-          for (let i = 0; i < veh.tireTemp.length; i++) veh.tireTemp[i] = 85;
         }
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("pit:service_done", {

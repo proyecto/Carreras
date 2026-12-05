@@ -354,16 +354,16 @@
   /**
    * Inicializa gasolina, compuesto, desgaste y estructura de daños en un vehículo.
    */
-  function initVehicle(veh, carId, isAI) {
+  function initVehicle(veh, carId, isAI, resetTyres = true) {
     if (!veh) return;
     const s = isAI ? defaultSetup() : get(carId);
     veh.fuelMax = DEFAULT_FUEL_MAX;
     veh.fuel = isAI ? DEFAULT_FUEL_MAX : s.fuelL;
     veh.fuelStart = veh.fuel;
-    veh.tyreCompound = s.tyre;
+    if (resetTyres) veh.tyreCompound = s.tyre;
     if (!veh.tyreWear || veh.tyreWear.length !== 4) {
       veh.tyreWear = new Float32Array(4);
-    } else {
+    } else if (resetTyres) {
       veh.tyreWear.fill(0);
     }
     veh.damage = { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 };

@@ -37,6 +37,10 @@ function runPhysicsTestSuite() {
     fs.readFileSync(path.join(root, "engine/track-factory.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "engine/track-props-builder.js"), "utf8");
+  const garageSetupCode = fs.readFileSync(
+    path.join(root, "game/garage-setup.js"),
+    "utf8",
+  );
   const sceneGlbCode =
     fs.readFileSync(path.join(root, "engine/ac-track-runtime.js"), "utf8") +
     "\n" +
@@ -46,6 +50,8 @@ function runPhysicsTestSuite() {
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
   const physCode =
     fs.readFileSync(path.join(root, "game/physics/physics-state.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "game/physics/physics-tyres.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "game/physics/physics.js"), "utf8") +
     "\n" +
@@ -103,6 +109,7 @@ function runPhysicsTestSuite() {
   vm.runInContext(trackFactoryCode, ctx);
   vm.runInContext(sceneGlbCode, ctx);
   vm.runInContext(regCode, ctx);
+  vm.runInContext(garageSetupCode, ctx);
 
   const trackObj = ctx.TrackFactory.createFromSpec(activeTrackSpec);
   ctx.trackBuild(trackObj);
@@ -114,8 +121,81 @@ function runPhysicsTestSuite() {
 
   vm.runInContext(physCode, ctx);
   vm.runInContext(
-    "this.getVEH = () => VEH; this.vehicleStep = vehicleStep; this.applyCarPhysics = applyCarPhysics; this.vehicleReset = vehicleReset;",
+    "this.getVEH = () => VEH; this.vehicleStep = vehicleStep; this.applyCarPhysics = applyCarPhysics; this.vehicleReset = vehicleReset; this.TyreModel = TyreModel;",
     ctx,
+  );
+
+  const tyreVehicle = ctx.getVEH();
+  assert(
+    tyreVehicle.tyreCoreTemp.every((temp) => temp === 20) &&
+      tyreVehicle.tyreSurfaceTemp.every((temp) => temp === 20) &&
+      tyreVehicle.tyrePressure.every((pressure) => Math.abs(pressure - 1.4) < 0.001),
+    "Los cuatro neumáticos comienzan a temperatura ambiente y con presión en frío",
+  );
+  ctx.TyreModel.step(tyreVehicle, 1, 50, 0.5);
+  assert(
+    tyreVehicle.tyreCoreTemp[0] > 20 &&
+      tyreVehicle.tyreSurfaceTemp[0] > tyreVehicle.tyreCoreTemp[0] &&
+    tyreVehicle.tyrePressure[0] > 1.4,
+    "La temperatura de carcasa y banda eleva la presión de cada neumático",
+  );
+  const coldGrip = ctx.TyreModel.gripFactor(tyreVehicle, 0);
+  tyreVehicle.tyreWear.fill(0.5);
+  ctx.TyreModel.service(tyreVehicle);
+  const warmGrip = ctx.TyreModel.gripFactor(tyreVehicle, 0);
+  assert(
+    warmGrip > coldGrip &&
+      tyreVehicle.tyreCoreTemp[0] === 85 &&
+      tyreVehicle.tyrePressure[0] > 1.4 &&
+      tyreVehicle.tyreWear[0] === 0,
+    "El compuesto medio gana agarre en su ventana térmica y el servicio reinicia las ruedas",
+  );
+  const compoundGripChecks = [
+    ["soft", 90],
+    ["medium", 85],
+    ["hard", 80],
+  ].every(([compound, optimalTemp]) => {
+    tyreVehicle.tyreCompound = compound;
+    tyreVehicle.tyreCoreTemp.fill(optimalTemp);
+    tyreVehicle.tyreSurfaceTemp.fill(optimalTemp);
+    tyreVehicle.tyrePressure.fill(1.9);
+    return (
+      ctx.TyreModel.optimalTempFor(tyreVehicle) === optimalTemp &&
+      ctx.TyreModel.gripFactor(tyreVehicle, 0) > 0.999
+    );
+  });
+  assert(
+    compoundGripChecks,
+    "Blandos, medios y duros tienen ventanas térmicas distintas",
+  );
+  tyreVehicle.tyreCompound = "soft";
+  tyreVehicle.tyreWear.set([0.1, 0.2, 0.3, 0.4]);
+  tyreVehicle.tyrePressure.set([1.51, 1.52, 1.53, 1.54]);
+  tyreVehicle.tyreCoreTemp.set([81, 82, 83, 84]);
+  tyreVehicle.tyreSurfaceTemp.set([91, 92, 93, 94]);
+  const tyreStateBeforeRescue = [
+    Array.from(tyreVehicle.tyreWear),
+    Array.from(tyreVehicle.tyrePressure),
+    Array.from(tyreVehicle.tyreCoreTemp),
+    Array.from(tyreVehicle.tyreSurfaceTemp),
+    tyreVehicle.tyreCompound,
+  ];
+  ctx.vehicleReset(50, 0, 0, tyreVehicle, undefined, false);
+  assert(
+    tyreVehicle.tyreWear.every(
+      (value, i) => value === tyreStateBeforeRescue[0][i],
+    ) &&
+      tyreVehicle.tyrePressure.every(
+        (value, i) => value === tyreStateBeforeRescue[1][i],
+      ) &&
+      tyreVehicle.tyreCoreTemp.every(
+        (value, i) => value === tyreStateBeforeRescue[2][i],
+      ) &&
+      tyreVehicle.tyreSurfaceTemp.every(
+        (value, i) => value === tyreStateBeforeRescue[3][i],
+      ) &&
+      tyreVehicle.tyreCompound === tyreStateBeforeRescue[4],
+    "Recolocar el vehículo no modifica el estado ni el compuesto de sus neumáticos",
   );
 
   const carsObj = ctx.window.CARS || ctx.CARS;

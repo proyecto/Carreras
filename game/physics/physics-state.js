@@ -49,6 +49,8 @@ delete VP._comment;
 function createVehicleState() {
   const initFuel = _phV("initialState.fuelL", 50);
   const initFuelMax = _phV("initialState.fuelMaxL", 100);
+  const ambientTyreTemp = _phV("tyres.ambientTempC", 20);
+  const coldTyrePressure = _phV("tyres.coldPressureBar", 1.4);
   return {
     x: 0,
     z: 0,
@@ -102,6 +104,9 @@ function createVehicleState() {
     fuelStart: initFuel,
     tyreCompound: _phV("initialState.tyreCompound", "medium"),
     tyreWear: new Float32Array(4),
+    tyrePressure: new Float32Array(4).fill(coldTyrePressure),
+    tyreCoreTemp: new Float32Array(4).fill(ambientTyreTemp),
+    tyreSurfaceTemp: new Float32Array(4).fill(ambientTyreTemp),
     damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
@@ -250,7 +255,7 @@ const ZDRAG = _phV(
   [0, 0.012, 0.075, 0.52, 0.14, 0, 0.008],
 );
 
-function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
+function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
   const V = veh;
   trackPos(s, d, _vp);
   V.x = _vp[0];
@@ -278,11 +283,12 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN) {
   if (typeof GarageSetup !== "undefined" && GarageSetup.initVehicle) {
     const activeId =
       typeof CARS !== "undefined" && CARS.active ? CARS.active.id : null;
-    GarageSetup.initVehicle(V, activeId, V !== VEH);
+    GarageSetup.initVehicle(V, activeId, V !== VEH, resetTyres);
   } else {
     V.fuel = V.fuelMax || 100;
-    if (V.tyreWear) V.tyreWear.fill(0);
+    if (resetTyres && V.tyreWear) V.tyreWear.fill(0);
   }
+  if (resetTyres && typeof TyreModel !== "undefined") TyreModel.reset(V);
   V.ax = V.ay = 0;
   V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
   V.hint = -1;

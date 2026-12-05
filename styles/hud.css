@@ -195,6 +195,72 @@
   color: #cbd5e1;
 }
 
+.hd-tyre-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hd-wheel {
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.72);
+  font: 700 8px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.hd-wheel-head,
+.hd-wheel-pressure,
+.hd-wheel-temperatures,
+.hd-wheel-wear {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.hd-wheel-head {
+  margin-bottom: 4px;
+  font-size: 8.5px;
+}
+
+.hd-wheel-label {
+  color: #f8fafc;
+}
+
+.hd-wheel-comp {
+  color: #eab308;
+  font-size: 7px;
+}
+
+.hd-wheel-pressure {
+  color: #bae6fd;
+}
+
+.hd-wheel-pressure b,
+.hd-wheel-temperatures b,
+.hd-wheel-wear b {
+  color: #f8fafc;
+}
+
+.hd-wheel-pressure small {
+  color: #64748b;
+  font-size: 6px;
+}
+
+.hd-wheel-temperatures {
+  margin-top: 3px;
+  color: #94a3b8;
+  font-size: 7px;
+}
+
+.hd-wheel-wear {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 6.5px;
+}
+
 /* Bloque central: pedales + marcha + velocidad */
 .hd-center {
   display: flex;
@@ -293,4 +359,27 @@
 .hd-fuel-sub {
   font: 600 9.5px/1 system-ui, sans-serif;
   color: #94a3b8;
+}
+
+@media (max-width: 420px) {
+  #hdigital {
+    box-sizing: border-box;
+    width: calc(100vw - 24px);
+    min-width: 0;
+    padding: 8px;
+  }
+
+  .hd-main {
+    grid-template-columns: 74px 1fr 78px;
+    gap: 6px;
+  }
+
+  .hd-wheel {
+    padding: 4px 3px;
+    font-size: 7px;
+  }
+
+  .hd-wheel-temperatures {
+    font-size: 6px;
+  }
 }

@@ -55,6 +55,8 @@ function runRivalTestSuite() {
   const physCode =
     fs.readFileSync(path.join(root, "game/physics/physics-state.js"), "utf8") +
     "\n" +
+    fs.readFileSync(path.join(root, "game/physics/physics-tyres.js"), "utf8") +
+    "\n" +
     fs.readFileSync(path.join(root, "game/physics/physics.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "game/physics/physics-collision.js"), "utf8");
