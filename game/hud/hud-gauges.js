@@ -208,6 +208,21 @@ function _tyreWearColor(wear) {
   return "#ef4444";
 }
 
+function _formatHudTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "--:--.---";
+  const totalMs = Math.floor(seconds * 1000);
+  const hours = Math.floor(totalMs / 3600000);
+  const minutes = Math.floor(totalMs / 60000) % 60;
+  const wholeSeconds = Math.floor(totalMs / 1000) % 60;
+  const milliseconds = totalMs % 1000;
+  const pad2 = (value) => String(value).padStart(2, "0");
+  const clock =
+    hours > 0
+      ? `${hours}:${pad2(minutes)}:${pad2(wholeSeconds)}`
+      : `${Math.floor(totalMs / 60000)}:${pad2(wholeSeconds)}`;
+  return `${clock}.${String(milliseconds).padStart(3, "0")}`;
+}
+
 function _ensureDigitalCluster() {
   if (_dig || typeof document === "undefined") return _dig;
   const el = document.createElement("div");
@@ -245,15 +260,25 @@ function _ensureDigitalCluster() {
     `<span class="hd-fuel-sub">~16.7 v.</span>` +
     `</div>` +
     `</div>` +
+    `<div class="hd-race-stats" aria-label="Datos de carrera">` +
+    `<div class="hd-race-stat"><span class="hd-race-label">POSICIÓN</span><strong data-stat="position">P1 / 1</strong></div>` +
+    `<div class="hd-race-stat"><span class="hd-race-label">VUELTA</span><strong data-stat="lap">1 / --</strong></div>` +
+    `<div class="hd-race-stat"><span class="hd-race-label">MEJOR VUELTA</span><strong data-stat="best">--:--.---</strong></div>` +
+    `<div class="hd-race-stat"><span class="hd-race-label">TIEMPO TOTAL</span><strong data-stat="elapsed">--:--.---</strong></div>` +
+    `<div class="hd-race-stat"><span class="hd-race-label">VUELTA ACTUAL</span><strong data-stat="current">--:--.---</strong></div>` +
+    `</div>` +
     `<div class="hd-tyre-details" aria-label="Telemetría individual de neumáticos">` +
     ["FL", "FR", "RL", "RR"]
       .map(
         (wheel) =>
           `<div class="hd-wheel" title="Presión en bar, temperatura interna y exterior en °C, y desgaste">` +
-          `<div class="hd-wheel-head"><span class="hd-wheel-label">${wheel}</span><span class="hd-wheel-comp">MED</span></div>` +
-          `<div class="hd-wheel-pressure"><span>P</span><b data-field="pressure">1.50</b><small>bar</small></div>` +
-          `<div class="hd-wheel-temperatures"><span>I <b data-field="core">20°</b></span><span>E <b data-field="surface">20°</b></span></div>` +
-          `<div class="hd-wheel-wear"><span>DESG</span><b data-field="wear">100%</b></div>` +
+          `<div class="hd-wheel-head"><span class="hd-wheel-label">${wheel}</span><span class="hd-wheel-comp">MEDIO</span></div>` +
+          `<div class="hd-wheel-metrics">` +
+          `<div class="hd-wheel-metric"><span>Presión</span><strong><span data-field="pressure">1.40</span> bar</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Int.</span><strong data-field="core">20 °C</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Ext.</span><strong data-field="surface">20 °C</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Desgaste</span><strong data-field="wear">100%</strong></div>` +
+          `</div>` +
           `</div>`,
       )
       .join("") +
@@ -274,6 +299,13 @@ function _ensureDigitalCluster() {
       surface: wheel.querySelector('[data-field="surface"]'),
       wear: wheel.querySelector('[data-field="wear"]'),
     })),
+    raceStats: {
+      position: el.querySelector('[data-stat="position"]'),
+      lap: el.querySelector('[data-stat="lap"]'),
+      best: el.querySelector('[data-stat="best"]'),
+      elapsed: el.querySelector('[data-stat="elapsed"]'),
+      current: el.querySelector('[data-stat="current"]'),
+    },
     brkFill: el.querySelector(".is-brk"),
     thrFill: el.querySelector(".is-thr"),
     gear: el.querySelector(".hd-gear"),
@@ -385,6 +417,60 @@ function hudUpdateDigitalCluster() {
   }
   avgWear *= 0.25;
   d.tyrePct.textContent = `${Math.max(0, Math.round((1 - avgWear) * 100))}%`;
+
+  const trackLength =
+    typeof TRK !== "undefined" && Number.isFinite(TRK.L) ? TRK.L : 0;
+  const playerProgress = (VEH.laps || 0) * trackLength + (VEH.lapS || 0);
+  let position = 1;
+  let carCount = 1;
+  if (typeof GAME === "undefined" || GAME.rivalEnabled !== false) {
+    const rivals =
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance &&
+      gridManagerInstance.rivals;
+    if (rivals && rivals.length) {
+      for (let i = 0; i < rivals.length; i++) {
+        const rival = rivals[i];
+        if (!rival || !rival.veh) continue;
+        carCount++;
+        const progress =
+          (rival.veh.laps || 0) * trackLength + (rival.veh.lapS || 0);
+        if (progress > playerProgress) position++;
+      }
+    } else if (
+      typeof VEH_RIVAL !== "undefined" &&
+      typeof CARS !== "undefined" &&
+      CARS.rival
+    ) {
+      carCount++;
+      const progress =
+        (VEH_RIVAL.laps || 0) * trackLength + (VEH_RIVAL.lapS || 0);
+      if (progress > playerProgress) position++;
+    }
+  }
+  d.raceStats.position.textContent = `P${position} / ${carCount}`;
+
+  const totalLaps =
+    typeof GAME !== "undefined" && Number.isFinite(GAME.totalLaps)
+      ? GAME.totalLaps
+      : 0;
+  const currentLap = Math.max(1, (VEH.laps || 0) + 1);
+  d.raceStats.lap.textContent = `${totalLaps ? Math.min(currentLap, totalLaps) : currentLap} / ${totalLaps || "--"}`;
+
+  const timingActive = typeof LAP !== "undefined" && LAP[3] === 1;
+  const bestLap = timingActive && LAP[2] > 0 ? LAP[2] : NaN;
+  const lapStart = timingActive && Number.isFinite(LAP[0]) ? LAP[0] : NaN;
+  const raceStart =
+    typeof GAME !== "undefined" && Number.isFinite(GAME.raceStartTime)
+      ? GAME.raceStartTime
+      : lapStart;
+  d.raceStats.best.textContent = _formatHudTime(bestLap);
+  d.raceStats.current.textContent = _formatHudTime(
+    timingActive ? Math.max(0, VEH.time - lapStart) : NaN,
+  );
+  d.raceStats.elapsed.textContent = _formatHudTime(
+    timingActive ? Math.max(0, VEH.time - raceStart) : NaN,
+  );
 
   // Gasolina
   const fuel = typeof VEH.fuel === "number" ? VEH.fuel : 50;

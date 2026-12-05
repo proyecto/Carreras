@@ -73,9 +73,11 @@
   pointer-events: none;
   display: none;
   flex-direction: column;
-  gap: 6px;
-  min-width: 348px;
-  padding: 9px 14px 10px;
+  gap: 7px;
+  box-sizing: border-box;
+  width: min(1180px, calc(100vw - 28px));
+  min-width: 0;
+  padding: 10px 12px 11px;
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(10, 14, 22, 0.86), rgba(6, 9, 15, 0.92));
   backdrop-filter: blur(10px);
@@ -144,9 +146,9 @@
 
 .hd-main {
   display: grid;
-  grid-template-columns: 88px 1fr 94px;
+  grid-template-columns: 136px minmax(0, 1fr) 144px;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 /* Bloque izquierdo: 4 neumáticos + compuesto */
@@ -198,31 +200,24 @@
 .hd-tyre-details {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
+  gap: 8px;
 }
 
 .hd-wheel {
   min-width: 0;
-  padding: 5px 6px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 7px;
-  background: rgba(15, 23, 42, 0.72);
-  font: 700 8px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 7px 9px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.82);
 }
 
-.hd-wheel-head,
-.hd-wheel-pressure,
-.hd-wheel-temperatures,
-.hd-wheel-wear {
+.hd-wheel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 3px;
-}
-
-.hd-wheel-head {
-  margin-bottom: 4px;
-  font-size: 8.5px;
+  margin-bottom: 5px;
+  font-size: 12px;
 }
 
 .hd-wheel-label {
@@ -231,34 +226,67 @@
 
 .hd-wheel-comp {
   color: #eab308;
-  font-size: 7px;
+  font-size: 10px;
 }
 
-.hd-wheel-pressure {
-  color: #bae6fd;
+.hd-wheel-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
 }
 
-.hd-wheel-pressure b,
-.hd-wheel-temperatures b,
-.hd-wheel-wear b {
-  color: #f8fafc;
+.hd-wheel-metric {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.hd-wheel-pressure small {
-  color: #64748b;
-  font-size: 6px;
-}
-
-.hd-wheel-temperatures {
-  margin-top: 3px;
+.hd-wheel-metric > span {
   color: #94a3b8;
-  font-size: 7px;
+  font: 600 9px/1 system-ui, sans-serif;
 }
 
-.hd-wheel-wear {
-  margin-top: 3px;
-  color: #64748b;
-  font-size: 6.5px;
+.hd-wheel-metric strong {
+  color: #ffffff;
+  font: 700 11px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+
+.hd-race-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hd-race-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.68);
+}
+
+.hd-race-label {
+  color: #94a3b8;
+  font: 700 8px/1.1 system-ui, sans-serif;
+  letter-spacing: 0.07em;
+}
+
+.hd-race-stat strong {
+  overflow: hidden;
+  color: #f8fafc;
+  font: 800 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hd-race-stat:first-child strong {
+  color: #38bdf8;
 }
 
 /* Bloque central: pedales + marcha + velocidad */
@@ -361,25 +389,76 @@
   color: #94a3b8;
 }
 
+@media (max-width: 720px) {
+  #hdigital {
+    width: calc(100vw - 20px);
+    padding: 10px;
+  }
+
+  .hd-main {
+    grid-template-columns: 112px minmax(0, 1fr) 124px;
+    gap: 9px;
+  }
+
+  .hd-race-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hd-tyre-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hd-wheel {
+    padding: 8px 9px;
+  }
+
+  .hd-wheel-metrics {
+    gap: 4px;
+  }
+}
+
 @media (max-width: 420px) {
   #hdigital {
-    box-sizing: border-box;
-    width: calc(100vw - 24px);
-    min-width: 0;
+    width: calc(100vw - 12px);
     padding: 8px;
   }
 
   .hd-main {
-    grid-template-columns: 74px 1fr 78px;
+    grid-template-columns: 72px minmax(0, 1fr) 78px;
+    gap: 5px;
+  }
+
+  .hd-center {
+    gap: 5px;
+  }
+
+  .hd-gear {
+    width: 30px;
+    height: 34px;
+  }
+
+  .hd-spd-wrap {
+    min-width: 48px;
+  }
+
+  .hd-spd {
+    font-size: 23px;
+  }
+
+  .hd-race-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
-  .hd-wheel {
-    padding: 4px 3px;
-    font-size: 7px;
+  .hd-race-stat {
+    padding: 7px 8px;
   }
 
-  .hd-wheel-temperatures {
-    font-size: 6px;
+  .hd-race-stat strong {
+    font-size: 14px;
+  }
+
+  .hd-wheel-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
