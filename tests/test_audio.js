@@ -20,6 +20,17 @@ function runAudioTestSuite() {
   const audioCfg = JSON.parse(
     fs.readFileSync(path.join(root, "config/game/audio.json"), "utf8"),
   );
+  const fallbackSandbox = { require };
+  vm.createContext(fallbackSandbox);
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/audio/audio-config.js"), "utf8"),
+    fallbackSandbox,
+  );
+  const fallbackCfg = vm.runInContext("AUDIO_CFG", fallbackSandbox);
+  assert(
+    fallbackCfg.audio && fallbackCfg.audio.engineArchitectures,
+    "config de audio carga su fallback de Node",
+  );
   const archs = audioCfg.audio && audioCfg.audio.engineArchitectures;
   assert(archs && typeof archs === "object", "config/game/audio.json contiene engineArchitectures");
 
@@ -50,7 +61,7 @@ function runAudioTestSuite() {
     );
   }
 
-  // Cargar game/audio.js en un contexto VM aislado
+  // Cargar los módulos de audio en un contexto VM aislado
   const sandbox = {
     console,
     Math,
@@ -75,11 +86,45 @@ function runAudioTestSuite() {
     require,
   };
   vm.createContext(sandbox);
-  const audioSrc = fs.readFileSync(path.join(root, "game/audio.js"), "utf8");
-  vm.runInContext(audioSrc, sandbox, { filename: "game/audio.js" });
+  const audioModules = [
+    "audio-config.js",
+    "audio-synth-engine.js",
+    "audio-synth-vehicle.js",
+    "audio-synth-environment.js",
+    "audio-synth-core.js",
+    "audio-spatial.js",
+    "audio.js",
+  ];
+  for (const file of audioModules) {
+    vm.runInContext(
+      fs.readFileSync(path.join(root, "game/audio", file), "utf8"),
+      sandbox,
+      { filename: `game/audio/${file}` },
+    );
+  }
 
   assert(typeof sandbox.sndCore === "function", "sndCore exportado en VM");
   assert(typeof sandbox.sndResolveCarSound === "function", "sndResolveCarSound disponible");
+  let workletSourceValid = true;
+  try {
+    const workletSandbox = {
+      AudioWorkletProcessor: class {
+        constructor() {
+          this.port = {};
+        }
+      },
+      sampleRate: 48000,
+      registerProcessor: (_name, processor) => {
+        workletSandbox.processor = processor;
+      },
+    };
+    vm.createContext(workletSandbox);
+    vm.runInContext(sandbox.sndWorkletSource(audioCfg), workletSandbox);
+    new workletSandbox.processor();
+  } catch {
+    workletSourceValid = false;
+  }
+  assert(workletSourceValid, "AudioWorklet serializado compila e inicializa su sintetizador");
 
   const core = sandbox.sndCore(48000);
   assert(typeof core.setCarSound === "function", "sndCore exporta setCarSound");

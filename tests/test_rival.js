@@ -5,7 +5,7 @@ const vm = require("vm");
 
 function runRivalTestSuite() {
   console.log(
-    "\n--- [TEST SUITE] Simulación de Rival IA y Colisión entre Vehículos (game/ai/ai.js, game/physics.js) ---",
+    "\n--- [TEST SUITE] Simulación de Rival IA y Colisión entre Vehículos (game/ai/ai.js, game/physics/physics.js) ---",
   );
   let passed = 0;
   let failed = 0;
@@ -53,11 +53,11 @@ function runRivalTestSuite() {
     fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
   );
   const physCode =
-    fs.readFileSync(path.join(root, "game/physics-state.js"), "utf8") +
+    fs.readFileSync(path.join(root, "game/physics/physics-state.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game/physics.js"), "utf8") +
+    fs.readFileSync(path.join(root, "game/physics/physics.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
+    fs.readFileSync(path.join(root, "game/physics/physics-collision.js"), "utf8");
   const aiCode = [
     "game/ai/ai-path.js",
     "game/ai/ai-pit.js",
@@ -277,6 +277,45 @@ function runRivalTestSuite() {
   assert(
     VEH.hits > preHitsPlayer && VEH_RIVAL.hits > preHitsRival,
     "Colisión física: Registro de impacto y transferencia de impulso",
+  );
+
+  const coincidentCars = [
+    { x: 0, z: 0, yaw: 0, vx: 0, vy: 0, r: 0, hits: 0 },
+    { x: 0, z: 0, yaw: 0, vx: 0, vy: 0, r: 0, hits: 0 },
+  ];
+  ctx.vehicleCarCollide(coincidentCars[0], coincidentCars[1]);
+  assert(
+    Math.hypot(
+      coincidentCars[1].x - coincidentCars[0].x,
+      coincidentCars[1].z - coincidentCars[0].z,
+    ) > 0,
+    "Colisión física: Coches exactamente superpuestos se separan",
+  );
+
+  const lightCar = {
+    x: 0,
+    z: 0,
+    yaw: 0,
+    vx: 10,
+    vy: 0,
+    r: 0,
+    hits: 0,
+    vp: { m: 1000 },
+  };
+  const heavyCar = {
+    x: 3,
+    z: 0,
+    yaw: 0,
+    vx: 0,
+    vy: 0,
+    r: 0,
+    hits: 0,
+    vp: { m: 3000 },
+  };
+  ctx.vehicleCarCollide(lightCar, heavyCar);
+  assert(
+    Math.abs(1000 * lightCar.vx + 3000 * heavyCar.vx - 10000) < 1e-6,
+    "Colisión física: Se conserva el momento lineal con masas distintas",
   );
 
   // 4. Verificación de evasión / adelantamiento inteligente de la IA

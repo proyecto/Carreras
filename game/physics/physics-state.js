@@ -10,7 +10,7 @@ const PHYSICS_CFG =
       (typeof require === "function"
         ? (() => {
             try {
-              return require("../config/game/physics.json");
+              return require("../../config/game/physics.json");
             } catch {
               return {};
             }

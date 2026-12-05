@@ -40,7 +40,17 @@ const ctx = vm.createContext({
     getElementById: () => null,
     createElement: () => ({ getContext: () => null, style: {} }),
   },
-  window: {},
+  window: {
+    __CFG_GAME_PHYSICS: JSON.parse(
+      fs.readFileSync(path.join(root, "config/game/physics.json"), "utf8"),
+    ),
+    __CFG_GAME_PHYSICS_COLLISION: JSON.parse(
+      fs.readFileSync(
+        path.join(root, "config/game/physics-collision.json"),
+        "utf8",
+      ),
+    ),
+  },
   globalThis: null,
   require,
   Q: new URLSearchParams(""),
@@ -161,9 +171,9 @@ for (const rel of [
   "engine/renderer/renderer-init.js",
   "engine/renderer/renderer-camera.js",
   "engine/renderer/renderer-frame.js",
-  "game/physics-state.js",
-  "game/physics.js",
-  "game/physics-collision.js",
+  "game/physics/physics-state.js",
+  "game/physics/physics.js",
+  "game/physics/physics-collision.js",
   "game/ai/ai-path.js",
   "game/ai/ai-pit.js",
   "game/ai/ai-racecraft.js",

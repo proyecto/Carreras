@@ -1,7 +1,22 @@
 "use strict";
-// Integrador principal de dinámica vehicular (motor, neumáticos Pacejka, aero y grava)
+// Integrador principal de dinámica vehicular (motor, neumáticos Pacejka, aero y grava).
 // Rebufo (slipstream) y aire sucio (dirty air) en estela de coches precedentes (cero asignaciones)
 // Todos los parámetros de estela se leen desde config/game/physics.json (physics.aeroWake)
+function aeroWakeContribution(V, O, L, minD, maxD, baseHW, coneExp, longExp, span) {
+  if (!O || O === V || O.aiPitMode === "PARKED") return 0;
+  let sDiff = O.s - V.s;
+  if (sDiff < -L * 0.5) sDiff += L;
+  else if (sDiff > L * 0.5) sDiff -= L;
+  if (sDiff < minD || sDiff > maxD) return 0;
+  const dDiff = Math.abs(O.d - V.d);
+  const wakeHW = baseHW + (sDiff - minD) * coneExp;
+  if (dDiff >= wakeHW) return 0;
+  const longT = 1.0 - (sDiff - minD) / span;
+  const longW = Math.pow(longT, longExp);
+  const latW = 0.5 * (1.0 + Math.cos(PI * (dDiff / wakeHW)));
+  return longW * latW;
+}
+
 function computeAeroWake(V) {
   const minSpd = _phV("aeroWake.minSpeedMs", 18.0);
   if (V.vx <= minSpd || !TRK || !TRK.L) return 0;
@@ -15,22 +30,18 @@ function computeAeroWake(V) {
   const span = Math.max(1.0, maxD - minD);
   let totalWake = 0;
 
-  const evalLead = (O) => {
-    if (!O || O === V || O.aiPitMode === "PARKED") return;
-    let sDiff = O.s - V.s;
-    if (sDiff < -L * 0.5) sDiff += L;
-    else if (sDiff > L * 0.5) sDiff -= L;
-    if (sDiff < minD || sDiff > maxD) return;
-    const dDiff = Math.abs(O.d - V.d);
-    const wakeHW = baseHW + (sDiff - minD) * coneExp;
-    if (dDiff >= wakeHW) return;
-    const longT = 1.0 - (sDiff - minD) / span;
-    const longW = Math.pow(longT, longExp);
-    const latW = 0.5 * (1.0 + Math.cos(PI * (dDiff / wakeHW)));
-    totalWake += longW * latW;
-  };
-
-  if (typeof VEH !== "undefined") evalLead(VEH);
+  if (typeof VEH !== "undefined")
+    totalWake += aeroWakeContribution(
+      V,
+      VEH,
+      L,
+      minD,
+      maxD,
+      baseHW,
+      coneExp,
+      longExp,
+      span,
+    );
   if (
     typeof gridManagerInstance !== "undefined" &&
     gridManagerInstance &&
@@ -39,10 +50,31 @@ function computeAeroWake(V) {
   ) {
     for (let k = 0; k < gridManagerInstance.rivals.length; k++) {
       const r = gridManagerInstance.rivals[k];
-      if (r && r.veh) evalLead(r.veh);
+      if (r && r.veh)
+        totalWake += aeroWakeContribution(
+          V,
+          r.veh,
+          L,
+          minD,
+          maxD,
+          baseHW,
+          coneExp,
+          longExp,
+          span,
+        );
     }
   } else if (typeof VEH_RIVAL !== "undefined") {
-    evalLead(VEH_RIVAL);
+    totalWake += aeroWakeContribution(
+      V,
+      VEH_RIVAL,
+      L,
+      minD,
+      maxD,
+      baseHW,
+      coneExp,
+      longExp,
+      span,
+    );
   }
 
   if (totalWake <= 0) return 0;

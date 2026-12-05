@@ -161,7 +161,7 @@ function aiKeys(t, veh = VEH, vin = null) {
   want += clamp(kRef * V.vx * V.vx * 0.0015, -0.07, 0.07);
   want += clamp(slip * 0.45 - rExcess * 0.03, -0.22, 0.22);
 
-  // Escala analógica exacta respecto a sMax de physics.js (cero banda muerta, cero zigzagueo)
+  // Escala analógica exacta respecto a sMax de physics/physics.js (cero banda muerta, cero zigzagueo)
   const sMax = Math.min(
     0.6,
     Math.max(0.024, 0.6 / (1 + speed * 0.08 + speed * speed * 0.0028)),

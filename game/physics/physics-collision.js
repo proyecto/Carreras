@@ -11,7 +11,7 @@ const _COL_CFG =
       (typeof require === "function"
         ? (() => {
             try {
-              return require("../config/game/physics-collision.json");
+              return require("../../config/game/physics-collision.json");
             } catch {
               return {};
             }
@@ -280,45 +280,44 @@ function vehicleCarCollide(v1, v2) {
   const dx = v2.x - v1.x,
     dz = v2.z - v1.z;
   const distSq = dx * dx + dz * dz;
-  if (
-    distSq > _colV("collision.carToCar.broadphaseDistSq", 32.0) ||
-    distSq < 1e-6
-  )
-    return;
+  if (distSq > _colV("collision.carToCar.broadphaseDistSq", 32.0)) return;
 
   const c1 = Math.cos(v1.yaw),
     s1 = Math.sin(v1.yaw);
   const c2 = Math.cos(v2.yaw),
     s2 = Math.sin(v2.yaw);
+  const P1 = v1.vp || VP,
+    P2 = v2.vp || VP;
+  const invM1 = 1 / Math.max(1, P1.m || VP.m),
+    invM2 = 1 / Math.max(1, P2.m || VP.m),
+    invMSum = invM1 + invM2;
   const rCol = _colV("collision.carToCar.circleRadiusM", 0.96);
   const dCol = rCol * 2;
   const axOff = _colV("collision.carToCar.axleOffsetM", 1.05);
-  const offsets = [axOff, -axOff];
   const rest = _colV("collision.carToCar.restitution", 0.22);
   const yawTF = _colV("collision.carToCar.yawTorqueFactor", 0.001);
 
   for (let i = 0; i < 2; i++) {
-    const o1 = offsets[i];
+    const o1 = i === 0 ? axOff : -axOff;
     const x1 = v1.x + c1 * o1,
       z1 = v1.z + s1 * o1;
     for (let j = 0; j < 2; j++) {
-      const o2 = offsets[j];
+      const o2 = j === 0 ? axOff : -axOff;
       const x2 = v2.x + c2 * o2,
         z2 = v2.z + s2 * o2;
       const cx = x2 - x1,
         cz = z2 - z1;
       const cDistSq = cx * cx + cz * cz;
-      if (cDistSq < dCol * dCol && cDistSq > 1e-4) {
+      if (cDistSq < dCol * dCol) {
         const dist = Math.sqrt(cDistSq);
+        const nx = cDistSq > 1e-4 ? cx / dist : c1,
+          nz = cDistSq > 1e-4 ? cz / dist : s1;
         const pen = dCol - dist;
-        const nx = cx / dist,
-          nz = cz / dist;
 
-        // Separación posicional directa (50% cada vehículo para evitar solapamiento)
-        v1.x -= nx * pen * 0.5;
-        v1.z -= nz * pen * 0.5;
-        v2.x += nx * pen * 0.5;
-        v2.z += nz * pen * 0.5;
+        v1.x -= nx * pen * (invM1 / invMSum);
+        v1.z -= nz * pen * (invM1 / invMSum);
+        v2.x += nx * pen * (invM2 / invMSum);
+        v2.z += nz * pen * (invM2 / invMSum);
 
         // Velocidades en el mundo de cada punto de impacto
         const wvx1 = v1.vx * c1 - v1.vy * s1 - v1.r * (s1 * o1);
@@ -330,15 +329,19 @@ function vehicleCarCollide(v1, v2) {
         const relVn = (wvx2 - wvx1) * nx + (wvz2 - wvz1) * nz;
         if (relVn < 0) {
           // Se están acercando
-          const impulse = -(1 + rest) * relVn * 0.5;
+          const impulse = (-(1 + rest) * relVn) / invMSum;
+          const deltaV1 = impulse * invM1,
+            deltaV2 = impulse * invM2;
 
-          const impX = nx * impulse,
-            impZ = nz * impulse;
+          const impX1 = nx * deltaV1,
+            impZ1 = nz * deltaV1,
+            impX2 = nx * deltaV2,
+            impZ2 = nz * deltaV2;
           // Impulso lineal
-          const v1x = wvx1 - impX,
-            v1z = wvz1 - impZ;
-          const v2x = wvx2 + impX,
-            v2z = wvz2 + impZ;
+          const v1x = wvx1 - impX1,
+            v1z = wvz1 - impZ1;
+          const v2x = wvx2 + impX2,
+            v2z = wvz2 + impZ2;
 
           v1.vx = v1x * c1 + v1z * s1;
           v1.vy = -v1x * s1 + v1z * c1;
@@ -346,8 +349,8 @@ function vehicleCarCollide(v1, v2) {
           v2.vy = -v2x * s2 + v2z * c2;
 
           // Par de guiñada por el punto excéntrico de colisión
-          const torq1 = (c1 * o1 * nz - s1 * o1 * nx) * impulse;
-          const torq2 = (c2 * o2 * nz - s2 * o2 * nx) * impulse;
+          const torq1 = (c1 * o1 * nz - s1 * o1 * nx) * deltaV1;
+          const torq2 = (c2 * o2 * nz - s2 * o2 * nx) * deltaV2;
           v1.r -= torq1 * yawTF;
           v2.r += torq2 * yawTF;
 
@@ -355,7 +358,7 @@ function vehicleCarCollide(v1, v2) {
           v2.hits++;
           if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
             Patterns.EventBusSingleton.emit("collision:vehicle", {
-              impulse,
+              impulse: (deltaV1 + deltaV2) * 0.5,
               relVn: -relVn,
               involvesPlayer: v1 === VEH || v2 === VEH,
               x: (v1.x + v2.x) * 0.5,

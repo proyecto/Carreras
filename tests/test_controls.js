@@ -22,13 +22,16 @@ function runControlsTestSuite() {
   const root = path.resolve(__dirname, "..");
   const physicsCode =
     fs.readFileSync(
-      path.join(root, "game", "physics-state.js"),
+      path.join(root, "game", "physics", "physics-state.js"),
       "utf8",
     ) +
     "\n" +
-    fs.readFileSync(path.join(root, "game", "physics.js"), "utf8") +
+    fs.readFileSync(path.join(root, "game", "physics", "physics.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game", "physics-collision.js"), "utf-8");
+    fs.readFileSync(
+      path.join(root, "game", "physics", "physics-collision.js"),
+      "utf-8",
+    );
   const gameCode = fs.readFileSync(
     path.join(root, "game", "core", "controls.js"),
     "utf-8",
@@ -85,6 +88,17 @@ function runControlsTestSuite() {
       removeItem: (k) => {
         delete mockStorage[k];
       },
+    },
+    window: {
+      __CFG_GAME_PHYSICS: JSON.parse(
+        fs.readFileSync(path.join(root, "config/game/physics.json"), "utf8"),
+      ),
+      __CFG_GAME_PHYSICS_COLLISION: JSON.parse(
+        fs.readFileSync(
+          path.join(root, "config/game/physics-collision.json"),
+          "utf8",
+        ),
+      ),
     },
     require,
   };

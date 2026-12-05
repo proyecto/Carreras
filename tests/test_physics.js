@@ -5,7 +5,7 @@ const vm = require("vm");
 
 function runPhysicsTestSuite() {
   console.log(
-    "\n--- [TEST SUITE] Simulación Numérica Multi-Paso de Físicas (game/physics.js) ---",
+    "\n--- [TEST SUITE] Simulación Numérica Multi-Paso de Físicas (game/physics/physics.js) ---",
   );
   let passed = 0;
   let failed = 0;
@@ -45,11 +45,11 @@ function runPhysicsTestSuite() {
     fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
   const physCode =
-    fs.readFileSync(path.join(root, "game/physics-state.js"), "utf8") +
+    fs.readFileSync(path.join(root, "game/physics/physics-state.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game/physics.js"), "utf8") +
+    fs.readFileSync(path.join(root, "game/physics/physics.js"), "utf8") +
     "\n" +
-    fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
+    fs.readFileSync(path.join(root, "game/physics/physics-collision.js"), "utf8");
 
   const trackManifestList = JSON.parse(
     fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
@@ -65,6 +65,15 @@ function runPhysicsTestSuite() {
     window: {
       CAR_MANIFEST: carManifestList,
       CAR_LIST: carManifestList.map((c) => c.json),
+      __CFG_GAME_PHYSICS: JSON.parse(
+        fs.readFileSync(path.join(root, "config/game/physics.json"), "utf8"),
+      ),
+      __CFG_GAME_PHYSICS_COLLISION: JSON.parse(
+        fs.readFileSync(
+          path.join(root, "config/game/physics-collision.json"),
+          "utf8",
+        ),
+      ),
     },
     document: { createElement: () => ({ getContext: () => ({}) }) },
     Float32Array,
