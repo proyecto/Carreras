@@ -5,7 +5,7 @@ const vm = require("vm");
 
 function runRivalTestSuite() {
   console.log(
-    "\n--- [TEST SUITE] Simulación de Rival IA y Colisión entre Vehículos (game/ai.js, game/physics.js) ---",
+    "\n--- [TEST SUITE] Simulación de Rival IA y Colisión entre Vehículos (game/ai/ai.js, game/physics.js) ---",
   );
   let passed = 0;
   let failed = 0;
@@ -58,7 +58,13 @@ function runRivalTestSuite() {
     fs.readFileSync(path.join(root, "game/physics.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "game/physics-collision.js"), "utf8");
-  const aiCode = fs.readFileSync(path.join(root, "game/ai.js"), "utf8");
+  const aiCode = [
+    "game/ai/ai-path.js",
+    "game/ai/ai-pit.js",
+    "game/ai/ai.js",
+  ]
+    .map((file) => fs.readFileSync(path.join(root, file), "utf8"))
+    .join("\n");
   const carManifestList = JSON.parse(
     fs.readFileSync(path.join(root, "models/cars/manifest.json"), "utf8"),
   );

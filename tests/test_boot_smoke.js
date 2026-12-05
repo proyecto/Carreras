@@ -164,7 +164,9 @@ for (const rel of [
   "game/physics-state.js",
   "game/physics.js",
   "game/physics-collision.js",
-  "game/ai.js",
+  "game/ai/ai-path.js",
+  "game/ai/ai-pit.js",
+  "game/ai/ai.js",
   "game/core/game.js",
   "game/core/game-loop.js",
 ]) {

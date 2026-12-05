@@ -1,7 +1,6 @@
 "use strict";
-// ---- 42_ai.js
-// Trazada ideal y piloto automático. La IA utiliza las mismas entradas que el jugador;
-// se utiliza para trazar vueltas guiadas y demostraciones automáticas.
+// Control de conducción, ritmo y tráfico. La trazada y la estrategia de boxes
+// se calculan en ai-path.js y ai-pit.js, respectivamente.
 const AI_CFG =
   typeof ConfigLoader !== "undefined"
     ? ConfigLoader.get("__CFG_GAME_AI", "../config/game/ai.json")
@@ -9,7 +8,7 @@ const AI_CFG =
       (typeof require === "function"
         ? (() => {
             try {
-              return require("../config/game/ai.json");
+              return require("../../config/game/ai.json");
             } catch {
               return {};
             }
@@ -27,146 +26,9 @@ function _aiV(key, fb) {
 }
 const _aiC = AI_CFG.ai || {};
 const AI = { line: null, vt: null, kline: null, enabled: false, script: null };
+// Conserva el punto de entrada usado por el arranque y el constructor de pista.
 function aiBuild() {
-  const N = TRK.N,
-    ds = TRK.ds,
-    hw = TRK.hw,
-    margin = _aiV("trackMargin", 1.65);
-  const limL = new Float64Array(N),
-    limR = new Float64Array(N);
-  for (let i = 0; i < N; i++) {
-    const rL = TRK.roadL ? TRK.roadL[i] : TRK.barL ? TRK.barL[i] : hw + 0.65;
-    const rR = TRK.roadR ? TRK.roadR[i] : TRK.barR ? TRK.barR[i] : hw + 0.65;
-    limL[i] = -Math.max(1.2, rL - margin);
-    limR[i] = Math.max(1.2, rR - margin);
-  }
-  const o = new Float64Array(N),
-    px = new Float64Array(N),
-    pz = new Float64Array(N);
-  const upd = (i) => {
-    px[i] = TRK.x[i] - TRK.tz[i] * o[i];
-    pz[i] = TRK.z[i] + TRK.tx[i] * o[i];
-  };
-  if (TRK.aiLine && TRK.aiLine.length === N) {
-    for (let i = 0; i < N; i++) {
-      o[i] = clamp(TRK.aiLine[i], limL[i], limR[i]);
-      upd(i);
-    }
-  } else {
-    for (let i = 0; i < N; i++) upd(i);
-    // Minimiza la curvatura (energía de 2ª diferencia) mediante descenso de gradiente
-    for (const k of [16, 8, 4]) {
-      const M = Math.max(4, Math.floor(N / k)),
-        id = new Int32Array(M),
-        oo = new Float64Array(M),
-        qx = new Float64Array(M),
-        qz = new Float64Array(M),
-        dx = new Float64Array(M),
-        dz = new Float64Array(M);
-      for (let j = 0; j < M; j++) {
-        id[j] = Math.round((j * N) / M) % N;
-        oo[j] = o[id[j]];
-      }
-      const iters = k === 16 ? 9000 : k === 8 ? 3000 : 800;
-      for (let it = 0; it < iters; it++) {
-        for (let j = 0; j < M; j++) {
-          const i = id[j];
-          qx[j] = TRK.x[i] - TRK.tz[i] * oo[j];
-          qz[j] = TRK.z[i] + TRK.tx[i] * oo[j];
-        }
-        for (let j = 0; j < M; j++) {
-          const a = (j - 1 + M) % M,
-            b = (j + 1) % M;
-          dx[j] = qx[a] - 2 * qx[j] + qx[b];
-          dz[j] = qz[a] - 2 * qz[j] + qz[b];
-        }
-        for (let j = 0; j < M; j++) {
-          const a = (j - 1 + M) % M,
-            b = (j + 1) % M,
-            i = id[j];
-          const gx = dx[a] - 2 * dx[j] + dx[b],
-            gz = dz[a] - 2 * dz[j] + dz[b];
-          oo[j] = clamp(
-            oo[j] - 0.05 * (gx * -TRK.tz[i] + gz * TRK.tx[i]),
-            limL[i],
-            limR[i],
-          );
-        }
-      }
-      for (let i = 0; i < N; i++) {
-        const u = (i * M) / N,
-          j = Math.floor(u) % M,
-          f = u - Math.floor(u);
-        o[i] = clamp(oo[j] + (oo[(j + 1) % M] - oo[j]) * f, limL[i], limR[i]);
-      }
-    }
-    for (let i = 0; i < N; i++) upd(i);
-  }
-  // Suaviza y almacena
-  const line = (AI.line = new Float32Array(N)),
-    kl = (AI.kline = new Float32Array(N)),
-    vt = (AI.vt = new Float32Array(N));
-  for (let i = 0; i < N; i++) {
-    let s = 0,
-      w = 0;
-    for (let q = -6; q <= 6; q++) {
-      const g = Math.exp((-q * q) / 18);
-      s += o[(i + q + N) % N] * g;
-      w += g;
-    }
-    line[i] = clamp(s / w, limL[i], limR[i]);
-  }
-  for (let i = 0; i < N; i++) {
-    o[i] = line[i];
-    upd(i);
-  }
-  TRK.line = line;
-  for (let i = 0; i < N; i++) {
-    const a = (i - 4 + N) % N,
-      b = (i + 4) % N;
-    const x1 = px[i] - px[a],
-      z1 = pz[i] - pz[a],
-      x2 = px[b] - px[i],
-      z2 = pz[b] - pz[i];
-    const cr = x1 * z2 - z1 * x2,
-      l1 = Math.hypot(x1, z1),
-      l2 = Math.hypot(x2, z2),
-      l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
-    kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
-  }
-  // Perfil de velocidad GT3 leído desde config/game/ai.json (con física de peralte real)
-  const aLat = _aiV("maxLatAccel", 16.2);
-  const aBrk = _aiV("maxBrakeAccel", 15.0);
-  const vMax = _aiV("maxSpeed", 98.0);
-  for (let i = 0; i < N; i++) {
-    let k = 0;
-    let kSigned = kl[i];
-    for (let q = -3; q <= 3; q++) {
-      const kq = kl[(i + q + N) % N];
-      if (Math.abs(kq) > k) {
-        k = Math.abs(kq);
-        kSigned = kq;
-      }
-    }
-    const bankHere = TRK.bank ? TRK.bank[i] : 0;
-    let effALat = aLat;
-    if (Math.abs(bankHere) > 1e-4 && k > 1e-5) {
-      // Peralte favorable cuando signo(kl) === signo(bank) (exterior más alto: gravedad + carga normal extra)
-      const bSign = kSigned * bankHere >= 0 ? 1 : -1;
-      const tanB = Math.min(0.75, Math.abs(bankHere)) * bSign;
-      effALat = Math.max(4.0, aLat + 6.5 * tanB);
-    }
-    vt[i] = Math.min(vMax, Math.sqrt(effALat / Math.max(k, 1e-4)));
-  }
-  for (let pass = 0; pass < 3; pass++)
-    for (let i = N - 1; i >= 0; i--) {
-      const nx = (i + 1) % N;
-      const g = -9.81 * TRK.slope[i];
-      vt[i] = Math.min(
-        vt[i],
-        Math.sqrt(vt[nx] * vt[nx] + 2 * Math.max(2, aBrk + g) * ds),
-      );
-    }
+  aiBuildPath();
 }
 const _ai = new Float64Array(5);
 // Determina las entradas de control analógicas proporcionales (acelerador, freno y dirección)
@@ -255,175 +117,11 @@ function aiKeys(t, veh = VEH, vin = null) {
   const prefBias = veh === VEH ? 0 : ((slot % 3) - 1) * 0.3;
 
   let targetD = clamp(AI.line[ia] + prefBias, -maxL, maxR);
-  let aiSpeedCap = 1e9;
-  let inPitGuidance = false;
-
-  // Cumplimiento automático de sanción Pass-Through para la IA:
-  // entra por la boca respetando el muro diagonal, reduce a 80 km/h en el carril rápido SIN parar ni esperar,
-  // y se reincorpora limpiamente por la salida de boxes.
-  if (
-    V.aiPitMode === "PASS_THROUGH" &&
-    typeof PitSystem !== "undefined" &&
-    TRK.pit &&
-    typeof TRK.pit.entryS === "number"
-  ) {
-    const pit = TRK.pit;
-    const pq = PitSystem.query(V.s, V.d, TRK);
-    const dToEntry = PitSystem.circSignedDist(V.s, pit.entryS, TRK.L);
-    const dToLane0 = PitSystem.circSignedDist(V.s, pit.laneS0, TRK.L);
-    const dFromLane1 = PitSystem.circSignedDist(pit.laneS1, V.s, TRK.L);
-    const side = pit.side < 0 ? -1 : 1;
-    const wallD = pit.wallD || 15.5;
-    const limMs = (pit.speedLimitKmh || 80) / 3.6;
-    // 3 sub-carriles dentro del carril rápido de boxes para fluidez sin atascos si entran varios coches a la vez
-    const desiredFastAbsD = wallD + 2.8 + (slot % 3) * 1.45;
-
-    if (pq.inPitZone) {
-      inPitGuidance = true;
-      aiSpeedCap = limMs - 0.3;
-      const safeOuter = Math.max(wallD + 2.2, (pq.outerLimit || wallD + 12) - 2.0);
-      targetD = side * Math.min(desiredFastAbsD, safeOuter);
-    } else if (pq.inCorridor) {
-      inPitGuidance = true;
-      if (dFromLane1 >= 0) {
-        // Boca de salida de boxes: acelerar suavemente siguiendo el estrechamiento diagonal hacia la pista
-        aiSpeedCap = limMs + 14.0;
-        const exitSafeAbsD = Math.max(
-          wallD - 2.5,
-          Math.min(desiredFastAbsD, (pq.outerLimit || wallD + 12) - 2.2),
-        );
-        targetD = side * exitSafeAbsD;
-      } else {
-        // Boca de entrada de boxes: seguir la rampa diagonal sin chocar contra el muro interior ni el pitwall
-        const safeOuter = Math.max(wallD - 2.0, (pq.outerLimit || wallD) - 2.2);
-        const entryTargetAbsD =
-          dToLane0 < 55
-            ? Math.min(desiredFastAbsD, safeOuter)
-            : Math.min(wallD + 1.8, safeOuter);
-        targetD = side * entryTargetAbsD;
-        // Frenada progresiva para llegar clavado a 80 km/h justo en la línea amarilla (laneS0)
-        aiSpeedCap = Math.max(
-          limMs,
-          Math.min(limMs + 18.0, limMs + Math.max(0, dToLane0 - 8) * 0.22),
-        );
-      }
-    } else if (dToEntry <= 220 && dToEntry >= -20) {
-      inPitGuidance = true;
-      // Bajar al arcén con las 4 ruedas por debajo de la línea naranja de compromiso antes de commitS
-      targetD = side * (wallD - 2.4);
-      aiSpeedCap = Math.max(
-        limMs + 8.0,
-        Math.min(58.0, limMs + 6.0 + Math.max(0, dToEntry) * 0.16),
-      );
-    }
-
-    // Seguimiento fluido en carril rápido de boxes: mantener distancia segura sin detenerse nunca
-    if (
-      inPitGuidance &&
-      typeof gridManagerInstance !== "undefined" &&
-      gridManagerInstance &&
-      Array.isArray(gridManagerInstance.rivals)
-    ) {
-      let minPitGap = 1e9;
-      let leadPitSpd = 1e9;
-      const checkPitLead = (o) => {
-        if (!o || o === V || o.aiPitMode === "PARKED") return;
-        const sDiff = PitSystem.circSignedDist(V.s, o.s, TRK.L);
-        if (sDiff > 1.5 && sDiff < 24.0 && Math.abs(o.d - V.d) < 2.2) {
-          if (sDiff < minPitGap) {
-            minPitGap = sDiff;
-            leadPitSpd = Math.hypot(o.vx || 0, o.vy || 0);
-          }
-        }
-      };
-      if (typeof VEH !== "undefined") checkPitLead(VEH);
-      for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
-        checkPitLead(gridManagerInstance.rivals[r].veh);
-      }
-      if (minPitGap < 14.0) {
-        const safeFollow = Math.max(
-          6.0,
-          leadPitSpd - Math.max(0, (7.5 - minPitGap) * 1.4),
-        );
-        aiSpeedCap = Math.min(aiSpeedCap, safeFollow);
-      }
-    }
-  }
-
-  // Vuelta extra tras terminar carrera -> entrada a boxes y aparcamiento en el box de SU equipo
-  // (como máximo espera a su propio compañero si ocupa su mismo box; nunca a otros equipos)
-  if (
-    (V.aiPitMode === "COOLDOWN" || V.aiPitMode === "PIT_IN") &&
-    typeof PitSystem !== "undefined" &&
-    TRK.pit &&
-    typeof TRK.pit.entryS === "number"
-  ) {
-    const pit = TRK.pit;
-    const stall = PitSystem.getRivalStall(slot, TRK, V);
-    if (V.aiPitMode === "COOLDOWN") {
-      aiSpeedCap = 34.0;
-      const doneExtra =
-        (V.lapS || 0) - (V.cooldownStartLapS || 0) >= TRK.L * 0.65;
-      const dToEntry = PitSystem.circSignedDist(V.s, pit.entryS, TRK.L);
-      if (doneExtra && dToEntry <= 110 && dToEntry >= -40) {
-        V.aiPitMode = "PIT_IN";
-      }
-    }
-    if (V.aiPitMode === "PIT_IN" && stall) {
-      inPitGuidance = true;
-      const pq = PitSystem.query(V.s, V.d, TRK);
-      const dToStall = PitSystem.circSignedDist(V.s, stall.s, TRK.L);
-      const limMs = (pit.speedLimitKmh || 80) / 3.6;
-      if (pq.inPitZone) {
-        aiSpeedCap = limMs - 0.6;
-        // Comprobar ÚNICAMENTE si el compañero del mismo equipo ocupa ya el box compartido
-        let teammateInBox = false;
-        if (
-          V.teamId &&
-          typeof gridManagerInstance !== "undefined" &&
-          gridManagerInstance &&
-          Array.isArray(gridManagerInstance.rivals)
-        ) {
-          for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
-            const o = gridManagerInstance.rivals[r].veh;
-            if (
-              o &&
-              o !== V &&
-              o.teamId === V.teamId &&
-              Math.abs(PitSystem.circSignedDist(o.s, stall.s, TRK.L)) < 6.5 &&
-              Math.hypot(o.vx || 0, o.vy || 0) < 3.0
-            ) {
-              teammateInBox = true;
-              break;
-            }
-          }
-        }
-        const stopTargetS = teammateInBox ? dToStall - 6.5 : dToStall;
-        targetD = stopTargetS < 28 ? stall.d : stall.laneD;
-        if (stopTargetS < 26) {
-          aiSpeedCap = Math.max(
-            0,
-            Math.min(aiSpeedCap, Math.max(0, stopTargetS) * 0.55),
-          );
-        }
-        if (stopTargetS <= 3.5 && stopTargetS >= -4.5 && speed < 2.2) {
-          if (!teammateInBox) {
-            V.aiPitMode = "PARKED";
-            return emitAnalog(0, 1, 0);
-          }
-          aiSpeedCap = 0;
-        }
-      } else if (pq.inCorridor) {
-        const wallD = pit.wallD || 15.5;
-        const safeOuter = Math.max(wallD - 2.0, (pq.outerLimit || wallD) - 2.2);
-        targetD = stall.side * Math.min(Math.abs(stall.laneD), safeOuter);
-        aiSpeedCap = Math.min(26.0, limMs + 4.0);
-      } else {
-        targetD = stall.side < 0 ? -maxL - 2.0 : maxR + 2.0;
-        aiSpeedCap = 28.0;
-      }
-    }
-  }
+  const pitGuidance = aiPitGuidance(V, slot, speed, targetD, maxL, maxR);
+  targetD = pitGuidance.targetD;
+  let aiSpeedCap = pitGuidance.aiSpeedCap;
+  const inPitGuidance = pitGuidance.inPitGuidance;
+  if (pitGuidance.parked) return emitAnalog(0, 1, 0);
 
   // Conciencia real de tráfico multi-coche (jugador + todos los demás rivales):
   // pasillo libre lateral [freeL, freeR] + distancia física de frenada newtoniana
