@@ -8,6 +8,8 @@
     "maxTextureDimension2D": { "value": 8192, "desc": "Dimensión máxima de textura 2D solicitada" },
     "maxDpr": { "value": 1.0, "desc": "Tope de devicePixelRatio para el canvas WebGPU" },
     "widthBounds": { "value": [320, 1920], "desc": "Ancho mínimo y máximo del framebuffer interno [minW, maxW] (px)" },
-    "heightBounds": { "value": [180, 1080], "desc": "Alto mínimo y máximo del framebuffer interno [minH, maxH] (px)" }
+    "heightBounds": { "value": [180, 1080], "desc": "Alto mínimo y máximo del framebuffer interno [minH, maxH] (px)" },
+    "largeGridRivalThreshold": { "value": 16, "desc": "Número de rivales desde el que se reduce la resolución interna" },
+    "largeGridRenderScale": { "value": 0.80, "desc": "Escala de resolución interna para parrillas grandes; la interfaz HTML permanece nítida" }
   }
 }

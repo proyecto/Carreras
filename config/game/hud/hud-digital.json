@@ -13,6 +13,14 @@
       "warn": 0.45,
       "crit": 0.22
     },
+    "tyreTempWarnDeltaC": {
+      "value": 20,
+      "desc": "Diferencia sobre temperatura óptima que activa aviso térmico (°C)"
+    },
+    "tyreTempCritDeltaC": {
+      "value": 35,
+      "desc": "Diferencia sobre temperatura óptima que activa alerta térmica crítica (°C)"
+    },
     "cameraClasses": ["cam-chase", "cam-bonnet", "cam-tv", "cam-cockpit"]
   }
 }

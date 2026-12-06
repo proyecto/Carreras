@@ -2,6 +2,8 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { runAssetSizeAudit } = require("./ac_e2e/asset_audit");
+const { createMockBrowserContext } = require("./ac_e2e/mock_browser");
 
 async function runAcE2ETestSuite() {
   console.log(
@@ -20,658 +22,14 @@ async function runAcE2ETestSuite() {
   }
 
   const root = path.resolve(__dirname, "..");
-  const MAX_GH_BYTES = 100 * 1024 * 1024; // 100 MB estricto GitHub
-
-  // -------------------------------------------------------------------------
   // 1. Auditoría recursiva de tamaños (< 100 MB) en tracks/ y cars/
-  // -------------------------------------------------------------------------
-  function scanDirSizes(dirPath, acc = []) {
-    for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
-      const full = path.join(dirPath, entry.name);
-      if (entry.isDirectory()) scanDirSizes(full, acc);
-      else if (entry.isFile()) {
-        const st = fs.statSync(full);
-        acc.push({ rel: path.relative(root, full), size: st.size });
-      }
-    }
-    return acc;
-  }
-
-  const allAssetFiles = [
-    ...scanDirSizes(path.join(root, "models/tracks")),
-    ...scanDirSizes(path.join(root, "models/cars")),
-  ];
-  const oversized = allAssetFiles.filter((f) => f.size >= MAX_GH_BYTES);
-  const emptyFiles = allAssetFiles.filter((f) => f.size === 0);
-  assert(
-    oversized.length === 0,
-    `0 archivos >= 100 MB en tracks/ y cars/ (${allAssetFiles.length} archivos auditados)`,
-  );
-  assert(emptyFiles.length === 0, `0 archivos vacíos en tracks/ y cars/`);
+  runAssetSizeAudit(root, assert);
 
   // -------------------------------------------------------------------------
   // 2. Contexto navegador simulado + Mock WebGPU instrumentado
   // -------------------------------------------------------------------------
-  const warnings = [];
-  const errors = [];
-  const drawStats = {
-    zeroIndexDraws: 0,
-    zeroVertexDraws: 0,
-    totalDrawIndexed: 0,
-    totalTrianglesDrawn: 0,
-    byPass: {},
-  };
-
-  class MockGPUBuffer {
-    constructor(desc) {
-      this.size = desc.size || 64;
-      this.usage = desc.usage || 0;
-      this._buf = desc.mappedAtCreation ? new ArrayBuffer(this.size) : null;
-    }
-    getMappedRange() {
-      if (!this._buf) this._buf = new ArrayBuffer(this.size);
-      return this._buf;
-    }
-    mapAsync() {
-      if (!this._buf) this._buf = new ArrayBuffer(this.size);
-      return Promise.resolve();
-    }
-    unmap() {
-      if (this.size > 65536) this._buf = null;
-    }
-    destroy() {
-      this._buf = null;
-    }
-  }
-
-  class MockGPUTextureView {
-    constructor(tex, desc) {
-      this._tex = tex;
-      this._desc = desc || {};
-    }
-  }
-
-  class MockGPUTexture {
-    constructor(desc) {
-      this.size = desc.size || [1, 1, 1];
-      this.width = Array.isArray(desc.size)
-        ? desc.size[0]
-        : desc.size.width || 1;
-      this.height = Array.isArray(desc.size)
-        ? desc.size[1]
-        : desc.size.height || 1;
-      this.format = desc.format || "rgba8unorm";
-      this.usage = desc.usage || 0;
-      this.mipLevelCount = desc.mipLevelCount || 1;
-    }
-    createView(desc) {
-      return new MockGPUTextureView(this, desc);
-    }
-    destroy() {}
-  }
-
-  let compiledShaders = 0;
-  let invalidShaders = 0;
-  let bcTexturesCreated = 0;
-  let rgbaFallbackTexturesCreated = 0;
-
-  function makeMockPassEncoder(label) {
-    const key = label || "unnamed";
-    if (!drawStats.byPass[key]) {
-      drawStats.byPass[key] = { indexed: 0, nonIndexed: 0, indices: 0 };
-    }
-    return {
-      setPipeline() {},
-      setBindGroup() {},
-      setVertexBuffer() {},
-      setIndexBuffer() {},
-      setScissorRect() {},
-      setViewport() {},
-      draw(vertexCount, instanceCount = 1) {
-        if (
-          !vertexCount ||
-          vertexCount <= 0 ||
-          !instanceCount ||
-          instanceCount <= 0
-        ) {
-          drawStats.zeroVertexDraws++;
-        }
-        drawStats.byPass[key].nonIndexed++;
-      },
-      drawIndexed(indexCount, instanceCount = 1) {
-        if (
-          !indexCount ||
-          indexCount <= 0 ||
-          !instanceCount ||
-          instanceCount <= 0
-        ) {
-          drawStats.zeroIndexDraws++;
-        }
-        drawStats.totalDrawIndexed++;
-        drawStats.totalTrianglesDrawn +=
-          Math.floor(indexCount / 3) * instanceCount;
-        drawStats.byPass[key].indexed++;
-        drawStats.byPass[key].indices += indexCount;
-      },
-      end() {},
-    };
-  }
-
-  function createMockDevice(hasBC = true) {
-    return {
-      features: new Set(
-        hasBC
-          ? [
-              "float32-filterable",
-              "rg11b10ufloat-renderable",
-              "texture-compression-bc",
-            ]
-          : ["float32-filterable", "rg11b10ufloat-renderable"],
-      ),
-      limits: {
-        maxColorAttachmentBytesPerSample: 64,
-        maxSampledTexturesPerShaderStage: 24,
-        maxBufferSize: 1073741824,
-        maxTextureDimension2D: 8192,
-      },
-      addEventListener() {},
-      createBuffer(desc) {
-        return new MockGPUBuffer(desc);
-      },
-      createTexture(desc) {
-        const tex = new MockGPUTexture(desc);
-        // Validación equivalente a Dawn/Chrome (CreateTexture)
-        const w = tex.width,
-          h = tex.height;
-        const maxMips = 1 + Math.floor(Math.log2(Math.max(1, w, h)));
-        const fmt = tex.format;
-        const isBC = fmt.startsWith("bc");
-        let err = null;
-        if (!(w >= 1 && h >= 1)) err = `Texture size inválido (${w}x${h})`;
-        else if (w > 8192 || h > 8192)
-          err = `Texture size ${w}x${h} supera maxTextureDimension2D`;
-        else if (!(tex.mipLevelCount >= 1) || tex.mipLevelCount > maxMips)
-          err = `Texture mip level count (${tex.mipLevelCount}) exceeds the maximum (${maxMips}) for its size (${w}x${h})`;
-        else if (isBC && !hasBC)
-          err = `Formato ${fmt} sin feature texture-compression-bc`;
-        else if (isBC && (w & 3 || h & 3))
-          err = `Formato ${fmt} requiere dimensiones múltiplo de 4 (${w}x${h})`;
-        if (err) {
-          tex._invalid = true;
-          errors.push("GPU: " + err);
-        }
-        if (isBC) bcTexturesCreated++;
-        else if (fmt === "rgba8unorm-srgb" && w > 4)
-          rgbaFallbackTexturesCreated++;
-        return tex;
-      },
-      createSampler() {
-        return {};
-      },
-      createBindGroupLayout(desc) {
-        return { _entries: desc ? desc.entries : [] };
-      },
-      createPipelineLayout() {
-        return {};
-      },
-      createBindGroup(desc) {
-        return { _entries: desc ? desc.entries : [] };
-      },
-      createShaderModule({ code, label }) {
-        compiledShaders++;
-        let depth = 0;
-        for (let i = 0; i < code.length; i++) {
-          if (code[i] === "{") depth++;
-          else if (code[i] === "}") depth--;
-          if (depth < 0) {
-            invalidShaders++;
-            break;
-          }
-        }
-        if (depth !== 0 || code.includes("#include")) invalidShaders++;
-        return {
-          label,
-          getCompilationInfo: () => Promise.resolve({ messages: [] }),
-        };
-      },
-      createRenderPipeline(desc) {
-        return {
-          label: desc.label,
-          getBindGroupLayout: () => ({}),
-        };
-      },
-      createRenderPipelineAsync(desc) {
-        return Promise.resolve({
-          label: desc.label,
-          getBindGroupLayout: () => ({}),
-        });
-      },
-      createComputePipeline() {
-        return { getBindGroupLayout: () => ({}) };
-      },
-      createQuerySet() {
-        return { destroy() {} };
-      },
-      createCommandEncoder() {
-        return {
-          beginRenderPass(desc) {
-            return makeMockPassEncoder(
-              desc && desc.label ? desc.label : "pass",
-            );
-          },
-          beginComputePass() {
-            return {
-              setPipeline() {},
-              setBindGroup() {},
-              dispatchWorkgroups() {},
-              end() {},
-            };
-          },
-          copyBufferToBuffer() {},
-          copyTextureToBuffer() {},
-          resolveQuerySet() {},
-          finish() {
-            return {};
-          },
-        };
-      },
-      queue: {
-        writeBuffer() {},
-        writeTexture(dst, data, layout, size) {
-          const tex = dst && dst.texture;
-          if (!tex) return errors.push("GPU: writeTexture sin textura");
-          if (tex._invalid)
-            return errors.push(
-              "GPU: [Invalid Texture] is invalid due to a previous error (writeTexture)",
-            );
-          const mip = dst.mipLevel || 0;
-          if (mip >= tex.mipLevelCount)
-            return errors.push(
-              `GPU: writeTexture mipLevel ${mip} >= mipLevelCount ${tex.mipLevelCount}`,
-            );
-          const sw = Array.isArray(size) ? size[0] : size.width;
-          const sh = Array.isArray(size) ? size[1] || 1 : size.height || 1;
-          const mw = Math.max(1, tex.width >> mip),
-            mh = Math.max(1, tex.height >> mip);
-          const isBC = tex.format.startsWith("bc");
-          const pw = isBC ? (mw + 3) & ~3 : mw,
-            ph = isBC ? (mh + 3) & ~3 : mh;
-          if (sw > pw || sh > ph)
-            return errors.push(
-              `GPU: writeTexture fuera de límites (${sw}x${sh} > ${mw}x${mh} mip ${mip})`,
-            );
-          if (isBC && (sw & 3 || sh & 3))
-            return errors.push(
-              `GPU: writeTexture BC con tamaño no múltiplo de 4 (${sw}x${sh})`,
-            );
-          const bpr = layout && layout.bytesPerRow;
-          const rowBytes = isBC
-            ? (sw >> 2) * (tex.format.startsWith("bc1") ? 8 : 16)
-            : sw * 4;
-          const rows = isBC ? sh >> 2 : sh;
-          if (bpr < rowBytes)
-            return errors.push(`GPU: bytesPerRow ${bpr} < ${rowBytes}`);
-          const need = (layout.offset || 0) + bpr * (rows - 1) + rowBytes;
-          if (data.byteLength < need)
-            return errors.push(
-              `GPU: writeTexture datos insuficientes (${data.byteLength} < ${need})`,
-            );
-        },
-        copyExternalImageToTexture(src, dst) {
-          if (dst && dst.texture && dst.texture._invalid)
-            errors.push(
-              "GPU: [Invalid Texture] is invalid due to a previous error (copyExternalImageToTexture)",
-            );
-        },
-        submit() {},
-        onSubmittedWorkDone: () => Promise.resolve(),
-      },
-    };
-  }
-
-  function makeCanvas2DMock() {
-    return {
-      canvas: { width: 1280, height: 720 },
-      save() {},
-      restore() {},
-      clearRect() {},
-      fillRect() {},
-      strokeRect() {},
-      beginPath() {},
-      closePath() {},
-      moveTo() {},
-      lineTo() {},
-      arc() {},
-      ellipse() {},
-      quadraticCurveTo() {},
-      bezierCurveTo() {},
-      rect() {},
-      roundRect() {},
-      clip() {},
-      fill() {},
-      stroke() {},
-      translate() {},
-      rotate() {},
-      scale() {},
-      setTransform() {},
-      resetTransform() {},
-      fillText() {},
-      strokeText() {},
-      drawImage() {},
-      setLineDash() {},
-      measureText: (txt) => ({ width: String(txt || "").length * 7 }),
-      createLinearGradient: () => ({ addColorStop() {} }),
-      createRadialGradient: () => ({ addColorStop() {} }),
-    };
-  }
-
-  function makeDomElement(id = "") {
-    const classes = new Set();
-    return {
-      id,
-      width: 1280,
-      height: 720,
-      value: "",
-      textContent: "",
-      innerHTML: "",
-      checked: false,
-      disabled: false,
-      options: [],
-      children: [],
-      dataset: {},
-      style: { setProperty() {} },
-      classList: {
-        add: (...cs) => cs.forEach((c) => classes.add(c)),
-        remove: (...cs) => cs.forEach((c) => classes.delete(c)),
-        toggle: (c, force) => {
-          const on = force !== undefined ? !!force : !classes.has(c);
-          if (on) classes.add(c);
-          else classes.delete(c);
-          return on;
-        },
-        contains: (c) => classes.has(c),
-      },
-      setAttribute() {},
-      getAttribute: () => null,
-      removeAttribute() {},
-      appendChild(ch) {
-        this.children.push(ch);
-        if (ch && ch.value !== undefined) this.options.push(ch);
-        return ch;
-      },
-      removeChild() {},
-      addEventListener() {},
-      removeEventListener() {},
-      focus() {},
-      blur() {},
-      closest: () => null,
-      scrollIntoView() {},
-      querySelector: () => null,
-      querySelectorAll: () => [],
-      getBoundingClientRect: () => ({
-        left: 0,
-        top: 0,
-        width: 1280,
-        height: 720,
-      }),
-      getContext(kind) {
-        if (kind === "webgpu") {
-          return {
-            configure() {},
-            getCurrentTexture: () =>
-              new MockGPUTexture({
-                size: [1280, 720, 1],
-                format: "bgra8unorm",
-              }),
-          };
-        }
-        return makeCanvas2DMock();
-      },
-    };
-  }
-
-  const domMap = new Map();
-  function getEl(id) {
-    if (!domMap.has(id)) domMap.set(id, makeDomElement(id));
-    return domMap.get(id);
-  }
-
-  async function diskFetch(urlStr) {
-    const clean = decodeURIComponent(String(urlStr).split("?")[0]).replace(
-      /^\/+/,
-      "",
-    );
-    const fp = path.join(root, clean);
-    if (!fs.existsSync(fp)) {
-      return { ok: false, status: 404, statusText: "Not Found" };
-    }
-    const buf = fs.readFileSync(fp);
-    const ab = buf.buffer.slice(
-      buf.byteOffset,
-      buf.byteOffset + buf.byteLength,
-    );
-    return {
-      ok: true,
-      status: 200,
-      arrayBuffer: async () => ab,
-      json: async () => JSON.parse(buf.toString("utf8")),
-      text: async () => buf.toString("utf8"),
-      blob: async () => ({ _ab: ab, size: buf.byteLength }),
-    };
-  }
-
-  class MockAudioNode {
-    constructor() {
-      this.gain = {
-        value: 0,
-        setTargetAtTime() {},
-        setValueAtTime() {},
-        linearRampToValueAtTime() {},
-      };
-      this.frequency = {
-        value: 440,
-        setTargetAtTime() {},
-        setValueAtTime() {},
-      };
-      this.Q = { value: 1, setTargetAtTime() {} };
-      this.pan = { value: 0, setTargetAtTime() {} };
-      this.playbackRate = { value: 1, setTargetAtTime() {} };
-      this.curve = null;
-      this.buffer = null;
-      this.loop = false;
-      this.type = "lowpass";
-    }
-    connect(dst) {
-      return dst || new MockAudioNode();
-    }
-    disconnect() {}
-    start() {}
-    stop() {}
-  }
-
-  class MockAudioContext {
-    constructor() {
-      this.sampleRate = 48000;
-      this.currentTime = 0;
-      this.state = "running";
-      this.destination = new MockAudioNode();
-    }
-    resume() {
-      return Promise.resolve();
-    }
-    createGain() {
-      return new MockAudioNode();
-    }
-    createOscillator() {
-      return new MockAudioNode();
-    }
-    createBiquadFilter() {
-      return new MockAudioNode();
-    }
-    createWaveShaper() {
-      return new MockAudioNode();
-    }
-    createStereoPanner() {
-      return new MockAudioNode();
-    }
-    createDynamicsCompressor() {
-      const n = new MockAudioNode();
-      n.threshold = { value: -12 };
-      n.knee = { value: 10 };
-      n.ratio = { value: 4 };
-      n.attack = { value: 0.005 };
-      n.release = { value: 0.1 };
-      return n;
-    }
-    createConvolver() {
-      return new MockAudioNode();
-    }
-    createBufferSource() {
-      return new MockAudioNode();
-    }
-    createBuffer(ch, len, sr) {
-      const chs = Array.from({ length: ch }, () => new Float32Array(len));
-      return {
-        sampleRate: sr,
-        length: len,
-        numberOfChannels: ch,
-        getChannelData: (c) => chs[c],
-      };
-    }
-  }
-
-  const mockAdapter = {
-    features: new Set([
-      "float32-filterable",
-      "rg11b10ufloat-renderable",
-      "texture-compression-bc",
-    ]),
-    limits: {
-      maxColorAttachmentBytesPerSample: 64,
-      maxSampledTexturesPerShaderStage: 24,
-      maxBufferSize: 1073741824,
-      maxTextureDimension2D: 8192,
-    },
-    requestDevice: async () => createMockDevice(true),
-  };
-
-  const storage = new Map();
-  const ctx = {
-    location: { search: "?cap=1", href: "http://localhost:8000/?cap=1" },
-    navigator: {
-      webdriver: true,
-      language: "es-ES",
-      hardwareConcurrency: 8,
-      gpu: {
-        requestAdapter: async () => mockAdapter,
-        getPreferredCanvasFormat: () => "bgra8unorm",
-      },
-    },
-    innerWidth: 1280,
-    innerHeight: 720,
-    devicePixelRatio: 1,
-    performance: { now: () => Date.now() },
-    localStorage: {
-      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-      setItem: (k, v) => storage.set(k, String(v)),
-      removeItem: (k) => storage.delete(k),
-    },
-    document: {
-      documentElement: { lang: "es" },
-      body: makeDomElement("body"),
-      getElementById: (id) => getEl(id),
-      createElement: (tag) => makeDomElement(tag),
-      querySelector: () => makeDomElement(),
-      querySelectorAll: () => [],
-      addEventListener() {},
-      removeEventListener() {},
-    },
-    CSS: { supports: () => true },
-    AudioContext: MockAudioContext,
-    webkitAudioContext: MockAudioContext,
-    GPUBuffer: MockGPUBuffer,
-    GPUTexture: MockGPUTexture,
-    GPUBufferUsage: {
-      MAP_READ: 1,
-      MAP_WRITE: 2,
-      COPY_SRC: 4,
-      COPY_DST: 8,
-      INDEX: 16,
-      VERTEX: 32,
-      UNIFORM: 64,
-      STORAGE: 128,
-      INDIRECT: 256,
-      QUERY_RESOLVE: 512,
-    },
-    GPUTextureUsage: {
-      COPY_SRC: 1,
-      COPY_DST: 2,
-      TEXTURE_BINDING: 4,
-      STORAGE_BINDING: 8,
-      RENDER_ATTACHMENT: 16,
-    },
-    GPUShaderStage: { VERTEX: 1, FRAGMENT: 2, COMPUTE: 4 },
-    GPUMapMode: { READ: 1, WRITE: 2 },
-    URLSearchParams,
-    Float32Array,
-    Float64Array,
-    Uint32Array,
-    Uint16Array,
-    Uint8Array,
-    Int32Array,
-    Int16Array,
-    Int8Array,
-    DataView,
-    ArrayBuffer,
-    Blob:
-      typeof Blob !== "undefined"
-        ? Blob
-        : class MockBlob {
-            constructor(parts) {
-              this.parts = parts;
-            }
-          },
-    TextDecoder,
-    TextEncoder,
-    Map,
-    Set,
-    WeakMap,
-    Promise,
-    Math,
-    Number,
-    String,
-    Object,
-    Array,
-    JSON,
-    RegExp,
-    Error,
-    TypeError,
-    RangeError,
-    fetch: diskFetch,
-    createImageBitmap: async () => ({ width: 64, height: 64, close() {} }),
-    requestAnimationFrame: () => 1,
-    cancelAnimationFrame() {},
-    addEventListener() {},
-    removeEventListener() {},
-    setTimeout: (fn) => {
-      fn();
-      return 1;
-    },
-    clearTimeout() {},
-    atob: (b64) => Buffer.from(b64, "base64").toString("binary"),
-    btoa: (bin) => Buffer.from(bin, "binary").toString("base64"),
-    console: {
-      log: () => {},
-      info: () => {},
-      warn: (...args) => warnings.push(args.map(String).join(" ")),
-      error: (...args) => errors.push(args.map(String).join(" ")),
-    },
-  };
-  ctx.window = ctx;
-  ctx.globalThis = ctx;
-  ctx.self = ctx;
-  ctx.CACHE_VERSION = "test_e2e";
-
+  const { ctx, warnings, errors, gpuStats, makeDomElement } =
+    createMockBrowserContext(root);
   vm.createContext(ctx);
 
   // -------------------------------------------------------------------------
@@ -699,6 +57,36 @@ async function runAcE2ETestSuite() {
     const code = fs.readFileSync(fullPath, "utf8");
     vm.runInContext(code, ctx, { filename: relScript });
   }
+  assert(
+    vm.runInContext("gpuRenderScale(15, true, false) === 1", ctx),
+    "La resolución nativa se mantiene por debajo del umbral de parrilla grande",
+  );
+  assert(
+    vm.runInContext("gpuRenderScale(16, true, false) < 1", ctx),
+    "La resolución interna se reduce al alcanzar el umbral de parrilla grande",
+  );
+  assert(
+    vm.runInContext("gpuRenderScale(29, true, true) === 1", ctx),
+    "Una resolución explícita conserva prioridad sobre la escala automática",
+  );
+  assert(
+    vm.runInContext("gpuRenderScale(29, false, false) === 1", ctx),
+    "La escala automática no se aplica si los rivales están desactivados",
+  );
+  assert(
+    vm.runInContext(
+      "motionBlurSamplesForRivals(15) === 24 && motionBlurSamplesForRivals(16) === 16",
+      ctx,
+    ),
+    "Las parrillas grandes reducen muestras de motion blur para compensar su resolución superior",
+  );
+  assert(
+    vm.runInContext(
+      'WGSL["mat_car_default"].includes("s.sss = 1.0") && wgslPP("final", {}).includes("textureLoad(tCoat, p, 0).g")',
+      ctx,
+    ),
+    "El pase final identifica la carrocería para aplicar enfoque selectivo",
+  );
   vm.runInContext(
     "Object.assign(this, { R, G, BUILD, GAME, VEH, GS, RT, RACE_START, raceDirectorInstance, I18N, TRACKS, CARS, TrackFactory, CarFactory, gridManagerInstance, objParams });",
     ctx,
@@ -796,16 +184,16 @@ async function runAcE2ETestSuite() {
   await Promise.all(ctx.R.pending);
 
   assert(
-    bcTexturesCreated >= 280,
-    `Texturas DDS BC1/BC3 subidas por vía nativa GPU (${bcTexturesCreated} comprimidas)`,
+    gpuStats.metrics.bcTexturesCreated >= 280,
+    `Texturas DDS BC1/BC3 subidas por vía nativa GPU (${gpuStats.metrics.bcTexturesCreated} comprimidas)`,
   );
   assert(
-    rgbaFallbackTexturesCreated >= 1,
-    `Texturas no-BC/fallback decodificadas vía RGBA8 (${rgbaFallbackTexturesCreated} texturas)`,
+    gpuStats.metrics.rgbaFallbackTexturesCreated >= 1,
+    `Texturas no-BC/fallback decodificadas vía RGBA8 (${gpuStats.metrics.rgbaFallbackTexturesCreated} texturas)`,
   );
   assert(
-    compiledShaders >= 20 && invalidShaders === 0,
-    `Todos los shaders WGSL compilados sin errores (${compiledShaders} módulos, 0 inválidos)`,
+    gpuStats.metrics.compiledShaders >= 20 && gpuStats.metrics.invalidShaders === 0,
+    `Todos los shaders WGSL compilados sin errores (${gpuStats.metrics.compiledShaders} módulos, 0 inválidos)`,
   );
 
   // -------------------------------------------------------------------------
@@ -885,9 +273,9 @@ async function runAcE2ETestSuite() {
   ctx.R.mirrorCtx = makeDomElement("mirror-canvas").getContext("webgpu");
   ctx.R.mirror.active = true;
 
-  drawStats.zeroIndexDraws = 0;
-  drawStats.zeroVertexDraws = 0;
-  drawStats.totalDrawIndexed = 0;
+  gpuStats.drawStats.zeroIndexDraws = 0;
+  gpuStats.drawStats.zeroVertexDraws = 0;
+  gpuStats.drawStats.totalDrawIndexed = 0;
 
   let brakeLightActivated = false;
   let nanInLoop = false;
@@ -954,25 +342,68 @@ async function runAcE2ETestSuite() {
     distDriven > 35 && crossedStartFinish,
     `Coche del jugador avanzó en Mónaco 3D (${distDriven.toFixed(1)}m recorridos, cruce de meta=${crossedStartFinish})`,
   );
+  const passCount = (label) => gpuStats.drawStats.passCount[label] || 0;
+  const cubePassCount = () =>
+    Array.from({ length: 6 }, (_, face) => passCount(`cube${face}`)).reduce(
+      (total, count) => total + count,
+      0,
+    );
+  const cubePassesBeforeSmallGrid = cubePassCount();
+  const shadow1PassesBeforeSmallGrid = passCount("shadow1");
+  const shadow2PassesBeforeSmallGrid = passCount("shadow2");
+  for (let frame = 0; frame < 4; frame++) ctx.renderFrame();
+  assert(
+    cubePassCount() - cubePassesBeforeSmallGrid === 4 &&
+      passCount("shadow1") - shadow1PassesBeforeSmallGrid === 2 &&
+      passCount("shadow2") - shadow2PassesBeforeSmallGrid === 2,
+    "Parrillas pequeñas conservan la frecuencia completa de cubemap y sombras lejanas",
+  );
+  const cubePassesBefore = cubePassCount();
+  const shadow1PassesBefore = passCount("shadow1");
+  const shadow2PassesBefore = passCount("shadow2");
+  const mirrorPassesBefore = passCount("mirrorHdr");
+  const originalRivalCount = ctx.gridManagerInstance.rivals.length;
+  ctx.gridManagerInstance.rivals.length = 16;
+  for (let frame = 0; frame < 6; frame++) ctx.renderFrame();
+  const cubePassesAfter = cubePassCount();
+  const shadow1PassesAfter = passCount("shadow1");
+  const shadow2PassesAfter = passCount("shadow2");
+  const mirrorPassesAfter = passCount("mirrorHdr");
+  ctx.gridManagerInstance.rivals.length = originalRivalCount;
+  assert(
+    cubePassesAfter - cubePassesBefore === 2,
+    `Parrilla grande actualiza el cubemap cada tres frames (${cubePassesAfter - cubePassesBefore}/6)`,
+  );
+  assert(
+    shadow1PassesAfter - shadow1PassesBefore >= 1 &&
+      shadow1PassesAfter - shadow1PassesBefore <= 2 &&
+      shadow2PassesAfter - shadow2PassesBefore >= 1 &&
+      shadow2PassesAfter - shadow2PassesBefore <= 2,
+    `Parrilla grande refresca cada cascada lejana cada cuatro frames (${shadow1PassesAfter - shadow1PassesBefore}/${shadow2PassesAfter - shadow2PassesBefore} en seis frames)`,
+  );
+  assert(
+    mirrorPassesAfter - mirrorPassesBefore === 3,
+    `Parrilla grande actualiza el retrovisor cada dos frames (${mirrorPassesAfter - mirrorPassesBefore}/6)`,
+  );
   assert(
     brakeLightActivated,
     "Barra trasera LED del Porsche activa intensidad de frenado (O.p0.x === 1) al pisar el freno",
   );
   assert(
-    drawStats.zeroIndexDraws === 0 && drawStats.zeroVertexDraws === 0,
-    `0 llamadas WebGPU drawIndexed(0)/draw(0) (total drawIndexed=${drawStats.totalDrawIndexed.toLocaleString()})`,
+    gpuStats.drawStats.zeroIndexDraws === 0 && gpuStats.drawStats.zeroVertexDraws === 0,
+    `0 llamadas WebGPU drawIndexed(0)/draw(0) (total drawIndexed=${gpuStats.drawStats.totalDrawIndexed.toLocaleString()})`,
   );
   assert(
-    drawStats.byPass.gbuf && drawStats.byPass.gbuf.indexed > 20000,
-    `Pase G-Buffer renderizó geometría completa (${drawStats.byPass.gbuf.indexed.toLocaleString()} draws)`,
+    gpuStats.drawStats.byPass.gbuf && gpuStats.drawStats.byPass.gbuf.indexed > 20000,
+    `Pase G-Buffer renderizó geometría completa (${gpuStats.drawStats.byPass.gbuf.indexed.toLocaleString()} draws)`,
   );
   assert(
-    drawStats.byPass.shadow0 && drawStats.byPass.shadow0.indexed > 10000,
-    `Cascadas de sombras renderizaron geometría (${drawStats.byPass.shadow0.indexed.toLocaleString()} draws)`,
+    gpuStats.drawStats.byPass.shadow0 && gpuStats.drawStats.byPass.shadow0.indexed > 10000,
+    `Cascadas de sombras renderizaron geometría (${gpuStats.drawStats.byPass.shadow0.indexed.toLocaleString()} draws)`,
   );
   assert(
-    drawStats.byPass.mirrorHdr && drawStats.byPass.mirrorHdr.indexed > 1000,
-    `Espejo retrovisor digital renderizó pista y rivales (${drawStats.byPass.mirrorHdr.indexed.toLocaleString()} draws)`,
+    gpuStats.drawStats.byPass.mirrorHdr && gpuStats.drawStats.byPass.mirrorHdr.indexed > 1000,
+    `Espejo retrovisor digital renderizó pista y rivales (${gpuStats.drawStats.byPass.mirrorHdr.indexed.toLocaleString()} draws)`,
   );
   assert(
     errors.length === 0 && warnings.length === 0,
@@ -984,7 +415,7 @@ async function runAcE2ETestSuite() {
     console.error("  Advertencias capturadas:", warnings);
 
   console.log(
-    `  ${failed === 0 ? "✓" : "✗"} E2E Mónaco + ${activeCar.name} [${drawStats.totalDrawIndexed.toLocaleString()} draws | ${warnings.length} warnings | ${errors.length} errores]`,
+    `  ${failed === 0 ? "✓" : "✗"} E2E Mónaco + ${activeCar.name} [${gpuStats.drawStats.totalDrawIndexed.toLocaleString()} draws | ${warnings.length} warnings | ${errors.length} errores]`,
   );
   console.log(
     `Resultado Integración E2E: ${passed} aserciones correctas, ${failed} fallos.`,

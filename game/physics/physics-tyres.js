@@ -3,9 +3,24 @@
 const TyreModel = (() => {
   const WHEEL_COUNT = 4;
   const COMPOUNDS = {
-    soft: { optimalTempC: 90, short: "SOFT" },
-    medium: { optimalTempC: 85, short: "MED" },
-    hard: { optimalTempC: 80, short: "HARD" },
+    soft: {
+      optimalTempC: 90,
+      short: "SOFT",
+      muMult: 1.06,
+      wearRate: 1.65,
+    },
+    medium: {
+      optimalTempC: 85,
+      short: "MED",
+      muMult: 1,
+      wearRate: 1,
+    },
+    hard: {
+      optimalTempC: 80,
+      short: "HARD",
+      muMult: 0.95,
+      wearRate: 0.58,
+    },
   };
 
   function configValue(key, fallback) {
@@ -26,18 +41,43 @@ const TyreModel = (() => {
     pressureGripLossPerBar: configValue("pressureGripLossPerBar", 0.16),
   };
 
-  function optimalTempFor(vehicle) {
-    const id = vehicle.tyreCompound || "medium";
-    if (
+  function compoundPart(id) {
+    const parts =
       typeof GarageSetup !== "undefined" &&
-      GarageSetup.findPart &&
       GarageSetup.parts &&
-      GarageSetup.parts.tyre
-    ) {
-      const part = GarageSetup.findPart("tyre", id);
-      if (part && part.optTemp) return part.optTemp;
+      GarageSetup.parts.tyre;
+    if (Array.isArray(parts)) {
+      const part = parts.find((item) => item.id === id);
+      if (part) return part;
     }
-    return (COMPOUNDS[id] || COMPOUNDS.medium).optimalTempC;
+    return COMPOUNDS[id] || COMPOUNDS.medium;
+  }
+
+  function isValidCompound(id) {
+    if (Object.prototype.hasOwnProperty.call(COMPOUNDS, id)) return true;
+    const parts =
+      typeof GarageSetup !== "undefined" &&
+      GarageSetup.parts &&
+      GarageSetup.parts.tyre;
+    return Array.isArray(parts) && parts.some((part) => part.id === id);
+  }
+
+  function optimalTempFor(vehicle) {
+    const id = vehicle && vehicle.tyreCompound ? vehicle.tyreCompound : "medium";
+    const part = compoundPart(id);
+    return part.optTemp || part.optimalTempC || COMPOUNDS.medium.optimalTempC;
+  }
+
+  function wearRateFor(vehicle) {
+    const id = vehicle && vehicle.tyreCompound ? vehicle.tyreCompound : "medium";
+    const rate = compoundPart(id).wearRate;
+    return Number.isFinite(rate) && rate > 0 ? rate : 1;
+  }
+
+  function setCompound(vehicle, id) {
+    if (!vehicle || !isValidCompound(id)) return false;
+    vehicle.tyreCompound = id;
+    return true;
   }
 
   function ensureState(vehicle) {
@@ -118,6 +158,11 @@ const TyreModel = (() => {
 
   function gripFactor(vehicle, wheelIndex, optimalTempC) {
     if (!vehicle) return 1;
+    const compound = compoundPart(vehicle.tyreCompound || "medium");
+    const compoundGrip =
+      Number.isFinite(compound.muMult) && compound.muMult > 0
+        ? compound.muMult
+        : 1;
     if (!Number.isFinite(optimalTempC)) optimalTempC = optimalTempFor(vehicle);
     const coreTemp = vehicle.tyreCoreTemp && vehicle.tyreCoreTemp[wheelIndex];
     const surfaceTemp =
@@ -128,7 +173,7 @@ const TyreModel = (() => {
       !Number.isFinite(surfaceTemp) ||
       !Number.isFinite(pressure)
     )
-      return 1;
+      return compoundGrip;
 
     const tempRange = Math.max(1, CONFIG.tempGripRangeC);
     const maxTempLoss = CONFIG.maxTempGripLoss;
@@ -145,7 +190,7 @@ const TyreModel = (() => {
       0.18,
       pressureDelta * CONFIG.pressureGripLossPerBar,
     );
-    return Math.max(0.65, (1 - tempLoss) * (1 - pressureLoss));
+    return compoundGrip * Math.max(0.65, (1 - tempLoss) * (1 - pressureLoss));
   }
 
   return {
@@ -153,8 +198,17 @@ const TyreModel = (() => {
     step,
     gripFactor,
     optimalTempFor,
-    service(vehicle) {
-      reset(vehicle, CONFIG.serviceTempC);
+    isValidCompound,
+    setCompound,
+    wearRateFor,
+    service(vehicle, compound) {
+      if (compound !== undefined && !setCompound(vehicle, compound)) {
+        throw new RangeError(`Compuesto de neumático no válido: ${compound}`);
+      }
+      const serviceTemp =
+        CONFIG.serviceTempC +
+        (optimalTempFor(vehicle) - COMPOUNDS.medium.optimalTempC);
+      reset(vehicle, serviceTemp);
     },
   };
 })();

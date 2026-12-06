@@ -108,6 +108,7 @@ WGSL["final"] =
 @group(0) @binding(3) var tExp: texture_2d<f32>;
 @group(0) @binding(4) var s: sampler;
 @group(0) @binding(5) var gD: texture_depth_2d;
+@group(0) @binding(6) var tCoat: texture_2d<f32>;
 fn tone(c: vec3f) -> vec3f { return agx(c); }
 @fragment fn fs(in: FsV) -> @location(0) vec4f {
   let p = vec2i(in.pos.xy); let dim = vec2i(F.screen.xy) - 1;
@@ -122,7 +123,8 @@ fn tone(c: vec3f) -> vec3f { return agx(c); }
         + textureLoad(tCol, clamp(p + vec2i(-1, 0), vec2i(0), dim), 0).rgb + textureLoad(tCol, clamp(p + vec2i(1, 0), vec2i(0), dim), 0).rgb;
   let bl = textureSampleLevel(tBloom, s, in.uv, 0.0).rgb * (1.0 / 6.0);
   let lc = lum(c); let ln = lum(n) * 0.25;
-  let sharp = clamp((lc - ln) * 0.8, -0.3 * lc, 0.4 * lc);
+  let carMask = smoothstep(0.75, 0.95, textureLoad(tCoat, p, 0).g);
+  let sharp = clamp((lc - ln) * (1.0 + carMask * 0.55), -0.3 * lc, mix(0.4, 0.48, carMask) * lc);
   c = c * (1.0 + sharp / max(lc, 1e-4));
   c = mix(c, bl, select(BLOOM_MIX_DAY, BLOOM_MIX_NIGHT, isNight));
   // Lens flare solar: halo y destellos proporcionales a visibilidad del disco solar (desactivado de noche)
@@ -273,7 +275,10 @@ fn linZ(d: f32) -> f32 { return F.camFwd.w / max(d, 1e-6); }
   let lmc = min(lm, maxLen);
   var vc = textureLoad(tVel, p, 0).xy * sz * k; let lc = min(length(vc), maxLen);
   let zc = linZ(textureLoad(gD, p, 0));
-  const NS = 24;
+  #ifndef MBLUR_SAMPLES
+  #define MBLUR_SAMPLES 24
+  #endif
+  const NS = MBLUR_SAMPLES;
   var acc = c0 * 1.0; var ws = 1.0;
   // Ponderación del centro
   let wc = 1.0 / max(lc, 0.75); acc = c0 * wc; ws = wc;

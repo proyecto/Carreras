@@ -284,8 +284,13 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const wearBase = _pt.wearBasePerSec ? _pt.wearBasePerSec.value : 0.00016;
   const wearSlip = _pt.wearSlipPerSec ? _pt.wearSlipPerSec.value : 0.0014;
   const setupGripMult = isPlayerVeh
-    ? (P.tyreMuMult || 1.0) * (P.camberGripMult || 1.0)
+    ? (typeof TyreModel !== "undefined" ? 1.0 : P.tyreMuMult || 1.0) *
+      (P.camberGripMult || 1.0)
     : 1.0;
+  const tyreWearRate =
+    isPlayerVeh && typeof TyreModel !== "undefined"
+      ? TyreModel.wearRateFor(V)
+      : P.tyreWearRate || 1.0;
   const tyreOptimalTemp =
     isPlayerVeh && typeof TyreModel !== "undefined"
       ? TyreModel.optimalTempFor(V)
@@ -320,7 +325,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       const wearStep =
         (wearBase + V.slip[i] * wearSlip) *
-        (P.tyreWearRate || 1.0) *
+        tyreWearRate *
         Math.min(2.0, speed / 45) *
         dt;
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + wearStep);

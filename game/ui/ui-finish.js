@@ -1,8 +1,8 @@
 "use strict";
 // ---- ui-finish.js
 // Overlay de resultados al finalizar las vueltas de la carrera (Patrón Observer).
-// Muestra la posición del jugador, la clasificación completa (tiempo global y mejor vuelta)
-// y permite regresar a la pantalla principal de selección de coche y circuito.
+// Muestra la clasificación, tiempos y estrategia de neumáticos de la carrera.
+// Permite volver a correr o regresar a la selección de coche y circuito.
 
 const RACE_FINISH = {
   open: false,
@@ -22,6 +22,44 @@ function rfFmtGap(diff) {
   if (!Number.isFinite(diff) || diff <= 0.005) return "";
   if (diff < 60) return `+${diff.toFixed(2)} s`;
   return `+${rfFmtTime(diff)}`;
+}
+
+function rfBuildStrategy() {
+  const veh = typeof VEH !== "undefined" ? VEH : null;
+  const rawStints =
+    veh && Array.isArray(veh.tyreStints) ? veh.tyreStints : [];
+  const stints = rawStints.length
+    ? rawStints
+    : [{ compound: (veh && veh.tyreCompound) || "medium" }];
+  const compoundParts =
+    typeof GarageSetup !== "undefined" &&
+    GarageSetup.parts &&
+    Array.isArray(GarageSetup.parts.tyre)
+      ? GarageSetup.parts.tyre
+      : [];
+  const compounds = stints
+    .map((stint) => {
+      const id = stint && stint.compound;
+      if (!id) return null;
+      const part = compoundParts.find((item) => item.id === id);
+      return part ? part.short || part.name : String(id).toUpperCase();
+    })
+    .filter(Boolean)
+    .join(" → ");
+  const tyreWear = veh && veh.tyreWear;
+  let averageWear = 0;
+  if (tyreWear && tyreWear.length === 4) {
+    for (let i = 0; i < 4; i++) {
+      const wear = Number.isFinite(tyreWear[i]) ? tyreWear[i] : 0;
+      averageWear += Math.max(0, Math.min(1, wear));
+    }
+    averageWear = Math.round((averageWear / 4) * 100);
+  }
+  return {
+    compounds: compounds || "Sin datos",
+    pitStops: veh && Number.isFinite(veh.pitStops) ? veh.pitStops : 0,
+    averageWear: `${averageWear}%`,
+  };
 }
 
 function rfBuildResults(payload) {
@@ -163,6 +201,7 @@ function uiShowRaceFinish(payload) {
   if (typeof UI !== "undefined" && UI.el) UI.el.style.display = "none";
 
   const { rows, totalLaps } = rfBuildResults(payload);
+  const strategy = rfBuildStrategy();
   const playerIdx = Math.max(
     0,
     rows.findIndex((r) => r.isPlayer),
@@ -207,6 +246,15 @@ function uiShowRaceFinish(payload) {
   const pBestEl = $("rf-player-best");
   if (pGlobalEl && pRow) pGlobalEl.textContent = rfFmtTime(pRow.totalTime);
   if (pBestEl && pRow) pBestEl.textContent = rfFmtTime(pRow.bestLap);
+  const compoundsEl = $("rf-tyre-compounds");
+  const pitStopsEl = $("rf-pit-stops");
+  const wearEl = $("rf-tyre-wear");
+  if (compoundsEl) {
+    compoundsEl.textContent = strategy.compounds;
+    compoundsEl.title = strategy.compounds;
+  }
+  if (pitStopsEl) pitStopsEl.textContent = String(strategy.pitStops);
+  if (wearEl) wearEl.textContent = strategy.averageWear;
 
   const tbody = $("rf-tbody");
   if (tbody) {

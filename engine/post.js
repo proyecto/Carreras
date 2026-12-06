@@ -17,6 +17,9 @@ const MB_TILE = _postC.motionBlurTileSize
   ? _postC.motionBlurTileSize.value
   : 20;
 const BLOOM_N = _postC.bloomMipCount ? _postC.bloomMipCount.value : 6;
+function motionBlurSamplesForRivals(rivalCount) {
+  return Number.isFinite(rivalCount) && rivalCount >= 16 ? 16 : 24;
+}
 function postInit() {
   const dev = G.dev,
     T = R.tex,
@@ -87,7 +90,14 @@ function postInit() {
   D.mbTile.colorAttachments[0].view = V.tile[0];
   D.mbNeigh = mkPassDesc(1, null, false, "mbNeigh");
   D.mbNeigh.colorAttachments[0].view = V.tile[1];
-  P.mb = mkPost("mblur", { TILE: MB_TILE }, [HDR]);
+  P.mb = mkPost(
+    "mblur",
+    {
+      TILE: MB_TILE,
+      MBLUR_SAMPLES: motionBlurSamplesForRivals(GAME.rivalCount),
+    },
+    [HDR],
+  );
   P.mbBG = [0, 1].map((i) =>
     bgOf(P.mb, 0, [R.frameBuf, V.hist[i], V.vel, V.tile[1], V.depth, R.sClamp]),
   );
@@ -144,7 +154,15 @@ function postInit() {
   });
   P.final = mkPost("final", {}, [G.fmt]);
   P.finalBG = [0, 1].map((i) =>
-    bgOf(P.final, 0, [R.frameBuf, V.mb, V.bl[0], V.ex[i], R.sClamp, V.depth]),
+    bgOf(P.final, 0, [
+      R.frameBuf,
+      V.mb,
+      V.bl[0],
+      V.ex[i],
+      R.sClamp,
+      V.depth,
+      V.gC,
+    ]),
   );
   D.final = mkPassDesc(1, null, false, "final");
   // Cubemap: cielo + prefiltrado de entorno

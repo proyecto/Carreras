@@ -17,7 +17,7 @@
       "optimalPressureBar": { "value": 1.9, "desc": "Presión de funcionamiento óptima (bar)" },
       "surfaceHeatTimeSec": { "value": 5, "desc": "Constante de calentamiento y enfriamiento de la banda (s)" },
       "coreHeatTimeSec": { "value": 28, "desc": "Constante de calentamiento y enfriamiento interno (s)" },
-      "serviceTempC": { "value": 85, "desc": "Temperatura de los neumáticos nuevos al terminar el servicio en boxes (°C)" },
+      "serviceTempC": { "value": 85, "desc": "Temperatura base de servicio de los medios; blandos y duros se ajustan a su ventana térmica (°C)" },
       "tempGripRangeC": { "value": 60, "desc": "Rango térmico de referencia para calcular el agarre (°C)" },
       "maxTempGripLoss": { "value": 0.22, "desc": "Pérdida máxima de agarre fuera de la ventana térmica" },
       "pressureGripLossPerBar": { "value": 0.16, "desc": "Pérdida de agarre por bar de diferencia respecto a la presión óptima" }

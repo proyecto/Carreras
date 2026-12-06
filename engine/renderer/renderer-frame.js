@@ -91,35 +91,50 @@ function apiFinish(enc) {
 function apiCanvasView() {
   return G.ctx.getCurrentTexture().createView();
 }
+function shadowCascadeDue(cascade, frameIdx, largeGrid) {
+  if (cascade === 0) return true;
+  const phase = frameIdx & (largeGrid ? 3 : 1);
+  return phase === (cascade - 1) * (largeGrid ? 2 : 1);
+}
 function renderFrame() {
   const dev = G.dev,
     c = R.cam,
     D = R.pd;
+  const rivalCount =
+    typeof gridManagerInstance !== "undefined" && gridManagerInstance
+      ? gridManagerInstance.rivals.length
+      : 0;
+  const largeGrid = rivalCount >= 16;
   frameUniforms();
   for (let i = 0; i < 3; i++) {
-    if (i === 0 || (R.frameIdx & 1) === i - 1) {
+    if (shadowCascadeDue(i, R.frameIdx, largeGrid)) {
       cascadeSetup(i);
       setPass(1 + i, R.casc.vp[i], c.pos);
     }
   }
   setPass(0, c.vpJ, c.pos);
-  // Una cara del cubemap de entorno por frame en la posición actual del coche (ciclo cada 6 frames)
-  const face = R.frameIdx % 6;
-  R.cube.cur.set(R.cube.pos);
-  cubeSetup(face);
-  setPass(5 + face, R.cube.vp, R.cube.cur);
-  m4inv(R.cube.view, R.cube.vp);
-  R.passData.set(R.cube.view, 11 * 64);
-  const doMirrorRender = !!(R.mirrorCtx && R.mirror && R.mirror.active);
+  const cubeInterval = largeGrid ? 3 : 1;
+  const updateCube = R.frameIdx % cubeInterval === 0;
+  const face = Math.floor(R.frameIdx / cubeInterval) % 6;
+  if (updateCube) {
+    R.cube.cur.set(R.cube.pos);
+    cubeSetup(face);
+    setPass(5 + face, R.cube.vp, R.cube.cur);
+    m4inv(R.cube.view, R.cube.vp);
+    R.passData.set(R.cube.view, 11 * 64);
+  }
+  const doMirrorRender =
+    !!(R.mirrorCtx && R.mirror && R.mirror.active) &&
+    (!largeGrid || R.frameIdx % 2 === 0);
   if (doMirrorRender) mirrorSetup();
   dev.queue.writeBuffer(R.frameBuf, 0, FR.data);
   dev.queue.writeBuffer(R.passBuf, 0, R.passData, 0, 15 * 64);
   dev.queue.writeBuffer(R.objBuf, 0, R.objData, 0, R.objCount * 64);
   for (let i = 0; i < R.preFrame.length; i++) R.preFrame[i]();
   const enc = apiEncoder();
-  // Pase de sombras cascada (0 cada frame; 1 y 2 alternas)
+  // La cascada cercana se actualiza siempre; en parrillas grandes las lejanas cada cuatro frames.
   for (let i = 0; i < 3; i++) {
-    if (i > 0 && (R.frameIdx & 1) !== i - 1) continue;
+    if (!shadowCascadeDue(i, R.frameIdx, largeGrid)) continue;
     const p = apiPass(enc, D.shadow[i]);
     drawAll(
       p,
@@ -141,10 +156,9 @@ function renderFrame() {
     );
     pm.end();
   }
-  // Cara del cubemap de entorno (1 por frame)
-  {
+  // En parrillas grandes se actualiza una cara cada tres frames para reducir trabajo de GPU.
+  if (updateCube) {
     const f = face;
-    cubeSetup(f);
     const p = apiPass(enc, D.cube[f]);
     cubeSky(p, 11);
     drawAll(

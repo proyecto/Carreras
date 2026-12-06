@@ -485,6 +485,8 @@
       if (veh.pitTimer <= 0) {
         veh.pitState = "DONE";
         veh.pitStops = (veh.pitStops || 0) + 1;
+        const compound =
+          veh.pitTargetCompound || veh.tyreCompound || "medium";
         veh.hits = 0;
         veh.beached = false;
         veh.gravelTime = 0;
@@ -495,8 +497,18 @@
         ) {
           veh.fuel = Math.max(veh.fuel, veh.pitTargetFuel);
         }
-        if (typeof TyreModel !== "undefined") TyreModel.service(veh);
-        else if (veh.tyreWear) veh.tyreWear.fill(0);
+        const tyreModel = /** @type {any} */ (globalThis).TyreModel;
+        if (tyreModel) {
+          tyreModel.service(veh, compound);
+        } else {
+          veh.tyreCompound = compound;
+          if (veh.tyreWear) veh.tyreWear.fill(0);
+        }
+        if (!Array.isArray(veh.tyreStints)) veh.tyreStints = [];
+        veh.tyreStints.push({
+          compound,
+          lap: Math.max(1, (veh.laps || 0) + 1),
+        });
         if (veh.damage) {
           veh.damage.front = 0;
           veh.damage.rear = 0;
@@ -509,6 +521,7 @@
             veh,
             pitStops: veh.pitStops,
             fuel: veh.fuel,
+            compound,
           });
         }
       }
@@ -519,6 +532,12 @@
       veh.pitState = "BOX";
       if (spd < 3.8) {
         veh.pitState = "SERVICING";
+        const currentCompound = veh.tyreCompound || "medium";
+        const tyreModel = /** @type {any} */ (globalThis).TyreModel;
+        veh.pitTargetCompound =
+          tyreModel && tyreModel.isValidCompound(currentCompound)
+            ? currentCompound
+            : "medium";
         const fuelMax = veh.fuelMax || 100;
         const desiredFuel =
           veh.setup && typeof veh.setup.fuelL === "number"
@@ -544,7 +563,75 @@
   let _hudBar = null;
   let _hudTitle = null;
   let _hudSub = null;
+  let _compoundOptions = null;
+  let _compoundButtons = [];
   let _lastKey = "";
+
+  function selectCompound(veh, compound) {
+    const tyreModel = /** @type {any} */ (globalThis).TyreModel;
+    if (!tyreModel || !tyreModel.isValidCompound(compound)) {
+      throw new RangeError(`Compuesto de neumático no válido: ${compound}`);
+    }
+    if (!veh || veh.pitState !== "SERVICING") return false;
+    veh.pitTargetCompound = compound;
+    return true;
+  }
+
+  function createCompoundOptions() {
+    const el = document.createElement("div");
+    el.setAttribute("aria-label", "Elegir compuesto para la siguiente salida");
+    el.style.cssText =
+      "display:none;align-items:center;justify-content:center;gap:8px;margin-top:10px;" +
+      "pointer-events:auto;";
+    const parts =
+      typeof GarageSetup !== "undefined" &&
+      GarageSetup.parts &&
+      Array.isArray(GarageSetup.parts.tyre)
+        ? GarageSetup.parts.tyre
+        : [
+            { id: "soft", short: "SOFT" },
+            { id: "medium", short: "MED" },
+            { id: "hard", short: "HARD" },
+          ];
+    _compoundButtons = parts.map((part) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = part.short || part.name || part.id;
+      button.setAttribute(
+        "aria-label",
+        `Elegir compuesto ${part.name || part.short || part.id}`,
+      );
+      button.setAttribute("aria-pressed", "false");
+      button.style.cssText =
+        "pointer-events:auto;padding:6px 12px;border:1px solid rgba(255,255,255,.25);" +
+        "border-radius:6px;background:rgba(255,255,255,.08);color:#fff;" +
+        "font:700 12px/1.2 'Helvetica Neue',Arial,sans-serif;cursor:pointer;";
+      button.addEventListener("click", () => {
+        const vehicle = typeof VEH !== "undefined" ? VEH : null;
+        if (selectCompound(vehicle, part.id)) {
+          _lastKey = "";
+          updateHud(true);
+        }
+      });
+      el.appendChild(button);
+      return { button, id: part.id };
+    });
+    return el;
+  }
+
+  function updateCompoundOptions(veh) {
+    const selected = veh.pitTargetCompound || veh.tyreCompound || "medium";
+    for (const { button, id } of _compoundButtons) {
+      const isSelected = id === selected;
+      button.setAttribute("aria-pressed", String(isSelected));
+      button.style.background = isSelected
+        ? "rgba(56,189,248,.28)"
+        : "rgba(255,255,255,.08)";
+      button.style.borderColor = isSelected
+        ? "rgba(56,189,248,.95)"
+        : "rgba(255,255,255,.25)";
+    }
+  }
 
   function updateHud(visible) {
     if (
@@ -591,9 +678,11 @@
       bar.style.cssText =
         "height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width 0.08s linear;";
       track.appendChild(bar);
+      _compoundOptions = createCompoundOptions();
       el.appendChild(t);
       el.appendChild(s);
       el.appendChild(track);
+      el.appendChild(_compoundOptions);
       document.body.appendChild(el);
       _hudEl = el;
       _hudTitle = t;
@@ -613,7 +702,7 @@
       title = "PARADA EN BOXES";
       const fTxt =
         typeof v.fuel === "number" ? ` · ⛽ ${v.fuel.toFixed(0)} L` : "";
-      sub = `Repostando, neumáticos y reparando… ${rem.toFixed(1)} s${fTxt}`;
+      sub = `Repostando y reparando… ${rem.toFixed(1)} s${fTxt} · Elige compuesto`;
       border = "rgba(56,189,248,0.95)";
     } else if (v.passThroughPending && v.pitLimiter) {
       const minSec = _ypv("minPitZoneSec", 3.0);
@@ -676,6 +765,11 @@
       } else {
         _hudEl._track.style.display = "none";
       }
+    }
+    if (_compoundOptions) {
+      _compoundOptions.style.display =
+        v.pitState === "SERVICING" ? "flex" : "none";
+      updateCompoundOptions(v);
     }
   }
 
@@ -756,6 +850,7 @@
       getRivalStall,
       getUnservedPenaltySec,
       step,
+      selectCompound,
       updateHud,
       normS,
       circProgress,

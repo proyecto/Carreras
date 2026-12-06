@@ -366,6 +366,11 @@
     } else if (resetTyres) {
       veh.tyreWear.fill(0);
     }
+    if (resetTyres) {
+      veh.pitStops = 0;
+      veh.pitTargetCompound = s.tyre;
+      veh.tyreStints = [{ compound: s.tyre, lap: 1 }];
+    }
     veh.damage = { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 };
     veh.setup = s;
   }

@@ -121,6 +121,24 @@ function runPhysicsTestSuite() {
 
   vm.runInContext(physCode, ctx);
   vm.runInContext(
+    fs.readFileSync(path.join(root, "game/pit-system.js"), "utf8"),
+    ctx,
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/ui/ui-finish.js"), "utf8"),
+    ctx,
+  );
+  ctx.window.__CFG_GAME_HUD_HUD_DIGITAL = JSON.parse(
+    fs.readFileSync(
+      path.join(root, "config/game/hud/hud-digital.json"),
+      "utf8",
+    ),
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/hud/hud-gauges.js"), "utf8"),
+    ctx,
+  );
+  vm.runInContext(
     "this.getVEH = () => VEH; this.vehicleStep = vehicleStep; this.applyCarPhysics = applyCarPhysics; this.vehicleReset = vehicleReset; this.TyreModel = TyreModel;",
     ctx,
   );
@@ -150,25 +168,80 @@ function runPhysicsTestSuite() {
       tyreVehicle.tyreWear[0] === 0,
     "El compuesto medio gana agarre en su ventana térmica y el servicio reinicia las ruedas",
   );
-  const compoundGripChecks = [
+  const compoundResults = [
     ["soft", 90],
     ["medium", 85],
     ["hard", 80],
-  ].every(([compound, optimalTemp]) => {
+  ].map(([compound, optimalTemp]) => {
     tyreVehicle.tyreCompound = compound;
     tyreVehicle.tyreCoreTemp.fill(optimalTemp);
     tyreVehicle.tyreSurfaceTemp.fill(optimalTemp);
     tyreVehicle.tyrePressure.fill(1.9);
-    return (
-      ctx.TyreModel.optimalTempFor(tyreVehicle) === optimalTemp &&
-      ctx.TyreModel.gripFactor(tyreVehicle, 0) > 0.999
-    );
+    return {
+      optimalTempMatches:
+        ctx.TyreModel.optimalTempFor(tyreVehicle) === optimalTemp,
+      grip: ctx.TyreModel.gripFactor(tyreVehicle, 0),
+      wearRate: ctx.TyreModel.wearRateFor(tyreVehicle),
+    };
   });
   assert(
-    compoundGripChecks,
+    compoundResults.every((result) => result.optimalTempMatches),
     "Blandos, medios y duros tienen ventanas térmicas distintas",
   );
+  assert(
+    compoundResults[0].grip > compoundResults[1].grip &&
+      compoundResults[1].grip > compoundResults[2].grip &&
+      compoundResults[0].wearRate > compoundResults[1].wearRate &&
+      compoundResults[1].wearRate > compoundResults[2].wearRate,
+    "Blandos ofrecen más agarre y desgaste, y duros duran más con menos agarre",
+  );
+  ctx.GarageSetup.initVehicle(tyreVehicle, null, false, true);
+  assert(
+    tyreVehicle.pitStops === 0 &&
+      tyreVehicle.tyreStints.length === 1 &&
+      tyreVehicle.tyreStints[0].compound === "medium",
+    "Al iniciar una carrera se registra el compuesto y se reinician las paradas",
+  );
+  tyreVehicle.pitState = "SERVICING";
+  assert(
+    ctx.PitSystem.selectCompound(tyreVehicle, "hard") &&
+      tyreVehicle.pitTargetCompound === "hard",
+    "La parada en boxes permite seleccionar un compuesto válido",
+  );
+  ctx.TyreModel.service(tyreVehicle, tyreVehicle.pitTargetCompound);
+  assert(
+    tyreVehicle.tyreCompound === "hard" &&
+      tyreVehicle.tyreCoreTemp[0] === 80 &&
+      ctx.TyreModel.gripFactor(tyreVehicle, 0) > 0.94,
+    "El compuesto elegido en boxes se aplica con su ventana térmica y agarre",
+  );
+  let invalidCompoundRejected = false;
+  try {
+    ctx.PitSystem.selectCompound(tyreVehicle, "slick");
+  } catch {
+    invalidCompoundRejected = true;
+  }
+  assert(
+    invalidCompoundRejected,
+    "La selección de boxes rechaza compuestos desconocidos",
+  );
+  const temperatureAlert = ctx._tyreAlert(0.1, 120, 122, 85);
+  const wearAlert = ctx._tyreAlert(0.6, 85, 85, 85);
+  const criticalWearAlert = ctx._tyreAlert(0.8, 85, 85, 85);
+  assert(
+    temperatureAlert.level === "critical" &&
+      temperatureAlert.label === "TEMP" &&
+      wearAlert.level === "warning" &&
+      wearAlert.label === "DESG." &&
+      criticalWearAlert.level === "critical",
+    "El HUD diferencia avisos térmicos y de desgaste de sus niveles críticos",
+  );
   tyreVehicle.tyreCompound = "soft";
+  tyreVehicle.pitStops = 2;
+  tyreVehicle.tyreStints = [
+    { compound: "soft", lap: 1 },
+    { compound: "hard", lap: 3 },
+  ];
   tyreVehicle.tyreWear.set([0.1, 0.2, 0.3, 0.4]);
   tyreVehicle.tyrePressure.set([1.51, 1.52, 1.53, 1.54]);
   tyreVehicle.tyreCoreTemp.set([81, 82, 83, 84]);
@@ -179,6 +252,8 @@ function runPhysicsTestSuite() {
     Array.from(tyreVehicle.tyreCoreTemp),
     Array.from(tyreVehicle.tyreSurfaceTemp),
     tyreVehicle.tyreCompound,
+    tyreVehicle.pitStops,
+    JSON.stringify(tyreVehicle.tyreStints),
   ];
   ctx.vehicleReset(50, 0, 0, tyreVehicle, undefined, false);
   assert(
@@ -194,8 +269,17 @@ function runPhysicsTestSuite() {
       tyreVehicle.tyreSurfaceTemp.every(
         (value, i) => value === tyreStateBeforeRescue[3][i],
       ) &&
-      tyreVehicle.tyreCompound === tyreStateBeforeRescue[4],
+      tyreVehicle.tyreCompound === tyreStateBeforeRescue[4] &&
+      tyreVehicle.pitStops === tyreStateBeforeRescue[5] &&
+      JSON.stringify(tyreVehicle.tyreStints) === tyreStateBeforeRescue[6],
     "Recolocar el vehículo no modifica el estado ni el compuesto de sus neumáticos",
+  );
+  const raceStrategy = ctx.rfBuildStrategy();
+  assert(
+    raceStrategy.compounds === "SOFT → HARD" &&
+      raceStrategy.pitStops === 2 &&
+      raceStrategy.averageWear === "25%",
+    "El resumen de carrera recoge compuestos, paradas y desgaste final medio",
   );
 
   const carsObj = ctx.window.CARS || ctx.CARS;

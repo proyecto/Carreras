@@ -41,6 +41,23 @@ const _gpuInitCfg = GPU_CFG.gpuInit || {};
 const _defDt = _gpuInitCfg.defaultDt ? _gpuInitCfg.defaultDt.value : 1 / 60;
 // Tiempo en vector tipado (escritura por frame sin asignaciones en heap): RT[0] = tiempo acumulado (s), RT[1] = dt renderizado, RT[2] = dt solicitado al juego
 const RT = new Float64Array([0, _defDt, _defDt, 0]); // RT[3] = intervalo real del último frame (ms), para estadísticas
+function gpuRenderScale(rivalCount, rivalEnabled, explicitResolution) {
+  const threshold = _gpuInitCfg.largeGridRivalThreshold
+    ? _gpuInitCfg.largeGridRivalThreshold.value
+    : 16;
+  const scale = _gpuInitCfg.largeGridRenderScale
+    ? _gpuInitCfg.largeGridRenderScale.value
+    : 0.65;
+  if (
+    explicitResolution ||
+    !rivalEnabled ||
+    !Number.isFinite(rivalCount) ||
+    rivalCount < threshold ||
+    !Number.isFinite(scale)
+  )
+    return 1;
+  return Math.max(0.5, Math.min(1, scale));
+}
 const G = {
   dev: null,
   ctx: null,
@@ -131,6 +148,15 @@ async function gpuInit() {
     const sc = Math.sqrt(maxPx / (G.W * G.H));
     G.W = Math.round(G.W * sc);
     G.H = Math.round(G.H * sc);
+  }
+  const renderScale = gpuRenderScale(
+    GAME.rivalCount,
+    GAME.rivalEnabled !== false,
+    res.length === 2,
+  );
+  if (renderScale < 1) {
+    G.W = Math.round(G.W * renderScale);
+    G.H = Math.round(G.H * renderScale);
   }
   G.W = Math.max(wB[0], G.W & ~1);
   G.H = Math.max(hB[0], G.H & ~1);

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles/tokens.css?v=racing_mirror_f1_v337">
   <link rel="stylesheet" href="styles/base.css?v=racing_mirror_f1_v337">
   <link rel="stylesheet" href="styles/loading.css?v=racing_mirror_f1_v337">
-  <link rel="stylesheet" href="styles/hud.css?v=racing_mirror_f1_v337">
+  <link rel="stylesheet" href="styles/hud.css?v=racing_mirror_f1_v338">
   <link rel="stylesheet" href="styles/menu.css?v=racing_mirror_f1_v337">
   <link rel="stylesheet" href="styles/picker.css?v=racing_mirror_f1_v337">
   <link rel="stylesheet" href="styles/showroom.css?v=racing_mirror_f1_v337">
@@ -450,7 +450,7 @@
     </aside>
   </div>
 
-  <!-- Overlay de final de carrera: clasificación global, mejor vuelta y vuelta al menú -->
+  <!-- Overlay de final de carrera: clasificación global, estrategia de neumáticos y vuelta al menú -->
   <div id="race-finish" style="display:none" role="dialog" aria-modal="true" aria-labelledby="rf-headline">
     <div class="rf-card">
       <div class="rf-header">
@@ -473,6 +473,24 @@
           </div>
         </div>
       </div>
+
+      <section class="rf-strategy" aria-label="Resumen de estrategia de neumáticos">
+        <h3 class="rf-strategy-title">Estrategia de neumáticos</h3>
+        <div class="rf-strategy-grid">
+          <div class="rf-strategy-stat">
+            <span>Compuestos utilizados</span>
+            <strong id="rf-tyre-compounds">MED</strong>
+          </div>
+          <div class="rf-strategy-stat">
+            <span>Paradas en boxes</span>
+            <strong id="rf-pit-stops">0</strong>
+          </div>
+          <div class="rf-strategy-stat">
+            <span>Desgaste final medio</span>
+            <strong id="rf-tyre-wear">0%</strong>
+          </div>
+        </div>
+      </section>
 
       <div class="rf-table-wrap">
         <table class="rf-table">

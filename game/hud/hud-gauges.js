@@ -196,8 +196,17 @@ const HUD_DIGITAL_CFG =
       })()
     : {});
 const _hdgC = (HUD_DIGITAL_CFG && HUD_DIGITAL_CFG.hudDigital) || {};
+const HUD_TYRE_COMPOUNDS = {
+  soft: { lbl: "SOFT", col: "#ef4444" },
+  medium: { lbl: "MED", col: "#eab308" },
+  hard: { lbl: "HARD", col: "#e2e8f0" },
+};
 let _dig = null;
 let _digLastCam = -1;
+
+function _setHudText(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
 
 function _tyreWearColor(wear) {
   const th = _hdgC.tyreLifeThresholds || { good: 0.72, warn: 0.45, crit: 0.22 };
@@ -221,6 +230,51 @@ function _formatHudTime(seconds) {
       ? `${hours}:${pad2(minutes)}:${pad2(wholeSeconds)}`
       : `${Math.floor(totalMs / 60000)}:${pad2(wholeSeconds)}`;
   return `${clock}.${String(milliseconds).padStart(3, "0")}`;
+}
+
+function _tyreAlert(wear, coreTemp, surfaceTemp, optimalTemp) {
+  const lifeThresholds = _hdgC.tyreLifeThresholds || {
+    good: 0.72,
+    warn: 0.45,
+    crit: 0.22,
+  };
+  const remaining = 1 - Math.max(0, Math.min(1, wear || 0));
+  const tempDelta = Math.max(coreTemp || 0, surfaceTemp || 0) - optimalTemp;
+  const tempWarnConfig = _hdgC.tyreTempWarnDeltaC;
+  const tempCritConfig = _hdgC.tyreTempCritDeltaC;
+  const tempWarn =
+    (tempWarnConfig && tempWarnConfig.value) || tempWarnConfig || 20;
+  const tempCrit =
+    (tempCritConfig && tempCritConfig.value) || tempCritConfig || 35;
+  let tempReason = "";
+  let wearReason = "";
+  let critical = false;
+
+  if (Number.isFinite(tempDelta) && tempDelta >= tempCrit) {
+    tempReason = "temperatura crítica";
+    critical = true;
+  } else if (Number.isFinite(tempDelta) && tempDelta >= tempWarn) {
+    tempReason = "temperatura alta";
+  }
+  if (remaining <= lifeThresholds.crit) {
+    wearReason = "desgaste crítico";
+    critical = true;
+  } else if (remaining <= lifeThresholds.warn) {
+    wearReason = "desgaste alto";
+  }
+  if (!tempReason && !wearReason) return null;
+
+  const reasons =
+    tempReason && wearReason
+      ? `${tempReason} y ${wearReason}`
+      : tempReason || wearReason;
+  const label =
+    tempReason && wearReason ? "TEMP + DESG." : tempReason ? "TEMP" : "DESG.";
+  return {
+    level: critical ? "critical" : "warning",
+    label,
+    title: `${critical ? "Crítico" : "Aviso"}: ${reasons}`,
+  };
 }
 
 function _ensureDigitalCluster() {
@@ -272,7 +326,7 @@ function _ensureDigitalCluster() {
       .map(
         (wheel) =>
           `<div class="hd-wheel" title="Presión en bar, temperatura interna y exterior en °C, y desgaste">` +
-          `<div class="hd-wheel-head"><span class="hd-wheel-label">${wheel}</span><span class="hd-wheel-comp">MEDIO</span></div>` +
+          `<div class="hd-wheel-head"><span class="hd-wheel-label">${wheel}</span><span class="hd-wheel-alert" aria-live="polite"></span><span class="hd-wheel-comp">MEDIO</span></div>` +
           `<div class="hd-wheel-metrics">` +
           `<div class="hd-wheel-metric"><span>Presión</span><strong><span data-field="pressure">1.40</span> bar</strong></div>` +
           `<div class="hd-wheel-metric"><span>Int.</span><strong data-field="core">20 °C</strong></div>` +
@@ -289,15 +343,22 @@ function _ensureDigitalCluster() {
     leds: el.querySelectorAll(".hd-led"),
     rpmNum: el.querySelector(".hd-rpm-num"),
     tw: el.querySelectorAll(".hd-tw"),
+    twColors: new Array(4).fill(""),
     compDot: el.querySelector(".hd-comp-dot"),
+    compColor: "",
     compTxt: el.querySelector(".hd-comp-txt"),
     tyrePct: el.querySelector(".hd-tyre-pct"),
     wheelDetails: Array.from(el.querySelectorAll(".hd-wheel")).map((wheel) => ({
+      wheel,
       comp: wheel.querySelector(".hd-wheel-comp"),
+      compColor: "",
+      alert: wheel.querySelector(".hd-wheel-alert"),
+      alertTitle: "",
       pressure: wheel.querySelector('[data-field="pressure"]'),
       core: wheel.querySelector('[data-field="core"]'),
       surface: wheel.querySelector('[data-field="surface"]'),
       wear: wheel.querySelector('[data-field="wear"]'),
+      wearColor: "",
     })),
     raceStats: {
       position: el.querySelector('[data-stat="position"]'),
@@ -382,41 +443,68 @@ function hudUpdateDigitalCluster() {
 
   // Estado de los 4 neumáticos + compuesto
   const compId = VEH.tyreCompound || "medium";
-  const compMap = {
-    soft: { lbl: "SOFT", col: "#ef4444" },
-    medium: { lbl: "MED", col: "#eab308" },
-    hard: { lbl: "HARD", col: "#e2e8f0" },
-  };
-  const comp = compMap[compId] || compMap.medium;
-  d.compDot.style.background = comp.col;
-  d.compTxt.textContent = comp.lbl;
+  const comp = HUD_TYRE_COMPOUNDS[compId] || HUD_TYRE_COMPOUNDS.medium;
+  if (d.compColor !== comp.col) {
+    d.compColor = comp.col;
+    d.compDot.style.background = comp.col;
+  }
+  _setHudText(d.compTxt, comp.lbl);
+  const optimalTemp =
+    typeof TyreModel !== "undefined" ? TyreModel.optimalTempFor(VEH) : 85;
   let avgWear = 0;
   for (let i = 0; i < 4; i++) {
     const w = VEH.tyreWear && VEH.tyreWear.length === 4 ? VEH.tyreWear[i] : 0;
     avgWear += w;
-    d.tw[i].style.background = _tyreWearColor(w);
+    const wearColor = _tyreWearColor(w);
+    if (d.twColors[i] !== wearColor) {
+      d.twColors[i] = wearColor;
+      d.tw[i].style.background = wearColor;
+    }
     const detail = d.wheelDetails[i];
     if (detail) {
       const pressure = VEH.tyrePressure && VEH.tyrePressure[i];
       const coreTemp = VEH.tyreCoreTemp && VEH.tyreCoreTemp[i];
       const surfaceTemp = VEH.tyreSurfaceTemp && VEH.tyreSurfaceTemp[i];
-      detail.comp.textContent = comp.lbl;
-      detail.comp.style.color = comp.col;
-      detail.pressure.textContent = Number.isFinite(pressure)
-        ? pressure.toFixed(2)
-        : "--";
-      detail.core.textContent = Number.isFinite(coreTemp)
-        ? `${Math.round(coreTemp)}°`
-        : "--";
-      detail.surface.textContent = Number.isFinite(surfaceTemp)
-        ? `${Math.round(surfaceTemp)}°`
-        : "--";
-      detail.wear.textContent = `${Math.max(0, Math.round((1 - w) * 100))}%`;
-      detail.wear.style.color = _tyreWearColor(w);
+      const alert = _tyreAlert(w, coreTemp, surfaceTemp, optimalTemp);
+      const alertLevel = alert ? alert.level : "";
+      if (detail.wheel.dataset.alert !== alertLevel)
+        detail.wheel.dataset.alert = alertLevel;
+      _setHudText(detail.alert, alert ? alert.label : "");
+      const alertTitle = alert ? alert.title : "";
+      if (detail.alertTitle !== alertTitle) {
+        detail.alertTitle = alertTitle;
+        detail.alert.title = alertTitle;
+        detail.alert.setAttribute("aria-label", alertTitle);
+      }
+      _setHudText(detail.comp, comp.lbl);
+      if (detail.compColor !== comp.col) {
+        detail.compColor = comp.col;
+        detail.comp.style.color = comp.col;
+      }
+      _setHudText(
+        detail.pressure,
+        Number.isFinite(pressure) ? pressure.toFixed(2) : "--",
+      );
+      _setHudText(
+        detail.core,
+        Number.isFinite(coreTemp) ? `${Math.round(coreTemp)}°` : "--",
+      );
+      _setHudText(
+        detail.surface,
+        Number.isFinite(surfaceTemp) ? `${Math.round(surfaceTemp)}°` : "--",
+      );
+      _setHudText(detail.wear, `${Math.max(0, Math.round((1 - w) * 100))}%`);
+      if (detail.wearColor !== wearColor) {
+        detail.wearColor = wearColor;
+        detail.wear.style.color = wearColor;
+      }
     }
   }
   avgWear *= 0.25;
-  d.tyrePct.textContent = `${Math.max(0, Math.round((1 - avgWear) * 100))}%`;
+  _setHudText(
+    d.tyrePct,
+    `${Math.max(0, Math.round((1 - avgWear) * 100))}%`,
+  );
 
   const trackLength =
     typeof TRK !== "undefined" && Number.isFinite(TRK.L) ? TRK.L : 0;

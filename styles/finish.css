@@ -139,6 +139,52 @@
   color: #ffffff;
 }
 
+.rf-strategy {
+  padding: 11px 13px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.045);
+}
+
+.rf-strategy-title {
+  margin: 0 0 8px;
+  color: #bae6fd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rf-strategy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rf-strategy-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rf-strategy-stat span {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.rf-strategy-stat strong {
+  overflow: hidden;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .rf-table-wrap {
   overflow-y: auto;
   border-radius: 10px;
@@ -295,5 +341,15 @@
   .rf-stat {
     flex: 1;
     text-align: left;
+  }
+  .rf-strategy-grid {
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 0.55fr));
+    gap: 6px;
+  }
+  .rf-strategy {
+    padding: 9px 10px;
+  }
+  .rf-strategy-stat strong {
+    font-size: 11px;
   }
 }
