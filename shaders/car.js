@@ -99,9 +99,6 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.ao = smoothstep(-0.05, 0.40, p.y) * 0.25 + 0.75;
   }
 
-#ifdef PASS_GBUF
-  s.sss = 1.0;
-#endif
   return s;
 }
 `;

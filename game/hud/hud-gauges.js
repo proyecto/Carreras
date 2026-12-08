@@ -374,6 +374,14 @@ function _ensureDigitalCluster() {
     fuelTop: el.querySelector(".hd-fuel-top"),
     fuelBar: el.querySelector(".hd-fuel-bar"),
     fuelSub: el.querySelector(".hd-fuel-sub"),
+    lastThrPct: -1,
+    lastBrkPct: -1,
+    lastLit: -1,
+    lastFlash: false,
+    lastFuelCol: "",
+    lastFuelScale: -1,
+    lastBorderCol: "",
+    lastSlowUpdateMs: -1,
   };
   return _dig;
 }
@@ -405,19 +413,27 @@ function hudUpdateDigitalCluster() {
     Math.round(Math.hypot(VEH.vx || 0, VEH.vy || 0) * 3.6),
   );
   const gear = VEH.gear === 0 ? "R" : String(VEH.gear || 1);
-  if (d.spd.textContent !== String(kmh)) d.spd.textContent = String(kmh);
-  if (d.gear.textContent !== gear) d.gear.textContent = gear;
+  _setHudText(d.spd, String(kmh));
+  _setHudText(d.gear, gear);
 
-  // Pedales (acelerador y freno)
+  // Pedales (acelerador y freno): transform scaleY para evitar recalcular layout cada frame
   const thr = Math.max(
     0,
     Math.min(1, VEH.ctl ? VEH.ctl[0] : VEH.throttle || 0),
   );
   const brk = Math.max(0, Math.min(1, VEH.ctl ? VEH.ctl[1] : VEH.brake || 0));
-  d.thrFill.style.height = `${Math.round(thr * 100)}%`;
-  d.brkFill.style.height = `${Math.round(brk * 100)}%`;
+  const thrPct = Math.round(thr * 100);
+  const brkPct = Math.round(brk * 100);
+  if (thrPct !== d.lastThrPct) {
+    d.lastThrPct = thrPct;
+    d.thrFill.style.transform = `scaleY(${(thrPct * 0.01).toFixed(2)})`;
+  }
+  if (brkPct !== d.lastBrkPct) {
+    d.lastBrkPct = brkPct;
+    d.brkFill.style.transform = `scaleY(${(brkPct * 0.01).toFixed(2)})`;
+  }
 
-  // Barra LED de RPM (18 LEDs)
+  // Barra LED de RPM (18 LEDs): solo actualiza el DOM si cambia el número de LEDs o el parpadeo
   const rpm = Math.max(0, Math.round(VEH.rpm || 0));
   const maxRpm = typeof VP !== "undefined" && VP.maxRpm ? VP.maxRpm : 7500;
   const minRpm = Math.max(1200, maxRpm * 0.25);
@@ -426,20 +442,32 @@ function hudUpdateDigitalCluster() {
     Math.min(1, (rpm - minRpm) / Math.max(1000, maxRpm - minRpm)),
   );
   const lit = Math.round(rpmFrac * 18);
-  const redlineFlash = rpmFrac > 0.94 && ((Date.now() >> 7) & 1) === 0;
-  for (let i = 0; i < 18; i++) {
-    const on = i < lit;
-    d.leds[i].style.background = !on
-      ? "rgba(255,255,255,0.1)"
-      : redlineFlash
-        ? "#ffffff"
-        : i < 10
-          ? "#22c55e"
-          : i < 14
-            ? "#eab308"
-            : "#ef4444";
+  const nowMs =
+    typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now();
+  const redlineFlash = rpmFrac > 0.94 && ((nowMs >> 7) & 1) === 0;
+  if (lit !== d.lastLit || redlineFlash !== d.lastFlash) {
+    d.lastLit = lit;
+    d.lastFlash = redlineFlash;
+    for (let i = 0; i < 18; i++) {
+      const on = i < lit;
+      d.leds[i].style.background = !on
+        ? "rgba(255,255,255,0.1)"
+        : redlineFlash
+          ? "#ffffff"
+          : i < 10
+            ? "#22c55e"
+            : i < 14
+              ? "#eab308"
+              : "#ef4444";
+    }
   }
-  d.rpmNum.textContent = `${rpm} RPM`;
+
+  // Telemetría de neumáticos, estadísticas de carrera, cronos y gasolina a ~12.5 Hz (cada 80 ms)
+  if (d.lastSlowUpdateMs >= 0 && nowMs - d.lastSlowUpdateMs < 80) return;
+  d.lastSlowUpdateMs = nowMs;
+  _setHudText(d.rpmNum, `${rpm} RPM`);
 
   // Estado de los 4 neumáticos + compuesto
   const compId = VEH.tyreCompound || "medium";
@@ -536,14 +564,17 @@ function hudUpdateDigitalCluster() {
       if (progress > playerProgress) position++;
     }
   }
-  d.raceStats.position.textContent = `P${position} / ${carCount}`;
+  _setHudText(d.raceStats.position, `P${position} / ${carCount}`);
 
   const totalLaps =
     typeof GAME !== "undefined" && Number.isFinite(GAME.totalLaps)
       ? GAME.totalLaps
       : 0;
   const currentLap = Math.max(1, (VEH.laps || 0) + 1);
-  d.raceStats.lap.textContent = `${totalLaps ? Math.min(currentLap, totalLaps) : currentLap} / ${totalLaps || "--"}`;
+  _setHudText(
+    d.raceStats.lap,
+    `${totalLaps ? Math.min(currentLap, totalLaps) : currentLap} / ${totalLaps || "--"}`,
+  );
 
   const timingActive = typeof LAP !== "undefined" && LAP[3] === 1;
   const bestLap = timingActive && LAP[2] > 0 ? LAP[2] : NaN;
@@ -552,33 +583,47 @@ function hudUpdateDigitalCluster() {
     typeof GAME !== "undefined" && Number.isFinite(GAME.raceStartTime)
       ? GAME.raceStartTime
       : lapStart;
-  d.raceStats.best.textContent = _formatHudTime(bestLap);
-  d.raceStats.current.textContent = _formatHudTime(
-    timingActive ? Math.max(0, VEH.time - lapStart) : NaN,
+  _setHudText(d.raceStats.best, _formatHudTime(bestLap));
+  _setHudText(
+    d.raceStats.current,
+    _formatHudTime(timingActive ? Math.max(0, VEH.time - lapStart) : NaN),
   );
-  d.raceStats.elapsed.textContent = _formatHudTime(
-    timingActive ? Math.max(0, VEH.time - raceStart) : NaN,
+  _setHudText(
+    d.raceStats.elapsed,
+    _formatHudTime(timingActive ? Math.max(0, VEH.time - raceStart) : NaN),
   );
 
   // Gasolina
   const fuel = typeof VEH.fuel === "number" ? VEH.fuel : 50;
   const fMax = VEH.fuelMax || 100;
   const pct = Math.max(0, Math.min(100, (fuel / fMax) * 100));
+  const fuelScale = Math.round(pct * 10) / 1000;
   const empty = fuel <= 0.05;
   const low = fuel < 8;
   const col = empty ? "#ef4444" : low ? "#f59e0b" : "#38bdf8";
-  d.fuelTop.textContent = empty ? "SIN GAS" : `⛽ ${fuel.toFixed(1)} L`;
-  d.fuelTop.style.color = col;
-  d.fuelBar.style.width = `${pct.toFixed(1)}%`;
-  d.fuelBar.style.background = col;
-  d.fuelSub.textContent = empty
-    ? "Entra a boxes"
-    : `~${(fuel / 3.0).toFixed(1)} v.`;
-  d.el.style.borderColor = empty
+  _setHudText(d.fuelTop, empty ? "SIN GAS" : `⛽ ${fuel.toFixed(1)} L`);
+  if (d.lastFuelCol !== col) {
+    d.lastFuelCol = col;
+    d.fuelTop.style.color = col;
+    d.fuelBar.style.background = col;
+  }
+  if (d.lastFuelScale !== fuelScale) {
+    d.lastFuelScale = fuelScale;
+    d.fuelBar.style.transform = `scaleX(${fuelScale.toFixed(3)})`;
+  }
+  _setHudText(
+    d.fuelSub,
+    empty ? "Entra a boxes" : `~${(fuel / 3.0).toFixed(1)} v.`,
+  );
+  const borderCol = empty
     ? "rgba(239,68,68,0.85)"
     : low
       ? "rgba(245,158,11,0.65)"
       : "rgba(255,255,255,0.14)";
+  if (d.lastBorderCol !== borderCol) {
+    d.lastBorderCol = borderCol;
+    d.el.style.borderColor = borderCol;
+  }
 }
 
 // Estadísticas de rendimiento (tecla H): promedio de frametimes (ms)

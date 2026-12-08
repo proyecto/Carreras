@@ -183,7 +183,7 @@ struct LOut { @location(0) col: vec4f }
   }
   let a = textureLoad(gA, px, 0); let b = textureLoad(gB, px, 0); let m = textureLoad(gC, px, 0);
   let wp = wpFar; let N = octDec(b.xy);
-  let albedo = a.rgb; let rough = max(b.z, 0.035); let metal = b.w; let coat = m.x; let carMask = step(0.9, m.y); let sss = m.y * (1.0 - carMask); let wet = m.w;
+  let albedo = a.rgb; let rough = max(b.z, 0.035); let metal = b.w; let coat = m.x; let sss = m.y; let wet = m.w;
   let L = F.sunDir.xyz; let H = normalize(L + V);
   let nl = dot(N, L); let nv = max(dot(N, V), 1e-3); let nh = sat(dot(N, H)); let vh = sat(dot(V, H));
   let dist = distance(F.camPos.xyz, wp);

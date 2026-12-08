@@ -84,6 +84,7 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
   color: #f8fafc;
   font-family: system-ui, -apple-system, sans-serif;
+  contain: layout style paint;
   transition: left 0.22s ease, right 0.22s ease, bottom 0.22s ease, transform 0.22s ease;
 }
 
@@ -335,8 +336,11 @@
 
 .hd-pfill {
   width: 100%;
-  height: 0%;
+  height: 100%;
   border-radius: 3px;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  will-change: transform;
 }
 
 .hd-pfill.is-brk { background: #ef4444; }
@@ -398,9 +402,12 @@
 
 .hd-fuel-bar {
   height: 100%;
-  width: 50%;
+  width: 100%;
   background: #38bdf8;
   border-radius: 3px;
+  transform-origin: left;
+  transform: scaleX(0.5);
+  will-change: transform;
 }
 
 .hd-fuel-sub {

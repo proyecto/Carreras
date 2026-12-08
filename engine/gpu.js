@@ -47,7 +47,7 @@ function gpuRenderScale(rivalCount, rivalEnabled, explicitResolution) {
     : 16;
   const scale = _gpuInitCfg.largeGridRenderScale
     ? _gpuInitCfg.largeGridRenderScale.value
-    : 0.65;
+    : 1.0;
   if (
     explicitResolution ||
     !rivalEnabled ||

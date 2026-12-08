@@ -154,15 +154,7 @@ function postInit() {
   });
   P.final = mkPost("final", {}, [G.fmt]);
   P.finalBG = [0, 1].map((i) =>
-    bgOf(P.final, 0, [
-      R.frameBuf,
-      V.mb,
-      V.bl[0],
-      V.ex[i],
-      R.sClamp,
-      V.depth,
-      V.gC,
-    ]),
+    bgOf(P.final, 0, [R.frameBuf, V.mb, V.bl[0], V.ex[i], R.sClamp, V.depth]),
   );
   D.final = mkPassDesc(1, null, false, "final");
   // Cubemap: cielo + prefiltrado de entorno

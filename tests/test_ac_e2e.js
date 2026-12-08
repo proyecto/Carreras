@@ -62,8 +62,8 @@ async function runAcE2ETestSuite() {
     "La resolución nativa se mantiene por debajo del umbral de parrilla grande",
   );
   assert(
-    vm.runInContext("gpuRenderScale(16, true, false) < 1", ctx),
-    "La resolución interna se reduce al alcanzar el umbral de parrilla grande",
+    vm.runInContext("gpuRenderScale(16, true, false) === 1", ctx),
+    "La resolución interna permanece nativa (1.0) también en parrillas grandes",
   );
   assert(
     vm.runInContext("gpuRenderScale(29, true, true) === 1", ctx),
@@ -78,14 +78,7 @@ async function runAcE2ETestSuite() {
       "motionBlurSamplesForRivals(15) === 24 && motionBlurSamplesForRivals(16) === 16",
       ctx,
     ),
-    "Las parrillas grandes reducen muestras de motion blur para compensar su resolución superior",
-  );
-  assert(
-    vm.runInContext(
-      'WGSL["mat_car_default"].includes("s.sss = 1.0") && wgslPP("final", {}).includes("textureLoad(tCoat, p, 0).g")',
-      ctx,
-    ),
-    "El pase final identifica la carrocería para aplicar enfoque selectivo",
+    "Las parrillas grandes reducen muestras de motion blur sin sacrificar resolución",
   );
   vm.runInContext(
     "Object.assign(this, { R, G, BUILD, GAME, VEH, GS, RT, RACE_START, raceDirectorInstance, I18N, TRACKS, CARS, TrackFactory, CarFactory, gridManagerInstance, objParams });",
