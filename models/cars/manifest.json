@@ -400,6 +400,16 @@
     "active": true
   },
   {
+    "id": "munich_sports_nachtfalke_gt3_r",
+    "name": "Nachtfalke GT3 R",
+    "brand": "Munich Sports",
+    "subtitle": "Munich Sports · GT3 · Flat-6 4.2L Atmosférico RWD",
+    "specs": "1250kg · 565 CV · Flat-6 4.2L · 298 km/h · RWD",
+    "accent": "#18181c",
+    "json": "models/cars/munich_sports_nachtfalke_gt3_r.json",
+    "active": true
+  },
+  {
     "id": "my_lord_the_special_one",
     "name": "The Special One",
     "brand": "My Lord",
@@ -437,6 +447,26 @@
     "specs": "1285kg · 575 CV · V6 3.8L Biturbo · 312 km/h · RWD",
     "accent": "#e6192e",
     "json": "models/cars/ninja_motors_katana_gt3.json",
+    "active": true
+  },
+  {
+    "id": "woking_dynamics_vortex_gt3",
+    "name": "Vortex GT3",
+    "brand": "Woking Dynamics",
+    "subtitle": "Woking Dynamics · GT3 · V8 3.8L Biturbo Flat-Plane RWD",
+    "specs": "1240kg · 540 CV · V8 3.8L Biturbo · 304 km/h · RWD",
+    "accent": "#f26b0a",
+    "json": "models/cars/woking_dynamics_vortex_gt3.json",
+    "active": true
+  },
+  {
+    "id": "woking_dynamics_aether_gt3",
+    "name": "Aether GT3",
+    "brand": "Woking Dynamics",
+    "subtitle": "Woking Dynamics · GT3 · V8 4.0L Biturbo Flat-Plane RWD",
+    "specs": "1240kg · 560 CV · V8 4.0L Biturbo · 310 km/h · RWD",
+    "accent": "#0c68e8",
+    "json": "models/cars/woking_dynamics_aether_gt3.json",
     "active": true
   }
 ]
