@@ -90,6 +90,257 @@ const setMsg = (t) => {
     }
   }
 };
+// Superficie procedural básica para circuitos que todavía no tienen una escena .glb.
+function buildProceduralTrackWorld(trk) {
+  if (
+    !trk ||
+    !Array.isArray(trk.points) ||
+    trk.points.length < 3 ||
+    typeof R === "undefined" ||
+    typeof MeshBuilder === "undefined" ||
+    typeof MeshSet === "undefined"
+  ) {
+    return;
+  }
+
+  const fam = R.families.test || mkFamily("test", { src: "mat_test" });
+  const set = new MeshSet(fam);
+  R.drawables.push(set);
+  const mb = new MeshBuilder(trk.points.length * 8 + 4);
+
+  let minX = Infinity,
+    maxX = -Infinity,
+    minY = Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity;
+  for (const p of trk.points) {
+    minX = Math.min(minX, p[0]);
+    maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p.length >= 3 ? p[1] : 0);
+    minZ = Math.min(minZ, p.length >= 3 ? p[2] : p[1]);
+    maxZ = Math.max(maxZ, p.length >= 3 ? p[2] : p[1]);
+  }
+
+  const pad = 160;
+  const x0 = minX - pad,
+    x1 = maxX + pad,
+    z0 = minZ - pad,
+    z1 = maxZ + pad;
+  const groundY = minY - 1;
+  mb
+    .mat(5)
+    .color(0.105, 0.165, 0.042)
+    .quad(
+      x0, groundY, z1,
+      x1, groundY, z1,
+      x1, groundY, z0,
+      x0, groundY, z0,
+    );
+
+  const n = trk.points.length;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const pi = trk.points[i];
+    const pj = trk.points[j];
+    const xi = pi[0];
+    const zi = pi.length >= 3 ? pi[2] : pi[1];
+    const yi = pi.length >= 3 ? pi[1] : 55;
+    const xj = pj[0];
+    const zj = pj.length >= 3 ? pj[2] : pj[1];
+    const yj = pj.length >= 3 ? pj[1] : 55;
+
+    const dx = xj - xi;
+    const dz = zj - zi;
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len;
+    const nz = dx / len;
+    const halfRoad = Math.max(5.5, trk.hw || 6);
+
+    const iLeft = [xi + nx * halfRoad, yi + 0.025, zi + nz * halfRoad];
+    const iRight = [xi - nx * halfRoad, yi + 0.025, zi - nz * halfRoad];
+    const jLeft = [xj + nx * halfRoad, yj + 0.025, zj + nz * halfRoad];
+    const jRight = [xj - nx * halfRoad, yj + 0.025, zj - nz * halfRoad];
+
+    mb.mat(5).color(0.16, 0.17, 0.18).quad(
+      iLeft[0], iLeft[1], iLeft[2],
+      jLeft[0], jLeft[1], jLeft[2],
+      jRight[0], jRight[1], jRight[2],
+      iRight[0], iRight[1], iRight[2],
+    );
+
+    for (const side of [-1, 1]) {
+      const lineInner = halfRoad - 0.2;
+      const lineOuter = halfRoad - 0.06;
+      const lineA = [xi + nx * side * lineInner, yi + 0.06, zi + nz * side * lineInner];
+      const lineB = [xi + nx * side * lineOuter, yi + 0.06, zi + nz * side * lineOuter];
+      const lineC = [xj + nx * side * lineOuter, yj + 0.06, zj + nz * side * lineOuter];
+      const lineD = [xj + nx * side * lineInner, yj + 0.06, zj + nz * side * lineInner];
+      mb.mat(5).color(0.88, 0.88, 0.82).quad(
+        lineA[0], lineA[1], lineA[2],
+        lineD[0], lineD[1], lineD[2],
+        lineC[0], lineC[1], lineC[2],
+        lineB[0], lineB[1], lineB[2],
+      );
+    }
+
+    const kerbWidth = 1.2;
+    for (const side of [-1, 1]) {
+      const inner = halfRoad;
+      const outer = halfRoad + kerbWidth;
+      const ai = xi + nx * (side * inner);
+      const aj = zi + nz * (side * inner);
+      const bi = xi + nx * (side * outer);
+      const bj = zi + nz * (side * outer);
+      const ci = xj + nx * (side * outer);
+      const cj = zj + nz * (side * outer);
+      const di = xj + nx * (side * inner);
+      const dj = zj + nz * (side * inner);
+      const red = Math.floor(i / 8) % 2 === 0;
+      mb.mat(5)
+        .color(red ? 0.75 : 0.9, red ? 0.08 : 0.9, red ? 0.08 : 0.9)
+        .quad(ai, yi + 0.035, aj, di, yj + 0.035, dj, ci, yj + 0.045, cj, bi, yi + 0.045, bj);
+
+      const runoffInner = outer;
+      const runoffOuter = outer + 3.5;
+      const ri = [xi + nx * side * runoffInner, yi + 0.03, zi + nz * side * runoffInner];
+      const ro = [xi + nx * side * runoffOuter, yi + 0.03, zi + nz * side * runoffOuter];
+      const so = [xj + nx * side * runoffOuter, yj + 0.03, zj + nz * side * runoffOuter];
+      const si = [xj + nx * side * runoffInner, yj + 0.03, zj + nz * side * runoffInner];
+      mb.mat(5).color(0.23, 0.24, 0.24).quad(
+        ri[0], ri[1], ri[2],
+        si[0], si[1], si[2],
+        so[0], so[1], so[2],
+        ro[0], ro[1], ro[2],
+      );
+    }
+  }
+
+  const railOffset = Math.max(20, (trk.hw || 6) + 14);
+  const railProfile = [
+    [-0.16, -0.55],
+    [0.16, -0.55],
+    [0.16, 0.55],
+    [-0.16, 0.55],
+  ];
+  for (const side of [-1, 1]) {
+    const railPath = [];
+    for (let i = 0; i < n; i++) {
+      const prev = trk.points[(i - 1 + n) % n];
+      const point = trk.points[i];
+      const next = trk.points[(i + 1) % n];
+      const dx = next[0] - prev[0];
+      const dz = (next.length >= 3 ? next[2] : next[1]) -
+        (prev.length >= 3 ? prev[2] : prev[1]);
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = -dz / length;
+      const nz = dx / length;
+      const y = point.length >= 3 ? point[1] : 55;
+      railPath.push([
+        point[0] + nx * side * railOffset,
+        y + 0.55,
+        (point.length >= 3 ? point[2] : point[1]) + nz * side * railOffset,
+      ]);
+    }
+    mb.mat(5).color(0.62, 0.66, 0.68);
+    mb.sweep(railPath, railProfile, { closed: true, closedProfile: true });
+
+    mb.mat(5).color(0.32, 0.34, 0.35);
+    for (let i = 0; i < n; i += 40) {
+      const point = trk.points[i];
+      const prev = trk.points[(i - 1 + n) % n];
+      const next = trk.points[(i + 1) % n];
+      const dx = next[0] - prev[0];
+      const dz = (next.length >= 3 ? next[2] : next[1]) -
+        (prev.length >= 3 ? prev[2] : prev[1]);
+      const length = Math.hypot(dx, dz) || 1;
+      const x = point[0] - (dz / length) * side * railOffset;
+      const z = (point.length >= 3 ? point[2] : point[1]) +
+        (dx / length) * side * railOffset;
+      const y = point.length >= 3 ? point[1] : 55;
+      mb.cyl(x, y, z, 0.09, y + 1.1, 0.09, 6, true, true);
+    }
+  }
+
+  for (let i = 12; i < n; i += 22) {
+    const point = trk.points[i];
+    const y = (point.length >= 3 ? point[1] : 55) - 0.1;
+    for (const side of [-1, 1]) {
+      const prev = trk.points[(i - 1 + n) % n];
+      const next = trk.points[(i + 1) % n];
+      const dx = next[0] - prev[0];
+      const dz = (next.length >= 3 ? next[2] : next[1]) -
+        (prev.length >= 3 ? prev[2] : prev[1]);
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = -dz / length;
+      const nz = dx / length;
+      const offset = 52 + ((i * 13 + side * 7) % 18);
+      const x = point[0] + nx * side * offset;
+      const z = (point.length >= 3 ? point[2] : point[1]) + nz * side * offset;
+      const height = 13 + ((i * 7 + side * 3) % 5);
+
+      mb.mat(5).color(0.3, 0.19, 0.1);
+      mb.cyl(x, y, z, 0.28, y + height * 0.42, 0.16, 7, true, true);
+      mb.mat(5).color(0.08, 0.22, 0.1);
+      mb.cyl(x, y + height * 0.2, z, 3.2, y + height * 0.72, 0, 8, true, true);
+      mb.color(0.1, 0.29, 0.12);
+      mb.cyl(x, y + height * 0.42, z, 2.6, y + height * 0.88, 0, 8, true, true);
+      mb.color(0.13, 0.34, 0.14);
+      mb.cyl(x, y + height * 0.64, z, 1.9, y + height, 0, 8, true, true);
+    }
+  }
+
+  const start = trk.points[0];
+  const startNext = trk.points[1];
+  const startDx = startNext[0] - start[0];
+  const startDz =
+    (startNext.length >= 3 ? startNext[2] : startNext[1]) -
+    (start.length >= 3 ? start[2] : start[1]);
+  const startLength = Math.hypot(startDx, startDz) || 1;
+  const startNx = -startDz / startLength;
+  const startNz = startDx / startLength;
+  const startY = start.length >= 3 ? start[1] : 55;
+  const startX = start[0];
+  const startZ = start.length >= 3 ? start[2] : start[1];
+  const gantryHalfWidth = Math.max(7, trk.hw || 6) + 1.5;
+  const gantryLeft = [
+    startX + startNx * gantryHalfWidth,
+    startY,
+    startZ + startNz * gantryHalfWidth,
+  ];
+  const gantryRight = [
+    startX - startNx * gantryHalfWidth,
+    startY,
+    startZ - startNz * gantryHalfWidth,
+  ];
+  mb.mat(5).color(0.2, 0.22, 0.24);
+  for (const post of [gantryLeft, gantryRight]) {
+    mb.cyl(post[0], post[1], post[2], 0.28, post[1] + 7, 0.22, 8, true, true);
+  }
+  mb.color(0.2, 0.22, 0.24);
+  mb.sweep(
+    [
+      [gantryLeft[0], startY + 7, gantryLeft[2]],
+      [gantryRight[0], startY + 7, gantryRight[2]],
+    ],
+    [
+      [-0.35, -0.35],
+      [0.35, -0.35],
+      [0.35, 0.35],
+      [-0.35, 0.35],
+    ],
+    { closedProfile: true },
+  );
+  mb.mat(5).color(0.82, 0.12, 0.08);
+  for (let i = 0; i < 5; i++) {
+    const t = (i + 0.5) / 5 - 0.5;
+    const x = startX + startNx * t * gantryHalfWidth * 1.6;
+    const z = startZ + startNz * t * gantryHalfWidth * 1.6;
+    mb.box(x, startY + 6.35, z, 0.6, 0.35, 0.45);
+  }
+
+  set.add(mb.upload(), 0, 7);
+}
+
 // Suelo de pruebas (asfalto) para modos de visualización aislada: ?scene=test, ?scene=car
 function buildTestGround() {
   const fam = R.families.test || mkFamily("test", { src: "mat_test" });

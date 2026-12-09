@@ -332,6 +332,14 @@ async function bootSimulation(autoDrive) {
     if (typeof hudLayout === "function" && typeof HUD !== "undefined" && HUD.cm)
       hudLayout();
     rendererInit();
+    if (
+      typeof buildProceduralTrackWorld === "function" &&
+      activeTrack &&
+      Array.isArray(activeTrack.points) &&
+      (!Array.isArray(activeTrack.models) || activeTrack.models.length === 0)
+    ) {
+      buildProceduralTrackWorld(activeTrack);
+    }
     await skyInit();
     await new Promise((r) => setTimeout(r, 16));
 

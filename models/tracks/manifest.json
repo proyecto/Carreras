@@ -54,5 +54,13 @@
     "specs": "4.077 km · Rectas 1.3 km · 2 curvas peraltadas (28°) · 4 carriles (22m) · Boxes",
     "json": "models/tracks/atlantic_superspeedway.json",
     "active": true
+  },
+  {
+    "id": "spa_ardennes_basic",
+    "name": "Spa-Ardennes",
+    "subtitle": "Circuito básico inspirado en Spa-Francorchamps",
+    "specs": "7.000 km · 12 curvas básicas · Bélgica",
+    "json": "models/tracks/spa_ardennes_basic.json",
+    "active": true
   }
 ]
