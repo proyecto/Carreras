@@ -88,6 +88,11 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.normal = bumpXZ(s.normal, g * 0.5 * (1.0 - w));
   }
   else if (id == 5u) { s.rough = 0.9; }
+  else if (id == 6u) {
+    let nightK = step(0.5, F.sunDir.w);
+    s.emissive = mix(0.05, 1.0, nightK);
+    s.rough = 0.18;
+  }
   return s;
 }
 `;

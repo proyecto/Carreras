@@ -1166,6 +1166,7 @@ function buildProceduralStreetLights(trk, set, sampleTerrain, railDistanceAt) {
   const mb = new MeshBuilder(1 << 16);
   const pos = new Float64Array(5);
   const nLamps = Math.floor(length / step);
+  const lampCoords = [];
 
   for (let i = 0; i < nLamps; i++) {
     const s = i * step + 15;
@@ -1218,18 +1219,27 @@ function buildProceduralStreetLights(trk, set, sampleTerrain, railDistanceAt) {
         5,
       );
 
-      // Luminarias LED orientadas hacia el asfalto
+      // Luminarias LED orientadas hacia el asfalto (todas emisivas en modo noche)
       for (let q = 0; q < lampCount; q++) {
         const frac = lampCount === 1 ? 0.75 : 0.42 + (q / (lampCount - 1)) * 0.54;
         const fx = x + inX * (armLen * frac);
         const fz = z + inZ * (armLen * frac);
         const fy = armY - 0.16;
         mb.mat(5).color(houseCol[0], houseCol[1], houseCol[2]);
-        mb.box(fx, fy, fz, 0.42, 0.24, 0.42);
+        mb.box(fx, fy, fz, 0.44, 0.22, 0.44);
         mb.mat(6).color(lampCol[0], lampCol[1], lampCol[2]);
-        mb.box(fx, fy - 0.13, fz, 0.36, 0.04, 0.36);
+        mb.box(fx, fy - 0.14, fz, 0.4, 0.1, 0.4);
       }
+
+      // Registrar foco principal de la farola para iluminación dinámica nocturna (F.lamp0..lamp7)
+      const lampMidX = x + inX * (armLen * 0.72);
+      const lampMidZ = z + inZ * (armLen * 0.72);
+      lampCoords.push(lampMidX, armY - 0.35, lampMidZ);
     }
+  }
+
+  if (typeof TRK !== "undefined" && TRK && lampCoords.length >= 3) {
+    TRK.nightLamps = new Float32Array(lampCoords);
   }
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
