@@ -20,6 +20,26 @@
     "brand": "BMW"
   },
   {
+    "id": "affalterbach_silberpfeil_gt3",
+    "name": "Silberpfeil GT3",
+    "brand": "Affalterbach Motorsport",
+    "subtitle": "Affalterbach Motorsport · GT3 · V8 6.2L Atmosférico RWD",
+    "specs": "1285kg · 550 CV · V8 6.2L · 295 km/h · RWD",
+    "accent": "#c9ccd1",
+    "json": "models/cars/affalterbach_silberpfeil_gt3.json",
+    "active": true
+  },
+  {
+    "id": "affalterbach_silberpfeil_gt3_evo",
+    "name": "Silberpfeil GT3 Evo",
+    "brand": "Affalterbach Motorsport",
+    "subtitle": "Affalterbach Motorsport · GT3 Evo · V8 6.2L Atmosférico RWD",
+    "specs": "1285kg · 560 CV · V8 6.2L · 298 km/h · RWD",
+    "accent": "#05555b",
+    "json": "models/cars/affalterbach_silberpfeil_gt3_evo.json",
+    "active": true
+  },
+  {
     "id": "trr_gt3_aston_martin_vantage_gt3_evo",
     "name": "Aston Martin Vantage GT3 EVO",
     "subtitle": "Aston Martin · Trrgt3 · RWD",

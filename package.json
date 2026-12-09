@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "compress:glb": "node scripts/compress_glbs_meshopt.mjs",
+    "build:cars:affalterbach": "node scripts/build_affalterbach_silberpfeil_gt3.mjs && node scripts/build_affalterbach_silberpfeil_gt3_evo.mjs",
     "test": "node tests/run_all.js",
     "test:cars": "node tests/test_cars.js",
     "test:tracks": "node tests/test_tracks.js",
