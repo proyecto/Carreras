@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fia_circuit_floodlight",
+    "name": "FIA Circuit LED Floodlight",
+    "json": "models/lightning/fia_circuit_floodlight.json",
+    "active": true
+  }
+]

@@ -238,10 +238,18 @@ fn surf(in: V2F, ff: bool) -> Surface {
         Math.min(0.35, (y[inx] - y[ip]) / Math.max(1e-3, 2 * ds)),
       );
       bank[i] = srcBank ? srcBank[i] : 0;
-      barL[i] = srcBarL ? srcBarL[i] : hw + 0.85;
-      barR[i] = srcBarR ? srcBarR[i] : hw + 0.85;
-      roadL[i] = srcRoadL ? srcRoadL[i] : Math.max(3.0, barL[i] - 0.65);
-      roadR[i] = srcRoadR ? srcRoadR[i] : Math.max(3.0, barR[i] - 0.65);
+      const defaultBar =
+        typeof spec.barrierOffset === "number" && spec.barrierOffset > hw
+          ? spec.barrierOffset
+          : hw + 0.85;
+      barL[i] = srcBarL ? srcBarL[i] : defaultBar;
+      barR[i] = srcBarR ? srcBarR[i] : defaultBar;
+      const defaultRoad =
+        typeof spec.barrierOffset === "number" && spec.barrierOffset > hw
+          ? hw
+          : Math.max(3.0, barL[i] - 0.65);
+      roadL[i] = srcRoadL ? srcRoadL[i] : defaultRoad;
+      roadR[i] = srcRoadR ? srcRoadR[i] : defaultRoad;
       offL[i] = srcOffL ? srcOffL[i] : 6;
       offR[i] = srcOffR ? srcOffR[i] : 6;
       gravL[i] = srcGravL ? srcGravL[i] : 0;

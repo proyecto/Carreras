@@ -1,0 +1,23 @@
+{
+  "id": "fia_circuit_floodlight",
+  "name": "FIA Circuit LED Floodlight",
+  "type": "procedural-street-light",
+  "generator": "circuit-floodlight",
+  "params": {
+    "poleHeight": 12.5,
+    "poleRadiusBottom": 0.2,
+    "poleRadiusTop": 0.11,
+    "baseHeight": 0.5,
+    "baseRadius": 0.4,
+    "armLength": 3.4,
+    "armRadius": 0.075,
+    "strutHeight": 11.1,
+    "lampCount": 4,
+    "stepM": 50,
+    "lateralMarginM": 1.6,
+    "poleColor": [0.76, 0.78, 0.82],
+    "baseColor": [0.52, 0.54, 0.56],
+    "housingColor": [0.14, 0.15, 0.17],
+    "lampColor": [1.0, 0.97, 0.9]
+  }
+}

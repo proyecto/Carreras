@@ -112,33 +112,188 @@ function buildProceduralTrackWorld(trk) {
   let minX = Infinity,
     maxX = -Infinity,
     minY = Infinity,
+    maxY = -Infinity,
     minZ = Infinity,
     maxZ = -Infinity;
   for (const p of trk.points) {
-    minX = Math.min(minX, p[0]);
-    maxX = Math.max(maxX, p[0]);
-    minY = Math.min(minY, p.length >= 3 ? p[1] : 0);
-    minZ = Math.min(minZ, p.length >= 3 ? p[2] : p[1]);
-    maxZ = Math.max(maxZ, p.length >= 3 ? p[2] : p[1]);
+    const px = p[0];
+    const py = p.length >= 3 ? p[1] : 0;
+    const pz = p.length >= 3 ? p[2] : p[1];
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+    if (pz < minZ) minZ = pz;
+    if (pz > maxZ) maxZ = pz;
   }
 
-  const pad = 160;
+  // Terreno 3D continuo adaptado al relieve de la pista (elimina suelo plano y árboles flotantes)
+  const n = trk.points.length;
+  const sampleStride = Math.max(1, Math.floor(n / 320));
+  const trackSamples = [];
+  for (let i = 0; i < n; i += sampleStride) {
+    const p = trk.points[i];
+    trackSamples.push(
+      p[0],
+      p.length >= 3 ? p[1] : 55,
+      p.length >= 3 ? p[2] : p[1],
+    );
+  }
+  const sampleCount = trackSamples.length / 3;
+  const smoothstep01 = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const naturalHillAt = (x, z) => {
+    if (typeof trk.naturalH === "function") {
+      const h = trk.naturalH(x, z);
+      if (Number.isFinite(h)) return Math.max(-22, Math.min(28, h * 0.45));
+    }
+    return (
+      8 * Math.sin(x * 0.0022) +
+      10 * Math.cos(z * 0.0018) +
+      3 * Math.sin((x + z) * 0.0065)
+    );
+  };
+  const sampleTerrain = (x, z) => {
+    let bestD2 = Infinity;
+    let bestY = minY;
+    let wSum = 0;
+    let ySum = 0;
+    for (let k = 0; k < sampleCount; k++) {
+      const o = k * 3;
+      const dx = x - trackSamples[o];
+      const dz = z - trackSamples[o + 2];
+      const d2 = dx * dx + dz * dz;
+      const sy = trackSamples[o + 1];
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestY = sy;
+      }
+      const w = 1 / (d2 + 2500);
+      wSum += w;
+      ySum += sy * w;
+    }
+    const dist = Math.sqrt(bestD2);
+    const yWeighted = wSum > 0 ? ySum / wSum : bestY;
+    const farBlend = smoothstep01(45, 180, dist);
+    const baseY = bestY + (yWeighted - bestY) * farBlend;
+    // Bajo la calzada (-0.70 m) y el pit lane (-0.45 m) se hunde lo suficiente para que
+    // ningún triángulo de la malla de terreno atraviese el asfalto en crestas o curvas;
+    // a partir de 34 m sube hasta enrasarse con gradas, boxes y colinas naturales.
+    const roadClearance =
+      0.70 -
+      0.25 * smoothstep01(14, 24, dist) -
+      0.39 * smoothstep01(32, 44, dist);
+    const hillBlend = smoothstep01(44, 165, dist);
+    return {
+      y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
+      dist,
+    };
+  };
+
+  const pad = 520;
   const x0 = minX - pad,
     x1 = maxX + pad,
     z0 = minZ - pad,
     z1 = maxZ + pad;
-  const groundY = minY - 1;
-  mb
-    .mat(5)
-    .color(0.105, 0.165, 0.042)
-    .quad(
-      x0, groundY, z1,
-      x1, groundY, z1,
-      x1, groundY, z0,
-      x0, groundY, z0,
-    );
+  const gridCols = 136;
+  const gridRows = 136;
+  const stepX = (x1 - x0) / gridCols;
+  const stepZ = (z1 - z0) / gridRows;
+  const gridY = new Float32Array((gridCols + 1) * (gridRows + 1));
+  const gridDist = new Float32Array((gridCols + 1) * (gridRows + 1));
+  for (let j = 0; j <= gridRows; j++) {
+    const z = z0 + j * stepZ;
+    for (let i = 0; i <= gridCols; i++) {
+      const x = x0 + i * stepX;
+      const idx = j * (gridCols + 1) + i;
+      const s = sampleTerrain(x, z);
+      gridY[idx] = s.y;
+      gridDist[idx] = s.dist;
+    }
+  }
 
-  const n = trk.points.length;
+  const terrainMb = new MeshBuilder((gridCols + 1) * (gridRows + 1));
+  terrainMb.mat(5);
+  const strideRow = gridCols + 1;
+  for (let j = 0; j <= gridRows; j++) {
+    const z = z0 + j * stepZ;
+    const j0 = Math.max(0, j - 1);
+    const j1 = Math.min(gridRows, j + 1);
+    const dzSpan = Math.max(1e-3, (j1 - j0) * stepZ);
+    for (let i = 0; i <= gridCols; i++) {
+      const x = x0 + i * stepX;
+      const i0 = Math.max(0, i - 1);
+      const i1 = Math.min(gridCols, i + 1);
+      const dxSpan = Math.max(1e-3, (i1 - i0) * stepX);
+      const idx = j * strideRow + i;
+      const y = gridY[idx];
+      const d = gridDist[idx];
+      const dYdX = (gridY[j * strideRow + i1] - gridY[j * strideRow + i0]) / dxSpan;
+      const dYdZ = (gridY[j1 * strideRow + i] - gridY[j0 * strideRow + i]) / dzSpan;
+      const nx = -dYdX;
+      const ny = 1;
+      const nz = -dYdZ;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      const forestMix = smoothstep01(35, 220, d);
+      const shade = 0.92 + 0.08 * Math.sin(x * 0.017) * Math.cos(z * 0.015);
+      terrainMb.color(
+        (0.115 - 0.035 * forestMix) * shade,
+        (0.185 - 0.045 * forestMix) * shade,
+        (0.048 - 0.012 * forestMix) * shade,
+      );
+      terrainMb.v(x, y, z, nx / nLen, ny / nLen, nz / nLen, x * 0.02, z * 0.02);
+    }
+  }
+  for (let j = 0; j < gridRows; j++) {
+    for (let i = 0; i < gridCols; i++) {
+      const a = j * strideRow + i;
+      const dMax = Math.max(
+        gridDist[a],
+        gridDist[a + strideRow],
+        gridDist[a + strideRow + 1],
+        gridDist[a + 1],
+      );
+      // Omitir celdas completamente dentro de la franja de asfalto/escapatoria
+      if (dMax < 12) continue;
+      terrainMb.quadI(a, a + strideRow, a + strideRow + 1, a + 1);
+    }
+  }
+  set.add(terrainMb.upload(), 0, 5);
+
+  const railOffset =
+    typeof trk.barrierOffset === "number" && trk.barrierOffset > (trk.hw || 6)
+      ? trk.barrierOffset
+      : trk.barL && trk.barL[0] > (trk.hw || 6) + 1.5
+        ? trk.barL[0]
+        : Math.max(9.4, (trk.hw || 6) + 3.4);
+  const pit = trk.pit;
+  const pitTrk =
+    typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : trk;
+  const trackLength =
+    (pitTrk && pitTrk.L > 0 ? pitTrk.L : 0) ||
+    (trk.N && trk.ds ? trk.N * trk.ds : 0) ||
+    (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 0);
+  const hasPitLane =
+    pit &&
+    trackLength > 0 &&
+    Number.isFinite(pit.entryS) &&
+    Number.isFinite(pit.exitS) &&
+    Number.isFinite(pit.laneS0) &&
+    Number.isFinite(pit.laneS1);
+  const pitSide = pit && pit.side < 0 ? -1 : 1;
+  const wallD = hasPitLane ? pit.wallD || 8 : 0;
+  const wrapDistance = (from, to) => {
+    const distance = (to - from) % trackLength;
+    return distance < 0 ? distance + trackLength : distance;
+  };
+  const pitLaneSpan = hasPitLane
+    ? wrapDistance(pit.entryS, pit.exitS)
+    : 0;
+  const isInPitSpan = (s) =>
+    hasPitLane && wrapDistance(pit.entryS, s) <= pitLaneSpan;
+
   const addRunoffBand = (
     xi,
     yi,
@@ -152,24 +307,33 @@ function buildProceduralTrackWorld(trk) {
     inner,
     outer,
     color,
+    liftInner = 0.03,
+    liftOuter = 0.03,
   ) => {
-    mb
-      .mat(5)
-      .color(color[0], color[1], color[2])
-      .quad(
-        xi + nx * side * inner,
-        yi + 0.03,
-        zi + nz * side * inner,
-        xj + nx * side * inner,
-        yj + 0.03,
-        zj + nz * side * inner,
-        xj + nx * side * outer,
-        yj + 0.03,
-        zj + nz * side * outer,
-        xi + nx * side * outer,
-        yi + 0.03,
-        zi + nz * side * outer,
+    const ax = xi + nx * side * inner;
+    const az = zi + nz * side * inner;
+    const bx = xj + nx * side * inner;
+    const bz = zj + nz * side * inner;
+    const cx = xj + nx * side * outer;
+    const cz = zj + nz * side * outer;
+    const dx = xi + nx * side * outer;
+    const dz = zi + nz * side * outer;
+    mb.mat(5).color(color[0], color[1], color[2]);
+    if (side > 0) {
+      mb.quad(
+        ax, yi + liftInner, az,
+        dx, yi + liftOuter, dz,
+        cx, yj + liftOuter, cz,
+        bx, yj + liftInner, bz,
       );
+    } else {
+      mb.quad(
+        ax, yi + liftInner, az,
+        bx, yj + liftInner, bz,
+        cx, yj + liftOuter, cz,
+        dx, yi + liftOuter, dz,
+      );
+    }
   };
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -208,16 +372,29 @@ function buildProceduralTrackWorld(trk) {
       const lineB = [xi + nx * side * lineOuter, yi + 0.06, zi + nz * side * lineOuter];
       const lineC = [xj + nx * side * lineOuter, yj + 0.06, zj + nz * side * lineOuter];
       const lineD = [xj + nx * side * lineInner, yj + 0.06, zj + nz * side * lineInner];
-      mb.mat(5).color(0.88, 0.88, 0.82).quad(
-        lineA[0], lineA[1], lineA[2],
-        lineD[0], lineD[1], lineD[2],
-        lineC[0], lineC[1], lineC[2],
-        lineB[0], lineB[1], lineB[2],
-      );
+      mb.mat(5).color(0.88, 0.88, 0.82);
+      if (side > 0) {
+        mb.quad(
+          lineA[0], lineA[1], lineA[2],
+          lineB[0], lineB[1], lineB[2],
+          lineC[0], lineC[1], lineC[2],
+          lineD[0], lineD[1], lineD[2],
+        );
+      } else {
+        mb.quad(
+          lineA[0], lineA[1], lineA[2],
+          lineD[0], lineD[1], lineD[2],
+          lineC[0], lineC[1], lineC[2],
+          lineB[0], lineB[1], lineB[2],
+        );
+      }
     }
 
+    const segS = i * (trk.ds || 4);
     const kerbWidth = 1.2;
     for (const side of [-1, 1]) {
+      // En el tramo de boxes no dibujamos piano/grava/faldón sobre el acceso al pit lane
+      if (hasPitLane && side === pitSide && isInPitSpan(segS)) continue;
       const inner = halfRoad;
       const outer = halfRoad + kerbWidth;
       const ai = xi + nx * (side * inner);
@@ -229,52 +406,46 @@ function buildProceduralTrackWorld(trk) {
       const di = xj + nx * (side * inner);
       const dj = zj + nz * (side * inner);
       const red = Math.floor(i / 8) % 2 === 0;
-      mb.mat(5)
-        .color(red ? 0.75 : 0.9, red ? 0.08 : 0.9, red ? 0.08 : 0.9)
-        .quad(ai, yi + 0.035, aj, di, yj + 0.035, dj, ci, yj + 0.045, cj, bi, yi + 0.045, bj);
+      mb
+        .mat(5)
+        .color(red ? 0.75 : 0.9, red ? 0.08 : 0.9, red ? 0.08 : 0.9);
+      if (side > 0) {
+        mb.quad(ai, yi + 0.035, aj, bi, yi + 0.045, bj, ci, yj + 0.045, cj, di, yj + 0.035, dj);
+      } else {
+        mb.quad(ai, yi + 0.035, aj, di, yj + 0.035, dj, ci, yj + 0.045, cj, bi, yi + 0.045, bj);
+      }
 
-      const shoulderOuter = outer + 1.5;
-      const gravelOuter = shoulderOuter + 4.0;
+      const shoulderOuter = Math.min(railOffset, outer + 1.0);
+      const gravelOuter = Math.max(shoulderOuter, railOffset);
+      const grassSkirtOuter = gravelOuter + 14.0;
       addRunoffBand(
         xi, yi, zi, xj, yj, zj, nx, nz, side, outer, shoulderOuter,
         [0.24, 0.25, 0.24],
       );
+      if (gravelOuter > shoulderOuter + 0.05) {
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nx, nz, side, shoulderOuter, gravelOuter,
+          [0.39, 0.33, 0.24],
+        );
+      }
       addRunoffBand(
-        xi, yi, zi, xj, yj, zj, nx, nz, side, shoulderOuter, gravelOuter,
-        [0.39, 0.33, 0.24],
+        xi, yi, zi, xj, yj, zj, nx, nz, side, gravelOuter, grassSkirtOuter,
+        [0.115, 0.185, 0.048],
+        0.01,
+        -0.55,
       );
     }
   }
 
-  const railOffset = Math.max(20, (trk.hw || 6) + 14);
   const railProfile = [
     [-0.16, -0.55],
     [0.16, -0.55],
     [0.16, 0.55],
     [-0.16, 0.55],
   ];
-  const pit = trk.pit;
-  const trackLength =
-    trk.L || (trk.N && trk.ds ? trk.N * trk.ds : 0);
-  const hasPitLane =
-    pit &&
-    trackLength > 0 &&
-    Number.isFinite(pit.entryS) &&
-    Number.isFinite(pit.exitS) &&
-    Number.isFinite(pit.laneS0) &&
-    Number.isFinite(pit.laneS1);
-  const pitSide = pit && pit.side < 0 ? -1 : 1;
-  const wallD = hasPitLane ? pit.wallD || 8 : 0;
-  const wrapDistance = (from, to) => {
-    const distance = (to - from) % trackLength;
-    return distance < 0 ? distance + trackLength : distance;
-  };
-  const pitLaneSpan = hasPitLane
-    ? wrapDistance(pit.entryS, pit.exitS)
-    : 0;
   const pitOuterLimitAt = (s) => {
     if (typeof PitSystem === "undefined") return pit.outerD || wallD + 12;
-    const query = PitSystem.query(s, 0, trk);
+    const query = PitSystem.query(s, 0, pitTrk);
     return query.active ? query.outerLimit : pit.outerD || wallD + 12;
   };
   const railDistanceAt = (s, side) => {
@@ -406,7 +577,6 @@ function buildProceduralTrackWorld(trk) {
   if (treeMeshes.length > 0) {
     for (let i = 12; i < n; i += 24) {
       const point = trk.points[i];
-      const y = (point.length >= 3 ? point[1] : 55) - 0.1;
       const prev = trk.points[(i - 1 + n) % n];
       const next = trk.points[(i + 1) % n];
       const dx = next[0] - prev[0];
@@ -421,12 +591,16 @@ function buildProceduralTrackWorld(trk) {
         const { model, mesh } = treeMeshes[modelIndex];
         const offset = 42 + ((i * 13 + side * 7) % 24);
         const scale = 0.82 + ((i * 17 + side * 5) % 24) / 100;
+        const treeX = point[0] + nx * side * offset;
+        const treeZ = (point.length >= 3 ? point[2] : point[1]) + nz * side * offset;
+        const terrainHit = sampleTerrain(treeX, treeZ);
+        if (terrainHit.dist < 30) continue;
         addTreeInstance(
           mesh,
           model,
-          point[0] + nx * side * offset,
-          y,
-          (point.length >= 3 ? point[2] : point[1]) + nz * side * offset,
+          treeX,
+          terrainHit.y - 0.35,
+          treeZ,
           scale,
           ((i * 29 + side * 47) % 360) * (Math.PI / 180),
         );
@@ -435,7 +609,6 @@ function buildProceduralTrackWorld(trk) {
   } else {
     for (let i = 12; i < n; i += 22) {
       const point = trk.points[i];
-      const y = (point.length >= 3 ? point[1] : 55) - 0.1;
       for (const side of [-1, 1]) {
         const prev = trk.points[(i - 1 + n) % n];
         const next = trk.points[(i + 1) % n];
@@ -448,6 +621,9 @@ function buildProceduralTrackWorld(trk) {
         const offset = 52 + ((i * 13 + side * 7) % 18);
         const x = point[0] + nx * side * offset;
         const z = (point.length >= 3 ? point[2] : point[1]) + nz * side * offset;
+        const terrainHit = sampleTerrain(x, z);
+        if (terrainHit.dist < 30) continue;
+        const y = terrainHit.y - 0.35;
         const height = 13 + ((i * 7 + side * 3) % 5);
 
         mb.mat(5).color(0.3, 0.19, 0.1);
@@ -462,59 +638,117 @@ function buildProceduralTrackWorld(trk) {
     }
   }
 
-  const start = trk.points[0];
-  const startNext = trk.points[1];
-  const startDx = startNext[0] - start[0];
-  const startDz =
-    (startNext.length >= 3 ? startNext[2] : startNext[1]) -
-    (start.length >= 3 ? start[2] : start[1]);
-  const startLength = Math.hypot(startDx, startDz) || 1;
-  const startNx = -startDz / startLength;
-  const startNz = startDx / startLength;
-  const startY = start.length >= 3 ? start[1] : 55;
-  const startX = start[0];
-  const startZ = start.length >= 3 ? start[2] : start[1];
-  const gantryHalfWidth = Math.max(7, trk.hw || 6) + 1.5;
-  const gantryLeft = [
-    startX + startNx * gantryHalfWidth,
-    startY,
-    startZ + startNz * gantryHalfWidth,
-  ];
-  const gantryRight = [
-    startX - startNx * gantryHalfWidth,
-    startY,
-    startZ - startNz * gantryHalfWidth,
-  ];
-  mb.mat(5).color(0.2, 0.22, 0.24);
-  for (const post of [gantryLeft, gantryRight]) {
-    mb.cyl(post[0], post[1], post[2], 0.28, post[1] + 7, 0.22, 8, true, true);
-  }
-  mb.color(0.2, 0.22, 0.24);
-  mb.sweep(
-    [
-      [gantryLeft[0], startY + 7, gantryLeft[2]],
-      [gantryRight[0], startY + 7, gantryRight[2]],
-    ],
-    [
-      [-0.35, -0.35],
-      [0.35, -0.35],
-      [0.35, 0.35],
-      [-0.35, 0.35],
-    ],
-    { closedProfile: true },
-  );
-  mb.mat(5).color(0.82, 0.12, 0.08);
-  for (let i = 0; i < 5; i++) {
-    const t = (i + 0.5) / 5 - 0.5;
-    const x = startX + startNx * t * gantryHalfWidth * 1.6;
-    const z = startZ + startNz * t * gantryHalfWidth * 1.6;
-    mb.box(x, startY + 6.35, z, 0.6, 0.35, 0.45);
-  }
-
   set.add(mb.upload(), 0, 7);
+  buildProceduralStartGrid(trk, set);
   buildProceduralPitLane(trk, set);
   buildProceduralGrandstand(trk, set);
   buildProceduralPitBuilding(trk, set);
+  buildProceduralStreetLights(trk, set, sampleTerrain, railDistanceAt);
+}
+
+function buildProceduralStartGrid(trk, set) {
+  if (
+    !trk ||
+    typeof trackPos !== "function" ||
+    typeof MeshBuilder === "undefined"
+  ) {
+    return;
+  }
+  const pitTrk = typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : trk;
+  const length =
+    (pitTrk && pitTrk.L > 0 ? pitTrk.L : 0) ||
+    (trk.N && trk.ds ? trk.N * trk.ds : 0) ||
+    (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 0);
+  if (length <= 0) return;
+
+  const startS = Number.isFinite(trk.startS) ? trk.startS : 0;
+  const halfRoad = Math.max(5.5, trk.hw || 6);
+  const gridMb = new MeshBuilder(4096);
+  const pA = new Float64Array(5);
+  const pB = new Float64Array(5);
+  const pC = new Float64Array(5);
+  const pD = new Float64Array(5);
+  const addPaintQuad = (s0, s1, d0, d1, lift, col) => {
+    const lo = Math.min(d0, d1);
+    const hi = Math.max(d0, d1);
+    trackPos(s0, lo, pA);
+    trackPos(s1, lo, pB);
+    trackPos(s1, hi, pC);
+    trackPos(s0, hi, pD);
+    // d aumenta hacia +n = (-tz, +tx); (pD - pA) × (pB - pA) = (+n) × (+u) = +Y
+    gridMb.mat(5).color(col[0], col[1], col[2]);
+    gridMb.quad(
+      pA[0], pA[1] + lift, pA[2],
+      pD[0], pD[1] + lift, pD[2],
+      pC[0], pC[1] + lift, pC[2],
+      pB[0], pB[1] + lift, pB[2],
+    );
+  };
+
+  // Línea de salida/meta ajedrezada (2 filas × 16 cuadros), 6 m por delante de la pole
+  const finishS = (((startS + 6.0) % length) + length) % length;
+  const cols = 16;
+  const cellW = (halfRoad * 2 - 0.5) / cols;
+  for (let row = 0; row < 2; row++) {
+    const s0 = finishS - 0.8 + row * 0.8;
+    const s1 = s0 + 0.8;
+    for (let c = 0; c < cols; c++) {
+      const d0 = -(halfRoad - 0.25) + c * cellW;
+      const d1 = d0 + cellW;
+      const white = (row + c) % 2 === 0;
+      addPaintQuad(
+        s0,
+        s1,
+        d0,
+        d1,
+        0.075,
+        white ? [0.94, 0.94, 0.92] : [0.06, 0.06, 0.07],
+      );
+    }
+  }
+
+  // 20 cajones FIA escalonados de la parrilla de salida (coinciden con gridSlotPose)
+  const poleD = trk.startD || 0;
+  const poleSign = poleD < -0.1 ? -1 : 1;
+  const laneOff =
+    Math.abs(poleD) > 0.8
+      ? Math.abs(poleD)
+      : Math.min(3.2, (trk.hw || 6) * 0.45);
+  const whitePaint = [0.94, 0.94, 0.92];
+  const boxHalfW = 1.25;
+  const lineW = 0.16;
+  for (let slot = 0; slot < 20; slot++) {
+    const slotS = (((startS - 0.5 - slot * 8.0) % length) + length) % length;
+    const slotD = (slot % 2 === 0 ? poleSign : -poleSign) * laneOff;
+    // Barra frontal transversal
+    addPaintQuad(
+      slotS + 2.25,
+      slotS + 2.50,
+      slotD - boxHalfW,
+      slotD + boxHalfW,
+      0.075,
+      whitePaint,
+    );
+    // Guías laterales izquierda y derecha en forma de U
+    addPaintQuad(
+      slotS + 0.85,
+      slotS + 2.50,
+      slotD - boxHalfW,
+      slotD - boxHalfW + lineW,
+      0.075,
+      whitePaint,
+    );
+    addPaintQuad(
+      slotS + 0.85,
+      slotS + 2.50,
+      slotD + boxHalfW - lineW,
+      slotD + boxHalfW,
+      0.075,
+      whitePaint,
+    );
+  }
+
+  if (gridMb.ni > 0) set.add(gridMb.upload(), 0, 5);
 }
 
 function buildProceduralPitLane(trk, set) {
@@ -531,7 +765,12 @@ function buildProceduralPitLane(trk, set) {
     return;
   }
 
-  const length = trk.L || (trk.N && trk.ds ? trk.N * trk.ds : 0);
+  const pitTrk =
+    typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : trk;
+  const length =
+    (pitTrk && pitTrk.L > 0 ? pitTrk.L : 0) ||
+    (trk.N && trk.ds ? trk.N * trk.ds : 0) ||
+    (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 0);
   if (length <= 0) return;
   const span = (start, end) => {
     const distance = (end - start) % length;
@@ -566,7 +805,7 @@ function buildProceduralPitLane(trk, set) {
   };
   const outerAt = (s) => {
     if (typeof PitSystem !== "undefined") {
-      const query = PitSystem.query(s, 0, trk);
+      const query = PitSystem.query(s, 0, pitTrk);
       if (query.active) return Math.max(innerAt(s) + 0.5, query.outerLimit);
     }
     return Math.max(innerAt(s) + 0.5, outerD);
@@ -594,17 +833,17 @@ function buildProceduralPitLane(trk, set) {
     trackPos(s0, side * outer0, d);
     if (side < 0) {
       builder.quad(
-        d[0], d[1] + lift, d[2],
-        c[0], c[1] + lift, c[2],
-        b[0], b[1] + lift, b[2],
         a[0], a[1] + lift, a[2],
+        b[0], b[1] + lift, b[2],
+        c[0], c[1] + lift, c[2],
+        d[0], d[1] + lift, d[2],
       );
     } else {
       builder.quad(
-        a[0], a[1] + lift, a[2],
-        b[0], b[1] + lift, b[2],
-        c[0], c[1] + lift, c[2],
         d[0], d[1] + lift, d[2],
+        c[0], c[1] + lift, c[2],
+        b[0], b[1] + lift, b[2],
+        a[0], a[1] + lift, a[2],
       );
     }
   };
@@ -760,23 +999,49 @@ function buildProceduralGrandstand(trk, set) {
     return;
   }
 
-  const frontD = Math.abs(stand.d0);
   const mb = new MeshBuilder();
   const md = new MeshBuilder();
   const baseS = Number.isFinite(trk.startS) ? trk.startS : 0;
-  const toTrack = (builder, startVertex) => {
-    transformProceduralPropToTrack(builder, startVertex, baseS);
+  const toTrackMain = (builder, startVertex) => {
+    transformProceduralPropToTrack(builder, startVertex, baseS, -1);
   };
 
   GrandstandProps.createGrandstand(
-    { mb, md, toStraight: toTrack },
+    { mb, md, toStraight: toTrackMain },
     {
       ...model.params,
       s0: stand.s0,
       s1: stand.s1,
-      d0: -frontD,
+      d0: -Math.abs(stand.d0),
     },
   );
+
+  // Gradas adicionales en chicanes y horquillas (coordenadas absolutas s0..s1)
+  if (Array.isArray(trk.stands)) {
+    for (const extra of trk.stands) {
+      if (
+        !extra ||
+        !Number.isFinite(extra.s0) ||
+        !Number.isFinite(extra.s1) ||
+        !Number.isFinite(extra.d0)
+      ) {
+        continue;
+      }
+      const lateralSign = extra.side === -1 ? 1 : -1;
+      const toExtra = (builder, startVertex) => {
+        transformProceduralPropToTrack(builder, startVertex, 0, lateralSign);
+      };
+      GrandstandProps.createGrandstand(
+        { mb, md, toStraight: toExtra },
+        {
+          ...model.params,
+          s0: -extra.s1,
+          s1: -extra.s0,
+          d0: -Math.abs(extra.d0),
+        },
+      );
+    }
+  }
   // Excluir la grada del pase de sombras evita oscurecer la pista a corta distancia.
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
   if (md.ni > 0) set.add(md.upload(), 0, 5);
@@ -822,7 +1087,8 @@ function buildProceduralPitBuilding(trk, set) {
 
   const mb = new MeshBuilder();
   const md = new MeshBuilder();
-  const baseS = Number.isFinite(trk.startS) ? trk.startS : 0;
+  // pit.bldS0 y pit.bldS1 son coordenadas absolutas sobre el circuito
+  const baseS = 0;
   const lateralSign = pit.side === 1 ? 1 : -1;
   const toTrack = (builder, startVertex) =>
     transformProceduralPropToTrack(builder, startVertex, baseS, lateralSign);
@@ -839,6 +1105,134 @@ function buildProceduralPitBuilding(trk, set) {
   );
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
   if (md.ni > 0) set.add(md.upload(), 0, 5);
+}
+
+function buildProceduralStreetLights(trk, set, sampleTerrain, railDistanceAt) {
+  if (
+    !trk ||
+    !trk.streetLightModel ||
+    typeof trackPos !== "function" ||
+    typeof MeshBuilder === "undefined"
+  ) {
+    return;
+  }
+  const pitTrk =
+    typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : trk;
+  const length =
+    (pitTrk && pitTrk.L > 0 ? pitTrk.L : 0) ||
+    (trk.N && trk.ds ? trk.N * trk.ds : 0) ||
+    (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 0);
+  if (length <= 0) return;
+
+  const catalog =
+    typeof window !== "undefined" && Array.isArray(window.LIGHTNING_MODELS)
+      ? window.LIGHTNING_MODELS
+      : [];
+  const model = catalog.find((item) => item && item.id === trk.streetLightModel);
+  const p = (model && model.params) || {
+    poleHeight: 12.5,
+    poleRadiusBottom: 0.2,
+    poleRadiusTop: 0.11,
+    baseHeight: 0.5,
+    baseRadius: 0.4,
+    armLength: 3.4,
+    armRadius: 0.075,
+    strutHeight: 11.1,
+    lampCount: 4,
+    stepM: 50,
+    lateralMarginM: 1.6,
+    poleColor: [0.76, 0.78, 0.82],
+    baseColor: [0.52, 0.54, 0.56],
+    housingColor: [0.14, 0.15, 0.17],
+    lampColor: [1.0, 0.97, 0.9],
+  };
+
+  const step = Math.max(20, p.stepM || 50);
+  const margin = p.lateralMarginM || 1.6;
+  const poleH = p.poleHeight || 12.5;
+  const rBot = p.poleRadiusBottom || 0.2;
+  const rTop = p.poleRadiusTop || 0.11;
+  const baseH = p.baseHeight || 0.5;
+  const baseR = p.baseRadius || 0.4;
+  const armLen = p.armLength || 3.4;
+  const armR = p.armRadius || 0.075;
+  const strutH = p.strutHeight || poleH - 1.4;
+  const lampCount = Math.max(1, p.lampCount || 4);
+  const poleCol = p.poleColor || [0.76, 0.78, 0.82];
+  const baseCol = p.baseColor || [0.52, 0.54, 0.56];
+  const houseCol = p.housingColor || [0.14, 0.15, 0.17];
+  const lampCol = p.lampColor || [1.0, 0.97, 0.9];
+
+  const mb = new MeshBuilder(1 << 16);
+  const pos = new Float64Array(5);
+  const nLamps = Math.floor(length / step);
+
+  for (let i = 0; i < nLamps; i++) {
+    const s = i * step + 15;
+    for (const side of [-1, 1]) {
+      const barD =
+        typeof railDistanceAt === "function"
+          ? railDistanceAt(s, side)
+          : (trk.hw || 6) + 3.4;
+      const d = side * (barD + margin);
+      trackPos(s, d, pos);
+      const x = pos[0];
+      const z = pos[2];
+      const groundY =
+        typeof sampleTerrain === "function"
+          ? Math.min(pos[1], sampleTerrain(x, z).y)
+          : pos[1];
+      const y = groundY - 0.2;
+      const tx = pos[3];
+      const tz = pos[4];
+      // Vector hacia el interior de la pista: -side * (-tz, +tx) = (tz * side, -tx * side)
+      const inX = tz * side;
+      const inZ = -tx * side;
+
+      // Base de hormigón
+      mb.mat(5).color(baseCol[0], baseCol[1], baseCol[2]);
+      mb.cyl(x, y, z, baseR, y + baseH, baseR * 0.92, 8, true, true);
+
+      // Mástil galvanizado troncocónico
+      mb.mat(5).color(poleCol[0], poleCol[1], poleCol[2]);
+      mb.cyl(x, y + baseH * 0.8, z, rBot, y + poleH, rTop, 8, true, true);
+
+      // Brazo en voladizo hacia la pista + tirante diagonal
+      const armY = y + poleH - 0.25;
+      const armEndX = x + inX * armLen;
+      const armEndZ = z + inZ * armLen;
+      mb.tube(
+        [
+          [x, armY, z],
+          [armEndX, armY, armEndZ],
+        ],
+        armR,
+        6,
+      );
+      mb.tube(
+        [
+          [x, y + strutH, z],
+          [x + inX * (armLen * 0.58), armY, z + inZ * (armLen * 0.58)],
+        ],
+        armR * 0.65,
+        5,
+      );
+
+      // Luminarias LED orientadas hacia el asfalto
+      for (let q = 0; q < lampCount; q++) {
+        const frac = lampCount === 1 ? 0.75 : 0.42 + (q / (lampCount - 1)) * 0.54;
+        const fx = x + inX * (armLen * frac);
+        const fz = z + inZ * (armLen * frac);
+        const fy = armY - 0.16;
+        mb.mat(5).color(houseCol[0], houseCol[1], houseCol[2]);
+        mb.box(fx, fy, fz, 0.42, 0.24, 0.42);
+        mb.mat(6).color(lampCol[0], lampCol[1], lampCol[2]);
+        mb.box(fx, fy - 0.13, fz, 0.36, 0.04, 0.36);
+      }
+    }
+  }
+
+  if (mb.ni > 0) set.add(mb.upload(), 0, 5);
 }
 
 // Suelo de pruebas (asfalto) para modos de visualización aislada: ?scene=test, ?scene=car

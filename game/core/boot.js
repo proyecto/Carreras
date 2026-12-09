@@ -89,6 +89,38 @@ async function loadManifests() {
       );
     }
   }
+  if (typeof fetch === "function") {
+    try {
+      const ver =
+        typeof window !== "undefined" && window.CACHE_VERSION
+          ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
+          : "";
+      const res = await fetch("models/lightning/manifest.json" + ver);
+      if (res.ok) {
+        const manifest = await res.json();
+        const active = Array.isArray(manifest)
+          ? manifest.filter((e) => e && e.active !== false && e.active !== "no")
+          : [];
+        const models = (
+          await Promise.all(
+            active.map(async (entry) => {
+              if (!entry || typeof entry.json !== "string") return null;
+              const sep = entry.json.includes("?") ? "&" : "?";
+              const r = await fetch(entry.json + (ver ? sep + ver.slice(1) : ""));
+              return r.ok ? r.json() : null;
+            }),
+          )
+        ).filter(Boolean);
+        if (typeof window !== "undefined") window.LIGHTNING_MODELS = models;
+      }
+    } catch (e) {
+      if (typeof window !== "undefined") window.LIGHTNING_MODELS = [];
+      globalThis.Logger?.warn(
+        "[main] Fallo al cargar models/lightning/manifest.json:",
+        e,
+      );
+    }
+  }
 }
 
 async function bootSimulation(autoDrive) {

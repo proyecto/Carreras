@@ -233,7 +233,11 @@
   if (typeof BUILD !== "undefined") {
     BUILD.push(() => {
       const trk = typeof TRACKS !== "undefined" ? TRACKS.active : null;
-      if (trk && trk.models && trk.models.length) {
+      if (
+        trk &&
+        ((trk.models && trk.models.length) ||
+          (Array.isArray(trk.points) && trk.points.length >= 3))
+      ) {
         buildStartLightsGantry3D();
       }
     });
