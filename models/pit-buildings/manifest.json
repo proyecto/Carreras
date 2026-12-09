@@ -1,0 +1,8 @@
+[
+  {
+    "id": "standard_pit_building",
+    "name": "Standard pit building",
+    "json": "models/pit-buildings/standard_pit_building.json",
+    "active": true
+  }
+]

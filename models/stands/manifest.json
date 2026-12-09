@@ -1,0 +1,8 @@
+[
+  {
+    "id": "standard_grandstand",
+    "name": "Standard grandstand",
+    "json": "models/stands/standard_grandstand.json",
+    "active": true
+  }
+]

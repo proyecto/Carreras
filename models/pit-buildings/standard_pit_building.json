@@ -1,0 +1,13 @@
+{
+  "id": "standard_pit_building",
+  "name": "Standard pit building with 18 garages",
+  "type": "procedural-pit-building",
+  "generator": "standard",
+  "seed": 37,
+  "params": {
+    "nBays": 18,
+    "hGarage": 4.2,
+    "hFirstFloor": 5.2,
+    "hTotal": 9.8
+  }
+}

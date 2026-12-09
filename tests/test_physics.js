@@ -66,6 +66,12 @@ function runPhysicsTestSuite() {
   const activeTrackSpec = JSON.parse(
     fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
   );
+  const spaPitSpec = JSON.parse(
+    fs.readFileSync(
+      path.join(root, "models/tracks/spa_ardennes_basic.json"),
+      "utf8",
+    ),
+  ).pit;
 
   const ctx = {
     window: {
@@ -368,6 +374,80 @@ function runPhysicsTestSuite() {
       `  ✓ ${car.name.padEnd(28)} [${maxSpeedKmh.toFixed(0)} km/h | ${maxLateralG.toFixed(2)} G | y=${VEH.y.toFixed(2)}m | 0 NaNs]`,
     );
   }
+
+  const pitTrack = ctx.TRK;
+  const originalPit = pitTrack.pit;
+  const originalTrackLength = pitTrack.L;
+  const pitVehicle = ctx.getVEH();
+  const pitVehicleState = {
+    s: pitVehicle.s,
+    d: pitVehicle.d,
+    vx: pitVehicle.vx,
+    vy: pitVehicle.vy,
+    pitLimiter: pitVehicle.pitLimiter,
+    pitBoxDist: pitVehicle.pitBoxDist,
+    pitSpeedLimit: pitVehicle.pitSpeedLimit,
+    pitCommitPrevS: pitVehicle.pitCommitPrevS,
+    pitCommitState: pitVehicle.pitCommitState,
+    passThroughPending: pitVehicle.passThroughPending,
+    passThroughReason: pitVehicle.passThroughReason,
+    yellowLineTimer: pitVehicle.yellowLineTimer,
+    pitState: pitVehicle.pitState,
+  };
+  pitTrack.L = 7000;
+  pitTrack.pit = { ...spaPitSpec, commitD: -Math.abs(spaPitSpec.commitD) };
+
+  pitVehicle.s = spaPitSpec.commitS + 1;
+  pitVehicle.d = 0;
+  pitVehicle.vx = 20;
+  pitVehicle.vy = 0;
+  pitVehicle.pitCommitPrevS = spaPitSpec.commitS - 10;
+  pitVehicle.pitCommitState = "NONE";
+  pitVehicle.passThroughPending = false;
+  pitVehicle.passThroughReason = "";
+  ctx.PitSystem.step(pitVehicle, 0.016);
+  assert(
+    pitVehicle.pitCommitState === "STAYED_OUT" &&
+      !pitVehicle.passThroughPending,
+    "Cruzar la línea de compromiso por la trazada normal no marca una entrada abortada",
+  );
+  pitVehicle.s = spaPitSpec.laneS0 + 1;
+  ctx.PitSystem.step(pitVehicle, 0.016);
+  pitVehicle.s = spaPitSpec.laneS0 + 25;
+  ctx.PitSystem.step(pitVehicle, 0.016);
+  assert(
+    pitVehicle.pitCommitState === "NONE" &&
+      !pitVehicle.passThroughPending,
+    "Seguir por pista tras la entrada del pitlane limpia el estado sin penalización",
+  );
+
+  pitVehicle.s = spaPitSpec.commitS + 1;
+  pitVehicle.d = -Math.abs(spaPitSpec.commitD) - 1;
+  pitVehicle.pitCommitPrevS = spaPitSpec.commitS - 10;
+  pitVehicle.pitCommitState = "NONE";
+  pitVehicle.passThroughPending = false;
+  ctx.PitSystem.step(pitVehicle, 0.016);
+  pitVehicle.s = spaPitSpec.laneS0 + 1;
+  pitVehicle.d = spaPitSpec.side * spaPitSpec.wallD;
+  ctx.PitSystem.step(pitVehicle, 0.016);
+  assert(
+    pitVehicle.pitCommitState === "NONE" &&
+      !pitVehicle.passThroughPending,
+    "Entrar por el carril de Spa tras comprometerse no genera un pass-through",
+  );
+  const pitLaneQuery = ctx.PitSystem.query(
+    spaPitSpec.laneS0,
+    spaPitSpec.side * spaPitSpec.wallD,
+    pitTrack,
+  );
+  assert(
+    pitLaneQuery.inPitLane && pitLaneQuery.inPitZone,
+    "El inicio del carril de Spa se reconoce como zona transitable de boxes",
+  );
+
+  pitTrack.pit = originalPit;
+  pitTrack.L = originalTrackLength;
+  Object.assign(pitVehicle, pitVehicleState);
 
   console.log(
     `Resultado Físicas: ${passed} aserciones correctas, ${failed} fallos.`,

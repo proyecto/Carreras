@@ -393,6 +393,56 @@ const GrandstandProps = {
    */
 };
 
+GrandstandProps.loadModels = async function loadModels() {
+  const version =
+    typeof window !== "undefined" && window.CACHE_VERSION
+      ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
+      : "";
+  const manifestResponse = await fetch("models/stands/manifest.json" + version);
+  if (!manifestResponse.ok) {
+    throw new Error(
+      `No se pudo cargar el catálogo de gradas (${manifestResponse.status})`,
+    );
+  }
+  const manifest = await manifestResponse.json();
+  if (!Array.isArray(manifest)) {
+    throw new TypeError("El catálogo de gradas debe ser una lista");
+  }
+
+  const activeModels = manifest.filter(
+    (entry) => entry && entry.active !== false && entry.active !== "no",
+  );
+  const models = await Promise.all(
+    activeModels.map(async (entry) => {
+      if (typeof entry.id !== "string" || typeof entry.json !== "string") {
+        throw new TypeError("Entrada inválida en models/stands/manifest.json");
+      }
+      const separator = entry.json.includes("?") ? "&" : "?";
+      const response = await fetch(
+        entry.json + (version ? separator + version.slice(1) : ""),
+      );
+      if (!response.ok) {
+        throw new Error(
+          `No se pudo cargar el modelo de grada ${entry.id} (${response.status})`,
+        );
+      }
+      const model = await response.json();
+      if (
+        !model ||
+        model.id !== entry.id ||
+        model.type !== "procedural-grandstand" ||
+        model.generator !== "standard" ||
+        !model.params ||
+        typeof model.params !== "object"
+      ) {
+        throw new TypeError(`Modelo de grada inválido: ${entry.id}`);
+      }
+      return model;
+    }),
+  );
+  return models;
+};
+
 if (typeof window !== "undefined") {
   window.GrandstandProps = GrandstandProps;
 }

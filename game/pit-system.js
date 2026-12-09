@@ -351,7 +351,7 @@
     const commitS = pit.commitS;
     const commitD =
       typeof pit.commitD === "number"
-        ? pit.commitD
+        ? Math.abs(pit.commitD)
         : (TRK.hw || 11.0) - 0.8;
     const halfW = _clv("halfCarWidthM", 0.9);
     const abortMargin = _clv("abortTrackMarginM", 1.0);

@@ -2,7 +2,7 @@
 // Generación procedural de árboles ramificados (tronco, ramas y copa)
 (() => {
   const VF = (typeof globalThis !== "undefined" && globalThis.VegetationFactory) || {};
-  const { VEG_BARK, VegLeafBuf, vegTileUV, vegTube, vegCard } = VF;
+  const { VEG_BARK, VegLeafBuf, vegTileUV, vegTube, vegCard, _vn, _vx } = VF;
   function vegGenTree(P, seed) {
     const mb = new MeshBuilder(4096),
       rnd = mkRng(seed),

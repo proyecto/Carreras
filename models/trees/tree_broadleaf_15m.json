@@ -1,0 +1,33 @@
+{
+  "id": "tree_broadleaf_15m",
+  "name": "Broadleaf tree · 15 m",
+  "type": "procedural-tree",
+  "seed": 11,
+  "foliageColor": [0.12, 0.3, 0.1],
+  "params": {
+    "H": 15,
+    "r0": 0.46,
+    "lean": 0.03,
+    "wob": 0.35,
+    "crown0": 0.36,
+    "nB": 11,
+    "bLen": [0.5, 0.26],
+    "bAng": [14, 70],
+    "upCurve": 1,
+    "sub": 5,
+    "tipCards": 10,
+    "subCards": 12,
+    "midCards": 6,
+    "topCards": 15,
+    "card": 0.9,
+    "scat": 0.9,
+    "aspect": 0.95,
+    "droop": 0.12,
+    "tiles": [0, 1, 0],
+    "bark": 0,
+    "leafN": 13,
+    "leafL": 0.155,
+    "leafAsp": 0.46,
+    "leafType": 0
+  }
+}

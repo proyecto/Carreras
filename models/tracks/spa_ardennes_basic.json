@@ -15,6 +15,12 @@
     0.34,
     0.67
   ],
+  "treeModels": [
+    "tree_broadleaf_15m",
+    "tree_compact_8m",
+    "tree_tall_23m",
+    "tree_young_6m"
+  ],
   "points": [
     [
       -1207.035,
@@ -8847,7 +8853,7 @@
     "side": -1,
     "entryS": 350,
     "commitS": 390,
-    "commitD": -10,
+    "commitD": 8,
     "laneS0": 430,
     "laneS1": 1050,
     "exitS": 1120,
@@ -8858,13 +8864,19 @@
     "boxCount": 18,
     "boxStartS": 520,
     "boxSpacing": 34,
+    "bldS0": 500,
+    "bldS1": 1120,
+    "bldD0": 31,
+    "bldD1": 47,
     "speedLimitKmh": 70
   },
+  "pitBuildingModel": "standard_pit_building",
+  "standModel": "standard_grandstand",
   "stand": {
-    "s0": -120,
-    "s1": 180,
-    "d0": 16,
-    "d1": 38
+    "s0": -80,
+    "s1": 100,
+    "d0": 28,
+    "d1": 50
   },
   "poses": [
     {

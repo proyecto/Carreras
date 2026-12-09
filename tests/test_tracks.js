@@ -97,14 +97,31 @@ function runTracksTestSuite() {
     fs.readFileSync(path.join(root, "engine/vegetation/vegetation-trees.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "engine/vegetation/vegetation-flora.js"), "utf8");
+  const meshBuilderCode =
+    fs.readFileSync(path.join(root, "engine/mesh.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/mesh-primitives.js"), "utf8");
   const trackManifestData = JSON.parse(
     fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
+  );
+  const treeManifestData = JSON.parse(
+    fs.readFileSync(path.join(root, "models/trees/manifest.json"), "utf8"),
+  );
+  const standManifestData = JSON.parse(
+    fs.readFileSync(path.join(root, "models/stands/manifest.json"), "utf8"),
+  );
+  const pitBuildingManifestData = JSON.parse(
+    fs.readFileSync(path.join(root, "models/pit-buildings/manifest.json"), "utf8"),
+  );
+  const paddockConfigData = JSON.parse(
+    fs.readFileSync(path.join(root, "config/paddock.json"), "utf8"),
   );
 
   const ctx = {
     window: {
       TRACK_MANIFEST: trackManifestData,
       TRACK_LIST: trackManifestData.map((t) => t.json),
+      __CFG_PADDOCK: paddockConfigData,
     },
     document: {
       createElement: () => ({
@@ -155,6 +172,7 @@ function runTracksTestSuite() {
   vm.createContext(ctx);
   for (const src of [
     mathCode,
+    meshBuilderCode,
     regCode,
     trackFactoryCode,
     sceneGlbCode,
@@ -231,6 +249,102 @@ function runTracksTestSuite() {
     }
   }
 
+  const treeIds = new Set(treeManifestData.map((tree) => tree.id));
+  assert(treeManifestData.length >= 4, "Al menos cuatro modelos de árbol en el catálogo");
+  for (const entry of treeManifestData) {
+    const treePath = path.join(root, entry.json);
+    assert(
+      fs.existsSync(treePath),
+      `El archivo del modelo de árbol ${entry.json} existe`,
+    );
+    if (!fs.existsSync(treePath)) continue;
+    const tree = JSON.parse(fs.readFileSync(treePath, "utf8"));
+    assert(
+      tree.id === entry.id &&
+        tree.type === "procedural-tree" &&
+        Number.isFinite(tree.seed) &&
+        Number.isFinite(tree.params?.H) &&
+        tree.params.H > 0,
+      `[${entry.id}] Definición válida para un arquetipo de árbol`,
+    );
+    const generated = ctx.VegetationFactory.vegGenTree(tree.params, tree.seed);
+    assert(
+      generated.nv > 0 && generated.ni > 0,
+      `[${entry.id}] El generador produce geometría de árbol`,
+    );
+  }
+
+  const standIds = new Set(standManifestData.map((stand) => stand.id));
+  assert(standManifestData.length > 0, "El catálogo de gradas no está vacío");
+  for (const entry of standManifestData) {
+    const standPath = path.join(root, entry.json);
+    assert(
+      fs.existsSync(standPath),
+      `El archivo del modelo de grada ${entry.json} existe`,
+    );
+    if (!fs.existsSync(standPath)) continue;
+    const stand = JSON.parse(fs.readFileSync(standPath, "utf8"));
+    assert(
+      stand.id === entry.id &&
+        stand.type === "procedural-grandstand" &&
+        stand.generator === "standard" &&
+        Number.isInteger(stand.params?.nRows) &&
+        stand.params.nRows > 0,
+      `[${entry.id}] Definición válida para un modelo procedural de grada`,
+    );
+    const MeshBuilder = vm.runInContext("MeshBuilder", ctx);
+    const standMesh = new MeshBuilder();
+    const seatMesh = new MeshBuilder();
+    ctx.GrandstandProps.createGrandstand(
+      { mb: standMesh, md: seatMesh },
+      stand.params,
+    );
+    assert(
+      standMesh.ni > 0 && seatMesh.ni > 0,
+      `[${entry.id}] El generador produce geometría de grada y asientos`,
+    );
+  }
+
+  const pitBuildingIds = new Set(
+    pitBuildingManifestData.map((building) => building.id),
+  );
+  assert(
+    pitBuildingManifestData.length > 0,
+    "El catálogo de edificios de boxes no está vacío",
+  );
+  for (const entry of pitBuildingManifestData) {
+    const modelPath = path.join(root, entry.json);
+    assert(
+      fs.existsSync(modelPath),
+      `El archivo del modelo de boxes ${entry.json} existe`,
+    );
+    if (!fs.existsSync(modelPath)) continue;
+    const building = JSON.parse(fs.readFileSync(modelPath, "utf8"));
+    assert(
+      building.id === entry.id &&
+        building.type === "procedural-pit-building" &&
+        building.generator === "standard" &&
+        Number.isInteger(building.params?.nBays) &&
+        building.params.nBays > 0,
+      `[${entry.id}] Definición válida para un modelo procedural de boxes`,
+    );
+    const MeshBuilder = vm.runInContext("MeshBuilder", ctx);
+    const buildingMesh = new MeshBuilder();
+    const detailMesh = new MeshBuilder();
+    ctx.PaddockProps.createPitBuilding(
+      {
+        mb: buildingMesh,
+        md: detailMesh,
+        TRK: { pit: {} },
+      },
+      { ...building.params, s0: -620, s1: 0, d0: 31, d1: 47, rng: () => 0.5 },
+    );
+    assert(
+      buildingMesh.ni > 0,
+      `[${entry.id}] El generador produce geometría de boxes`,
+    );
+  }
+
   for (const item of trackManifestData) {
     ctx.TrackFactory.register(item);
   }
@@ -251,6 +365,46 @@ function runTracksTestSuite() {
     );
 
     const spec = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    if (Array.isArray(spec.treeModels)) {
+      for (const treeId of spec.treeModels) {
+        assert(
+          treeIds.has(treeId),
+          `[${spec.id}] Modelo de árbol registrado: ${treeId}`,
+        );
+      }
+    }
+    if (spec.standModel) {
+      assert(
+        standIds.has(spec.standModel),
+        `[${spec.id}] Modelo de grada registrado: ${spec.standModel}`,
+      );
+    }
+    if (spec.pitBuildingModel) {
+      assert(
+        pitBuildingIds.has(spec.pitBuildingModel),
+        `[${spec.id}] Modelo de boxes registrado: ${spec.pitBuildingModel}`,
+      );
+      assert(
+        Number.isFinite(spec.pit?.bldS0) &&
+          Number.isFinite(spec.pit?.bldS1) &&
+          Number.isFinite(spec.pit?.bldD0) &&
+          Number.isFinite(spec.pit?.bldD1),
+        `[${spec.id}] Dimensiones de colocación del edificio de boxes`,
+      );
+    }
+    if (Number.isFinite(spec.pit?.commitS)) {
+      assert(
+        Number.isFinite(spec.pit.commitD) && spec.pit.commitD >= 0,
+        `[${spec.id}] La distancia lateral de compromiso es positiva`,
+      );
+      assert(
+        spec.pit.entryS <= spec.pit.commitS &&
+          spec.pit.commitS < spec.pit.laneS0 &&
+          spec.pit.laneS0 < spec.pit.laneS1 &&
+          spec.pit.laneS1 < spec.pit.exitS,
+        `[${spec.id}] Entrada, compromiso y salida del pitlane están ordenados`,
+      );
+    }
     const validation = ctx.TrackFactory.validateTrack(spec);
     assert(
       validation.valid === true && validation.errors.length === 0,

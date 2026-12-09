@@ -50,6 +50,45 @@ async function loadManifests() {
       }
     }
   }
+  if (
+    typeof VegetationFactory !== "undefined" &&
+    typeof VegetationFactory.loadTreeModels === "function"
+  ) {
+    try {
+      const models = await VegetationFactory.loadTreeModels();
+      if (typeof window !== "undefined") window.TREE_MODELS = models;
+    } catch (e) {
+      if (typeof window !== "undefined") window.TREE_MODELS = [];
+      globalThis.Logger?.warn("[main] Fallo al cargar models/trees/manifest.json:", e);
+    }
+  }
+  if (
+    typeof GrandstandProps !== "undefined" &&
+    typeof GrandstandProps.loadModels === "function"
+  ) {
+    try {
+      const models = await GrandstandProps.loadModels();
+      if (typeof window !== "undefined") window.STAND_MODELS = models;
+    } catch (e) {
+      if (typeof window !== "undefined") window.STAND_MODELS = [];
+      globalThis.Logger?.warn("[main] Fallo al cargar models/stands/manifest.json:", e);
+    }
+  }
+  if (
+    typeof PaddockProps !== "undefined" &&
+    typeof PaddockProps.loadPitBuildingModels === "function"
+  ) {
+    try {
+      const models = await PaddockProps.loadPitBuildingModels();
+      if (typeof window !== "undefined") window.PIT_BUILDING_MODELS = models;
+    } catch (e) {
+      if (typeof window !== "undefined") window.PIT_BUILDING_MODELS = [];
+      globalThis.Logger?.warn(
+        "[main] Fallo al cargar models/pit-buildings/manifest.json:",
+        e,
+      );
+    }
+  }
 }
 
 async function bootSimulation(autoDrive) {
@@ -409,21 +448,17 @@ async function bootSimulation(autoDrive) {
         typeof window !== "undefined" && window.CACHE_VERSION
           ? "?v=" + window.CACHE_VERSION
           : "";
-      const [pCfg, gCfg, vCfg] = await Promise.all([
+      const [pCfg, gCfg] = await Promise.all([
         fetch("config/paddock.json" + ver)
           .then((r) => r.json())
           .catch(() => null),
         fetch("config/grandstands.json" + ver)
           .then((r) => r.json())
           .catch(() => null),
-        fetch("config/vegetation-archetypes.json" + ver)
-          .then((r) => r.json())
-          .catch(() => null),
       ]);
       if (typeof window !== "undefined") {
         if (pCfg) window.__CFG_PADDOCK = pCfg;
         if (gCfg) window.__CFG_GRANDSTANDS = gCfg;
-        if (vCfg) window.__CFG_VEG = vCfg;
       }
     }
     const nBuild = BUILD.length;

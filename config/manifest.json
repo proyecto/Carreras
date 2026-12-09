@@ -227,10 +227,6 @@
       "global": "__CFG_SERVER"
     },
     {
-      "path": "config/vegetation-archetypes.json",
-      "global": "__CFG_VEG"
-    },
-    {
       "path": "config/world/track-builder.json",
       "global": "__CFG_WORLD_TRACK_BUILDER"
     },

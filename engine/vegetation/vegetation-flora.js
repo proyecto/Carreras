@@ -2,7 +2,16 @@
 // Generación procedural de palmeras, sotobosque, arbustos y catálogo de arquetipos
 (() => {
   const VF = (typeof globalThis !== "undefined" && globalThis.VegetationFactory) || {};
-  const { VEG_BARK, VegLeafBuf, vegTileUV, vegTube, vegCard, vegGenTree } = VF;
+  const {
+    VEG_BARK,
+    VegLeafBuf,
+    vegTileUV,
+    vegTube,
+    vegCard,
+    vegGenTree,
+    _vn,
+    _vx,
+  } = VF;
   function vegGenPalm(seed) {
     const mb = new MeshBuilder(2048),
       rnd = mkRng(seed),
@@ -246,24 +255,61 @@
     return mb;
   }
 
-  let VEG_ARCHETYPES_CFG = null;
-  if (typeof fetch === "function") {
-    fetch(
-      "config/vegetation-archetypes.json" +
-        (typeof window !== "undefined" && window.CACHE_VERSION
-          ? "?v=" + window.CACHE_VERSION
-          : ""),
-    )
-      .then((r) => r.json())
-      .then((d) => {
-        VEG_ARCHETYPES_CFG = d;
-      })
-      .catch(() => {});
+  let VEG_TREE_MODELS = [];
+
+  async function loadTreeModels() {
+    const version =
+      typeof window !== "undefined" && window.CACHE_VERSION
+        ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
+        : "";
+    const manifestResponse = await fetch("models/trees/manifest.json" + version);
+    if (!manifestResponse.ok) {
+      throw new Error(
+        `No se pudo cargar el catálogo de árboles (${manifestResponse.status})`,
+      );
+    }
+    const manifest = await manifestResponse.json();
+    if (!Array.isArray(manifest)) {
+      throw new TypeError("El catálogo de árboles debe ser una lista");
+    }
+
+    const activeModels = manifest.filter(
+      (entry) => entry && entry.active !== false && entry.active !== "no",
+    );
+    const models = await Promise.all(
+      activeModels.map(async (entry) => {
+        if (typeof entry.id !== "string" || typeof entry.json !== "string") {
+          throw new TypeError("Entrada inválida en models/trees/manifest.json");
+        }
+        const separator = entry.json.includes("?") ? "&" : "?";
+        const response = await fetch(
+          entry.json + (version ? separator + version.slice(1) : ""),
+        );
+        if (!response.ok) {
+          throw new Error(
+            `No se pudo cargar el modelo de árbol ${entry.id} (${response.status})`,
+          );
+        }
+        const model = await response.json();
+        if (
+          !model ||
+          model.id !== entry.id ||
+          model.type !== "procedural-tree" ||
+          !model.params ||
+          typeof model.params !== "object"
+        ) {
+          throw new TypeError(`Modelo de árbol inválido: ${entry.id}`);
+        }
+        return model;
+      }),
+    );
+    VEG_TREE_MODELS = models;
+    return models;
   }
 
   function buildArchetypes() {
     const A = [];
-    const trees = (VEG_ARCHETYPES_CFG && VEG_ARCHETYPES_CFG.trees) || [];
+    const trees = VEG_TREE_MODELS;
     if (trees.length >= 4) {
       A.push(vegGenTree(trees[0].params, trees[0].seed));
       A.push(vegGenTree(trees[1].params, trees[1].seed));
@@ -281,6 +327,13 @@
   const buildAtlas = () => window.buildVegAtlas();
 
 
-  Object.assign(VF, { vegGenPalm, vegGenUnder, vegGenBush, buildArchetypes, buildAtlas });
+  Object.assign(VF, {
+    vegGenPalm,
+    vegGenUnder,
+    vegGenBush,
+    loadTreeModels,
+    buildArchetypes,
+    buildAtlas,
+  });
   if (typeof module !== "undefined" && module.exports) module.exports = { VegetationFactory: VF, VegLeafBuf };
 })();

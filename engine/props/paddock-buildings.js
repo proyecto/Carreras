@@ -350,3 +350,56 @@ const _PaddockBuildings = {
   },
 };
 if (typeof PaddockProps !== "undefined") Object.assign(PaddockProps, _PaddockBuildings);
+
+PaddockProps.loadPitBuildingModels = async function loadPitBuildingModels() {
+  const version =
+    typeof window !== "undefined" && window.CACHE_VERSION
+      ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
+      : "";
+  const manifestResponse = await fetch(
+    "models/pit-buildings/manifest.json" + version,
+  );
+  if (!manifestResponse.ok) {
+    throw new Error(
+      `No se pudo cargar el catálogo de boxes (${manifestResponse.status})`,
+    );
+  }
+  const manifest = await manifestResponse.json();
+  if (!Array.isArray(manifest)) {
+    throw new TypeError("El catálogo de boxes debe ser una lista");
+  }
+
+  const activeModels = manifest.filter(
+    (entry) => entry && entry.active !== false && entry.active !== "no",
+  );
+  return Promise.all(
+    activeModels.map(async (entry) => {
+      if (typeof entry.id !== "string" || typeof entry.json !== "string") {
+        throw new TypeError(
+          "Entrada inválida en models/pit-buildings/manifest.json",
+        );
+      }
+      const separator = entry.json.includes("?") ? "&" : "?";
+      const response = await fetch(
+        entry.json + (version ? separator + version.slice(1) : ""),
+      );
+      if (!response.ok) {
+        throw new Error(
+          `No se pudo cargar el modelo de boxes ${entry.id} (${response.status})`,
+        );
+      }
+      const model = await response.json();
+      if (
+        !model ||
+        model.id !== entry.id ||
+        model.type !== "procedural-pit-building" ||
+        model.generator !== "standard" ||
+        !model.params ||
+        typeof model.params !== "object"
+      ) {
+        throw new TypeError(`Modelo de boxes inválido: ${entry.id}`);
+      }
+      return model;
+    }),
+  );
+};

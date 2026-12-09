@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tree_broadleaf_15m",
+    "name": "Broadleaf tree · 15 m",
+    "json": "models/trees/tree_broadleaf_15m.json",
+    "active": true
+  },
+  {
+    "id": "tree_compact_8m",
+    "name": "Compact tree · 8.5 m",
+    "json": "models/trees/tree_compact_8m.json",
+    "active": true
+  },
+  {
+    "id": "tree_tall_23m",
+    "name": "Tall tree · 23 m",
+    "json": "models/trees/tree_tall_23m.json",
+    "active": true
+  },
+  {
+    "id": "tree_young_6m",
+    "name": "Young tree · 6 m",
+    "json": "models/trees/tree_young_6m.json",
+    "active": true
+  }
+]

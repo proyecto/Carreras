@@ -262,6 +262,8 @@
     vegTileUV,
     vegTube,
     vegCard,
+    _vn,
+    _vx,
   };
   if (typeof window !== "undefined")
     window.VegetationFactory = VegetationFactory;
