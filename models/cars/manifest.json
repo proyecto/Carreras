@@ -6,7 +6,7 @@
     "specs": "1225kg · 501_bhp · 498_nm · --km/h · RWD",
     "accent": "#ffffff",
     "json": "models/cars/acme_alfa_romeo_4c_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Alfa Romeo"
   },
   {
@@ -16,7 +16,7 @@
     "specs": "1265kg · 530bhp · 520Nm · 280+km/h · RWD",
     "accent": "#2b2b2b",
     "json": "models/cars/arm_bmw_z4_gt3_2011_gt7.json",
-    "active": true,
+    "active": false,
     "brand": "BMW"
   },
   {
@@ -27,7 +27,7 @@
     "specs": "1285kg · 550 CV · V8 6.2L · 295 km/h · RWD",
     "accent": "#c9ccd1",
     "json": "models/cars/affalterbach_silberpfeil_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "affalterbach_silberpfeil_gt3_evo",
@@ -37,7 +37,7 @@
     "specs": "1285kg · 560 CV · V8 6.2L · 298 km/h · RWD",
     "accent": "#05555b",
     "json": "models/cars/affalterbach_silberpfeil_gt3_evo.json",
-    "active": true
+    "active": false
   },
   {
     "id": "trr_gt3_aston_martin_vantage_gt3_evo",
@@ -46,7 +46,7 @@
     "specs": "--kg · 549 bhp · 660 Nm · --km/h · RWD",
     "accent": "#545454",
     "json": "models/cars/trr_gt3_aston_martin_vantage_gt3_evo.json",
-    "active": true,
+    "active": false,
     "brand": "Aston Martin"
   },
   {
@@ -56,7 +56,7 @@
     "specs": "1250kg · 570bhp · 500+Nm · --km/h · RWD",
     "accent": "#ffffff",
     "json": "models/cars/f302_audi_r8_lms.json",
-    "active": true,
+    "active": false,
     "brand": "Audi"
   },
   {
@@ -66,7 +66,7 @@
     "specs": "1305 kg · 558 bhp · 550 Nm · --km/h · RWD",
     "accent": "#c71a1f",
     "json": "models/cars/9nepe_bk_audi_r8_lms_2019.json",
-    "active": true,
+    "active": false,
     "brand": "Audi"
   },
   {
@@ -76,7 +76,7 @@
     "specs": "1270kg · 580 bhp · 602 Nm · --km/h · RWD",
     "accent": "#ada16a",
     "json": "models/cars/trr_gt3_audi_r8_lms_evo_ii.json",
-    "active": true,
+    "active": false,
     "brand": "Audi"
   },
   {
@@ -86,7 +86,7 @@
     "specs": "1300 kg · 600 bhp · 700 Nm · 280 km/h · RWD",
     "accent": "#001819",
     "json": "models/cars/bentley_continental_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Bentley"
   },
   {
@@ -96,7 +96,7 @@
     "specs": "1290 kg* · 549 bhp · 660 Nm · 280km/h · RWD",
     "accent": "#55565c",
     "json": "models/cars/trr_gt3_bmw_m4_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "BMW"
   },
   {
@@ -106,7 +106,7 @@
     "specs": "1365 kg · 615 bhp · 854 Nm · 270 km/h · RWD",
     "accent": "#101010",
     "json": "models/cars/cf_camaro_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Chevrolet"
   },
   {
@@ -116,7 +116,7 @@
     "specs": "1272 kg · 532 bhp · 650 Nm · 280+ km/h · RWD",
     "accent": "#e6e3e6",
     "json": "models/cars/iht_corvette_c6_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Chevrolet"
   },
   {
@@ -126,7 +126,7 @@
     "specs": "1265kg · 587 bhp · 660 Nm · 280+km/h · RWD",
     "accent": "#f0c20d",
     "json": "models/cars/cf_corvette_callaway_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Chevrolet"
   },
   {
@@ -136,7 +136,7 @@
     "specs": "1250kg · 541 bhp · 592 Nm · RWD",
     "accent": "#f0c20d",
     "json": "models/cars/trr_gt3_corvette_z06_gt3_r.json",
-    "active": true,
+    "active": false,
     "brand": "Chevrolet"
   },
   {
@@ -146,7 +146,7 @@
     "specs": "1250 kg · 608 bhp · 712 Nm · 280+km/h · RWD",
     "accent": "#d40f14",
     "json": "models/cars/ferrari_296_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Ferrari"
   },
   {
@@ -156,7 +156,7 @@
     "specs": "1260 kg · 830 bhp · 740 Nm · 338 · RWD",
     "accent": "#306ea0",
     "json": "models/cars/fx_ferrari_296xx.json",
-    "active": true,
+    "active": false,
     "brand": "Ferrari"
   },
   {
@@ -166,7 +166,7 @@
     "specs": "1270kg · 500bhp · 640Nm · --km/h · RWD",
     "accent": "#d40f14",
     "json": "models/cars/ferrari_488_gt3_2020.json",
-    "active": true,
+    "active": false,
     "brand": "Ferrari"
   },
   {
@@ -176,7 +176,7 @@
     "specs": "1300kg · 541 bhp · 592 Nm · 300+km/h · RWD",
     "accent": "#ffd700",
     "json": "models/cars/trr_gt3_ford_mustang_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Ford"
   },
   {
@@ -186,7 +186,7 @@
     "specs": "1250kg · 560 bhp · 500Nm · 280+km/h · RWD",
     "accent": "#ebb80a",
     "json": "models/cars/iht_lamborghini_gallardo_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Lamborghini"
   },
   {
@@ -196,7 +196,7 @@
     "specs": "1250 kg · 619 bhp · 593 Nm · 280+km/h · RWD",
     "accent": "#151415",
     "json": "models/cars/cf_gallardo_r-ex.json",
-    "active": true,
+    "active": false,
     "brand": "Lamborghini"
   },
   {
@@ -206,7 +206,7 @@
     "specs": "1825kg · 1303 bhp · 977 Nm · 380+km/h · AWD",
     "accent": "#5a0000",
     "json": "models/cars/exmods_lamborghini_revuelto_wind_tune.json",
-    "active": true,
+    "active": false,
     "brand": "Lamborghini"
   },
   {
@@ -216,7 +216,7 @@
     "specs": "1300kg · 540bhp · 600Nm · 280+km/h · RWD",
     "accent": "#31316b",
     "json": "models/cars/lexus_rfc_gt3_2019.json",
-    "active": true,
+    "active": false,
     "brand": "Lexus"
   },
   {
@@ -226,7 +226,7 @@
     "specs": "1075 kg · 500bhp · 640Nm · --km/h · RWD",
     "accent": "#211c00",
     "json": "models/cars/f302_marcos_marcorelly_gts.json",
-    "active": true,
+    "active": false,
     "brand": "Marcos"
   },
   {
@@ -236,7 +236,7 @@
     "specs": "1355 kg* · 590 bhp · 765 Nm · 270+km/h · RWD",
     "accent": "#dedf31",
     "json": "models/cars/hwa_190e_evor_26.json",
-    "active": true,
+    "active": false,
     "brand": "Mercedes-Benz"
   },
   {
@@ -246,7 +246,7 @@
     "specs": "1160 kg* · 541 bhp · 608 Nm · 280+km/h · RWD",
     "accent": "#0065de",
     "json": "models/cars/trr_gt3_mercedes-amg_gt3_evo.json",
-    "active": true,
+    "active": false,
     "brand": "Mercedes-Benz"
   },
   {
@@ -256,7 +256,7 @@
     "specs": "1375 kg* · 550 bhp · 678 Nm · 280+km/h · RWD",
     "accent": "#101010",
     "json": "models/cars/trr_gt3_nissan_gtr_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Nissan"
   },
   {
@@ -266,7 +266,7 @@
     "specs": "1250 kg · 600 bhp · 694 Nm · 280+km/h · RWD",
     "accent": "#212021",
     "json": "models/cars/nissan_gt3_tr_2013.json",
-    "active": true,
+    "active": false,
     "brand": "Nissan"
   },
   {
@@ -286,7 +286,7 @@
     "specs": "1300 kg · 550 bhp · 503 Nm · 280 km/h · RWD",
     "accent": "#ffffff",
     "json": "models/cars/9nepe_porsche_gt3_2019.json",
-    "active": true,
+    "active": false,
     "brand": "Porsche"
   },
   {
@@ -296,7 +296,7 @@
     "specs": "1250kg · 544 bhp · 509 Nm · RWD",
     "accent": "#00a950",
     "json": "models/cars/trr_gt3_porsche_992_gt3_r.json",
-    "active": true,
+    "active": false,
     "brand": "Porsche"
   },
   {
@@ -306,7 +306,7 @@
     "specs": "1310 kg · 565 bhp · 500 Nm · --km/h · RWD",
     "accent": "#1457d1",
     "json": "models/cars/9nepe_porsche_992_gt3_r_evo.json",
-    "active": true,
+    "active": false,
     "brand": "Porsche"
   },
   {
@@ -316,7 +316,7 @@
     "specs": "1238kg · 485hp · --Nm · --km/h · RWD",
     "accent": "#1457d1",
     "json": "models/cars/aa_prgt3.json",
-    "active": true,
+    "active": false,
     "brand": "Porsche"
   },
   {
@@ -326,7 +326,7 @@
     "specs": "1355 kg* · 590 bhp · 765 Nm · 270+km/h · RWD",
     "accent": "#bd2408",
     "json": "models/cars/toyota_gr_gt3.json",
-    "active": true,
+    "active": false,
     "brand": "Toyota"
   },
   {
@@ -337,7 +337,7 @@
     "specs": "1240kg · 500bhp · 500Nm · 275+km/h · RWD",
     "accent": "#e0610e",
     "json": "models/cars/ks_mclaren_650_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "nov_mclaren_650_gt3",
@@ -347,7 +347,7 @@
     "specs": "1240kg · 500bhp · 500Nm · 275+km/h · RWD",
     "accent": "#e0610e",
     "json": "models/cars/nov_mclaren_650_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "1st_mclaren_720s_gt3",
@@ -357,7 +357,7 @@
     "specs": "1240kg · 500 whp · 500 Nm* · 275+km/h · RWD",
     "accent": "#c57110",
     "json": "models/cars/1st_mclaren_720s_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "trr_mclaren_720_gt3",
@@ -367,7 +367,7 @@
     "specs": "1240 kg · 500 bhp · 500 Nm · 275 km/h · RWD",
     "accent": "#f26b0a",
     "json": "models/cars/trr_mclaren_720_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "mclaren_senna_gtrlm",
@@ -377,7 +377,7 @@
     "specs": "1188 kg · 832 bhp · --- Nm · 350+ km/h · RWD",
     "accent": "#29457b",
     "json": "models/cars/mclaren_senna_gtrlm.json",
-    "active": true
+    "active": false
   },
   {
     "id": "mini_jcw_challenge_evo",
@@ -387,7 +387,7 @@
     "specs": "1085kg · 265cv · 369Nm · 150mph · FWD",
     "accent": "#ad6152",
     "json": "models/cars/mini_jcw_challenge_evo.json",
-    "active": true
+    "active": false
   },
   {
     "id": "t78_vwg_tcr19",
