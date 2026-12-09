@@ -301,6 +301,13 @@ fn surf(in: V2F, ff: bool) -> Surface {
       maxZ,
       startS: typeof spec.startS === "number" ? spec.startS : 0,
       startD: typeof spec.startD === "number" ? spec.startD : 0,
+      sectors:
+        typeof TrackFactory !== "undefined" &&
+        typeof TrackFactory.normalizeSectors === "function"
+          ? TrackFactory.normalizeSectors(spec.sectors)
+          : Array.isArray(spec.sectors) && spec.sectors.length >= 2
+            ? [spec.sectors[0], spec.sectors[1]]
+            : [1 / 3, 2 / 3],
       x,
       y,
       z,

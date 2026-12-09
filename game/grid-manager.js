@@ -99,6 +99,7 @@ class GridManager {
       VR.startLineTime = 0;
       VR.lastCrossTime = 0;
       VR.lapStartDist = 0;
+      if (typeof resetVehicleSectors === "function") resetVehicleSectors(VR);
       r.raceStartTime = -1;
       r.lapStart = -1;
       r.lapSeen = 0;

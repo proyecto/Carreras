@@ -13,6 +13,10 @@ function gameRestart() {
   V.lapStartDist = 0;
   V.time = 0;
   V.steps = 0;
+  if (typeof resetVehicleSectors === "function") resetVehicleSectors(V);
+  if (typeof GAME !== "undefined" && GAME) {
+    GAME.bestSectors = [Infinity, Infinity, Infinity];
+  }
   V.spin.fill(0);
   V.susp.fill(0);
   const isNetActive = typeof NET !== "undefined" && NET && NET.active;
@@ -138,6 +142,7 @@ function gameRestart() {
         VR.laps = 0;
         VR.time = 0;
         VR.steps = 0;
+        if (typeof resetVehicleSectors === "function") resetVehicleSectors(VR);
         VR.spin.fill(0);
         VR.susp.fill(0);
         vehicleReset(

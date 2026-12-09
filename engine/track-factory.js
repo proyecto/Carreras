@@ -236,6 +236,26 @@ const TrackFactory = {
   },
 
   /**
+   * Normaliza las fracciones de corte de sectores [s1End, s2End] en (0, 1).
+   * @param {Array<number>} [sectors]
+   * @returns {[number, number]}
+   */
+  normalizeSectors(sectors) {
+    if (
+      Array.isArray(sectors) &&
+      sectors.length >= 2 &&
+      Number.isFinite(sectors[0]) &&
+      Number.isFinite(sectors[1]) &&
+      sectors[0] > 0.05 &&
+      sectors[1] < 0.95 &&
+      sectors[0] < sectors[1] - 0.05
+    ) {
+      return [sectors[0], sectors[1]];
+    }
+    return [1 / 3, 2 / 3];
+  },
+
+  /**
    * Genera la función matemática naturalH a partir de la especificación declarativa JSON.
    */
   createFromSpec(spec) {
@@ -246,6 +266,7 @@ const TrackFactory = {
     }
 
     const track = Object.assign({}, spec);
+    track.sectors = this.normalizeSectors(spec.sectors);
 
     if (typeof track.naturalH !== "function") {
       track.naturalH = this.createNaturalH(spec.terrain);

@@ -555,6 +555,12 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const lineS = (((TRK.startS || 0) % L) + L) % L;
   const relPrev = (((V.lastS - lineS) % L) + L) % L;
   const relCurr = (((V.s - lineS) % L) + L) % L;
+  const secFracs =
+    TRK && Array.isArray(TRK.sectors) && TRK.sectors.length >= 2
+      ? TRK.sectors
+      : [1 / 3, 2 / 3];
+  const s1M = secFracs[0] * L;
+  const s2M = secFracs[1] * L;
   let ds = relCurr - relPrev;
   if (ds < -L / 2) {
     ds += L;
@@ -565,13 +571,46 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       V.startLineTime = tCross;
       V.lastCrossTime = tCross;
       V.lapStartDist = V.lapS + ds;
+      V.curSector = 0;
+      V.sectorStartTime = tCross;
     } else if (V.lapS + ds - (V.lapStartDist || 0) >= L * (V.laps + 0.5)) {
+      if (V.curSector === 2 && V.sectorStartTime > 0) {
+        _recordSectorTime(V, 2, tCross - V.sectorStartTime);
+      }
       V.laps++;
       V.lastCrossTime = tCross;
+      V.curSector = 0;
+      V.sectorStartTime = tCross;
     }
   } else if (ds > L / 2) {
     ds -= L;
     if (V.laps > 0) V.laps--;
+  } else if (V.startedLine && ds > 0) {
+    if (V.curSector === 0 && relPrev < s1M && relCurr >= s1M) {
+      const frS = Math.max(0, Math.min(1, (relCurr - s1M) / ds));
+      const tCross = V.time - frS * dt;
+      if (V.sectorTimes) {
+        V.sectorTimes[1] = -1;
+        V.sectorTimes[2] = -1;
+      }
+      if (V.sectorStatus) {
+        V.sectorStatus[1] = 0;
+        V.sectorStatus[2] = 0;
+      }
+      if (V.sectorStartTime > 0) {
+        _recordSectorTime(V, 0, tCross - V.sectorStartTime);
+      }
+      V.curSector = 1;
+      V.sectorStartTime = tCross;
+    } else if (V.curSector === 1 && relPrev < s2M && relCurr >= s2M) {
+      const frS = Math.max(0, Math.min(1, (relCurr - s2M) / ds));
+      const tCross = V.time - frS * dt;
+      if (V.sectorStartTime > 0) {
+        _recordSectorTime(V, 1, tCross - V.sectorStartTime);
+      }
+      V.curSector = 2;
+      V.sectorStartTime = tCross;
+    }
   }
   V.lapS += ds;
   V.lastS = V.s;
@@ -584,6 +623,36 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     )
       off++;
   if (off > 0) V.offCount++;
+}
+
+function _recordSectorTime(V, idx, secTime) {
+  if (!V || idx < 0 || idx > 2 || !Number.isFinite(secTime) || secTime <= 0.5) {
+    return;
+  }
+  if (!V.sectorTimes || V.sectorTimes.length !== 3) {
+    V.sectorTimes = new Float64Array([-1, -1, -1]);
+  }
+  if (!V.sectorBest || V.sectorBest.length !== 3) {
+    V.sectorBest = new Float64Array([-1, -1, -1]);
+  }
+  if (!V.sectorStatus || V.sectorStatus.length !== 3) {
+    V.sectorStatus = new Uint8Array(3);
+  }
+  V.sectorTimes[idx] = secTime;
+  const gBest =
+    typeof GAME !== "undefined" && GAME
+      ? (GAME.bestSectors || (GAME.bestSectors = [Infinity, Infinity, Infinity]))
+      : null;
+  if (gBest && secTime < gBest[idx]) {
+    gBest[idx] = secTime;
+    V.sectorBest[idx] = secTime;
+    V.sectorStatus[idx] = 3; // Morado: récord de la sesión
+  } else if (V.sectorBest[idx] < 0 || secTime < V.sectorBest[idx]) {
+    V.sectorBest[idx] = secTime;
+    V.sectorStatus[idx] = 2; // Verde: mejor personal
+  } else {
+    V.sectorStatus[idx] = 1; // Amarillo: completado
+  }
 }
 
 // colisión con las barreras laterales: prueba las 4 esquinas, empuja de vuelta y refleja la velocidad

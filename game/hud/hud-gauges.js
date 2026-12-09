@@ -12,6 +12,26 @@ const HUD_GAUGES_CFG =
       })()
     : {});
 const _hgC = HUD_GAUGES_CFG.hudDrawLeaderboard || {};
+function _resolveSectorStatus(veh, bestSectors) {
+  const out = [0, 0, 0];
+  if (!veh || !veh.sectorTimes) return out;
+  for (let s = 0; s < 3; s++) {
+    const t = veh.sectorTimes[s];
+    if (!(t > 0)) {
+      out[s] = 0;
+      continue;
+    }
+    if (bestSectors && t <= bestSectors[s] + 1e-4) {
+      out[s] = 3; // Morado: récord de la sesión
+    } else if (veh.sectorBest && veh.sectorBest[s] > 0 && t <= veh.sectorBest[s] + 1e-4) {
+      out[s] = 2; // Verde: mejor personal
+    } else {
+      out[s] = veh.sectorStatus ? veh.sectorStatus[s] || 1 : 1; // Amarillo
+    }
+  }
+  return out;
+}
+
 function hudDrawLeaderboard() {
   const H = HUD;
   if (!H.cp || !H.p) return;
@@ -21,6 +41,10 @@ function hudDrawLeaderboard() {
   const trk = typeof TRK !== "undefined" ? TRK : null;
   if (!trk) return;
 
+  const bestSectors =
+    typeof GAME !== "undefined" && GAME && Array.isArray(GAME.bestSectors)
+      ? GAME.bestSectors
+      : null;
   const curProg = typeof VEH !== "undefined" ? VEH.laps * trk.L + VEH.lapS : 0;
   const pCarName =
     typeof CAR !== "undefined" && CAR && (CAR.name || CAR.id)
@@ -32,6 +56,10 @@ function hudDrawLeaderboard() {
     typeof I18N !== "undefined" ? I18N.t("hud_player_name") || "TÚ" : "TÚ";
   const pBestLap = typeof LAP !== "undefined" && LAP[2] > 0 ? LAP[2] : -1;
   const pLastLap = typeof LAP !== "undefined" && LAP[1] > 0 ? LAP[1] : -1;
+  const pSectorStatus =
+    typeof VEH !== "undefined"
+      ? _resolveSectorStatus(VEH, bestSectors)
+      : [0, 0, 0];
 
   const allCars = [
     {
@@ -45,6 +73,9 @@ function hudDrawLeaderboard() {
           : 0,
       bestLap: pBestLap,
       lastLap: pLastLap,
+      curSector: typeof VEH !== "undefined" ? VEH.curSector | 0 : 0,
+      startedLine: typeof VEH !== "undefined" ? !!VEH.startedLine : false,
+      sectorStatus: pSectorStatus,
       col: "#ff5a36",
     },
   ];
@@ -69,6 +100,9 @@ function hudDrawLeaderboard() {
             prog: prog,
             bestLap: rCar.bestLapTime > 0 ? rCar.bestLapTime : -1,
             lastLap: rCar.lastLapTime > 0 ? rCar.lastLapTime : -1,
+            curSector: rCar.veh.curSector | 0,
+            startedLine: !!rCar.veh.startedLine,
+            sectorStatus: _resolveSectorStatus(rCar.veh, bestSectors),
             col: rCar.col || "#facc15",
           });
         }
@@ -87,6 +121,9 @@ function hudDrawLeaderboard() {
         prog: prog,
         bestLap: -1,
         lastLap: -1,
+        curSector: VEH_RIVAL.curSector | 0,
+        startedLine: !!VEH_RIVAL.startedLine,
+        sectorStatus: _resolveSectorStatus(VEH_RIVAL, bestSectors),
         col: rCarObj.accent || "#38bdf8",
       });
     }
@@ -95,9 +132,30 @@ function hudDrawLeaderboard() {
   allCars.sort((a, b) => b.prog - a.prog);
   const totalLaps =
     typeof GAME !== "undefined" && GAME.totalLaps ? GAME.totalLaps : null;
+  const sectorInfo =
+    typeof VEH !== "undefined"
+      ? {
+          curSector: VEH.curSector | 0,
+          startedLine: !!VEH.startedLine,
+          liveTime:
+            VEH.startedLine && VEH.sectorStartTime > 0
+              ? Math.max(0, VEH.time - VEH.sectorStartTime)
+              : -1,
+          times: VEH.sectorTimes || [-1, -1, -1],
+          status: pSectorStatus,
+        }
+      : null;
 
   if (typeof HudComponents !== "undefined" && HudComponents.LeaderboardTower) {
-    HudComponents.LeaderboardTower.draw(H.p, r, Hh, W, allCars, totalLaps);
+    HudComponents.LeaderboardTower.draw(
+      H.p,
+      r,
+      Hh,
+      W,
+      allCars,
+      totalLaps,
+      sectorInfo,
+    );
   }
 }
 

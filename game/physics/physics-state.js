@@ -94,6 +94,11 @@ function createVehicleState() {
     lapS: 0,
     lastS: 0,
     laps: 0,
+    curSector: 0,
+    sectorStartTime: 0,
+    sectorTimes: new Float64Array([-1, -1, -1]),
+    sectorBest: new Float64Array([-1, -1, -1]),
+    sectorStatus: new Uint8Array(3),
     maxOff: 0,
     offCount: 0,
     hits: 0,
@@ -132,6 +137,24 @@ const VEH = createVehicleState();
 const VEH_RIVAL = createVehicleState();
 const VEH_RIVAL2 = createVehicleState();
 const VEH_RIVAL3 = createVehicleState();
+
+function resetVehicleSectors(V) {
+  if (!V) return;
+  V.curSector = 0;
+  V.sectorStartTime = 0;
+  if (!V.sectorTimes || V.sectorTimes.length !== 3) {
+    V.sectorTimes = new Float64Array(3);
+  }
+  V.sectorTimes.fill(-1);
+  if (!V.sectorBest || V.sectorBest.length !== 3) {
+    V.sectorBest = new Float64Array(3);
+  }
+  V.sectorBest.fill(-1);
+  if (!V.sectorStatus || V.sectorStatus.length !== 3) {
+    V.sectorStatus = new Uint8Array(3);
+  }
+  V.sectorStatus.fill(0);
+}
 const _vl = new Float64Array(4),
   _vp = new Float64Array(5);
 // Posiciones locales de las ruedas (x avance, z anchura): FL, FR, RL, RR

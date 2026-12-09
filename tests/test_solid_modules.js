@@ -441,6 +441,43 @@ console.log(
       lbText.includes("-:--.--;"),
       "LeaderboardTower maneja tiempos no completados con formato -:--.--",
     );
+
+    // Verificación de barra de sectores (S1 / S2 / S3) en el HUD derecho
+    let lbSecText = "";
+    const lbSecCtx = Object.assign({}, mockCtx, {
+      fillText: (txt) => {
+        lbSecText += txt + ";";
+      },
+    });
+    HudComponents.LeaderboardTower.draw(
+      lbSecCtx,
+      100,
+      560,
+      270,
+      mockLeaderboardCars.map((c, idx) =>
+        Object.assign({}, c, {
+          curSector: idx === 0 ? 1 : 0,
+          startedLine: true,
+          sectorStatus: idx === 0 ? [3, 0, 0] : [2, 0, 0],
+        }),
+      ),
+      5,
+      {
+        curSector: 1,
+        startedLine: true,
+        liveTime: 14.25,
+        times: [28.42, -1, -1],
+        status: [3, 0, 0],
+      },
+    );
+    testAssert(
+      lbSecText.includes("S1;") &&
+        lbSecText.includes("S2;") &&
+        lbSecText.includes("S3;") &&
+        lbSecText.includes("28.42;") &&
+        lbSecText.includes("14.25;"),
+      "LeaderboardTower renderiza sectores S1, S2 y S3 con tiempos completados y en vivo",
+    );
   } catch (err) {
     drawThrew = true;
     console.error(err);

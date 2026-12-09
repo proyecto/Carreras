@@ -165,6 +165,7 @@ function rendererInit() {
       hw: 7,
       ds: 5,
       startS: 0,
+      sectors: [1 / 3, 2 / 3],
       startD: 0,
       barL: [8],
       barR: [8],

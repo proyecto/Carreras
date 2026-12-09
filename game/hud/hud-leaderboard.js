@@ -8,6 +8,22 @@ const _fmtLap = (sec) => {
     cc = cs % 100;
   return m + ":" + (sc < 10 ? "0" : "") + sc + "." + (cc < 10 ? "0" : "") + cc;
 };
+const _fmtSec = (sec) => {
+  if (!Number.isFinite(sec) || sec <= 0) return "--.--";
+  if (sec >= 60) {
+    const m = Math.floor(sec / 60);
+    const rem = sec - m * 60;
+    return `${m}:${rem < 10 ? "0" : ""}${rem.toFixed(1)}`;
+  }
+  return sec.toFixed(2);
+};
+const _sectorColor = (status, isActive) => {
+  if (status === 3) return "#c084fc"; // Morado: récord de la sesión
+  if (status === 2) return "#22c55e"; // Verde: mejor personal
+  if (status === 1) return "#eab308"; // Amarillo: completado
+  if (isActive) return "#38bdf8"; // Cian: sector en curso
+  return "rgba(255, 255, 255, 0.14)";
+};
 const _HL_CFG =
   typeof ConfigLoader !== "undefined"
     ? ConfigLoader.get("__CFG_GAME_HUD_HUD_LEADERBOARD", "../../config/game/hud/hud-leaderboard.json")
@@ -19,7 +35,7 @@ function _hlV(path, fb) {
   return typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_HL_CFG, path, fb) : fb;
 }
 const HudLeaderboardTower = {
-  draw(p, r, Hh, W, allCars = [], totalLaps = null) {
+  draw(p, r, Hh, W, allCars = [], totalLaps = null, sectorInfo = null) {
     if (!p || !allCars || !allCars.length) return;
 
     const getTextWidth = (ctx, txt, fallbackW) => {
@@ -31,8 +47,10 @@ const HudLeaderboardTower = {
     };
 
     const padX = Math.round(r * _hlV("hudLeaderboard.padXRatio", 0.12));
-    const headerH = Math.round(r * 0.32);
-    const rowsStartY = Math.round(r * _hlV("hudLeaderboard.rowsStartYRatio", 0.2));
+    const hasSectorBar = !!(sectorInfo && sectorInfo.times);
+    const sectorBarH = hasSectorBar ? Math.round(r * 0.34) : 0;
+    const rowsStartY =
+      Math.round(r * _hlV("hudLeaderboard.rowsStartYRatio", 0.2)) + sectorBarH;
     const rowStepY = Math.round(r * _hlV("hudLeaderboard.rowStepYRatio", 0.46));
     const cardH = Math.round(r * _hlV("hudLeaderboard.cardHRatio", 0.42));
     const cardW = W - padX * 2;
@@ -91,6 +109,78 @@ const HudLeaderboardTower = {
     p.strokeStyle = "rgba(255, 255, 255, 0.12)";
     p.lineWidth = Math.max(1, Math.round(r * 0.01));
     p.stroke();
+
+    // 1b. Barra de sectores del jugador (S1 / S2 / S3)
+    if (hasSectorBar) {
+      const secGap = Math.max(4, Math.round(r * 0.04));
+      const secW = (cardW - secGap * 2) / 3;
+      const secY = divY + Math.round(r * 0.045);
+      const secH = Math.round(r * 0.245);
+      const fSecLbl = Math.round(r * 0.072);
+      const fSecTime = Math.round(r * 0.095);
+      const curSec = sectorInfo.curSector | 0;
+      const started = !!sectorInfo.startedLine;
+
+      for (let s = 0; s < 3; s++) {
+        const sx = cardX + s * (secW + secGap);
+        const st = sectorInfo.status ? sectorInfo.status[s] | 0 : 0;
+        const isActive = started && curSec === s;
+        const accent = _sectorColor(st, isActive);
+        const completed = sectorInfo.times[s] > 0;
+        const showLive = isActive && sectorInfo.liveTime >= 0 && !completed;
+        const timeStr = showLive
+          ? _fmtSec(sectorInfo.liveTime)
+          : completed
+            ? _fmtSec(sectorInfo.times[s])
+            : "--.--";
+
+        p.beginPath();
+        if (typeof p.roundRect === "function") {
+          p.roundRect(sx, secY, secW, secH, Math.round(r * 0.035));
+        } else {
+          p.rect(sx, secY, secW, secH);
+        }
+        p.fillStyle =
+          st === 3
+            ? "rgba(192, 132, 252, 0.16)"
+            : st === 2
+              ? "rgba(34, 197, 94, 0.16)"
+              : st === 1
+                ? "rgba(234, 179, 8, 0.16)"
+                : isActive
+                  ? "rgba(56, 189, 248, 0.12)"
+                  : "rgba(255, 255, 255, 0.04)";
+        p.fill();
+        p.lineWidth = Math.max(1, Math.round(r * 0.012));
+        p.strokeStyle =
+          st > 0 || isActive ? accent : "rgba(255, 255, 255, 0.10)";
+        p.stroke();
+
+        // Etiqueta S1 / S2 / S3
+        p.textAlign = "left";
+        p.textBaseline = "top";
+        p.font =
+          "800 " + fSecLbl + 'px "Helvetica Neue",Helvetica,Arial,sans-serif';
+        p.fillStyle = st > 0 || isActive ? accent : "rgba(255, 255, 255, 0.45)";
+        p.fillText("S" + (s + 1), sx + Math.round(r * 0.04), secY + Math.round(r * 0.032));
+
+        // Tiempo del sector
+        p.textAlign = "right";
+        p.font =
+          "700 " + fSecTime + 'px "Helvetica Neue",Helvetica,Arial,sans-serif';
+        p.fillStyle =
+          st === 3
+            ? "#e9d5ff"
+            : st === 2
+              ? "#bbf7d0"
+              : st === 1
+                ? "#fef08a"
+                : showLive
+                  ? "#e0f2fe"
+                  : "rgba(255, 255, 255, 0.35)";
+        p.fillText(timeStr, sx + secW - Math.round(r * 0.04), secY + Math.round(r * 0.11));
+      }
+    }
 
     // 2. Tarjetas de clasificación (3 líneas por participante, letra más grande)
     const fL1 = Math.round(r * 0.112);
@@ -172,14 +262,51 @@ const HudLeaderboardTower = {
       p.fillText(posStr, xLeftStart, line1Y);
       const posW = getTextWidth(p, posStr + " ", fL1 * 0.65);
 
-      const driverName =
+      const hasRowSectors = Array.isArray(c.sectorStatus);
+      const pillW = Math.max(8, Math.round(r * 0.135));
+      const pillH = Math.max(4, Math.round(r * 0.052));
+      const pillGap = Math.max(2, Math.round(r * 0.024));
+      const pillsTotalW = hasRowSectors ? pillW * 3 + pillGap * 2 + Math.round(r * 0.05) : 0;
+
+      let driverName =
         c.driverName || (c.isPlayer ? "TÚ" : `Rival #${i + 1}`);
       p.font =
         (c.isPlayer ? "800 " : "700 ") +
         fL1 +
         'px "Helvetica Neue",Helvetica,Arial,sans-serif';
+      const maxNameW = Math.max(
+        Math.round(r * 0.3),
+        xRightEnd - (xLeftStart + posW) - pillsTotalW,
+      );
+      if (getTextWidth(p, driverName, fL1 * 0.6) > maxNameW) {
+        while (
+          driverName.length > 3 &&
+          getTextWidth(p, driverName + "…", fL1 * 0.6) > maxNameW
+        ) {
+          driverName = driverName.slice(0, -1);
+        }
+        driverName += "…";
+      }
       p.fillStyle = c.isPlayer ? "#ff5a36" : "#ffffff";
       p.fillText(driverName, xLeftStart + posW, line1Y);
+
+      if (hasRowSectors) {
+        const pillsStartX = xRightEnd - (pillW * 3 + pillGap * 2);
+        const pillY = line1Y + Math.round((fL1 - pillH) * 0.5);
+        for (let s = 0; s < 3; s++) {
+          const st = c.sectorStatus[s] | 0;
+          const isAct = !!c.startedLine && (c.curSector | 0) === s && st === 0;
+          p.fillStyle = _sectorColor(st, isAct);
+          const px = pillsStartX + s * (pillW + pillGap);
+          if (typeof p.roundRect === "function") {
+            p.beginPath();
+            p.roundRect(px, pillY, pillW, pillH, Math.max(1, Math.round(pillH * 0.4)));
+            p.fill();
+          } else if (typeof p.fillRect === "function") {
+            p.fillRect(px, pillY, pillW, pillH);
+          }
+        }
+      }
 
       // --- FILA 2: Coche ---
       const line2Y = ry + Math.round(r * 0.17);
