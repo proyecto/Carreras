@@ -96,22 +96,26 @@
     {
       "name": "Puente Bajada Eau Rouge",
       "model": "fia_pedestrian_bridge",
-      "s": 1120
+      "s": 1120,
+      "bannerSlot": 0
     },
     {
       "name": "Arco Sector Kemmel",
       "model": "fia_sponsor_gantry",
-      "s": 2320
+      "s": 2320,
+      "bannerSlot": 1
     },
     {
       "name": "Puente Entrada Pouhon",
       "model": "fia_pedestrian_bridge",
-      "s": 4180
+      "s": 4180,
+      "bannerSlot": 2
     },
     {
       "name": "Arco Sector Blanchimont",
       "model": "fia_sponsor_gantry",
-      "s": 6180
+      "s": 6180,
+      "bannerSlot": 3
     }
   ],
   "paddockProps": [
@@ -157,6 +161,70 @@
       "s": 145,
       "side": 1,
       "d": 52
+    },
+    {
+      "name": "Trailer Escudería Rojo",
+      "model": "team_truck",
+      "s": 280,
+      "side": 1,
+      "d": 55,
+      "color": [0.85, 0.14, 0.14]
+    },
+    {
+      "name": "Trailer Escudería Plata",
+      "model": "team_truck",
+      "s": 340,
+      "side": 1,
+      "d": 55,
+      "color": [0.84, 0.86, 0.89]
+    },
+    {
+      "name": "Trailer Escudería Azul",
+      "model": "team_truck",
+      "s": 400,
+      "side": 1,
+      "d": 55,
+      "color": [0.16, 0.36, 0.78]
+    },
+    {
+      "name": "Trailer Escudería Blanco",
+      "model": "team_truck",
+      "s": 460,
+      "side": 1,
+      "d": 55,
+      "color": [0.95, 0.96, 0.97]
+    },
+    {
+      "name": "Trailer Escudería Verde",
+      "model": "team_truck",
+      "s": 520,
+      "side": 1,
+      "d": 55,
+      "color": [0.09, 0.44, 0.28]
+    },
+    {
+      "name": "Trailer Escudería Papaya",
+      "model": "team_truck",
+      "s": 580,
+      "side": 1,
+      "d": 55,
+      "color": [0.95, 0.48, 0.10]
+    },
+    {
+      "name": "Trailer Endurance 1",
+      "model": "team_truck",
+      "s": 1090,
+      "side": 1,
+      "d": 38,
+      "color": [0.88, 0.89, 0.92]
+    },
+    {
+      "name": "Trailer Endurance 2",
+      "model": "team_truck",
+      "s": 1160,
+      "side": 1,
+      "d": 38,
+      "color": [0.18, 0.32, 0.68]
     },
     {
       "name": "Carpa Fan Zone Les Combes 1",
@@ -236,43 +304,122 @@
       "model": "trackside_billboard",
       "s": 240,
       "side": -1,
-      "length": 16
+      "length": 16,
+      "bannerSlot": 0
     },
     {
       "model": "trackside_billboard",
       "s": 440,
       "side": -1,
-      "length": 16
+      "length": 16,
+      "bannerSlot": 1
     },
     {
       "model": "trackside_billboard",
       "s": 1520,
       "side": -1,
-      "length": 14
+      "length": 14,
+      "bannerSlot": 2
     },
     {
       "model": "trackside_billboard",
       "s": 1640,
       "side": -1,
-      "length": 14
+      "length": 14,
+      "bannerSlot": 3
     },
     {
       "model": "trackside_billboard",
       "s": 2100,
       "side": 1,
-      "length": 14
+      "length": 14,
+      "bannerSlot": 0
     },
     {
       "model": "trackside_billboard",
       "s": 2560,
       "side": -1,
-      "length": 14
+      "length": 14,
+      "bannerSlot": 2
     },
     {
       "model": "trackside_billboard",
       "s": 6720,
       "side": -1,
-      "length": 14
+      "length": 14,
+      "bannerSlot": 1
+    }
+  ],
+  "marshalPosts": [
+    {
+      "name": "Puesto FIA T1 La Source",
+      "model": "fia_marshal_post",
+      "s": 740,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA Compresión Eau Rouge",
+      "model": "fia_marshal_post",
+      "s": 1350,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Cima Raidillon",
+      "model": "fia_marshal_post",
+      "s": 1690,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA Frenada Les Combes",
+      "model": "fia_marshal_post",
+      "s": 2860,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Malmedy",
+      "model": "fia_marshal_post",
+      "s": 3240,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA Horquilla Bruxelles",
+      "model": "fia_marshal_post",
+      "s": 3700,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Pouhon",
+      "model": "fia_marshal_post",
+      "s": 4380,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA Campus / Stavelot",
+      "model": "fia_marshal_post",
+      "s": 5280,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA Blanchimont",
+      "model": "fia_marshal_post",
+      "s": 6020,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA Chicane Bus Stop",
+      "model": "fia_marshal_post",
+      "s": 6690,
+      "side": -1,
+      "led": "amber"
     }
   ],
   "poses": [

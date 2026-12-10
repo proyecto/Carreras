@@ -1,0 +1,12 @@
+{
+  "id": "team_truck",
+  "name": "GT3 / F1 Team Transporter Semi-Truck",
+  "type": "team_truck",
+  "params": {
+    "trailerLength": 12.2,
+    "cabLength": 2.8,
+    "width": 2.6,
+    "trailerHeight": 3.9,
+    "cabHeight": 3.25
+  }
+}

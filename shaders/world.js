@@ -93,6 +93,11 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.emissive = mix(0.05, 1.0, nightK);
     s.rough = 0.18;
   }
+  else if (id == 7u) {
+    let nightK = step(0.5, F.sunDir.w);
+    s.emissive = mix(0.65, 1.5, nightK);
+    s.rough = 0.15;
+  }
   return s;
 }
 `;

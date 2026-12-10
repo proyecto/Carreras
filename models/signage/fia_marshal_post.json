@@ -1,0 +1,20 @@
+{
+  "id": "fia_marshal_post",
+  "name": "FIA Marshal Post & Illuminated LED Flag Panel",
+  "type": "marshal_post",
+  "version": 1,
+  "params": {
+    "boothLength": 2.8,
+    "boothDepth": 2.0,
+    "boothHeight": 2.45,
+    "wallHeight": 1.15,
+    "wallColor": [0.92, 0.36, 0.04],
+    "trimColor": [0.92, 0.93, 0.94],
+    "roofColor": [0.20, 0.22, 0.26],
+    "poleColor": [0.42, 0.45, 0.48],
+    "ledMastHeight": 4.4,
+    "ledWidth": 1.35,
+    "ledHeight": 0.95,
+    "ledDefaultColor": [0.08, 1.0, 0.28]
+  }
+}

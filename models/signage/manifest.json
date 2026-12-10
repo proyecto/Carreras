@@ -10,5 +10,17 @@
     "name": "FIA Trackside Advertising Board",
     "json": "models/signage/trackside_billboard.json",
     "active": true
+  },
+  {
+    "id": "fia_marshal_post",
+    "name": "FIA Marshal Post & Illuminated LED Flag Panel",
+    "json": "models/signage/fia_marshal_post.json",
+    "active": true
+  },
+  {
+    "id": "pit_lane_sign",
+    "name": "FIA Pit Lane Signage (PIT IN / 70 KM/H / PIT EXIT)",
+    "json": "models/signage/pit_lane_sign.json",
+    "active": true
   }
 ]

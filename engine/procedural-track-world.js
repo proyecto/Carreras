@@ -47,4 +47,6 @@ function buildProceduralTrackWorld(trk) {
   if (typeof buildProceduralPaddockProps === "function") buildProceduralPaddockProps(ctx, set);
   if (typeof buildProceduralCatchFences === "function") buildProceduralCatchFences(ctx, set);
   if (typeof buildProceduralBillboards === "function") buildProceduralBillboards(ctx, set);
+  if (typeof buildProceduralMarshalPosts === "function") buildProceduralMarshalPosts(ctx, set);
+  if (typeof buildProceduralPitLaneSigns === "function") buildProceduralPitLaneSigns(ctx, set);
 }

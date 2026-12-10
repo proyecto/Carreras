@@ -50,8 +50,10 @@ function buildProceduralBridges(ctx, set) {
   const mb = new MeshBuilder(4096);
   const pos = new Float64Array(5);
   const dsVal = trk.ds || 4;
+  const bridgeBanners = [];
 
-  for (const br of trk.bridges) {
+  for (let bIdx = 0; bIdx < trk.bridges.length; bIdx++) {
+    const br = trk.bridges[bIdx];
     if (!br || !Number.isFinite(br.s)) continue;
     const model = catalog.find((m) => m && m.id === br.model);
     const p = (model && model.params) || {};
@@ -92,25 +94,44 @@ function buildProceduralBridges(ctx, set) {
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.15, halfSpan + 0.7, clearH + deckH - 0.55, clearH + deckH, bodyCol);
       // Franja acristalada panorámica central
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD - 0.06, halfSpan + 0.3, clearH + 0.85, clearH + deckH - 0.55, glassCol);
-      // Bandas roja y amarilla FIA
+      // Bandas roja y amarilla FIA + cartel texturizado sobre el faldón del puente
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.08, halfSpan + 0.65, clearH + 0.12, clearH + 0.42, accCol);
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.08, halfSpan + 0.65, clearH + 0.46, clearH + 0.66, strCol);
+      bridgeBanners.push({
+        cx, cy, cz, tx, tz,
+        halfD: halfD + 0.12,
+        halfW: halfSpan - 0.6,
+        y0: clearH + 0.72,
+        y1: clearH + deckH - 0.45,
+        slot: br.bannerSlot != null ? br.bannerSlot : bIdx,
+      });
     } else {
-      // Arco ligero de sector / publicidad
+      // Arco ligero de sector / publicidad con rótulo texturizado nítido
       const halfD = (p.bannerDepth || 0.75) * 0.5;
       const banH = p.bannerHeight || 1.65;
       const banCol = br.color || p.bannerColor || [0.06, 0.34, 0.16];
       const accCol = p.accentColor || [0.92, 0.74, 0.06];
       const trimCol = p.trimColor || [0.80, 0.10, 0.10];
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD, halfSpan + 0.4, clearH, clearH + banH, banCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.05, halfSpan + 0.45, clearH + banH - 0.24, clearH + banH, accCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.05, halfSpan + 0.45, clearH, clearH + 0.20, trimCol);
+      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.05, halfSpan + 0.45, clearH + banH - 0.20, clearH + banH, accCol);
+      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.05, halfSpan + 0.45, clearH, clearH + 0.16, trimCol);
       // Tira LED nocturna discreta (mat 6) en el borde inferior del arco
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.07, halfSpan - 1.2, clearH - 0.08, clearH + 0.04, [1.0, 0.96, 0.86], 6);
+      bridgeBanners.push({
+        cx, cy, cz, tx, tz,
+        halfD: halfD + 0.04,
+        halfW: halfSpan + 0.2,
+        y0: clearH + 0.14,
+        y1: clearH + banH - 0.14,
+        slot: br.bannerSlot != null ? br.bannerSlot : bIdx,
+      });
     }
   }
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (bridgeBanners.length > 0 && typeof buildProceduralTexturedBridgeBanners === "function") {
+    buildProceduralTexturedBridgeBanners(bridgeBanners, set);
+  }
 }
 
 // 2. Estructuras de paddock y torre de control FIA (models/paddock/)
@@ -132,6 +153,9 @@ function buildProceduralPaddockProps(ctx, set) {
   const mb = new MeshBuilder(4096);
   const pos = new Float64Array(5);
   const chaletsToBuild = [];
+  const trucksToBuild = [];
+  const towersToBuild = [];
+  const enduranceBaysToBuild = [];
 
   for (const prop of trk.paddockProps) {
     if (!prop || !Number.isFinite(prop.s)) continue;
@@ -145,22 +169,18 @@ function buildProceduralPaddockProps(ctx, set) {
           ? "endurance_pits"
           : prop.model === "ardennes_chalet"
             ? "chalet"
-            : "tent");
+            : prop.model === "team_truck"
+              ? "team_truck"
+              : "tent");
     const side = prop.side < 0 ? -1 : 1;
     const d = side * Math.abs(prop.d || 44);
 
     if (type === "endurance_pits") {
-      // Boxes antiguos de resistencia escalonados siguiendo la pendiente (estilo bajada a Eau Rouge)
+      // Boxes antiguos de resistencia escalonados siguiendo la pendiente (texturizados en 1 draw call)
       const bayCount = prop.bayCount || p.bayCount || 10;
       const bayLen = p.bayLength || 14.0;
       const halfW = (p.depth || 11.0) * 0.5;
       const bH = p.height || 6.4;
-      const wallCol = p.wallColor || [0.82, 0.83, 0.84];
-      const garCol = p.garageColor || [0.10, 0.11, 0.13];
-      const roofCol = p.roofColor || [0.22, 0.24, 0.27];
-      const accCol = p.accentColor || [0.80, 0.10, 0.10];
-      const strCol = p.stripeColor || [0.92, 0.74, 0.06];
-
       for (let b = 0; b < bayCount; b++) {
         const sBay = prop.s + (b - (bayCount - 1) * 0.5) * bayLen;
         trackPos(sBay, d, pos);
@@ -172,78 +192,20 @@ function buildProceduralPaddockProps(ctx, set) {
         const by = bGround - 0.8;
         const btx = pos[3], btz = pos[4];
         const bnx = -btz, bnz = btx;
-        const halfL = bayLen * 0.5 - 0.12;
-
-        // Cuerpo principal escalonado de la nave (hormigón blanco) + terraza cubierta
-        _addOrientedPrism(mb, bx, by, bz, btx, btz, halfL, halfW, 0, bH, wallCol);
-        // Techo en voladizo hacia la pista + cornisa roja y amarilla
-        const overhangShift = -side * 1.1;
+        const halfL = bayLen * 0.5 - 0.08;
+        enduranceBaysToBuild.push({ bx, by, bz, btx, btz, halfL, halfW, bH });
+        // Luz cálida nocturna (mat 6) en el dintel de cada garaje
         _addOrientedPrism(
           mb,
-          bx + bnx * overhangShift,
+          bx + bnx * (-side * (halfW + 0.12)),
           by,
-          bz + bnz * overhangShift,
+          bz + bnz * (-side * (halfW + 0.12)),
           btx,
           btz,
-          halfL + 0.12,
-          halfW + 1.2,
-          bH,
-          bH + 0.65,
-          roofCol,
-        );
-        _addOrientedPrism(
-          mb,
-          bx + bnx * overhangShift,
-          by,
-          bz + bnz * overhangShift,
-          btx,
-          btz,
-          halfL + 0.15,
-          halfW + 1.25,
-          bH + 0.65,
-          bH + 0.95,
-          b % 2 === 0 ? accCol : strCol,
-        );
-        // Hueco oscuro de garaje mirando hacia la pista (-side * halfW)
-        const faceShift = -side * (halfW - 0.1);
-        _addOrientedPrism(
-          mb,
-          bx + bnx * faceShift,
-          by,
-          bz + bnz * faceShift,
-          btx,
-          btz,
-          halfL * 0.72,
-          0.35,
-          0.6,
+          halfL * 0.45,
+          0.10,
           3.9,
-          garCol,
-        );
-        // Ventanal superior de terraza/prensa + luz cálida nocturna (mat 6) en el dintel del box
-        _addOrientedPrism(
-          mb,
-          bx + bnx * faceShift,
-          by,
-          bz + bnz * faceShift,
-          btx,
-          btz,
-          halfL * 0.82,
-          0.32,
-          4.4,
-          5.8,
-          [0.09, 0.15, 0.22],
-        );
-        _addOrientedPrism(
-          mb,
-          bx + bnx * (-side * (halfW + 0.25)),
-          by,
-          bz + bnz * (-side * (halfW + 0.25)),
-          btx,
-          btz,
-          halfL * 0.5,
-          0.12,
-          3.95,
-          4.15,
+          4.08,
           [1.0, 0.93, 0.76],
           6,
         );
@@ -265,28 +227,28 @@ function buildProceduralPaddockProps(ctx, set) {
       const halfW = (p.depth || 9.5) * 0.5;
       const floors = p.floors || 4;
       const floorH = p.floorHeight || 3.8;
-      const baseCol = p.baseColor || [0.78, 0.80, 0.82];
-      const glassCol = p.glassColor || [0.08, 0.14, 0.22];
-      const trimCol = p.trimColor || [0.16, 0.18, 0.21];
-      const accCol = p.accentColor || [0.82, 0.10, 0.10];
+      const totalH = 1.2 + floors * floorH;
       const beaconCol = p.beaconColor || [1.0, 0.2, 0.15];
-
-      // Podio base + pisos acristalados con cornisas
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL + 0.6, halfW + 0.6, 0, 1.2, trimCol);
-      for (let f = 0; f < floors; f++) {
-        const y0 = 1.2 + f * floorH;
-        const inset = f === floors - 1 ? -0.55 : 0; // Última planta ligeramente en voladizo
-        _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL - inset, halfW - inset, y0, y0 + 0.95, baseCol);
-        _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL - inset - 0.15, halfW - inset - 0.15, y0 + 0.95, y0 + floorH - 0.35, glassCol);
-        _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL - inset + 0.15, halfW - inset + 0.15, y0 + floorH - 0.35, y0 + floorH, trimCol);
-      }
-      const roofY = 1.2 + floors * floorH;
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL + 0.7, halfW + 0.7, roofY, roofY + 0.45, accCol);
-      // Mástil de comunicaciones + baliza emisiva nocturna (mat 6)
+      towersToBuild.push({ cx, cy, cz, tx, tz, halfL, halfW, totalH });
+      // Mástil de comunicaciones + baliza emisiva nocturna (mat 6) sobre la torre texturizada
       mb.mat(5).color(0.75, 0.78, 0.82);
-      mb.cyl(cx, cy + roofY + 0.4, cz, 0.14, cy + roofY + 6.5, 0.05, 6, true, true);
+      mb.cyl(cx, cy + totalH + 0.3, cz, 0.14, cy + totalH + 6.5, 0.05, 6, true, true);
       mb.mat(6).color(beaconCol[0], beaconCol[1], beaconCol[2]);
-      mb.box(cx, cy + roofY + 6.65, cz, 0.42, 0.42, 0.42);
+      mb.box(cx, cy + totalH + 6.65, cz, 0.42, 0.42, 0.42);
+    } else if (type === "team_truck") {
+      trucksToBuild.push({
+        cx,
+        cy: cy + 0.25,
+        cz,
+        tx,
+        tz,
+        trailerLength: p.trailerLength || 12.2,
+        cabLength: p.cabLength || 2.8,
+        width: p.width || 2.6,
+        trailerHeight: p.trailerHeight || 3.9,
+        cabHeight: p.cabHeight || 3.25,
+        color: prop.color || [0.92, 0.92, 0.94],
+      });
     } else if (type === "chalet") {
       // Recolectar chalets para renderizarlos juntos en 1 solo draw call con textura 512x512 y tejado inclinado real
       chaletsToBuild.push({
@@ -328,11 +290,17 @@ function buildProceduralPaddockProps(ctx, set) {
   }
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
-  if (
-    chaletsToBuild.length > 0 &&
-    typeof buildProceduralTexturedChalets === "function"
-  ) {
+  if (chaletsToBuild.length > 0 && typeof buildProceduralTexturedChalets === "function") {
     buildProceduralTexturedChalets(chaletsToBuild, set);
+  }
+  if (trucksToBuild.length > 0 && typeof buildProceduralTexturedTrucks === "function") {
+    buildProceduralTexturedTrucks(trucksToBuild, set);
+  }
+  if (towersToBuild.length > 0 && typeof buildProceduralTexturedTowers === "function") {
+    buildProceduralTexturedTowers(towersToBuild, set);
+  }
+  if (enduranceBaysToBuild.length > 0 && typeof buildProceduralTexturedEndurancePits === "function") {
+    buildProceduralTexturedEndurancePits(enduranceBaysToBuild, set);
   }
 }
 
@@ -443,8 +411,10 @@ function buildProceduralBillboards(ctx, set) {
       : [];
   const mb = new MeshBuilder(2048);
   const pos = new Float64Array(5);
+  const texturedBoards = [];
 
-  for (const bb of trk.billboards) {
+  for (let bIdx = 0; bIdx < trk.billboards.length; bIdx++) {
+    const bb = trk.billboards[bIdx];
     if (!bb || !Number.isFinite(bb.s)) continue;
     const model = catalog.find((m) => m && m.id === (bb.model || "trackside_billboard"));
     const p = (model && model.params) || {};
@@ -453,14 +423,21 @@ function buildProceduralBillboards(ctx, set) {
     const y0 = p.bottomHeight || 0.35;
     const y1 = p.topHeight || 1.55;
     const halfT = (p.thickness || 0.14) * 0.5;
-    const col = bb.color || p.primaryColor || [0.06, 0.34, 0.16];
-    const acc = p.secondaryColor || [0.92, 0.74, 0.06];
+    const frameCol = [0.14, 0.16, 0.19];
 
     const off = railDistanceAt(bb.s, side) - 0.55;
     trackPos(bb.s, side * off, pos);
-    _addOrientedPrism(mb, pos[0], pos[1], pos[2], pos[3], pos[4], halfL, halfT, y0, y1, col);
-    _addOrientedPrism(mb, pos[0], pos[1], pos[2], pos[3], pos[4], halfL, halfT + 0.02, y1 - 0.22, y1, acc);
+    _addOrientedPrism(mb, pos[0], pos[1], pos[2], pos[3], pos[4], halfL, halfT, y0, y1, frameCol);
+    texturedBoards.push({
+      cx: pos[0], cy: pos[1], cz: pos[2],
+      tx: pos[3], tz: pos[4],
+      side, halfL, halfT, y0, y1,
+      slot: bb.bannerSlot != null ? bb.bannerSlot : bIdx,
+    });
   }
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (texturedBoards.length > 0 && typeof buildProceduralTexturedBillboards === "function") {
+    buildProceduralTexturedBillboards(texturedBoards, set);
+  }
 }

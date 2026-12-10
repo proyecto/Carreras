@@ -22,5 +22,11 @@
     "name": "Paddock & Fan Zone Hospitality Tent",
     "json": "models/paddock/paddock_tent.json",
     "active": true
+  },
+  {
+    "id": "team_truck",
+    "name": "GT3 / F1 Team Transporter Semi-Truck",
+    "json": "models/paddock/team_truck.json",
+    "active": true
   }
 ]

@@ -1,0 +1,15 @@
+{
+  "id": "pit_lane_sign",
+  "name": "FIA Pit Lane Signage (PIT IN / 70 KM/H / PIT EXIT)",
+  "type": "pit_lane_sign",
+  "version": 1,
+  "params": {
+    "gantryClearance": 4.8,
+    "gantrySpan": 9.2,
+    "gantrySignHeight": 1.35,
+    "poleSignHeight": 3.4,
+    "poleSignWidth": 1.55,
+    "poleSignBoardHeight": 1.55,
+    "pillarColor": [0.36, 0.39, 0.43]
+  }
+}
