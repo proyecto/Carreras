@@ -143,6 +143,7 @@
     s.arbFront = Math.max(1, Math.min(10, Number(s.arbFront) || 5));
     s.arbRear = Math.max(1, Math.min(10, Number(s.arbRear) || 5));
     s.diffPower = Math.max(20, Math.min(85, Number(s.diffPower) || 55));
+    s.toeDeg = Math.max(-0.3, Math.min(0.3, Number(s.toeDeg) || 0));
     return s;
   }
 
@@ -321,6 +322,21 @@
     VP.fuelDensity = FUEL_DENSITY_KG_PER_L;
     VP.frontResist = splitter.frontResist || 1.0;
     VP.anchors = car.anchors || {};
+
+    // Barras estabilizadoras: rigidez por eje + reparto de transferencia lateral de carga.
+    // Más barra delante => más transferencia en el eje delantero => más subviraje (y viceversa).
+    const arbF = s.arbFront || 5;
+    const arbR = s.arbRear || 5;
+    VP.arbFrontMult = arbF / 5;
+    VP.arbRearMult = arbR / 5;
+    VP.rollSplitF = Math.max(0.42, Math.min(0.70, 0.56 + (arbF - arbR) * 0.02));
+    VP.rollStiffMult = Math.sqrt((arbF + arbR) / 10);
+
+    // Convergencia delantera (positivo = toe-in, negativo = toe-out)
+    VP.toeRad = ((s.toeDeg || 0) * Math.PI) / 180;
+
+    // Diferencial autoblocante: fracción de bloqueo en aceleración (0 = abierto, 1 = bloqueado)
+    VP.diffLock = Math.max(0.2, Math.min(0.85, (s.diffPower || 55) / 100));
   }
 
   /**

@@ -140,6 +140,10 @@
     const psiR = document.getElementById("gr-psi-r");
     if (psiR) psiR.value = String(s.psiRear || 20.3);
     setSlider("gr-diff", "gr-diff-val", s.diffPower || 55, `${s.diffPower || 55}%`);
+    setSlider("gr-arb-f", "gr-arb-val", s.arbFront || 5, `${s.arbFront || 5} / ${s.arbRear || 5}`);
+    const arbR = document.getElementById("gr-arb-r");
+    if (arbR) arbR.value = String(s.arbRear || 5);
+    setSlider("gr-toe", "gr-toe-val", s.toeDeg || 0, `${Number(s.toeDeg || 0).toFixed(2)}°`);
 
     const statsEl = document.getElementById("gr-summary");
     if (statsEl) {

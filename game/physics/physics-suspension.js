@@ -18,11 +18,13 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
   const dFx = (effM * V.ax * P.h) / P.L;
   const dFy = (effM * V.ay * P.h) / P.tw;
   const cosg = Math.cos(V.gPitch);
+  const splitF = Number.isFinite(P.rollSplitF) ? P.rollSplitF : 0.56;
+  const splitR = 1 - splitF;
 
-  _fzTargets[0] = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 + dFy * 0.56 + dFzAeroF);
-  _fzTargets[1] = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 - dFy * 0.56 + dFzAeroF);
-  _fzTargets[2] = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 + dFy * 0.44 + dFzAeroR);
-  _fzTargets[3] = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 - dFy * 0.44 + dFzAeroR);
+  _fzTargets[0] = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 + dFy * splitF + dFzAeroF);
+  _fzTargets[1] = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 - dFy * splitF + dFzAeroF);
+  _fzTargets[2] = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 + dFy * splitR + dFzAeroR);
+  _fzTargets[3] = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 - dFy * splitR + dFzAeroR);
 
   if (!V.suspVel || V.suspVel.length !== 4) V.suspVel = new Float32Array(4);
   const suspStiff = P.damperStiff || 1.0;
@@ -62,7 +64,7 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
     const front = i < 2;
     const pair = i ^ 1;
     const kSpring = (front ? springF : springR) * suspStiff;
-    const kArb = (front ? arbF : arbR) * suspStiff;
+    const kArb = (front ? arbF * (P.arbFrontMult || 1) : arbR * (P.arbRearMult || 1)) * suspStiff;
     const fArb = kArb * (V.susp[i] - V.susp[pair]);
     let fBump = 0;
     if (V.susp[i] > maxTravel) {
@@ -88,7 +90,7 @@ function stepChassisKinematics(V, P, dt, speed, aeroWake) {
   const dampStiff = P.damperStiff || 1.0;
   const kR = 78 * dampStiff;
   const cR = 9.5 * (P.damperDamp || 1.0);
-  const rollScale = 0.0058 / Math.sqrt(Math.max(0.5, dampStiff));
+  const rollScale = 0.0058 / Math.sqrt(Math.max(0.5, dampStiff)) / (P.rollStiffMult || 1);
   const kerbRollPulse =
     ((V.wzone[0] === ZONE.KERB || V.wzone[2] === ZONE.KERB ? 1 : 0) -
       (V.wzone[1] === ZONE.KERB || V.wzone[3] === ZONE.KERB ? 1 : 0)) *

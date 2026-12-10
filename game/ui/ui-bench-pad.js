@@ -177,11 +177,14 @@ function padApply() {
     ax = x < 0 ? -x : x;
   PADV[0] = rt < 0.04 ? 0 : rt;
   PADV[1] = lt < 0.04 ? 0 : lt;
-  if (ax < 0.12) x = 0;
-  else {
+  if (typeof GamepadFFB !== "undefined" && typeof GamepadFFB.applyCurve === "function") {
+    x = GamepadFFB.applyCurve(x);
+  } else if (ax < 0.12) {
+    x = 0;
+  } else {
     const u = (ax - 0.12) / 0.88;
     x = (x < 0 ? -1 : 1) * u * (0.45 + 0.55 * u);
-  } // Zona muerta + curva suave progresiva
+  } // Zona muerta + curva configurable de dirección
   PADV[2] = x;
   if (rt > 0.06) k |= K_W;
   if (lt > 0.06) k |= K_S;

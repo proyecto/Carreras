@@ -66,14 +66,37 @@ const WeekendManager = (() => {
     return _banner;
   }
 
+  function estimateAiRefLapSec() {
+    // Integra el perfil real de velocidad objetivo AI.vt[] sobre la distancia del circuito
+    if (
+      typeof AI !== "undefined" &&
+      AI &&
+      AI.vt &&
+      AI.vt.length > 10 &&
+      typeof TRK !== "undefined" &&
+      TRK &&
+      TRK.ds > 0
+    ) {
+      let totalT = 0;
+      const ds = TRK.ds;
+      for (let i = 0; i < AI.vt.length; i++) {
+        const v = Math.max(8, AI.vt[i] || 20);
+        totalT += ds / v;
+      }
+      if (Number.isFinite(totalT) && totalT > 15) return totalT;
+    }
+    return typeof TRK !== "undefined" && TRK && TRK.L ? TRK.L / 48.0 : 95.0;
+  }
+
   function computeQualiGridSlot(bestLap, rivalCount) {
     const n = Math.max(1, rivalCount || 1);
     if (!Number.isFinite(bestLap) || bestLap <= 5) return n; // Sin tiempo -> última posición
-    const refLap = (typeof TRK !== "undefined" && TRK && TRK.L ? TRK.L / 48.0 : 95.0);
-    // Rivales distribuidos entre 0.985*refLap y 1.07*refLap
+    const refLap = estimateAiRefLapSec();
+    // Ritmo de los rivales IA calibrado sobre el perfil real del circuito (con dispersión de parrilla)
     let slot = 0;
     for (let i = 0; i < n; i++) {
-      const rivalT = refLap * (0.985 + (i / Math.max(1, n)) * 0.085);
+      const skillSpread = 0.992 + (i / Math.max(1, n)) * 0.068;
+      const rivalT = refLap * skillSpread;
       if (rivalT < bestLap) slot++;
     }
     return Math.max(0, Math.min(n, slot));

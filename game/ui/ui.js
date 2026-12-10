@@ -403,7 +403,13 @@ function uiKey(e) {
     else uiResume();
     e.preventDefault();
   } else if (c === "KeyB") benchStart();
-  else if (c === "KeyF") uiReplay();
+  else if (c === "KeyF") {
+    if (typeof ReplaySystem !== "undefined" && ReplaySystem.hasFrames()) {
+      ReplaySystem.enter();
+    } else {
+      uiReplay();
+    }
+  }
   else if (c === "KeyR" && st === ST.FITA) uiDrive();
   else if (
     c.length === 6 &&

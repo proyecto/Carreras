@@ -138,12 +138,16 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const tcMult = tcLvl === 0 ? 99 : 1.22 - tcLvl * 0.04;
   const driveMuF = P.mu * (ZMU[V.wzone[0]] + ZMU[V.wzone[1]]) * 0.5;
   const driveMuR = P.mu * (ZMU[V.wzone[2]] + ZMU[V.wzone[3]]) * 0.5;
+  // Diferencial autoblocante: abierto => la rueda menos cargada limita la tracción; bloqueado => suma de ambas
+  const diffLock = Number.isFinite(P.diffLock) ? P.diffLock : 1.0;
+  const axleTraction = (fzA, fzB) =>
+    2 * Math.min(fzA, fzB) * (1 - diffLock) + (fzA + fzB) * diffLock;
   const maxDriveGrip =
     (P.driveF === 1.0
-      ? (V.fz[0] + V.fz[1]) * driveMuF
+      ? axleTraction(V.fz[0], V.fz[1]) * driveMuF
       : P.driveF === 0.0
-        ? (V.fz[2] + V.fz[3]) * driveMuR
-        : ((V.fz[0] + V.fz[1]) * driveMuF + (V.fz[2] + V.fz[3]) * driveMuR) * 0.5) * tcMult;
+        ? axleTraction(V.fz[2], V.fz[3]) * driveMuR
+        : (axleTraction(V.fz[0], V.fz[1]) * driveMuF + axleTraction(V.fz[2], V.fz[3]) * driveMuR) * 0.5) * tcMult;
   if (Tdrive > maxDriveGrip * P.R) Tdrive = maxDriveGrip * P.R;
   Tdrive -= (1 - throttle) * 0.012 * rpmE * Math.sign(wheelSpd) * Math.abs(ratio) * 0.1;
 
@@ -202,10 +206,14 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     }
     const wlx = front ? P.a : -P.b,
       wlz = i & 1 ? P.tw * 0.5 : -P.tw * 0.5;
+    // Ángulo propio de cada rueda delantera: dirección + convergencia (toe-in apunta hacia el centro)
+    const dW = front ? V.steer - Math.sign(wlz) * (P.toeRad || 0) : 0;
+    const csw = front ? Math.cos(dW) : 1,
+      snw = front ? Math.sin(dW) : 0;
     const vxw = V.vx - V.r * wlz,
       vyw = V.vy + V.r * wlx;
-    const vl = front ? vxw * cs + vyw * sn : vxw,
-      vt = front ? -vxw * sn + vyw * cs : vyw;
+    const vl = front ? vxw * csw + vyw * snw : vxw,
+      vt = front ? -vxw * snw + vyw * csw : vyw;
     const tdShare = (front ? df : dr) * 0.5;
 
     const lon = resolveWheelLongitudinal(
@@ -244,8 +252,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     V.omega[i] += (wT - V.omega[i]) * (lon.locked ? 0.5 : 0.35);
     V.spin[i] += V.omega[i] * dt;
 
-    const fbx = front ? lon.fx * cs - fy * sn : lon.fx,
-      fby = front ? lon.fx * sn + fy * cs : fy;
+    const fbx = front ? lon.fx * csw - fy * snw : lon.fx,
+      fby = front ? lon.fx * snw + fy * csw : fy;
     Fx += fbx;
     Fy += fby;
     Mz += wlx * fby - wlz * fbx;
@@ -257,6 +265,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const trailMod = Math.max(0.45, Math.min(1.15, (effBrakeF - 0.5) / 0.16 + absLvl * 0.06));
   const brakeStab = brake > 0 && !hand ? effM * (1.5 + 0.11 * Math.abs(V.vx)) * brake * trailMod : 0;
   Mz -= (0.5 * 1.2 * (0.8 + (P.clA || 0) * 0.4) * P.L * P.L * Math.abs(V.vx) + effM * 1.8 + brakeStab) * V.r;
+  // Diferencial bloqueado en aceleración: resiste la rotación (subviraje a la salida de curva)
+  if (Number.isFinite(P.diffLock) && throttle > 0.05 && speed > 6) {
+    Mz -= effM * 1.6 * (P.diffLock - 0.2) * throttle * V.r;
+  }
   Fx -= 0.5 * 1.2 * aero.cdA * V.vx * Math.abs(V.vx) + effM * g * Math.sin(V.gPitch);
   Fy -= effM * g * Math.sin(V.gRoll);
 

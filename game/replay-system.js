@@ -8,22 +8,49 @@ const ReplaySystem = (() => {
   const MAX_FRAMES = 1800; // 90 s a 20 Hz
   const SAMPLE_DT = 0.05;
   const STRIDE = 9; // [x, y, z, yaw, gPitch, gRoll, steer, spin, speed]
+  const MAX_RIVALS = 20;
+  const R_STRIDE = 8; // [x, y, z, yaw, gPitch, gRoll, steer, spin]
   const _buf = new Float32Array(MAX_FRAMES * STRIDE);
+  const _rbuf = new Float32Array(MAX_FRAMES * MAX_RIVALS * R_STRIDE);
+  const _rcounts = new Uint8Array(MAX_FRAMES);
   let _head = 0;
   let _count = 0;
   let _acc = 0;
+  let _savedSnapshot = null;
 
   let _active = false;
   let _paused = false;
   let _speed = 1.0;
   let _playIdx = 0;
   let _heliCam = false;
+  let _focusCarIdx = 0; // 0 = jugador, 1..N = rivales
   let _bar = null;
+
+  function _getRivalVehs() {
+    if (
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance.rivals &&
+      gridManagerInstance.rivals.length
+    ) {
+      const out = [];
+      for (let i = 0; i < gridManagerInstance.rivals.length && out.length < MAX_RIVALS; i++) {
+        if (gridManagerInstance.rivals[i] && gridManagerInstance.rivals[i].veh) {
+          out.push(gridManagerInstance.rivals[i].veh);
+        }
+      }
+      return out;
+    }
+    if (typeof VEH_RIVAL !== "undefined" && typeof GAME !== "undefined" && GAME.rivalEnabled !== false) {
+      return [VEH_RIVAL];
+    }
+    return [];
+  }
 
   function reset() {
     _head = 0;
     _count = 0;
     _acc = 0;
+    _rcounts.fill(0);
   }
 
   function recordStep(veh, dt) {
@@ -41,6 +68,24 @@ const ReplaySystem = (() => {
     _buf[o + 6] = veh.steer || 0;
     _buf[o + 7] = veh.spin && veh.spin.length ? veh.spin[0] : 0;
     _buf[o + 8] = Math.hypot(veh.vx || 0, veh.vy || 0);
+
+    // Grabar también todos los rivales activos en este mismo instante
+    const rivals = _getRivalVehs();
+    _rcounts[_head] = rivals.length;
+    const rFrameBase = _head * MAX_RIVALS * R_STRIDE;
+    for (let r = 0; r < rivals.length; r++) {
+      const rv = rivals[r];
+      const ro = rFrameBase + r * R_STRIDE;
+      _rbuf[ro] = rv.x || 0;
+      _rbuf[ro + 1] = rv.y || 0;
+      _rbuf[ro + 2] = rv.z || 0;
+      _rbuf[ro + 3] = rv.yaw || 0;
+      _rbuf[ro + 4] = rv.gPitch || 0;
+      _rbuf[ro + 5] = rv.gRoll || 0;
+      _rbuf[ro + 6] = rv.steer || 0;
+      _rbuf[ro + 7] = rv.spin && rv.spin.length ? rv.spin[0] : 0;
+    }
+
     _head = (_head + 1) % MAX_FRAMES;
     if (_count < MAX_FRAMES) _count++;
   }
@@ -74,6 +119,7 @@ const ReplaySystem = (() => {
       `<span id="rp-time">0.0s</span>` +
       `<button type="button" class="rp-btn" id="rp-cam">🎥 Cam</button>` +
       `<button type="button" class="rp-btn" id="rp-heli">🚁 Heli</button>` +
+      `<button type="button" class="rp-btn" id="rp-car">🏎️ Coche</button>` +
       `<button type="button" class="rp-btn" id="rp-exit">✕ Salir</button>`;
     _bar.querySelector("#rp-play").onclick = () => {
       _paused = !_paused;
@@ -100,6 +146,16 @@ const ReplaySystem = (() => {
     _bar.querySelector("#rp-heli").onclick = () => {
       _heliCam = !_heliCam;
       if (typeof GS !== "undefined") GS.freeCam = _heliCam;
+      _syncBar();
+    };
+    _bar.querySelector("#rp-car").onclick = () => {
+      const rLen =
+        typeof gridManagerInstance !== "undefined" && gridManagerInstance.rivals
+          ? gridManagerInstance.rivals.length
+          : 0;
+      _focusCarIdx = (_focusCarIdx + 1) % (rLen + 1);
+      if (typeof GS !== "undefined") GS.freeCam = _focusCarIdx > 0 || _heliCam;
+      _applyFrame();
       _syncBar();
     };
     _bar.querySelector("#rp-exit").onclick = exit;
@@ -151,26 +207,115 @@ const ReplaySystem = (() => {
     VEH.vx = lerp(8);
     VEH.vy = 0;
 
-    if (_heliCam && typeof setCamera === "function") {
-      setCamera(
-        VEH.x - Math.cos(VEH.yaw) * 18 + 12,
-        VEH.y + 22,
-        VEH.z - Math.sin(VEH.yaw) * 18 + 12,
-        VEH.x,
-        VEH.y + 1.0,
-        VEH.z,
-        0.55,
-      );
+    // Restaurar también la pose histórica interpolada de todos los rivales grabados
+    const f0 = (base + idx0) % MAX_FRAMES;
+    const f1 = (base + idx1) % MAX_FRAMES;
+    const rivals = _getRivalVehs();
+    const rCount = Math.min(rivals.length, _rcounts[f0], _rcounts[f1]);
+    const rb0 = f0 * MAX_RIVALS * R_STRIDE;
+    const rb1 = f1 * MAX_RIVALS * R_STRIDE;
+    for (let r = 0; r < rCount; r++) {
+      const rv = rivals[r];
+      const ro0 = rb0 + r * R_STRIDE;
+      const ro1 = rb1 + r * R_STRIDE;
+      const rlerp = (k) => _rbuf[ro0 + k] + (_rbuf[ro1 + k] - _rbuf[ro0 + k]) * al;
+      rv.x = rv.px = rlerp(0);
+      rv.y = rv.py = rlerp(1);
+      rv.z = rv.pz = rlerp(2);
+      let rdy = _rbuf[ro1 + 3] - _rbuf[ro0 + 3];
+      if (rdy > Math.PI) rdy -= Math.PI * 2;
+      else if (rdy < -Math.PI) rdy += Math.PI * 2;
+      rv.yaw = rv.pyaw = _rbuf[ro0 + 3] + rdy * al;
+      rv.gPitch = rv.pgPitch = rlerp(4);
+      rv.gRoll = rv.pgRoll = rlerp(5);
+      rv.steer = rv.psteer = rlerp(6);
+      const rsp = rlerp(7);
+      if (rv.spin) rv.spin.fill(rsp);
+      if (rv.pspin) rv.pspin.fill(rsp);
     }
+
+    let tx = VEH.x,
+      ty = VEH.y,
+      tz = VEH.z,
+      tyaw = VEH.yaw;
+    if (
+      _focusCarIdx > 0 &&
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance.rivals &&
+      gridManagerInstance.rivals[_focusCarIdx - 1] &&
+      gridManagerInstance.rivals[_focusCarIdx - 1].veh
+    ) {
+      const rv = gridManagerInstance.rivals[_focusCarIdx - 1].veh;
+      tx = rv.x;
+      ty = rv.y;
+      tz = rv.z;
+      tyaw = rv.yaw;
+    }
+
+    if ((_heliCam || _focusCarIdx > 0) && typeof setCamera === "function") {
+      if (_heliCam) {
+        setCamera(
+          tx - Math.cos(tyaw) * 18 + 12,
+          ty + 22,
+          tz - Math.sin(tyaw) * 18 + 12,
+          tx,
+          ty + 1.0,
+          tz,
+          0.55,
+        );
+      } else {
+        setCamera(
+          tx - Math.cos(tyaw) * 6.2,
+          ty + 2.1,
+          tz - Math.sin(tyaw) * 6.2,
+          tx + Math.cos(tyaw) * 8.0,
+          ty + 0.9,
+          tz + Math.sin(tyaw) * 8.0,
+          0.62,
+        );
+      }
+    }
+  }
+
+  function _captureLiveState() {
+    if (typeof VEH === "undefined") return null;
+    const snapVeh = (v) => ({
+      v,
+      x: v.x, y: v.y, z: v.z, yaw: v.yaw,
+      gPitch: v.gPitch, gRoll: v.gRoll, steer: v.steer,
+      vx: v.vx, vy: v.vy,
+    });
+    const list = [snapVeh(VEH)];
+    for (const rv of _getRivalVehs()) list.push(snapVeh(rv));
+    return list;
+  }
+
+  function _restoreLiveState() {
+    if (!_savedSnapshot) return;
+    for (const s of _savedSnapshot) {
+      const v = s.v;
+      v.x = v.px = s.x;
+      v.y = v.py = s.y;
+      v.z = v.pz = s.z;
+      v.yaw = v.pyaw = s.yaw;
+      v.gPitch = v.pgPitch = s.gPitch;
+      v.gRoll = v.pgRoll = s.gRoll;
+      v.steer = v.psteer = s.steer;
+      v.vx = s.vx;
+      v.vy = s.vy;
+    }
+    _savedSnapshot = null;
   }
 
   function enter() {
     if (_count < 4) return false;
     _ensureBar();
+    _savedSnapshot = _captureLiveState();
     _active = true;
     _paused = false;
     _speed = 1.0;
     _heliCam = false;
+    _focusCarIdx = 0;
     _playIdx = 0;
     if (typeof GS !== "undefined") {
       GS.frozen = true;
@@ -188,6 +333,8 @@ const ReplaySystem = (() => {
     if (!_active) return;
     _active = false;
     _heliCam = false;
+    _focusCarIdx = 0;
+    _restoreLiveState();
     if (typeof GS !== "undefined") {
       GS.frozen = false;
       GS.freeCam = false;
@@ -205,6 +352,30 @@ const ReplaySystem = (() => {
     }
     _applyFrame();
     _syncBar();
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("keydown", (e) => {
+      if (!_active) return;
+      if (e.code === "Space") {
+        _paused = !_paused;
+        _syncBar();
+        e.preventDefault();
+      } else if (e.code === "Escape") {
+        exit();
+        e.preventDefault();
+      } else if (e.code === "ArrowLeft") {
+        _playIdx = Math.max(0, _playIdx - 20);
+        _applyFrame();
+        _syncBar();
+        e.preventDefault();
+      } else if (e.code === "ArrowRight") {
+        _playIdx = Math.min(_count - 1, _playIdx + 20);
+        _applyFrame();
+        _syncBar();
+        e.preventDefault();
+      }
+    });
   }
 
   return {
