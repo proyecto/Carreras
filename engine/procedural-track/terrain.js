@@ -314,7 +314,8 @@ function buildProceduralTerrain(ctx, set) {
   }
 
   const terrainMb = new MeshBuilder((gridCols + 1) * (gridRows + 1));
-  terrainMb.mat(5);
+  const useGrassTex = typeof addTexturedProceduralBatch === "function";
+  terrainMb.mat(useGrassTex ? 0 : 5, 235, 0, 0);
   const strideRow = gridCols + 1;
   for (let j = 0; j <= gridRows; j++) {
     const z = z0 + j * stepZ;
@@ -337,12 +338,13 @@ function buildProceduralTerrain(ctx, set) {
       const nLen = Math.hypot(nx, ny, nz) || 1;
       const forestMix = smoothstep01(35, 220, d);
       const shade = 0.92 + 0.08 * Math.sin(x * 0.017) * Math.cos(z * 0.015);
+      const lift = useGrassTex ? 1.24 : 1.0;
       terrainMb.color(
-        (0.115 - 0.035 * forestMix) * shade,
-        (0.185 - 0.045 * forestMix) * shade,
-        (0.048 - 0.012 * forestMix) * shade,
+        (0.115 - 0.035 * forestMix) * shade * lift,
+        (0.185 - 0.045 * forestMix) * shade * lift,
+        (0.048 - 0.012 * forestMix) * shade * lift,
       );
-      terrainMb.v(x, y, z, nx / nLen, ny / nLen, nz / nLen, x * 0.02, z * 0.02);
+      terrainMb.v(x, y, z, nx / nLen, ny / nLen, nz / nLen, x * 0.055, z * 0.055);
     }
   }
   for (let j = 0; j < gridRows; j++) {
@@ -365,5 +367,9 @@ function buildProceduralTerrain(ctx, set) {
       terrainMb.quadI(a, a + strideRow, a + strideRow + 1, a + 1);
     }
   }
-  set.add(terrainMb.upload(), 0, 5);
+  if (useGrassTex) {
+    addTexturedProceduralBatch(terrainMb, "grass", 5, 1e9, set);
+  } else {
+    set.add(terrainMb.upload(), 0, 5);
+  }
 }

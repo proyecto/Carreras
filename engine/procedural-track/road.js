@@ -6,7 +6,7 @@
  * y barreras continuas (guardarraíl + bloques Tecpro rojos/amarillos).
  */
 
-function buildProceduralRoadAndRunoffs(ctx, mb) {
+function buildProceduralRoadAndRunoffs(ctx, mb, set) {
   const {
     trk,
     n,
@@ -20,10 +20,31 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     bankAt,
     kerbAt,
   } = ctx;
+  const useSurfTex = typeof addTexturedProceduralBatch === "function" && !!set;
+  const asphaltMb = useSurfTex ? new MeshBuilder(n * 16) : mb;
+  const gravelMb = useSurfTex ? new MeshBuilder(n * 6) : mb;
+  const grassMb = useSurfTex ? new MeshBuilder(n * 10) : mb;
   const bankLim = trk.hw || 6.0;
   const bankDy = (d, b) => {
     const cd = d < -bankLim ? -bankLim : d > bankLim ? bankLim : d;
     return -cd * b;
+  };
+
+  // Quad con coordenadas UV explícitas para texturas repetibles (asfalto, grava, césped)
+  const addTexturedQuad = (targetMb, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, ua, va, ub, vb, uc, vc, ud, vd) => {
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = dx - ax, vy = dy - ay, vz = dz - az;
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    const i0 = targetMb.v(ax, ay, az, nx, ny, nz, ua, va);
+    const i1 = targetMb.v(bx, by, bz, nx, ny, nz, ub, vb);
+    const i2 = targetMb.v(cx, cy, cz, nx, ny, nz, uc, vc);
+    const i3 = targetMb.v(dx, dy, dz, nx, ny, nz, ud, vd);
+    targetMb.tri(i0, i1, i2);
+    targetMb.tri(i0, i2, i3);
   };
   const addRunoffBand = (
     xi,
@@ -46,6 +67,12 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     liftOuter = 0.03,
     bankI = 0,
     bankJ = 0,
+    targetMb = mb,
+    matKind = 5,
+    matRough = 0,
+    uvScale = 0,
+    sI = 0,
+    sJ = 0,
   ) => {
     const ax = xi + nxi * side * innerI;
     const az = zi + nzi * side * innerI;
@@ -59,16 +86,35 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     const ayOut = yi + bankDy(side * outerI, bankI) + liftOuter;
     const byIn = yj + bankDy(side * innerJ, bankJ) + liftInner;
     const byOut = yj + bankDy(side * outerJ, bankJ) + liftOuter;
-    mb.mat(5).color(color[0], color[1], color[2]);
+    targetMb.mat(matKind, matRough, 0, 0).color(color[0], color[1], color[2]);
+    if (uvScale > 0 && targetMb !== mb) {
+      const uInI = innerI / uvScale, uOutI = outerI / uvScale;
+      const uInJ = innerJ / uvScale, uOutJ = outerJ / uvScale;
+      const vI = sI / uvScale, vJ = sJ / uvScale;
+      if (side > 0) {
+        addTexturedQuad(
+          targetMb,
+          ax, ayIn, az, dx, ayOut, dz, cx, byOut, cz, bx, byIn, bz,
+          uInI, vI, uOutI, vI, uOutJ, vJ, uInJ, vJ,
+        );
+      } else {
+        addTexturedQuad(
+          targetMb,
+          ax, ayIn, az, bx, byIn, bz, cx, byOut, cz, dx, ayOut, dz,
+          uInI, vI, uInJ, vJ, uOutJ, vJ, uOutI, vI,
+        );
+      }
+      return;
+    }
     if (side > 0) {
-      mb.quad(
+      targetMb.quad(
         ax, ayIn, az,
         dx, ayOut, dz,
         cx, byOut, cz,
         bx, byIn, bz,
       );
     } else {
-      mb.quad(
+      targetMb.quad(
         ax, ayIn, az,
         bx, byIn, bz,
         cx, byOut, cz,
@@ -146,10 +192,12 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     // Calzada en 3 bandas longitudinales (bordes + carril central engomado) con variación orgánica
     // y oscurecimiento progresivo en las zonas de frenada fuerte (La Source, Les Combes, Bruxelles, Bus Stop)
     const segS = i * dsVal;
+    const nextS = (i + 1) * dsVal;
     const brkW = brakingIntensityAt(segS);
     const grain = 0.006 * Math.sin(i * 0.43) + 0.004 * Math.cos(i * 1.17);
-    const edgeBase = 0.168 + grain - 0.022 * brkW;
-    const grooveBase = 0.132 + grain * 0.8 - 0.036 * brkW;
+    const asphLift = useSurfTex ? 1.16 : 1.0;
+    const edgeBase = (0.168 + grain - 0.022 * brkW) * asphLift;
+    const grooveBase = (0.132 + grain * 0.8 - 0.036 * brkW) * asphLift;
     const grooveHalfI = Math.min(roadLi, roadRi) * 0.56;
     const grooveHalfJ = Math.min(roadLj, roadRj) * 0.56;
 
@@ -158,12 +206,20 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
       const a1x = xi + nxi * d1i, a1z = zi + nzi * d1i, a1y = yi + bankDy(d1i, bankI) + 0.025;
       const b0x = xj + nxj * d0j, b0z = zj + nzj * d0j, b0y = yj + bankDy(d0j, bankJ) + 0.025;
       const b1x = xj + nxj * d1j, b1z = zj + nzj * d1j, b1y = yj + bankDy(d1j, bankJ) + 0.025;
-      mb.mat(5).color(tone, tone * 1.04, tone * 1.09).quad(
-        a1x, a1y, a1z,
-        b1x, b1y, b1z,
-        b0x, b0y, b0z,
-        a0x, a0y, a0z,
-      );
+      // kind=1 en mat_ac_track activa el micro-relieve bumpXZ del asfalto; rough=244 (~0.96) = asfalto seco mate
+      asphaltMb.mat(useSurfTex ? 1 : 5, 244, 0, 0).color(tone, tone * 1.03, tone * 1.07);
+      if (useSurfTex) {
+        addTexturedQuad(
+          asphaltMb,
+          a1x, a1y, a1z, b1x, b1y, b1z, b0x, b0y, b0z, a0x, a0y, a0z,
+          d1i / 4.2, segS / 4.2,
+          d1j / 4.2, nextS / 4.2,
+          d0j / 4.2, nextS / 4.2,
+          d0i / 4.2, segS / 4.2,
+        );
+      } else {
+        asphaltMb.quad(a1x, a1y, a1z, b1x, b1y, b1z, b0x, b0y, b0z, a0x, a0y, a0z);
+      }
     };
     addRoadStrip(-roadLi, -grooveHalfI, -roadLj, -grooveHalfJ, edgeBase);
     addRoadStrip(-grooveHalfI, grooveHalfI, -grooveHalfJ, grooveHalfJ, grooveBase);
@@ -171,7 +227,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
 
     // Doble huella de goma oscura en frenadas fuertes (> 0.25)
     if (brkW > 0.25) {
-      const rubberCol = [0.088, 0.092, 0.098];
+      const rubberCol = [0.088 * asphLift, 0.092 * asphLift, 0.098 * asphLift];
+      asphaltMb.mat(useSurfTex ? 1 : 5, 236, 0, 0).color(rubberCol[0], rubberCol[1], rubberCol[2]);
       for (const trackSide of [-1, 1]) {
         const cIn = trackSide * 0.65;
         const cOut = trackSide * 1.35;
@@ -181,12 +238,18 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
         const a1x = xi + nxi * dHi, a1z = zi + nzi * dHi, a1y = yi + bankDy(dHi, bankI) + 0.036;
         const b0x = xj + nxj * dLo, b0z = zj + nzj * dLo, b0y = yj + bankDy(dLo, bankJ) + 0.036;
         const b1x = xj + nxj * dHi, b1z = zj + nzj * dHi, b1y = yj + bankDy(dHi, bankJ) + 0.036;
-        mb.mat(5).color(rubberCol[0], rubberCol[1], rubberCol[2]).quad(
-          a1x, a1y, a1z,
-          b1x, b1y, b1z,
-          b0x, b0y, b0z,
-          a0x, a0y, a0z,
-        );
+        if (useSurfTex) {
+          addTexturedQuad(
+            asphaltMb,
+            a1x, a1y, a1z, b1x, b1y, b1z, b0x, b0y, b0z, a0x, a0y, a0z,
+            dHi / 4.2, segS / 4.2,
+            dHi / 4.2, nextS / 4.2,
+            dLo / 4.2, nextS / 4.2,
+            dLo / 4.2, segS / 4.2,
+          );
+        } else {
+          asphaltMb.quad(a1x, a1y, a1z, b1x, b1y, b1z, b0x, b0y, b0z, a0x, a0y, a0z);
+        }
       }
     }
 
@@ -295,11 +358,17 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
           addRunoffBand(
             xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
             gStartI, barI, gStartJ, barJ,
-            [0.54, 0.48, 0.37],
+            useSurfTex ? [0.76, 0.70, 0.58] : [0.54, 0.48, 0.37],
             0.025,
             0.025,
             bankI,
             bankJ,
+            gravelMb,
+            useSurfTex ? 0 : 5,
+            240,
+            5.0,
+            segS,
+            nextS,
           );
         }
       } else if (style === "astroturf") {
@@ -313,29 +382,47 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
           bankJ,
         );
       } else {
-        // Césped verde estrecho (rectas rápidas e interiores de curva)
+        // Césped verde estrecho texturizado (rectas rápidas e interiores de curva)
         addRunoffBand(
           xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
           outerI, barI, outerJ, barJ,
-          [0.125, 0.215, 0.06],
+          useSurfTex ? [0.16, 0.27, 0.08] : [0.125, 0.215, 0.06],
           0.025,
           0.025,
           bankI,
           bankJ,
+          grassMb,
+          useSurfTex ? 0 : 5,
+          235,
+          10.0,
+          segS,
+          nextS,
         );
       }
 
-      // Faldón verde exterior para enlazar suavemente con el terreno 3D esculpido
+      // Faldón verde exterior texturizado para enlazar suavemente con el terreno 3D esculpido
       addRunoffBand(
         xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
         barI, barI + 16.0, barJ, barJ + 16.0,
-        [0.115, 0.185, 0.048],
+        useSurfTex ? [0.145, 0.23, 0.062] : [0.115, 0.185, 0.048],
         0.01,
         -0.55,
         bankI,
         bankJ,
+        grassMb,
+        useSurfTex ? 0 : 5,
+        235,
+        10.0,
+        segS,
+        nextS,
       );
     }
+  }
+
+  if (useSurfTex) {
+    addTexturedProceduralBatch(asphaltMb, "asphalt", 7, 1e9, set);
+    addTexturedProceduralBatch(gravelMb, "gravel", 7, 1e9, set);
+    addTexturedProceduralBatch(grassMb, "grass", 7, 1e9, set);
   }
 }
 
