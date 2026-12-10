@@ -422,7 +422,7 @@ function runPhysicsTestSuite() {
   );
 
   pitVehicle.s = spaPitSpec.commitS + 1;
-  pitVehicle.d = -Math.abs(spaPitSpec.commitD) - 1;
+  pitVehicle.d = spaPitSpec.side * (Math.abs(spaPitSpec.commitD) + 1);
   pitVehicle.pitCommitPrevS = spaPitSpec.commitS - 10;
   pitVehicle.pitCommitState = "NONE";
   pitVehicle.passThroughPending = false;

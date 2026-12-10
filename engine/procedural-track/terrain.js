@@ -1,0 +1,352 @@
+"use strict";
+/*
+ * engine/procedural-track/terrain.js
+ * Contexto de geometría por muestra (anchos, barreras, escapatorias, boxes)
+ * y malla 3D de terreno continuo esculpido bajo pista y escapatorias.
+ */
+
+function createProceduralTrackContext(trk) {
+  const n = trk.points.length;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minY = Infinity,
+    maxY = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity;
+  for (const p of trk.points) {
+    const px = p[0];
+    const py = p.length >= 3 ? p[1] : 0;
+    const pz = p.length >= 3 ? p[2] : p[1];
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+    if (pz < minZ) minZ = pz;
+    if (pz > maxZ) maxZ = pz;
+  }
+
+  // Terreno 3D continuo adaptado al relieve de la pista (elimina suelo plano y árboles flotantes)
+  const sampleStride = Math.max(1, Math.floor(n / 320));
+  const trackSamples = [];
+  const defaultHw = Math.max(5.5, trk.hw || 6);
+  const defaultBar =
+    typeof trk.barrierOffset === "number" && trk.barrierOffset > defaultHw
+      ? trk.barrierOffset
+      : trk.barL && trk.barL[0] > defaultHw + 1.5
+        ? trk.barL[0]
+        : Math.max(9.4, defaultHw + 3.4);
+  const srcRoadL =
+    Array.isArray(trk.roadL) && trk.roadL.length === n ? trk.roadL : null;
+  const srcRoadR =
+    Array.isArray(trk.roadR) && trk.roadR.length === n ? trk.roadR : null;
+  const srcBarL =
+    Array.isArray(trk.barL) && trk.barL.length === n ? trk.barL : null;
+  const srcBarR =
+    Array.isArray(trk.barR) && trk.barR.length === n ? trk.barR : null;
+  const srcGravL =
+    Array.isArray(trk.gravL) && trk.gravL.length === n ? trk.gravL : null;
+  const srcGravR =
+    Array.isArray(trk.gravR) && trk.gravR.length === n ? trk.gravR : null;
+  const srcOffL =
+    Array.isArray(trk.offL) && trk.offL.length === n ? trk.offL : null;
+  const srcOffR =
+    Array.isArray(trk.offR) && trk.offR.length === n ? trk.offR : null;
+  const srcStyleL =
+    Array.isArray(trk.runoffStyleL) && trk.runoffStyleL.length === n
+      ? trk.runoffStyleL
+      : null;
+  const srcStyleR =
+    Array.isArray(trk.runoffStyleR) && trk.runoffStyleR.length === n
+      ? trk.runoffStyleR
+      : null;
+  const srcBarStyleL =
+    Array.isArray(trk.barrierStyleL) && trk.barrierStyleL.length === n
+      ? trk.barrierStyleL
+      : null;
+  const srcBarStyleR =
+    Array.isArray(trk.barrierStyleR) && trk.barrierStyleR.length === n
+      ? trk.barrierStyleR
+      : null;
+
+  const roadEdgeAt = (idx, side) => {
+    const k = ((idx % n) + n) % n;
+    if (side < 0) return srcRoadL ? srcRoadL[k] : defaultHw;
+    return srcRoadR ? srcRoadR[k] : defaultHw;
+  };
+  const barEdgeAt = (idx, side) => {
+    const k = ((idx % n) + n) % n;
+    if (side < 0) return srcBarL ? srcBarL[k] : defaultBar;
+    return srcBarR ? srcBarR[k] : defaultBar;
+  };
+  const gravEdgeAt = (idx, side) => {
+    const k = ((idx % n) + n) % n;
+    if (side < 0) return srcGravL ? srcGravL[k] : 0;
+    return srcGravR ? srcGravR[k] : 0;
+  };
+  const runoffStyleAt = (idx, side) => {
+    const k = ((idx % n) + n) % n;
+    const arr = side < 0 ? srcStyleL : srcStyleR;
+    if (arr) return arr[k];
+    const g = gravEdgeAt(k, side);
+    if (g > 0) return "gravel";
+    const off = side < 0 ? (srcOffL ? srcOffL[k] : 6) : (srcOffR ? srcOffR[k] : 6);
+    if (off === 2) return "grass";
+    return "gravel";
+  };
+  const barrierStyleAt = (idx, side) => {
+    const k = ((idx % n) + n) % n;
+    const arr = side < 0 ? srcBarStyleL : srcBarStyleR;
+    if (arr) return arr[k];
+    const rEdge = roadEdgeAt(k, side);
+    const bEdge = barEdgeAt(k, side);
+    if (bEdge - rEdge > 11.0) return "tecpro";
+    return "armco";
+  };
+
+  for (let i = 0; i < n; i += sampleStride) {
+    const p = trk.points[i];
+    const barMax = Math.max(barEdgeAt(i, -1), barEdgeAt(i, 1));
+    trackSamples.push(
+      p[0],
+      p.length >= 3 ? p[1] : 55,
+      p.length >= 3 ? p[2] : p[1],
+      barMax,
+    );
+  }
+  const sampleCount = trackSamples.length / 4;
+  const smoothstep01 = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const naturalHillAt = (x, z) => {
+    if (typeof trk.naturalH === "function") {
+      const h = trk.naturalH(x, z);
+      if (Number.isFinite(h)) return Math.max(-22, Math.min(28, h * 0.45));
+    }
+    return (
+      8 * Math.sin(x * 0.0022) +
+      10 * Math.cos(z * 0.0018) +
+      3 * Math.sin((x + z) * 0.0065)
+    );
+  };
+  const sampleTerrain = (x, z) => {
+    let bestD2 = Infinity;
+    let bestY = minY;
+    let bestBar = defaultBar;
+    let wSum = 0;
+    let ySum = 0;
+    for (let k = 0; k < sampleCount; k++) {
+      const o = k * 4;
+      const dx = x - trackSamples[o];
+      const dz = z - trackSamples[o + 2];
+      const d2 = dx * dx + dz * dz;
+      const sy = trackSamples[o + 1];
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestY = sy;
+        bestBar = trackSamples[o + 3];
+      }
+      const w = 1 / (d2 + 2500);
+      wSum += w;
+      ySum += sy * w;
+    }
+    const dist = Math.sqrt(bestD2);
+    const yWeighted = wSum > 0 ? ySum / wSum : bestY;
+    const farBlend = smoothstep01(Math.max(45, bestBar + 18), 180, dist);
+    const baseY = bestY + (yWeighted - bestY) * farBlend;
+    // Bajo la calzada, escapatorias amplias (grava/asfalto) y el pit lane se hunde lo
+    // suficiente para que ningún triángulo del terreno atraviese el asfalto o la puzolana.
+    const clearEdge = Math.max(14, bestBar + 4);
+    const roadClearance =
+      0.72 -
+      0.25 * smoothstep01(clearEdge, clearEdge + 10, dist) -
+      0.41 * smoothstep01(clearEdge + 12, clearEdge + 26, dist);
+    const hillBlend = smoothstep01(clearEdge + 16, clearEdge + 135, dist);
+    return {
+      y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
+      dist,
+      barMax: bestBar,
+    };
+  };
+
+  const railOffset =
+    typeof trk.barrierOffset === "number" && trk.barrierOffset > (trk.hw || 6)
+      ? trk.barrierOffset
+      : trk.barL && trk.barL[0] > (trk.hw || 6) + 1.5
+        ? trk.barL[0]
+        : Math.max(9.4, (trk.hw || 6) + 3.4);
+  const pit = trk.pit;
+  const pitTrk =
+    typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : trk;
+  const trackLength =
+    (pitTrk && pitTrk.L > 0 ? pitTrk.L : 0) ||
+    (trk.N && trk.ds ? trk.N * trk.ds : 0) ||
+    (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 0);
+  const hasPitLane =
+    pit &&
+    trackLength > 0 &&
+    Number.isFinite(pit.entryS) &&
+    Number.isFinite(pit.exitS) &&
+    Number.isFinite(pit.laneS0) &&
+    Number.isFinite(pit.laneS1);
+  const pitSide = pit && pit.side < 0 ? -1 : 1;
+  const wallD = hasPitLane ? pit.wallD || 8 : 0;
+  const wrapDistance = (from, to) => {
+    const distance = (to - from) % trackLength;
+    return distance < 0 ? distance + trackLength : distance;
+  };
+  const pitLaneSpan = hasPitLane
+    ? wrapDistance(pit.entryS, pit.exitS)
+    : 0;
+  const isInPitSpan = (s) =>
+    hasPitLane && wrapDistance(pit.entryS, s) <= pitLaneSpan;
+
+  const barOffsetSmoothAt = (s, side) => {
+    const dsVal = trk.ds || 4;
+    const f = (((s / dsVal) % n) + n) % n;
+    const i0 = Math.floor(f);
+    const i1 = (i0 + 1) % n;
+    const t = f - i0;
+    return barEdgeAt(i0, side) * (1 - t) + barEdgeAt(i1, side) * t;
+  };
+  const pitOuterLimitAt = (s) => {
+    if (typeof PitSystem === "undefined") return (pit && pit.outerD) || wallD + 12;
+    const query = PitSystem.query(s, 0, pitTrk);
+    return query.active ? query.outerLimit : (pit && pit.outerD) || wallD + 12;
+  };
+  const railDistanceAt = (s, side) => {
+    const baseOffset = barOffsetSmoothAt(s, side);
+    if (!hasPitLane || side !== pitSide) return baseOffset;
+    const progress = wrapDistance(pit.entryS, s);
+    if (progress <= pitLaneSpan) return Math.max(baseOffset, pitOuterLimitAt(s) + 1.5);
+
+    const transition = 24;
+    const endDistance = pitOuterLimitAt(pit.exitS) + 1.5;
+    const afterExit = progress - pitLaneSpan;
+    if (afterExit <= transition) {
+      return endDistance + (baseOffset - endDistance) * (afterExit / transition);
+    }
+
+    const beforeEntry = trackLength - progress;
+    if (beforeEntry <= transition) {
+      const entryDistance = wallD + 1.5;
+      return entryDistance + (baseOffset - entryDistance) * (beforeEntry / transition);
+    }
+    return baseOffset;
+  };
+
+  return {
+    trk,
+    n,
+    minX,
+    maxX,
+    minY,
+    maxY,
+    minZ,
+    maxZ,
+    defaultHw,
+    defaultBar,
+    railOffset,
+    pit,
+    pitTrk,
+    trackLength,
+    hasPitLane,
+    pitSide,
+    wallD,
+    wrapDistance,
+    pitLaneSpan,
+    isInPitSpan,
+    roadEdgeAt,
+    barEdgeAt,
+    gravEdgeAt,
+    runoffStyleAt,
+    barrierStyleAt,
+    sampleTerrain,
+    railDistanceAt,
+  };
+}
+
+function buildProceduralTerrain(ctx, set) {
+  const { minX, maxX, minZ, maxZ, sampleTerrain } = ctx;
+  const smoothstep01 = (a, b, x) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const pad = 520;
+  const x0 = minX - pad,
+    x1 = maxX + pad,
+    z0 = minZ - pad,
+    z1 = maxZ + pad;
+  const gridCols = 136;
+  const gridRows = 136;
+  const stepX = (x1 - x0) / gridCols;
+  const stepZ = (z1 - z0) / gridRows;
+  const gridY = new Float32Array((gridCols + 1) * (gridRows + 1));
+  const gridDist = new Float32Array((gridCols + 1) * (gridRows + 1));
+  const gridBar = new Float32Array((gridCols + 1) * (gridRows + 1));
+  for (let j = 0; j <= gridRows; j++) {
+    const z = z0 + j * stepZ;
+    for (let i = 0; i <= gridCols; i++) {
+      const x = x0 + i * stepX;
+      const idx = j * (gridCols + 1) + i;
+      const s = sampleTerrain(x, z);
+      gridY[idx] = s.y;
+      gridDist[idx] = s.dist;
+      gridBar[idx] = s.barMax;
+    }
+  }
+
+  const terrainMb = new MeshBuilder((gridCols + 1) * (gridRows + 1));
+  terrainMb.mat(5);
+  const strideRow = gridCols + 1;
+  for (let j = 0; j <= gridRows; j++) {
+    const z = z0 + j * stepZ;
+    const j0 = Math.max(0, j - 1);
+    const j1 = Math.min(gridRows, j + 1);
+    const dzSpan = Math.max(1e-3, (j1 - j0) * stepZ);
+    for (let i = 0; i <= gridCols; i++) {
+      const x = x0 + i * stepX;
+      const i0 = Math.max(0, i - 1);
+      const i1 = Math.min(gridCols, i + 1);
+      const dxSpan = Math.max(1e-3, (i1 - i0) * stepX);
+      const idx = j * strideRow + i;
+      const y = gridY[idx];
+      const d = gridDist[idx];
+      const dYdX = (gridY[j * strideRow + i1] - gridY[j * strideRow + i0]) / dxSpan;
+      const dYdZ = (gridY[j1 * strideRow + i] - gridY[j0 * strideRow + i]) / dzSpan;
+      const nx = -dYdX;
+      const ny = 1;
+      const nz = -dYdZ;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      const forestMix = smoothstep01(35, 220, d);
+      const shade = 0.92 + 0.08 * Math.sin(x * 0.017) * Math.cos(z * 0.015);
+      terrainMb.color(
+        (0.115 - 0.035 * forestMix) * shade,
+        (0.185 - 0.045 * forestMix) * shade,
+        (0.048 - 0.012 * forestMix) * shade,
+      );
+      terrainMb.v(x, y, z, nx / nLen, ny / nLen, nz / nLen, x * 0.02, z * 0.02);
+    }
+  }
+  for (let j = 0; j < gridRows; j++) {
+    for (let i = 0; i < gridCols; i++) {
+      const a = j * strideRow + i;
+      const dMax = Math.max(
+        gridDist[a],
+        gridDist[a + strideRow],
+        gridDist[a + strideRow + 1],
+        gridDist[a + 1],
+      );
+      const bMin = Math.min(
+        gridBar[a],
+        gridBar[a + strideRow],
+        gridBar[a + strideRow + 1],
+        gridBar[a + 1],
+      );
+      // Omitir celdas completamente dentro de la franja de asfalto/escapatoria
+      if (dMax < Math.max(12, bMin - 2)) continue;
+      terrainMb.quadI(a, a + strideRow, a + strideRow + 1, a + 1);
+    }
+  }
+  set.add(terrainMb.upload(), 0, 5);
+}
