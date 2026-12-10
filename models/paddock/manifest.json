@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fia_control_tower",
+    "name": "FIA Race Control Tower",
+    "json": "models/paddock/fia_control_tower.json",
+    "active": true
+  },
+  {
+    "id": "endurance_pit_building",
+    "name": "Historic Stepped Endurance Pit Building",
+    "json": "models/paddock/endurance_pit_building.json",
+    "active": true
+  },
+  {
+    "id": "ardennes_chalet",
+    "name": "Ardennes Alpine Trackside Chalet",
+    "json": "models/paddock/ardennes_chalet.json",
+    "active": true
+  },
+  {
+    "id": "paddock_tent",
+    "name": "Paddock & Fan Zone Hospitality Tent",
+    "json": "models/paddock/paddock_tent.json",
+    "active": true
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fia_catch_fence",
+    "name": "FIA Spectator Debris Catch Fence",
+    "json": "models/fences/fia_catch_fence.json",
+    "active": true
+  }
+]

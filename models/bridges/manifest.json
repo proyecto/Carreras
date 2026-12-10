@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fia_pedestrian_bridge",
+    "name": "FIA Covered Pedestrian Bridge",
+    "json": "models/bridges/fia_pedestrian_bridge.json",
+    "active": true
+  },
+  {
+    "id": "fia_sponsor_gantry",
+    "name": "FIA Sector & Sponsor Gantry",
+    "json": "models/bridges/fia_sponsor_gantry.json",
+    "active": true
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fia_braking_board",
+    "name": "FIA Braking Distance Board (150/100/50m)",
+    "json": "models/signage/fia_braking_board.json",
+    "active": true
+  },
+  {
+    "id": "trackside_billboard",
+    "name": "FIA Trackside Advertising Board",
+    "json": "models/signage/trackside_billboard.json",
+    "active": true
+  }
+]

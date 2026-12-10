@@ -1,0 +1,400 @@
+{
+  "baseMarginM": 4.2,
+  "rightWidthRatio": 0.92,
+  "mainStraightZone": {
+    "s0": 40,
+    "s1": 740,
+    "ramp": 70,
+    "extraBarL": 2.4,
+    "astroturfThreshold": 0.35
+  },
+  "roadWidthZones": [
+    {
+      "name": "Main Straight",
+      "s0": 40,
+      "s1": 740,
+      "ramp": 70,
+      "extra": 1.35
+    },
+    {
+      "name": "La Source",
+      "s0": 770,
+      "s1": 1000,
+      "ramp": 65,
+      "extra": 1.55
+    },
+    {
+      "name": "Bruxelles",
+      "s0": 3660,
+      "s1": 3940,
+      "ramp": 70,
+      "extra": 0.75
+    },
+    {
+      "name": "Bus Stop",
+      "s0": 6680,
+      "s1": 6990,
+      "ramp": 70,
+      "extra": 1.5
+    }
+  ],
+  "runoffZonesL": [
+    {
+      "name": "La Source",
+      "s0": 780,
+      "s1": 1020,
+      "ramp": 65,
+      "extra": 19.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3.2
+    },
+    {
+      "name": "Raidillon",
+      "s0": 1340,
+      "s1": 1820,
+      "ramp": 85,
+      "extra": 19,
+      "style": "asphalt_striped",
+      "barrier": "painted_wall",
+      "offSurface": 6
+    },
+    {
+      "name": "Les Combes L",
+      "s0": 2900,
+      "s1": 3240,
+      "ramp": 80,
+      "extra": 23.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3.2
+    },
+    {
+      "name": "Bruxelles",
+      "s0": 3660,
+      "s1": 4020,
+      "ramp": 85,
+      "extra": 20.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3.2
+    },
+    {
+      "name": "Campus L",
+      "s0": 5210,
+      "s1": 5400,
+      "ramp": 65,
+      "extra": 16.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3.2
+    },
+    {
+      "name": "Stavelot",
+      "s0": 5400,
+      "s1": 5700,
+      "ramp": 85,
+      "extra": 20.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3.2
+    },
+    {
+      "name": "Bus Stop",
+      "s0": 6640,
+      "s1": 6940,
+      "ramp": 70,
+      "extra": 16.5,
+      "style": "asphalt_striped",
+      "barrier": "painted_wall",
+      "offSurface": 6
+    }
+  ],
+  "runoffZonesR": [
+    {
+      "name": "Les Combes R",
+      "s0": 3100,
+      "s1": 3360,
+      "ramp": 75,
+      "extra": 14.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3
+    },
+    {
+      "name": "Pouhon",
+      "s0": 4340,
+      "s1": 4780,
+      "ramp": 90,
+      "extra": 23.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3
+    },
+    {
+      "name": "Campus R",
+      "s0": 5040,
+      "s1": 5230,
+      "ramp": 65,
+      "extra": 16,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3
+    },
+    {
+      "name": "Blanchimont",
+      "s0": 5920,
+      "s1": 6520,
+      "ramp": 100,
+      "extra": 21.5,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 3
+    }
+  ],
+  "astroturfZonesR": [
+    {
+      "s0": 40,
+      "s1": 740,
+      "ramp": 70,
+      "threshold": 0.35,
+      "barrier": "armco"
+    },
+    {
+      "s0": 1340,
+      "s1": 1820,
+      "ramp": 85,
+      "threshold": 0.22,
+      "barrier": "armco"
+    },
+    {
+      "s0": 6640,
+      "s1": 6940,
+      "ramp": 70,
+      "threshold": 0.22,
+      "barrier": "painted_wall"
+    }
+  ],
+  "foliage": {
+    "baseL": 0.18,
+    "baseR": 0.16,
+    "addL": [
+      {
+        "name": "Raidillon",
+        "s0": 1520,
+        "s1": 1840,
+        "ramp": 70,
+        "weight": 0.78
+      },
+      {
+        "name": "Kemmel",
+        "s0": 1840,
+        "s1": 2860,
+        "ramp": 90,
+        "weight": 0.82
+      },
+      {
+        "name": "Campus",
+        "s0": 4880,
+        "s1": 5360,
+        "ramp": 80,
+        "weight": 0.75
+      },
+      {
+        "name": "Blanchimont",
+        "s0": 5760,
+        "s1": 6540,
+        "ramp": 95,
+        "weight": 0.82
+      }
+    ],
+    "clearL": [
+      {
+        "name": "Paddock",
+        "s0": 0,
+        "s1": 1120,
+        "ramp": 90,
+        "weight": 0.94
+      },
+      {
+        "name": "Bus Stop",
+        "s0": 6580,
+        "s1": 7000,
+        "ramp": 80,
+        "weight": 0.88
+      },
+      {
+        "name": "South Meadow",
+        "s0": 2900,
+        "s1": 4120,
+        "ramp": 90,
+        "weight": 0.86
+      },
+      {
+        "name": "Pouhon Hill",
+        "s0": 4240,
+        "s1": 4800,
+        "ramp": 80,
+        "weight": 0.78
+      },
+      {
+        "name": "Stavelot Ext",
+        "s0": 5400,
+        "s1": 5740,
+        "ramp": 75,
+        "weight": 0.75
+      }
+    ],
+    "addR": [
+      {
+        "name": "Raidillon",
+        "s0": 1460,
+        "s1": 1840,
+        "ramp": 75,
+        "weight": 0.76
+      },
+      {
+        "name": "Kemmel",
+        "s0": 1840,
+        "s1": 2880,
+        "ramp": 90,
+        "weight": 0.84
+      },
+      {
+        "name": "Combes-Bruxelles",
+        "s0": 2920,
+        "s1": 4120,
+        "ramp": 95,
+        "weight": 0.82
+      },
+      {
+        "name": "Pouhon",
+        "s0": 4220,
+        "s1": 4920,
+        "ramp": 90,
+        "weight": 0.8
+      },
+      {
+        "name": "Blanchimont",
+        "s0": 5880,
+        "s1": 6540,
+        "ramp": 95,
+        "weight": 0.72
+      }
+    ],
+    "clearR": [
+      {
+        "name": "Paddock",
+        "s0": 0,
+        "s1": 1120,
+        "ramp": 90,
+        "weight": 0.96
+      },
+      {
+        "name": "Bus Stop",
+        "s0": 6580,
+        "s1": 7000,
+        "ramp": 80,
+        "weight": 0.82
+      },
+      {
+        "name": "Karting Campus",
+        "s0": 5020,
+        "s1": 5820,
+        "ramp": 85,
+        "weight": 0.86
+      }
+    ]
+  },
+  "bankZones": [
+    {
+      "name": "La Source",
+      "s0": 790,
+      "s1": 960,
+      "ramp": 55,
+      "value": 0.03
+    },
+    {
+      "name": "Eau Rouge",
+      "s0": 1300,
+      "s1": 1470,
+      "ramp": 55,
+      "value": -0.055
+    },
+    {
+      "name": "Raidillon",
+      "s0": 1520,
+      "s1": 1780,
+      "ramp": 65,
+      "value": 0.065
+    },
+    {
+      "name": "Bruxelles",
+      "s0": 3680,
+      "s1": 3960,
+      "ramp": 65,
+      "value": -0.035
+    },
+    {
+      "name": "Pouhon",
+      "s0": 4340,
+      "s1": 4780,
+      "ramp": 80,
+      "value": -0.075
+    },
+    {
+      "name": "Stavelot",
+      "s0": 5400,
+      "s1": 5680,
+      "ramp": 70,
+      "value": 0.055
+    },
+    {
+      "name": "Blanchimont",
+      "s0": 6160,
+      "s1": 6520,
+      "ramp": 85,
+      "value": -0.055
+    }
+  ],
+  "kerbZones": [
+    [
+      740,
+      1020
+    ],
+    [
+      1260,
+      1840
+    ],
+    [
+      2900,
+      3380
+    ],
+    [
+      3640,
+      4020
+    ],
+    [
+      4320,
+      4820
+    ],
+    [
+      5000,
+      5700
+    ],
+    [
+      6140,
+      6540
+    ],
+    [
+      6640,
+      6980
+    ]
+  ],
+  "tealKerbZonesR": [
+    [
+      6710,
+      6920
+    ]
+  ]
+}

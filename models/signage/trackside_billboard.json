@@ -1,0 +1,31 @@
+{
+  "id": "trackside_billboard",
+  "name": "FIA Trackside Advertising Board",
+  "type": "billboard",
+  "params": {
+    "length": 12,
+    "bottomHeight": 0.35,
+    "topHeight": 1.55,
+    "thickness": 0.14,
+    "frameColor": [
+      0.2,
+      0.22,
+      0.25
+    ],
+    "primaryColor": [
+      0.06,
+      0.34,
+      0.16
+    ],
+    "secondaryColor": [
+      0.92,
+      0.74,
+      0.06
+    ],
+    "tertiaryColor": [
+      0.78,
+      0.1,
+      0.1
+    ]
+  }
+}

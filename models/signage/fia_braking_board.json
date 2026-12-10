@@ -1,0 +1,37 @@
+{
+  "id": "fia_braking_board",
+  "name": "FIA Braking Distance Board (150/100/50m)",
+  "type": "braking_board",
+  "params": {
+    "halfWidth": 0.86,
+    "bottomHeight": 0.65,
+    "topHeight": 1.72,
+    "lateralOffset": 2.4,
+    "postRadius": 0.045,
+    "postColor": [
+      0.26,
+      0.28,
+      0.3
+    ],
+    "backColor": [
+      0.14,
+      0.15,
+      0.17
+    ],
+    "faceColor": [
+      0.94,
+      0.94,
+      0.92
+    ],
+    "accentColor": [
+      0.8,
+      0.09,
+      0.09
+    ],
+    "digitColor": [
+      0.08,
+      0.09,
+      0.1
+    ]
+  }
+}

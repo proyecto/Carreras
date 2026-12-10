@@ -1,0 +1,338 @@
+{
+  "treeModels": [
+    "tree_broadleaf_15m",
+    "tree_compact_8m",
+    "tree_tall_23m",
+    "tree_young_6m"
+  ],
+  "terrain": {
+    "type": "ardennes",
+    "wave1": {
+      "freqX": 0.0022,
+      "ampX": 16,
+      "freqZ": 0.0018,
+      "ampZ": 21
+    },
+    "wave2": {
+      "freqX": 0.007,
+      "freqZ": 0.006,
+      "amp": 5
+    }
+  },
+  "pit": {
+    "side": 1,
+    "entryS": 120,
+    "commitS": 160,
+    "commitD": 8,
+    "laneS0": 200,
+    "laneS1": 680,
+    "exitS": 735,
+    "wallD": 12,
+    "outerD": 28,
+    "boxS": 250,
+    "boxD": 22,
+    "boxCount": 14,
+    "boxStartS": 250,
+    "boxSpacing": 30,
+    "bldS0": 230,
+    "bldS1": 690,
+    "bldD0": 31,
+    "bldD1": 47,
+    "speedLimitKmh": 70
+  },
+  "pitBuildingModel": "standard_pit_building",
+  "standModel": "standard_grandstand",
+  "streetLightModel": "fia_circuit_floodlight",
+  "stand": {
+    "side": -1,
+    "s0": -140,
+    "s1": 140,
+    "d0": 26,
+    "d1": 46
+  },
+  "stands": [
+    {
+      "name": "Grada Horquilla T1",
+      "s0": 780,
+      "s1": 940,
+      "d0": 35,
+      "d1": 53,
+      "side": -1
+    },
+    {
+      "name": "Grada Raidillon",
+      "s0": 1460,
+      "s1": 1680,
+      "d0": 34,
+      "d1": 52,
+      "side": -1
+    },
+    {
+      "name": "Grada Chicane des Combes",
+      "s0": 2940,
+      "s1": 3120,
+      "d0": 38,
+      "d1": 56,
+      "side": -1
+    },
+    {
+      "name": "Grada Stavelot",
+      "s0": 5420,
+      "s1": 5600,
+      "d0": 35,
+      "d1": 53,
+      "side": -1
+    },
+    {
+      "name": "Grada Chicane Final",
+      "s0": 6660,
+      "s1": 6820,
+      "d0": 32,
+      "d1": 50,
+      "side": -1
+    }
+  ],
+  "bridges": [
+    {
+      "name": "Puente Bajada Eau Rouge",
+      "model": "fia_pedestrian_bridge",
+      "s": 1120
+    },
+    {
+      "name": "Arco Sector Kemmel",
+      "model": "fia_sponsor_gantry",
+      "s": 2320
+    },
+    {
+      "name": "Puente Entrada Pouhon",
+      "model": "fia_pedestrian_bridge",
+      "s": 4180
+    },
+    {
+      "name": "Arco Sector Blanchimont",
+      "model": "fia_sponsor_gantry",
+      "s": 6180
+    }
+  ],
+  "paddockProps": [
+    {
+      "name": "Torre de Control FIA",
+      "model": "fia_control_tower",
+      "s": 640,
+      "side": 1,
+      "d": 52
+    },
+    {
+      "name": "Boxes Antiguos de Resistencia",
+      "model": "endurance_pit_building",
+      "s": 1130,
+      "side": 1,
+      "d": 24,
+      "bayCount": 10
+    },
+    {
+      "name": "Chalet Ardenas Eau Rouge",
+      "model": "ardennes_chalet",
+      "s": 1285,
+      "side": 1,
+      "d": 34
+    },
+    {
+      "name": "Chalet Ardenas Pouhon",
+      "model": "ardennes_chalet",
+      "s": 4680,
+      "side": -1,
+      "d": 34
+    },
+    {
+      "name": "Carpa Paddock 1",
+      "model": "paddock_tent",
+      "s": 190,
+      "side": 1,
+      "d": 52
+    },
+    {
+      "name": "Carpa Paddock 2",
+      "model": "paddock_tent",
+      "s": 145,
+      "side": 1,
+      "d": 52
+    },
+    {
+      "name": "Carpa Fan Zone Les Combes 1",
+      "model": "paddock_tent",
+      "s": 3030,
+      "side": -1,
+      "d": 60
+    },
+    {
+      "name": "Carpa Fan Zone Les Combes 2",
+      "model": "paddock_tent",
+      "s": 3110,
+      "side": -1,
+      "d": 60
+    },
+    {
+      "name": "Carpa Fan Zone Les Combes 3",
+      "model": "paddock_tent",
+      "s": 3190,
+      "side": -1,
+      "d": 60
+    },
+    {
+      "name": "Carpa Fan Zone Les Combes 4",
+      "model": "paddock_tent",
+      "s": 3070,
+      "side": -1,
+      "d": 76
+    },
+    {
+      "name": "Carpa Fan Zone Les Combes 5",
+      "model": "paddock_tent",
+      "s": 3150,
+      "side": -1,
+      "d": 76
+    },
+    {
+      "name": "Carpa Fan Zone Les Combes 6",
+      "model": "paddock_tent",
+      "s": 3230,
+      "side": -1,
+      "d": 76
+    }
+  ],
+  "catchFences": [
+    {
+      "name": "Valla Tribuna Principal",
+      "model": "fia_catch_fence",
+      "s0": 180,
+      "s1": 500,
+      "side": -1
+    },
+    {
+      "name": "Valla La Source",
+      "model": "fia_catch_fence",
+      "s0": 760,
+      "s1": 960,
+      "side": -1
+    },
+    {
+      "name": "Valla Raidillon",
+      "model": "fia_catch_fence",
+      "s0": 1420,
+      "s1": 1720,
+      "side": -1
+    },
+    {
+      "name": "Valla Bus Stop",
+      "model": "fia_catch_fence",
+      "s0": 6640,
+      "s1": 6860,
+      "side": -1
+    }
+  ],
+  "billboards": [
+    {
+      "model": "trackside_billboard",
+      "s": 240,
+      "side": -1,
+      "length": 16
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 440,
+      "side": -1,
+      "length": 16
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 1520,
+      "side": -1,
+      "length": 14
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 1640,
+      "side": -1,
+      "length": 14
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2100,
+      "side": 1,
+      "length": 14
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2560,
+      "side": -1,
+      "length": 14
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 6720,
+      "side": -1,
+      "length": 14
+    }
+  ],
+  "poses": [
+    {
+      "nome": "Salida y tribuna principal",
+      "tipo": "coche",
+      "s": 330,
+      "d": 0,
+      "yaw": 0,
+      "ojo": [
+        4.2,
+        1.5,
+        -3.4
+      ],
+      "blanco": [
+        0,
+        0.7,
+        0
+      ],
+      "fov": 48
+    },
+    {
+      "nome": "Montée du Raidillon",
+      "tipo": "coche",
+      "s": 1520,
+      "d": 1,
+      "yaw": 0,
+      "ojo": [
+        -4.5,
+        2.2,
+        3.8
+      ],
+      "blanco": [
+        0,
+        0.8,
+        0
+      ],
+      "fov": 46
+    },
+    {
+      "nome": "Gran Recta de Kemmel",
+      "tipo": "coche",
+      "s": 2450,
+      "d": -1,
+      "yaw": 0,
+      "ojo": [
+        4.8,
+        1.8,
+        3.2
+      ],
+      "blanco": [
+        0,
+        0.7,
+        0
+      ],
+      "fov": 48
+    }
+  ],
+  "ambient": {
+    "sunYaw": 0.82,
+    "sunElev": 0.58
+  }
+}

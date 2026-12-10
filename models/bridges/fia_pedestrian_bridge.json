@@ -1,0 +1,37 @@
+{
+  "id": "fia_pedestrian_bridge",
+  "name": "FIA Covered Pedestrian Bridge",
+  "type": "pedestrian_bridge",
+  "params": {
+    "clearanceHeight": 6.4,
+    "deckHeight": 3.1,
+    "deckDepth": 4.2,
+    "pillarRadius": 0.55,
+    "pillarMargin": 2.2,
+    "pillarColor": [
+      0.34,
+      0.36,
+      0.39
+    ],
+    "bodyColor": [
+      0.16,
+      0.18,
+      0.21
+    ],
+    "glassColor": [
+      0.1,
+      0.17,
+      0.24
+    ],
+    "accentColor": [
+      0.82,
+      0.11,
+      0.11
+    ],
+    "stripeColor": [
+      0.92,
+      0.74,
+      0.06
+    ]
+  }
+}

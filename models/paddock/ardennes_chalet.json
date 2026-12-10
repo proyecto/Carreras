@@ -1,0 +1,16 @@
+{
+  "id": "ardennes_chalet",
+  "name": "Ardennes Alpine Trackside Chalet",
+  "type": "chalet",
+  "params": {
+    "width": 13.0,
+    "depth": 9.0,
+    "lowerHeight": 3.2,
+    "upperHeight": 2.8,
+    "roofHeight": 3.4,
+    "stoneColor": [0.76, 0.74, 0.69],
+    "timberColor": [0.34, 0.21, 0.12],
+    "roofColor": [0.20, 0.22, 0.25],
+    "windowColor": [1.0, 0.88, 0.62]
+  }
+}

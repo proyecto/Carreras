@@ -90,13 +90,14 @@ async function loadManifests() {
     }
   }
   if (typeof fetch === "function") {
-    try {
-      const ver =
-        typeof window !== "undefined" && window.CACHE_VERSION
-          ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
-          : "";
-      const res = await fetch("models/lightning/manifest.json" + ver);
-      if (res.ok) {
+    const ver =
+      typeof window !== "undefined" && window.CACHE_VERSION
+        ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
+        : "";
+    const loadJsonModelCatalog = async (manifestUrl, globalKey) => {
+      try {
+        const res = await fetch(manifestUrl + ver);
+        if (!res.ok) return;
         const manifest = await res.json();
         const active = Array.isArray(manifest)
           ? manifest.filter((e) => e && e.active !== false && e.active !== "no")
@@ -111,15 +112,19 @@ async function loadManifests() {
             }),
           )
         ).filter(Boolean);
-        if (typeof window !== "undefined") window.LIGHTNING_MODELS = models;
+        if (typeof window !== "undefined") window[globalKey] = models;
+      } catch (e) {
+        if (typeof window !== "undefined") window[globalKey] = [];
+        globalThis.Logger?.warn(`[main] Fallo al cargar ${manifestUrl}:`, e);
       }
-    } catch (e) {
-      if (typeof window !== "undefined") window.LIGHTNING_MODELS = [];
-      globalThis.Logger?.warn(
-        "[main] Fallo al cargar models/lightning/manifest.json:",
-        e,
-      );
-    }
+    };
+    await Promise.all([
+      loadJsonModelCatalog("models/lightning/manifest.json", "LIGHTNING_MODELS"),
+      loadJsonModelCatalog("models/bridges/manifest.json", "BRIDGE_MODELS"),
+      loadJsonModelCatalog("models/signage/manifest.json", "SIGNAGE_MODELS"),
+      loadJsonModelCatalog("models/paddock/manifest.json", "PADDOCK_MODELS"),
+      loadJsonModelCatalog("models/fences/manifest.json", "FENCE_MODELS"),
+    ]);
   }
 }
 

@@ -67,6 +67,12 @@ function createProceduralTrackContext(trk) {
     Array.isArray(trk.barrierStyleR) && trk.barrierStyleR.length === n
       ? trk.barrierStyleR
       : null;
+  const srcBank =
+    Array.isArray(trk.bank) && trk.bank.length === n ? trk.bank : null;
+  const srcKerbL =
+    Array.isArray(trk.kerbL) && trk.kerbL.length === n ? trk.kerbL : null;
+  const srcKerbR =
+    Array.isArray(trk.kerbR) && trk.kerbR.length === n ? trk.kerbR : null;
 
   const roadEdgeAt = (idx, side) => {
     const k = ((idx % n) + n) % n;
@@ -101,6 +107,15 @@ function createProceduralTrackContext(trk) {
     const bEdge = barEdgeAt(k, side);
     if (bEdge - rEdge > 11.0) return "tecpro";
     return "armco";
+  };
+  const bankAt = (idx) => {
+    const k = ((idx % n) + n) % n;
+    return srcBank ? srcBank[k] : 0;
+  };
+  const kerbAt = (idx, side) => {
+    const k = ((idx % n) + n) % n;
+    const arr = side < 0 ? srcKerbL : srcKerbR;
+    return arr ? arr[k] : 1;
   };
 
   for (let i = 0; i < n; i += sampleStride) {
@@ -261,6 +276,8 @@ function createProceduralTrackContext(trk) {
     gravEdgeAt,
     runoffStyleAt,
     barrierStyleAt,
+    bankAt,
+    kerbAt,
     sampleTerrain,
     railDistanceAt,
   };

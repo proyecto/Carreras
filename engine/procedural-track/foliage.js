@@ -4,8 +4,9 @@
  * Arbolado perimetral adaptado al relieve del terreno y respetando escapatorias.
  */
 
-function buildProceduralFoliage(ctx, mb) {
+function buildProceduralFoliage(ctx, set) {
   const { trk, n, barEdgeAt, sampleTerrain } = ctx;
+  if (!set || typeof MeshBuilder === "undefined") return;
   const treeCatalog =
     typeof window !== "undefined" && Array.isArray(window.TREE_MODELS)
       ? window.TREE_MODELS
@@ -110,8 +111,8 @@ function buildProceduralFoliage(ctx, mb) {
     return h - Math.floor(h);
   };
 
-  const addTreeInstance = (source, model, x, y, z, scale, rotation) => {
-    const base = mb.nv;
+  const addTreeInstance = (targetMb, source, model, x, y, z, scale, rotation) => {
+    const base = targetMb.nv;
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
     const leafColor = model.foliageColor || [0.12, 0.3, 0.1];
@@ -135,9 +136,9 @@ function buildProceduralFoliage(ctx, mb) {
         blue = leafColor[2] * variation;
       }
 
-      mb.mat(5).color(r, g, blue, source.u8[b + 35] / 255);
-      mb.weight(source.i16[s + 9] / 32767);
-      mb.v(
+      targetMb.mat(5).color(r, g, blue, source.u8[b + 35] / 255);
+      targetMb.weight(source.i16[s + 9] / 32767);
+      targetMb.v(
         x + (px * cos - pz * sin) * scale,
         y + py * scale,
         z + (px * sin + pz * cos) * scale,
@@ -149,7 +150,7 @@ function buildProceduralFoliage(ctx, mb) {
       );
     }
     for (let i = 0; i < source.ni; i += 3) {
-      mb.tri(
+      targetMb.tri(
         base + source.idx[i],
         base + source.idx[i + 1],
         base + source.idx[i + 2],
@@ -159,9 +160,20 @@ function buildProceduralFoliage(ctx, mb) {
 
   if (treeMeshes.length === 0) return;
 
-  // Paso de 6 muestras (~24 m) y hasta 3 filas escalonadas usando exclusivamente modelos de models/trees/
-  const step = 6;
-  for (let i = 3; i < n; i += step) {
+  // Dividimos el bosque en 20 bloques espaciales (~350 m cada uno) para frustum culling + maxDist:
+  // - Primera línea con sombra (row === 0, pasos pares): flags = 3 (principal + sombras, sin cubemap), maxDist = 900 m
+  // - Resto de primera línea y filas profundas 2..4: flags = 1 (solo cámara principal), maxDist = 800 m
+  const chunkCount = 20;
+  const frontChunks = Array.from({ length: chunkCount }, () => null);
+  const backChunks = Array.from({ length: chunkCount }, () => null);
+  const getChunkMb = (arr, ci) => {
+    if (!arr[ci]) arr[ci] = new MeshBuilder(1 << 14);
+    return arr[ci];
+  };
+
+  // Paso de 4 muestras (~16 m) y hasta 4 filas escalonadas usando exclusivamente modelos de models/trees/
+  const step = 4;
+  for (let i = 2; i < n; i += step) {
     const point = trk.points[i];
     const prev = trk.points[(i - 1 + n) % n];
     const next = trk.points[(i + 1) % n];
@@ -174,31 +186,36 @@ function buildProceduralFoliage(ctx, mb) {
     const nz = dx / length;
     const tx = dx / length;
     const tz = dz / length;
+    const chunkIdx = Math.min(chunkCount - 1, Math.floor((i / n) * chunkCount));
 
     for (const side of [-1, 1]) {
       const density = densityAt(i, side);
       if (density < 0.08) continue;
 
       const barAtSide = barEdgeAt(i, side);
-      const rows = density >= 0.72 ? 3 : density >= 0.35 ? 2 : 1;
+      const rows = density >= 0.72 ? 4 : density >= 0.35 ? 2 : 1;
       for (let row = 0; row < rows; row++) {
         const rnd = hash01(i, side, row + 1);
         const threshold =
           row === 0
-            ? Math.min(0.96, density * 1.15)
+            ? Math.min(0.97, density * 1.15)
             : row === 1
-              ? density
-              : Math.min(0.92, density * 0.9);
+              ? Math.min(0.95, density * 1.05)
+              : row === 2
+                ? Math.min(0.92, density * 0.95)
+                : Math.min(0.85, density * 0.85);
         if (rnd > threshold) continue;
 
         const baseOff =
           row === 0
-            ? barAtSide + 7.5
+            ? barAtSide + 6.5
             : row === 1
-              ? barAtSide + 22
-              : barAtSide + 40;
-        const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? 8 : 16);
-        const alongJitter = (hash01(i, side, row + 23) - 0.5) * 18;
+              ? barAtSide + 18
+              : row === 2
+                ? barAtSide + 34
+                : barAtSide + 54;
+        const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? 7 : 15);
+        const alongJitter = (hash01(i, side, row + 23) - 0.5) * 14;
         const offset = baseOff + lateralJitter;
 
         const treeX = point[0] + nx * side * offset + tx * alongJitter;
@@ -209,16 +226,21 @@ function buildProceduralFoliage(ctx, mb) {
 
         if (isExcluded(treeX, treeZ)) continue;
         const terrainHit = sampleTerrain(treeX, treeZ);
-        if (terrainHit.dist < Math.max(12, terrainHit.barMax + 5)) continue;
+        if (terrainHit.dist < Math.max(12, terrainHit.barMax + 4.5)) continue;
 
         const shadeSeed = hash01(i, side, row + 53);
         const modelIndex =
           Math.floor(hash01(i, side, row + 37) * treeMeshes.length) %
           treeMeshes.length;
         const { model, mesh } = treeMeshes[modelIndex];
-        const scale = (row === 0 ? 0.95 : 1.08) + shadeSeed * 0.42;
+        const scale = (row === 0 ? 0.96 : 1.10) + shadeSeed * 0.45;
         const rot = hash01(i, side, row + 71) * Math.PI * 2;
+        const castShadow = row === 0 && (i % 8 === 2);
+        const targetMb = castShadow
+          ? getChunkMb(frontChunks, chunkIdx)
+          : getChunkMb(backChunks, chunkIdx);
         addTreeInstance(
+          targetMb,
           mesh,
           model,
           treeX,
@@ -228,6 +250,15 @@ function buildProceduralFoliage(ctx, mb) {
           rot,
         );
       }
+    }
+  }
+
+  for (let c = 0; c < chunkCount; c++) {
+    if (frontChunks[c] && frontChunks[c].ni > 0) {
+      set.add(frontChunks[c].upload(), 0, 3, 900);
+    }
+    if (backChunks[c] && backChunks[c].ni > 0) {
+      set.add(backChunks[c].upload(), 0, 1, 800);
     }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "id": "endurance_pit_building",
+  "name": "Historic Stepped Endurance Pit Building",
+  "type": "endurance_pits",
+  "params": {
+    "bayCount": 10,
+    "bayLength": 14.0,
+    "depth": 11.0,
+    "height": 6.4,
+    "wallColor": [0.82, 0.83, 0.84],
+    "garageColor": [0.10, 0.11, 0.13],
+    "roofColor": [0.22, 0.24, 0.27],
+    "accentColor": [0.80, 0.10, 0.10],
+    "stripeColor": [0.92, 0.74, 0.06]
+  }
+}

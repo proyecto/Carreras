@@ -17,7 +17,14 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     barEdgeAt,
     gravEdgeAt,
     runoffStyleAt,
+    bankAt,
+    kerbAt,
   } = ctx;
+  const bankLim = trk.hw || 6.0;
+  const bankDy = (d, b) => {
+    const cd = d < -bankLim ? -bankLim : d > bankLim ? bankLim : d;
+    return -cd * b;
+  };
   const addRunoffBand = (
     xi,
     yi,
@@ -37,6 +44,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     color,
     liftInner = 0.03,
     liftOuter = 0.03,
+    bankI = 0,
+    bankJ = 0,
   ) => {
     const ax = xi + nxi * side * innerI;
     const az = zi + nzi * side * innerI;
@@ -46,20 +55,24 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     const cz = zj + nzj * side * outerJ;
     const dx = xi + nxi * side * outerI;
     const dz = zi + nzi * side * outerI;
+    const ayIn = yi + bankDy(side * innerI, bankI) + liftInner;
+    const ayOut = yi + bankDy(side * outerI, bankI) + liftOuter;
+    const byIn = yj + bankDy(side * innerJ, bankJ) + liftInner;
+    const byOut = yj + bankDy(side * outerJ, bankJ) + liftOuter;
     mb.mat(5).color(color[0], color[1], color[2]);
     if (side > 0) {
       mb.quad(
-        ax, yi + liftInner, az,
-        dx, yi + liftOuter, dz,
-        cx, yj + liftOuter, cz,
-        bx, yj + liftInner, bz,
+        ax, ayIn, az,
+        dx, ayOut, dz,
+        cx, byOut, cz,
+        bx, byIn, bz,
       );
     } else {
       mb.quad(
-        ax, yi + liftInner, az,
-        bx, yj + liftInner, bz,
-        cx, yj + liftOuter, cz,
-        dx, yi + liftOuter, dz,
+        ax, ayIn, az,
+        bx, byIn, bz,
+        cx, byOut, cz,
+        dx, ayOut, dz,
       );
     }
   };
@@ -84,6 +97,30 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
       ? trk.kerbColors[1]
       : [0.9, 0.9, 0.9];
 
+  const brakingZones = Array.isArray(trk.brakingZones) ? trk.brakingZones : [];
+  const dsVal = trk.ds || 4;
+  const trkLen = n * dsVal;
+  const brakingIntensityAt = (sVal) => {
+    let best = 0;
+    for (let z = 0; z < brakingZones.length; z++) {
+      const bz = brakingZones[z];
+      if (!bz || !Number.isFinite(bz.s)) continue;
+      let delta = bz.s - sVal;
+      if (delta < -trkLen * 0.5) delta += trkLen;
+      if (delta > trkLen * 0.5) delta -= trkLen;
+      // Zona de frenada fuerte: 155 m antes del vértice hasta 15 m después
+      if (delta > -15 && delta < 155) {
+        const w =
+          delta < 55
+            ? Math.max(0, Math.min(1, (delta + 15) / 70))
+            : Math.max(0, Math.min(1, (155 - delta) / 100));
+        const sm = w * w * (3 - 2 * w);
+        if (sm > best) best = sm;
+      }
+    }
+    return best;
+  };
+
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
     const pi = trk.points[i];
@@ -103,18 +140,55 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
     const roadRi = roadEdgeAt(i, 1);
     const roadLj = roadEdgeAt(j, -1);
     const roadRj = roadEdgeAt(j, 1);
+    const bankI = bankAt(i);
+    const bankJ = bankAt(j);
 
-    const iPos = [xi + nxi * roadRi, yi + 0.025, zi + nzi * roadRi];
-    const iNeg = [xi - nxi * roadLi, yi + 0.025, zi - nzi * roadLi];
-    const jPos = [xj + nxj * roadRj, yj + 0.025, zj + nzj * roadRj];
-    const jNeg = [xj - nxj * roadLj, yj + 0.025, zj - nzj * roadLj];
+    // Calzada en 3 bandas longitudinales (bordes + carril central engomado) con variación orgánica
+    // y oscurecimiento progresivo en las zonas de frenada fuerte (La Source, Les Combes, Bruxelles, Bus Stop)
+    const segS = i * dsVal;
+    const brkW = brakingIntensityAt(segS);
+    const grain = 0.006 * Math.sin(i * 0.43) + 0.004 * Math.cos(i * 1.17);
+    const edgeBase = 0.168 + grain - 0.022 * brkW;
+    const grooveBase = 0.132 + grain * 0.8 - 0.036 * brkW;
+    const grooveHalfI = Math.min(roadLi, roadRi) * 0.56;
+    const grooveHalfJ = Math.min(roadLj, roadRj) * 0.56;
 
-    mb.mat(5).color(0.16, 0.17, 0.18).quad(
-      iPos[0], iPos[1], iPos[2],
-      jPos[0], jPos[1], jPos[2],
-      jNeg[0], jNeg[1], jNeg[2],
-      iNeg[0], iNeg[1], iNeg[2],
-    );
+    const addRoadStrip = (d0i, d1i, d0j, d1j, tone) => {
+      const a0x = xi + nxi * d0i, a0z = zi + nzi * d0i, a0y = yi + bankDy(d0i, bankI) + 0.025;
+      const a1x = xi + nxi * d1i, a1z = zi + nzi * d1i, a1y = yi + bankDy(d1i, bankI) + 0.025;
+      const b0x = xj + nxj * d0j, b0z = zj + nzj * d0j, b0y = yj + bankDy(d0j, bankJ) + 0.025;
+      const b1x = xj + nxj * d1j, b1z = zj + nzj * d1j, b1y = yj + bankDy(d1j, bankJ) + 0.025;
+      mb.mat(5).color(tone, tone * 1.04, tone * 1.09).quad(
+        a1x, a1y, a1z,
+        b1x, b1y, b1z,
+        b0x, b0y, b0z,
+        a0x, a0y, a0z,
+      );
+    };
+    addRoadStrip(-roadLi, -grooveHalfI, -roadLj, -grooveHalfJ, edgeBase);
+    addRoadStrip(-grooveHalfI, grooveHalfI, -grooveHalfJ, grooveHalfJ, grooveBase);
+    addRoadStrip(grooveHalfI, roadRi, grooveHalfJ, roadRj, edgeBase);
+
+    // Doble huella de goma oscura en frenadas fuertes (> 0.25)
+    if (brkW > 0.25) {
+      const rubberCol = [0.088, 0.092, 0.098];
+      for (const trackSide of [-1, 1]) {
+        const cIn = trackSide * 0.65;
+        const cOut = trackSide * 1.35;
+        const dLo = Math.min(cIn, cOut);
+        const dHi = Math.max(cIn, cOut);
+        const a0x = xi + nxi * dLo, a0z = zi + nzi * dLo, a0y = yi + bankDy(dLo, bankI) + 0.036;
+        const a1x = xi + nxi * dHi, a1z = zi + nzi * dHi, a1y = yi + bankDy(dHi, bankI) + 0.036;
+        const b0x = xj + nxj * dLo, b0z = zj + nzj * dLo, b0y = yj + bankDy(dLo, bankJ) + 0.036;
+        const b1x = xj + nxj * dHi, b1z = zj + nzj * dHi, b1y = yj + bankDy(dHi, bankJ) + 0.036;
+        mb.mat(5).color(rubberCol[0], rubberCol[1], rubberCol[2]).quad(
+          a1x, a1y, a1z,
+          b1x, b1y, b1z,
+          b0x, b0y, b0z,
+          a0x, a0y, a0z,
+        );
+      }
+    }
 
     for (const side of [-1, 1]) {
       const rI = side < 0 ? roadLi : roadRi;
@@ -125,26 +199,56 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
         [0.88, 0.88, 0.82],
         0.055,
         0.055,
+        bankI,
+        bankJ,
       );
     }
 
-    const segS = i * (trk.ds || 4);
     const kerbWidth = 1.25;
     for (const side of [-1, 1]) {
       // En el tramo de boxes no dibujamos piano/grava/faldón sobre el acceso al pit lane
       if (hasPitLane && side === pitSide && isInPitSpan(segS)) continue;
       const rI = side < 0 ? roadLi : roadRi;
       const rJ = side < 0 ? roadLj : roadRj;
-      const outerI = rI + kerbWidth;
-      const outerJ = rJ + kerbWidth;
-      const colK = Math.floor(i / 6) % 2 === 0 ? kerbColA : kerbColB;
-      addRunoffBand(
-        xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-        rI, outerI, rJ, outerJ,
-        colK,
-        0.035,
-        0.048,
-      );
+      const kType = kerbAt(i, side);
+      let outerI = rI;
+      let outerJ = rJ;
+      if (kType === 1) {
+        outerI = rI + kerbWidth;
+        outerJ = rJ + kerbWidth;
+        const colK = Math.floor(i / 6) % 2 === 0 ? kerbColA : kerbColB;
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          rI, outerI, rJ, outerJ,
+          colK,
+          0.035,
+          0.048,
+          bankI,
+          bankJ,
+        );
+      } else if (kType === 2) {
+        // Vértice interior pintado en azul turquesa FIA + piano interior (estilo Bus Stop)
+        outerI = rI + 2.6;
+        outerJ = rJ + 2.6;
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          rI, rI + kerbWidth, rJ, rJ + kerbWidth,
+          Math.floor(i / 6) % 2 === 0 ? kerbColA : kerbColB,
+          0.035,
+          0.048,
+          bankI,
+          bankJ,
+        );
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          rI + kerbWidth, outerI, rJ + kerbWidth, outerJ,
+          [0.10, 0.56, 0.62],
+          0.032,
+          0.032,
+          bankI,
+          bankJ,
+        );
+      }
 
       const barI = Math.max(outerI + 0.5, barEdgeAt(i, side));
       const barJ = Math.max(outerJ + 0.5, barEdgeAt(j, side));
@@ -170,6 +274,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
             col,
             0.03,
             0.03,
+            bankI,
+            bankJ,
           );
         }
       } else if (style === "gravel") {
@@ -182,6 +288,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
           [0.11, 0.28, 0.11],
           0.03,
           0.03,
+          bankI,
+          bankJ,
         );
         if (barI > gStartI + 0.1 || barJ > gStartJ + 0.1) {
           addRunoffBand(
@@ -190,6 +298,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
             [0.54, 0.48, 0.37],
             0.025,
             0.025,
+            bankI,
+            bankJ,
           );
         }
       } else if (style === "astroturf") {
@@ -199,6 +309,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
           [0.10, 0.33, 0.13],
           0.03,
           0.03,
+          bankI,
+          bankJ,
         );
       } else {
         // Césped verde estrecho (rectas rápidas e interiores de curva)
@@ -208,6 +320,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
           [0.125, 0.215, 0.06],
           0.025,
           0.025,
+          bankI,
+          bankJ,
         );
       }
 
@@ -218,6 +332,8 @@ function buildProceduralRoadAndRunoffs(ctx, mb) {
         [0.115, 0.185, 0.048],
         0.01,
         -0.55,
+        bankI,
+        bankJ,
       );
     }
   }
@@ -244,14 +360,14 @@ function buildProceduralBarriers(ctx, mb) {
     const ay0 = ay + y0, ay1 = ay + y1;
     const by0 = by + y0, by1 = by + y1;
     mb.mat(5).color(col[0], col[1], col[2]);
-    // Tapa superior (+Y)
-    mb.quad(aInX, ay1, aInZ, bInX, by1, bInZ, bOutX, by1, bOutZ, aOutX, ay1, aOutZ);
-    // Tapa inferior (-Y, útil para vigas flotantes de guardarraíl Armco)
-    mb.quad(aInX, ay0, aInZ, aOutX, ay0, aOutZ, bOutX, by0, bOutZ, bInX, by0, bInZ);
-    // Cara interior (-n)
-    mb.quad(aInX, ay0, aInZ, bInX, by0, bInZ, bInX, by1, bInZ, aInX, ay1, aInZ);
-    // Cara exterior (+n)
-    mb.quad(aOutX, ay0, aOutZ, aOutX, ay1, aOutZ, bOutX, by1, bOutZ, bOutX, by0, bOutZ);
+    // Tapa superior (+Y): (+n) × (+u) = +Y
+    mb.quad(aInX, ay1, aInZ, aOutX, ay1, aOutZ, bOutX, by1, bOutZ, bInX, by1, bInZ);
+    // Tapa inferior (-Y): (+u) × (+n) = -Y
+    mb.quad(aInX, ay0, aInZ, bInX, by0, bInZ, bOutX, by0, bOutZ, aOutX, ay0, aOutZ);
+    // Cara -n (normal exterior -n): (+Y) × (+u) = -n
+    mb.quad(aInX, ay0, aInZ, aInX, ay1, aInZ, bInX, by1, bInZ, bInX, by0, bInZ);
+    // Cara +n (normal exterior +n): (+u) × (+Y) = +n
+    mb.quad(aOutX, ay0, aOutZ, bOutX, by0, bOutZ, bOutX, by1, bOutZ, aOutX, ay1, aOutZ);
   };
 
   const posA = new Float64Array(5);

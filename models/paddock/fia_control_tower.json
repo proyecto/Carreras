@@ -1,0 +1,36 @@
+{
+  "id": "fia_control_tower",
+  "name": "FIA Race Control Tower",
+  "type": "control_tower",
+  "params": {
+    "width": 9.5,
+    "depth": 9.5,
+    "floors": 4,
+    "floorHeight": 3.8,
+    "baseColor": [
+      0.78,
+      0.8,
+      0.82
+    ],
+    "glassColor": [
+      0.08,
+      0.14,
+      0.22
+    ],
+    "trimColor": [
+      0.16,
+      0.18,
+      0.21
+    ],
+    "accentColor": [
+      0.82,
+      0.1,
+      0.1
+    ],
+    "beaconColor": [
+      1,
+      0.2,
+      0.15
+    ]
+  }
+}

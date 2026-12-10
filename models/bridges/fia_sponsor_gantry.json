@@ -1,0 +1,32 @@
+{
+  "id": "fia_sponsor_gantry",
+  "name": "FIA Sector & Sponsor Gantry",
+  "type": "sponsor_gantry",
+  "params": {
+    "clearanceHeight": 6.2,
+    "bannerHeight": 1.65,
+    "bannerDepth": 0.75,
+    "pillarRadius": 0.26,
+    "pillarMargin": 1.8,
+    "pillarColor": [
+      0.7,
+      0.73,
+      0.77
+    ],
+    "bannerColor": [
+      0.06,
+      0.34,
+      0.16
+    ],
+    "accentColor": [
+      0.92,
+      0.74,
+      0.06
+    ],
+    "trimColor": [
+      0.8,
+      0.1,
+      0.1
+    ]
+  }
+}

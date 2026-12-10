@@ -23,7 +23,9 @@ function buildProceduralTrackWorld(trk) {
     return;
   }
 
-  const fam = R.families.test || mkFamily("test", { src: "mat_test" });
+  const fam =
+    R.families.proc_track ||
+    mkFamily("proc_track", { src: "mat_test", cull: "none" });
   const set = new MeshSet(fam);
   R.drawables.push(set);
   const mb = new MeshBuilder(trk.points.length * 8 + 4);
@@ -32,12 +34,17 @@ function buildProceduralTrackWorld(trk) {
   buildProceduralTerrain(ctx, set);
   buildProceduralRoadAndRunoffs(ctx, mb);
   buildProceduralBarriers(ctx, mb);
-  buildProceduralFoliage(ctx, mb);
   set.add(mb.upload(), 0, 7);
+  buildProceduralFoliage(ctx, set);
 
   buildProceduralStartGrid(trk, set);
   buildProceduralPitLane(trk, set);
   buildProceduralGrandstand(trk, set);
   buildProceduralPitBuilding(trk, set);
   buildProceduralStreetLights(trk, set, ctx.sampleTerrain, ctx.railDistanceAt);
+  buildProceduralBrakingBoards(ctx, set);
+  if (typeof buildProceduralBridges === "function") buildProceduralBridges(ctx, set);
+  if (typeof buildProceduralPaddockProps === "function") buildProceduralPaddockProps(ctx, set);
+  if (typeof buildProceduralCatchFences === "function") buildProceduralCatchFences(ctx, set);
+  if (typeof buildProceduralBillboards === "function") buildProceduralBillboards(ctx, set);
 }

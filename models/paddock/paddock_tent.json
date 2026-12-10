@@ -1,0 +1,26 @@
+{
+  "id": "paddock_tent",
+  "name": "Paddock & Fan Zone Hospitality Tent",
+  "type": "tent",
+  "params": {
+    "width": 12,
+    "depth": 8,
+    "wallHeight": 3,
+    "roofHeight": 2.2,
+    "roofColor": [
+      0.92,
+      0.93,
+      0.94
+    ],
+    "accentColor": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "poleColor": [
+      0.42,
+      0.44,
+      0.48
+    ]
+  }
+}
