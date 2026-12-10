@@ -16,8 +16,14 @@ function _ensureDigitalCluster() {
   let ledsHtml = "";
   for (let i = 0; i < 18; i++) ledsHtml += `<span class="hd-led"></span>`;
   el.innerHTML =
+    `<div class="hd-delta-row" data-state="idle" aria-label="Delta respecto a mejor vuelta">` +
+    `<span class="hd-delta-lbl">DELTA</span>` +
+    `<div class="hd-delta-track"><span class="hd-delta-center"></span><span class="hd-delta-fill"></span></div>` +
+    `<strong class="hd-delta-val">+0.000</strong>` +
+    `</div>` +
     `<div class="hd-rpm-row">` +
     `<div class="hd-leds">${ledsHtml}</div>` +
+    `<span class="hd-track-pill" data-wet="0">GREEN 96%</span>` +
     `<span class="hd-rpm-num">0 RPM</span>` +
     `</div>` +
     `<div class="hd-fia-banner" data-state="none" aria-live="polite"></div>` +
@@ -59,13 +65,18 @@ function _ensureDigitalCluster() {
     ["FL", "FR", "RL", "RR"]
       .map(
         (wheel) =>
-          `<div class="hd-wheel" title="Presión en bar, temperatura interna y exterior en °C, y desgaste">` +
+          `<div class="hd-wheel" title="Presión en PSI (objetivo ~27.5), temperaturas IMO (Interior/Centro/Exterior) y desgaste">` +
           `<div class="hd-wheel-head"><span class="hd-wheel-label">${wheel}</span><span class="hd-wheel-alert" aria-live="polite"></span><span class="hd-wheel-comp">MEDIO</span></div>` +
           `<div class="hd-wheel-metrics">` +
-          `<div class="hd-wheel-metric"><span>Presión</span><strong><span data-field="pressure">1.40</span> bar</strong></div>` +
-          `<div class="hd-wheel-metric"><span>Int.</span><strong data-field="core">20 °C</strong></div>` +
-          `<div class="hd-wheel-metric"><span>Ext.</span><strong data-field="surface">20 °C</strong></div>` +
-          `<div class="hd-wheel-metric"><span>Desgaste</span><strong data-field="wear">100%</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Presión</span><strong><span data-field="pressure">20.3</span> PSI</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Núcleo</span><strong data-field="core">20°</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Sup.</span><strong data-field="surface">20°</strong></div>` +
+          `<div class="hd-wheel-metric"><span>Vida</span><strong data-field="wear">100%</strong></div>` +
+          `</div>` +
+          `<div class="hd-imo-row" aria-label="Temperaturas Interior Centro Exterior">` +
+          `<span class="hd-imo-cell" data-imo="0">20°</span>` +
+          `<span class="hd-imo-cell" data-imo="1">20°</span>` +
+          `<span class="hd-imo-cell" data-imo="2">20°</span>` +
           `</div>` +
           `</div>`,
       )
@@ -74,6 +85,10 @@ function _ensureDigitalCluster() {
   document.body.appendChild(el);
   _dig = {
     el,
+    deltaRow: el.querySelector(".hd-delta-row"),
+    deltaFill: el.querySelector(".hd-delta-fill"),
+    deltaVal: el.querySelector(".hd-delta-val"),
+    trackPill: el.querySelector(".hd-track-pill"),
     fiaBanner: el.querySelector(".hd-fia-banner"),
     lastFiaKey: "",
     leds: el.querySelectorAll(".hd-led"),
@@ -95,6 +110,11 @@ function _ensureDigitalCluster() {
       surface: wheel.querySelector('[data-field="surface"]'),
       wear: wheel.querySelector('[data-field="wear"]'),
       wearColor: "",
+      imo: [
+        wheel.querySelector('[data-imo="0"]'),
+        wheel.querySelector('[data-imo="1"]'),
+        wheel.querySelector('[data-imo="2"]'),
+      ],
     })),
     raceStats: {
       position: el.querySelector('[data-stat="position"]'),

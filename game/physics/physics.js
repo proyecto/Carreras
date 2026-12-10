@@ -191,7 +191,11 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         : 1.0;
     const tyreCondMult =
       isPlayerVeh && typeof TyreModel !== "undefined" ? TyreModel.gripFactor(V, i, tyreOptimalTemp) : 1.0;
-    const cap = P.mu * ZMU[zone] * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * V.fz[i];
+    const trackGripMult =
+      zone === ZONE.ASPHALT && typeof GAME !== "undefined" && GAME.trackGrip > 0
+        ? GAME.trackGrip
+        : 1.0;
+    const cap = P.mu * ZMU[zone] * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * V.fz[i];
 
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + (wearBase + V.slip[i] * wearSlip) * tyreWearRate * Math.min(2.0, speed / 45) * dt);

@@ -113,6 +113,15 @@
       "muMult": 0.95,
       "wearRate": 0.58,
       "optTemp": 80
+    },
+    {
+      "id": "wet",
+      "name": "Lluvia (Wet)",
+      "short": "WET",
+      "color": "#38bdf8",
+      "muMult": 0.96,
+      "wearRate": 1.25,
+      "optTemp": 55
     }
   ]
 }

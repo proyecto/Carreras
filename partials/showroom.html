@@ -1,0 +1,95 @@
+  <div id="showroom" class="showroom-overlay" style="display:none" role="dialog" aria-modal="true" aria-label="Concesionario 3D">
+    <div class="sr-topbar">
+      <button type="button" class="sr-btn-back" onclick="uiCloseShowroom(false)">← Volver a marcas</button>
+      <div class="sr-brand-switcher">
+        <button type="button" class="sr-brand-arrow" onclick="showroomStepBrand(-1)" aria-label="Marca anterior">‹</button>
+        <div class="sr-brand-title-wrap">
+          <span id="sr-brand-name" class="sr-brand-name">Porsche</span>
+          <span id="sr-brand-count" class="sr-brand-count">1 / 15 marcas</span>
+        </div>
+        <button type="button" class="sr-brand-arrow" onclick="showroomStepBrand(1)" aria-label="Marca siguiente">›</button>
+      </div>
+      <div id="sr-loading" class="sr-loading" style="display:none">Cargando 3D…</div>
+    </div>
+
+    <div id="showroom-stage" class="sr-stage" title="Arrastra para girar 360° · Rueda para zoom">
+      <button type="button" id="sr-prev-car" class="sr-nav-arrow sr-nav-left" onclick="showroomStepCar(-1)" aria-label="Modelo anterior">‹</button>
+      <button type="button" id="sr-next-car" class="sr-nav-arrow sr-nav-right" onclick="showroomStepCar(1)" aria-label="Modelo siguiente">›</button>
+      <div class="sr-orbit-hint">Arrastra para girar 360° · ← / → cambia de modelo</div>
+    </div>
+
+    <div class="sr-bottom">
+      <div class="sr-info-card">
+        <span id="sr-model-swatch" class="sr-swatch" aria-hidden="true"></span>
+        <div class="sr-info-text">
+          <div class="sr-title-row">
+            <h2 id="sr-model-name" class="sr-model-name">Porsche 992 GT3 R</h2>
+            <span id="sr-model-counter" class="sr-counter">1 / 5</span>
+          </div>
+          <p id="sr-model-specs" class="sr-specs"></p>
+        </div>
+        <div class="sr-actions">
+          <button type="button" id="sr-btn-garage" class="sr-btn-garage" onclick="uiToggleGarage()" aria-expanded="false">🔧 Garaje / Setup</button>
+          <button type="button" class="sr-btn-confirm" onclick="uiCloseShowroom(true)">Elegir este coche</button>
+        </div>
+      </div>
+      <div id="sr-model-pills" class="sr-pills" role="tablist" aria-label="Modelos de la marca"></div>
+    </div>
+
+    <!-- Panel lateral interactivo de Garaje / Setup del Showroom -->
+    <aside id="sr-garage-panel" class="sr-garage-panel" style="display:none" aria-label="Garaje y Setup del vehículo">
+      <div class="gr-head">
+        <div>
+          <div class="gr-kicker">🔧 GARAJE / SETUP</div>
+          <div id="sr-garage-car" class="gr-car-name">GT3</div>
+        </div>
+        <button type="button" class="gr-close" onclick="uiToggleGarage(false)" aria-label="Cerrar garaje">✕</button>
+      </div>
+
+      <div class="gr-body">
+        <div class="gr-field">
+          <label for="gr-wing">Alerón trasero</label>
+          <select id="gr-wing" onchange="uiGarageUpdate('wing', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-splitter">Splitter delantero</label>
+          <select id="gr-splitter" onchange="uiGarageUpdate('splitter', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-damper">Amortiguadores</label>
+          <select id="gr-damper" onchange="uiGarageUpdate('damper', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label>Neumáticos (compuesto)</label>
+          <div id="gr-tyre-pills" class="gr-tyre-pills"></div>
+        </div>
+
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>⛽ Gasolina</span><span id="gr-fuel-val">50 L</span></div>
+          <input id="gr-fuel" type="range" min="10" max="100" step="5" value="50" oninput="uiGarageUpdate('fuelL', Number(this.value))">
+        </div>
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>⚖️ Reparto de peso</span><span id="gr-weight-val">50% / 50%</span></div>
+          <input id="gr-weight" type="range" min="35" max="65" step="1" value="50" oninput="uiGarageUpdate('weightRearPct', Number(this.value))">
+        </div>
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>↕️ Altura suspensión</span><span id="gr-ride-val">0 mm</span></div>
+          <input id="gr-ride" type="range" min="-15" max="20" step="1" value="0" oninput="uiGarageUpdate('rideHeightMm', Number(this.value))">
+        </div>
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>🛞 Camber</span><span id="gr-camber-val">-2.0°</span></div>
+          <input id="gr-camber" type="range" min="-4.0" max="0.0" step="0.2" value="-2.0" oninput="uiGarageUpdate('camberDeg', Number(this.value))">
+        </div>
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>🛑 Reparto de frenada</span><span id="gr-brake-val">60% Del</span></div>
+          <input id="gr-brake" type="range" min="48" max="72" step="1" value="60" oninput="uiGarageUpdate('brakeBiasF', Number(this.value))">
+        </div>
+      </div>
+
+      <div id="gr-summary" class="gr-summary"></div>
+      <div class="gr-foot">
+        <button type="button" class="gr-btn-reset" onclick="uiGarageReset()">Restaurar de serie</button>
+        <button type="button" class="gr-btn-apply" onclick="uiToggleGarage(false)">Guardar y cerrar</button>
+      </div>
+    </aside>
+  </div>

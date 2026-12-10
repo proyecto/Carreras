@@ -2,6 +2,9 @@
 // Bucle de simulación, reinicio de carrera, gamepad y cronometraje de vueltas
 function gameRestart() {
   if (typeof resetAllGridClones === "function") resetAllGridClones();
+  if (typeof GhostSystem !== "undefined" && typeof GhostSystem.resetCurrentLap === "function") {
+    GhostSystem.resetCurrentLap();
+  }
   const V = VEH;
   V.lapS = 0;
   V.offCount = 0;
@@ -16,6 +19,10 @@ function gameRestart() {
   if (typeof resetVehicleSectors === "function") resetVehicleSectors(V);
   if (typeof GAME !== "undefined" && GAME) {
     GAME.bestSectors = [Infinity, Infinity, Infinity];
+    if (GAME.weather === "wet" && typeof TyreModel !== "undefined") {
+      TyreModel.setCompound(V, "wet");
+      V.pitTargetCompound = "wet";
+    }
   }
   V.spin.fill(0);
   V.susp.fill(0);
@@ -343,6 +350,28 @@ function gameStep() {
     LAP[3] = 1;
     GAME.raceStartTime = LAP[0];
   }
+  if (
+    !isStartLocked &&
+    !GS.replayOn &&
+    LAP[3] === 1 &&
+    typeof GhostSystem !== "undefined" &&
+    typeof GhostSystem.recordStep === "function"
+  ) {
+    GhostSystem.recordStep(VEH, Math.max(0, VEH.time - LAP[0]));
+  }
+  // Evolución progresiva del agarre de pista (Green 95.5% -> Fast 98% -> Optimum 100%)
+  if (!isStartLocked && typeof GAME !== "undefined" && GAME.weather !== "wet") {
+    const pSpd = Math.sqrt(VEH.vx * VEH.vx + VEH.vy * VEH.vy);
+    if (pSpd > 5 && VEH.zone === ZONE.ASPHALT) {
+      const rivalFactor =
+        GAME.rivalEnabled !== false && GAME.rivalCount
+          ? 1 + Math.min(8, GAME.rivalCount) * 0.25
+          : 1;
+      GAME.trackRubberKm =
+        (GAME.trackRubberKm || 0) + ((pSpd * PHYS_DT) / 1000) * rivalFactor;
+      GAME.trackGrip = Math.min(1.0, 0.97 + (GAME.trackRubberKm / 18.0) * 0.03);
+    }
+  }
   if (VEH.laps !== GS.lapSeen) lapCross();
   if (!isStartLocked && typeof raceDirectorInstance !== "undefined" && typeof raceDirectorInstance.stepRules === "function") {
     const ruleRivals =
@@ -384,6 +413,13 @@ function lapCross() {
       if (!GS.replayOn && !V.lapInvalid && (LAP[2] === 0 || lt < LAP[2])) {
         LAP[2] = lt;
         GS.lapNew = true;
+      }
+      if (
+        !GS.replayOn &&
+        typeof GhostSystem !== "undefined" &&
+        typeof GhostSystem.onLapComplete === "function"
+      ) {
+        GhostSystem.onLapComplete(lt, !!V.lapInvalid);
       }
     }
     V.lapInvalid = false;

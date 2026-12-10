@@ -166,6 +166,21 @@ function uiSelectionChanged() {
         ? window.__nightMode
         : false;
   const nightChanged = !!UI.selNight !== !!nightCurrent;
+  const ghostCurrent =
+    typeof GAME !== "undefined" && typeof GAME.ghostEnabled === "boolean"
+      ? GAME.ghostEnabled
+      : typeof window !== "undefined" &&
+          typeof window.__ghostEnabled === "boolean"
+        ? window.__ghostEnabled
+        : true;
+  const ghostChanged = !UI.selRival && !!UI.selGhost !== !!ghostCurrent;
+  const weatherCurrent =
+    typeof GAME !== "undefined" && typeof GAME.weather === "string"
+      ? GAME.weather
+      : typeof window !== "undefined" && typeof window.__weather === "string"
+        ? window.__weather
+        : "dry";
+  const weatherChanged = (UI.selWeather || "dry") !== weatherCurrent;
   return (
     carChanged ||
     trkChanged ||
@@ -173,7 +188,9 @@ function uiSelectionChanged() {
     rivalCarChanged ||
     rivalCountChanged ||
     totalLapsChanged ||
-    nightChanged
+    nightChanged ||
+    ghostChanged ||
+    weatherChanged
   );
 }
 function uiUpdatePrimaryBtn() {
@@ -205,6 +222,8 @@ function uiApplySelection(startDirectly = true) {
     rivalCount: UI.selRivalCount,
     totalLaps: UI.selTotalLaps,
     night: !!UI.selNight,
+    ghost: !!UI.selGhost,
+    weather: UI.selWeather === "wet" ? "wet" : "dry",
   });
   if (typeof setMsg === "function")
     setMsg(typeof I18N !== "undefined" ? I18N.t("loading") : "Loading…");
@@ -214,14 +233,17 @@ function uiApplySelection(startDirectly = true) {
   p.set("track", UI.selTrack);
   p.set("laps", String(UI.selTotalLaps || 3));
   p.set("night", UI.selNight ? "1" : "0");
+  p.set("weather", UI.selWeather === "wet" ? "wet" : "dry");
   p.set("rival", UI.selRival ? "1" : "0");
   if (UI.selRival) {
     p.set("rivals", String(UI.selRivalCount));
     if (UI.selRivalCar) p.set("rivalCar", UI.selRivalCar);
     else p.delete("rivalCar");
+    p.delete("ghost");
   } else {
     p.delete("rivals");
     p.delete("rivalCar");
+    p.set("ghost", UI.selGhost ? "1" : "0");
   }
   if (startDirectly) p.set("play", "1");
   location.search = "?" + p.toString();

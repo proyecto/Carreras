@@ -99,6 +99,19 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.ao = smoothstep(-0.05, 0.40, p.y) * 0.25 + 0.75;
   }
 
+  let ghostK = sat(O.p0.w);
+  if (ghostK > 0.01) {
+#ifdef PASS_GBUF
+    if (ghostK > 0.98 || ign(in.pos.xy, F.misc.y) < ghostK) { discard; }
+#else
+    discard;
+#endif
+    s.albedo = mix(s.albedo, vec3f(0.30, 0.86, 1.0), 0.48);
+    s.emissive = max(s.emissive, 0.18);
+    s.metal = mix(s.metal, 0.15, 0.5);
+    s.rough = mix(s.rough, 0.25, 0.5);
+  }
+
   return s;
 }
 `;

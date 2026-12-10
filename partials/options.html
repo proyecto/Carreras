@@ -1,0 +1,211 @@
+      <div id="panel-options" style="display:none">
+        <div class="options-topbar">
+          <button id="b-opt-back" type="button" class="btn-back" onclick="uiShowOptions(false)" data-i18n="btn_back">←
+            Volver</button>
+          <h1 data-i18n="options_title">Opciones</h1>
+        </div>
+
+        <!-- 1. Idioma -->
+        <fieldset class="pick-group options-group">
+          <legend data-i18n="options_lang_title">Idioma / Language</legend>
+          <div class="lang-selector" role="radiogroup" aria-label="Language / Idioma">
+            <button type="button" class="lang-btn" data-lang="es">Español</button>
+            <button type="button" class="lang-btn" data-lang="en">English</button>
+          </div>
+        </fieldset>
+
+        <!-- 1b. Cámara preferida -->
+        <fieldset class="pick-group options-group">
+          <legend>Cámara preferida</legend>
+          <p class="options-hint">Elige la vista con la que quieres empezar cada carrera (puedes cambiarla en pista con C).</p>
+          <div class="options-rival-row">
+            <select id="opt-camera-select" class="rival-count-select" onchange="uiChangePreferredCam(this.value)" aria-label="Cámara preferida">
+              <option value="0">Persecución (trasera)</option>
+              <option value="1">Capó</option>
+              <option value="2">TV</option>
+              <option value="3">Cockpit (interior)</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- 1c. Transmisión (Automática / Manual) -->
+        <fieldset class="pick-group options-group">
+          <legend>Transmisión</legend>
+          <p class="options-hint">Elige si el coche cambia de marcha automáticamente o de forma manual. En ambos modos puedes subir (E) o bajar (Q) de marcha en cualquier momento.</p>
+          <div class="options-rival-row">
+            <select id="opt-gearbox-select" class="rival-count-select" onchange="uiChangeGearbox(this.value)" aria-label="Transmisión">
+              <option value="auto">Automática</option>
+              <option value="manual">Manual</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- 2. Coche Rival IA -->
+        <fieldset class="pick-group options-group">
+          <legend data-i18n="options_rival_title">Coche Rival IA</legend>
+          <p class="options-hint" data-i18n="options_rival_hint">Elige si quieres competir contra un rival IA en pista o
+            practicar en solitario. El coche rival se escoge al azar entre todos los modelos reales disponibles.</p>
+          <div class="options-rival-row">
+            <button type="button" id="b-opt-rival" class="btn-rival-toggle is-active" onclick="uiToggleRival()"
+              aria-pressed="true">
+              <span class="rival-icon" aria-hidden="true">🏁</span>
+              <span id="opt-rival-text" data-i18n="rival_btn_enabled">Rival: Activado</span>
+            </button>
+            <div id="opt-rival-count-wrapper" class="rival-count-wrapper">
+              <label for="opt-rival-count-select" class="rival-count-label"
+                data-i18n="rival_count_label">Rivales:</label>
+              <select id="opt-rival-count-select" class="rival-count-select" onchange="uiChangeRivalCount(this.value)"
+                aria-label="Número de rivales">
+              </select>
+            </div>
+            <button type="button" id="b-opt-ghost" class="btn-rival-toggle is-active" onclick="uiToggleGhost()"
+              aria-pressed="true" style="display:none" title="Mostrar coche fantasma de tu mejor vuelta">
+              <span class="ghost-icon" aria-hidden="true">👻</span>
+              <span id="opt-ghost-text" data-i18n="ghost_btn_enabled">Fantasma: Activado</span>
+            </button>
+            <div id="opt-lap-count-wrapper" class="lap-count-wrapper">
+              <label for="opt-lap-count-select" class="lap-count-label" data-i18n="lap_count_label">Vueltas:</label>
+              <select id="opt-lap-count-select" class="lap-count-select" onchange="uiChangeTotalLaps(this.value)"
+                aria-label="Número de vueltas">
+              </select>
+            </div>
+            <div id="opt-rival-info" class="opt-rival-info">
+              <span id="opt-rival-car-name" class="opt-rival-car-name"></span>
+              <span id="opt-rival-car-specs" class="opt-rival-car-specs"></span>
+            </div>
+            <button type="button" id="b-opt-reroll-rival" class="btn-subtle" onclick="uiRerollRival()"
+              data-i18n="btn_reroll_rival">🎲 Cambiar rival al azar</button>
+          </div>
+        </fieldset>
+
+        <!-- 3. Multijugador P2P en Tiempo Real (2 Jugadores) -->
+        <fieldset class="pick-group options-group" id="opt-group-multiplayer">
+          <legend data-i18n="options_multiplayer_title">🌐 Multijugador P2P en Tiempo Real</legend>
+          <p class="options-hint" data-i18n="options_multiplayer_hint">Compite rueda contra rueda con otro jugador
+            mediante WebRTC directo (latencia 15-35 ms, peer-to-peer sin paso por servidor).</p>
+
+          <div class="net-status-box" id="net-status-box">
+            <div class="net-status-header">
+              <span class="net-status-dot is-idle" id="net-status-dot"></span>
+              <span class="net-status-text" id="net-status-text" data-i18n="net_status_idle">Desconectado (Modo Un
+                Jugador)</span>
+              <span class="net-ping-badge" id="net-ping-badge" style="display:none">0 ms</span>
+            </div>
+            <div class="net-rival-badge" id="net-rival-badge" style="display:none">
+              Rival conectado: <strong id="net-rival-name">Rival P2P</strong> (<span id="net-rival-car">Coche</span>)
+            </div>
+          </div>
+
+          <div class="net-actions-grid">
+            <div class="net-action-card">
+              <h3 data-i18n="net_host_title">Crear Sala (Host)</h3>
+              <p class="net-action-desc" data-i18n="net_host_desc">Genera una sala y comparte el enlace directo con un
+                amigo.</p>
+              <button type="button" id="b-net-create" class="btn-action" onclick="uiNetCreateRoom()"
+                data-i18n="btn_net_create">Crear Sala</button>
+            </div>
+
+            <div class="net-action-card">
+              <h3 data-i18n="net_join_title">Unirse a Sala</h3>
+              <p class="net-action-desc" data-i18n="net_join_desc">Introduce el código de sala compartido por el Host.
+              </p>
+              <div class="net-input-row">
+                <input type="text" id="net-room-input" placeholder="Ej: RACE-742" class="net-input" maxlength="12">
+                <button type="button" id="b-net-join" class="btn-action" onclick="uiNetJoinRoom()"
+                  data-i18n="btn_net_join">Unirse</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="net-share-container" class="net-share-container" style="display:none">
+            <span class="net-share-label" data-i18n="net_share_link">Enlace para compartir con tu amigo:</span>
+            <div class="net-share-row">
+              <input type="text" id="net-share-url" class="net-share-input" readonly>
+              <button type="button" id="b-copy-link" class="btn-subtle" onclick="uiNetCopyLink()"
+                data-i18n="btn_copy_link">📋 Copiar Enlace</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 2. Configuración de Controles de Teclado -->
+        <fieldset class="pick-group options-group">
+          <legend data-i18n="options_controls_title">Controles y Teclado</legend>
+          <p class="options-hint" data-i18n="options_controls_hint">Haz clic en una tecla para reasignarla. Pulsa
+            cualquier tecla para asignarla o Esc para cancelar.</p>
+          <div id="controls-config" class="controls-config-grid"></div>
+          <div class="controls-actions">
+            <button id="b-reset-controls" type="button" class="btn-subtle" data-i18n="btn_reset_controls">Restablecer
+              controles predeterminados</button>
+          </div>
+        </fieldset>
+
+        <!-- 3. Mando y Atajos -->
+        <fieldset class="pick-group options-group">
+          <legend data-i18n="controls_gamepad">Mando / Gamepad & Atajos</legend>
+          <div class="cols">
+            <div>
+              <h2 data-i18n="controls_gamepad">Gamepad</h2>
+              <table>
+                <tr>
+                  <td data-i18n="gp_rt">Right trigger</td>
+                  <td data-i18n="ctrl_w">accelerate</td>
+                </tr>
+                <tr>
+                  <td data-i18n="gp_lt">Left trigger</td>
+                  <td data-i18n="ctrl_s">brake and reverse</td>
+                </tr>
+                <tr>
+                  <td data-i18n="gp_stick">Left stick</td>
+                  <td data-i18n="ctrl_ad">steer</td>
+                </tr>
+                <tr>
+                  <td>A</td>
+                  <td data-i18n="ctrl_space">handbrake</td>
+                </tr>
+                <tr>
+                  <td>Y</td>
+                  <td data-i18n="ctrl_c">change camera</td>
+                </tr>
+                <tr>
+                  <td data-i18n="gp_rb">RB (hold)</td>
+                  <td data-i18n="ctrl_v">look back</td>
+                </tr>
+                <tr>
+                  <td>X</td>
+                  <td data-i18n="ctrl_r">reset car to track</td>
+                </tr>
+                <tr>
+                  <td>Start</td>
+                  <td data-i18n="gp_start">open menu</td>
+                </tr>
+              </table>
+            </div>
+            <div>
+              <h2 data-i18n="controls_tools">Tools</h2>
+              <table>
+                <tr>
+                  <td>1 to 6</td>
+                  <td data-i18n="tool_poses">fixed camera poses</td>
+                </tr>
+                <tr>
+                  <td>B</td>
+                  <td data-i18n="tool_b">benchmark (60 s lap)</td>
+                </tr>
+                <tr>
+                  <td>F</td>
+                  <td data-i18n="tool_f">watch replay lap</td>
+                </tr>
+                <tr>
+                  <td>Esc</td>
+                  <td data-i18n="ctrl_esc">pause and open menu</td>
+                </tr>
+                <tr>
+                  <td colspan="2" data-i18n="tool_footer"
+                    style="font-weight:400;color:#ddd;opacity:.75;padding-top:.5em">
+                    Automatic transmission · Lap times start upon crossing the finish line</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </fieldset>
+      </div>

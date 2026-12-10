@@ -115,6 +115,8 @@ function createVehicleState() {
     fuelMax: initFuelMax,
     fuelStart: initFuel,
     tyreCompound: _phV("initialState.tyreCompound", "medium"),
+    tyreIMO: new Float32Array(12).fill(ambientTyreTemp),
+    tyreMarbles: new Float32Array(4),
     pitStops: 0,
     pitTargetCompound: "medium",
     tyreStints: [],

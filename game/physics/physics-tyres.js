@@ -21,7 +21,14 @@ const TyreModel = (() => {
       muMult: 0.95,
       wearRate: 0.58,
     },
+    wet: {
+      optimalTempC: 55,
+      short: "WET",
+      muMult: 0.96,
+      wearRate: 1.25,
+    },
   };
+  const BAR_TO_PSI = 14.5038;
 
   function configValue(key, fallback) {
     return typeof _phV === "function"
@@ -92,6 +99,10 @@ const TyreModel = (() => {
       vehicle.tyreSurfaceTemp.length !== WHEEL_COUNT
     )
       vehicle.tyreSurfaceTemp = new Float32Array(WHEEL_COUNT);
+    if (!vehicle.tyreIMO || vehicle.tyreIMO.length !== WHEEL_COUNT * 3)
+      vehicle.tyreIMO = new Float32Array(WHEEL_COUNT * 3).fill(CONFIG.ambientTempC);
+    if (!vehicle.tyreMarbles || vehicle.tyreMarbles.length !== WHEEL_COUNT)
+      vehicle.tyreMarbles = new Float32Array(WHEEL_COUNT);
   }
 
   function pressureAtTemp(tempC, ambientC, coldPressureBar) {
@@ -108,6 +119,8 @@ const TyreModel = (() => {
     vehicle.tyreWear.fill(0);
     vehicle.tyreCoreTemp.fill(tempC);
     vehicle.tyreSurfaceTemp.fill(tempC);
+    vehicle.tyreIMO.fill(tempC);
+    vehicle.tyreMarbles.fill(0);
     vehicle.tyrePressure.fill(
       pressureAtTemp(tempC, ambientC, CONFIG.coldPressureBar),
     );
@@ -123,6 +136,19 @@ const TyreModel = (() => {
     const coreBlend = 1 - Math.exp(-dt / coreTime);
     const rollingHeat = Math.min(58, 10 + Math.max(0, speed) * 0.72);
     const braking = Math.max(0, Math.min(1, brake || 0));
+    const isWet = typeof GAME !== "undefined" && GAME.weather === "wet";
+    const compId = vehicle.tyreCompound || "medium";
+    const wetHeatScale = isWet
+      ? compId === "wet"
+        ? 0.68
+        : 0.58
+      : compId === "wet"
+        ? 1.35
+        : 1.0;
+    const ayG = Math.max(-2.5, Math.min(2.5, (vehicle.ay || 0) / 9.81));
+    const spdK = Math.min(1, Math.max(0, speed) / 50);
+    const hw = typeof TRK !== "undefined" && TRK && TRK.hw ? TRK.hw : 6.0;
+    const offLine = Math.abs(vehicle.d || 0) > hw * 0.62;
 
     for (let i = 0; i < WHEEL_COUNT; i++) {
       const load = Math.max(
@@ -133,13 +159,34 @@ const TyreModel = (() => {
         0,
         Math.min(1, (vehicle.slip && vehicle.slip[i]) || 0),
       );
-      const surfaceTarget =
-        ambientC +
-        rollingHeat * (0.65 + load * 0.35) +
-        slip * Math.min(65, Math.max(0, speed)) * 0.9 +
-        braking * (i < 2 ? 14 : 7);
-      vehicle.tyreSurfaceTemp[i] +=
-        (surfaceTarget - vehicle.tyreSurfaceTemp[i]) * surfaceBlend;
+      const baseHeat =
+        (rollingHeat * (0.65 + load * 0.35) +
+          slip * Math.min(65, Math.max(0, speed)) * 0.9 +
+          braking * (i < 2 ? 14 : 7)) *
+        wetHeatScale;
+      const surfaceTarget = ambientC + baseHeat;
+
+      // Temperatura por 3 zonas IMO (Interior / Centro / Exterior) según camber, apoyo lateral y presión PSI
+      const isRight = (i & 1) === 1;
+      const outerLoad = isRight ? Math.max(0, ayG) : Math.max(0, -ayG);
+      const innerLoad = isRight ? Math.max(0, -ayG) : Math.max(0, ayG);
+      const psi = (vehicle.tyrePressure[i] || CONFIG.coldPressureBar) * BAR_TO_PSI;
+      const overPsi = Math.max(0, psi - 28.2);
+      const underPsi = Math.max(0, 26.8 - psi);
+      const camberInnerBias = 4.2 * spdK;
+      const tgtI =
+        surfaceTarget + camberInnerBias + innerLoad * 4.5 + underPsi * 3.0;
+      const tgtM =
+        surfaceTarget + overPsi * 3.8 + slip * 3.0 - underPsi * 1.5;
+      const tgtO =
+        surfaceTarget - 2.2 * spdK + outerLoad * 8.0 + underPsi * 3.0;
+      const imoBlend = Math.min(1, surfaceBlend * 1.15);
+      const k3 = i * 3;
+      vehicle.tyreIMO[k3] += (tgtI - vehicle.tyreIMO[k3]) * imoBlend;
+      vehicle.tyreIMO[k3 + 1] += (tgtM - vehicle.tyreIMO[k3 + 1]) * imoBlend;
+      vehicle.tyreIMO[k3 + 2] += (tgtO - vehicle.tyreIMO[k3 + 2]) * imoBlend;
+      vehicle.tyreSurfaceTemp[i] =
+        (vehicle.tyreIMO[k3] + vehicle.tyreIMO[k3 + 1] + vehicle.tyreIMO[k3 + 2]) / 3;
 
       const coreTarget =
         ambientC +
@@ -153,6 +200,20 @@ const TyreModel = (() => {
         ambientC,
         CONFIG.coldPressureBar,
       );
+
+      // Suciedad / marbles fuera de la trazada ideal
+      const wZone = vehicle.wzone ? vehicle.wzone[i] : 0;
+      if (isWet) {
+        vehicle.tyreMarbles[i] = Math.max(0, vehicle.tyreMarbles[i] - dt * 0.45);
+      } else if (speed > 6) {
+        if (wZone === 2 || wZone === 3) {
+          vehicle.tyreMarbles[i] = Math.min(1, vehicle.tyreMarbles[i] + dt * 0.65);
+        } else if (wZone === 0 && offLine) {
+          vehicle.tyreMarbles[i] = Math.min(1, vehicle.tyreMarbles[i] + dt * 0.25);
+        } else {
+          vehicle.tyreMarbles[i] = Math.max(0, vehicle.tyreMarbles[i] - dt * 0.22);
+        }
+      }
     }
   }
 
@@ -190,7 +251,27 @@ const TyreModel = (() => {
       0.18,
       pressureDelta * CONFIG.pressureGripLossPerBar,
     );
-    return compoundGrip * Math.max(0.65, (1 - tempLoss) * (1 - pressureLoss));
+    let grip = compoundGrip * Math.max(0.65, (1 - tempLoss) * (1 - pressureLoss));
+
+    // Penalización por clima mojado (compuesto WET vs slicks + trazada engomada más resbaladiza en lluvia)
+    const isWet = typeof GAME !== "undefined" && GAME.weather === "wet";
+    const compId = vehicle.tyreCompound || "medium";
+    if (isWet) {
+      grip *= compId === "wet" ? 0.91 : 0.60;
+      if (Math.abs(vehicle.d || 0) < 2.2) {
+        grip *= 0.92; // Trazada engomada más resbaladiza en mojado -> premia línea exterior
+      }
+    } else if (compId === "wet") {
+      grip *= 0.84; // Neumático de lluvia en seco se degrada y rinde menos
+    }
+
+    // Penalización por suciedad / marbles recogidos fuera de la trazada
+    const marbles = vehicle.tyreMarbles ? vehicle.tyreMarbles[wheelIndex] || 0 : 0;
+    if (marbles > 0.01) {
+      grip *= 1 - marbles * 0.065;
+    }
+
+    return grip;
   }
 
   return {

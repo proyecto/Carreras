@@ -27,9 +27,20 @@ fn surf(in: V2F, ff: bool) -> Surface {
   s.metal = matB(in.mat);
   let kind = matId(in.mat);
   if (kind == 1u) {
-    // Micro-relieve de grano de asfalto en pista
+    // Micro-relieve de grano de asfalto en pista + reflejos y charcos dinámicos en lluvia (F.car2.z)
     let g = textureSample(tNoise, sLin, in.wpos.xz * 2.2).rg - 0.5;
-    s.normal = bumpXZ(s.normal, g * 0.12);
+    let wetK = sat(F.car2.z);
+    if (wetK > 0.01) {
+      let wn1 = textureSample(tNoise, sLin, in.wpos.xz * 0.032).r;
+      let wn2 = textureSample(tNoise, sLin, in.wpos.xz * 0.14 + vec2f(0.37, 0.71)).g;
+      let pud = smoothstep(0.46, 0.72, wn1 * 0.7 + wn2 * 0.3) * wetK;
+      s.albedo *= mix(1.0, 0.54, wetK * 0.65 + pud * 0.35);
+      s.rough = mix(s.rough, mix(0.24, 0.06, pud), wetK);
+      s.wet = max(s.wet, wetK * 0.36 + pud * 0.60);
+      s.normal = bumpXZ(n, g * 0.12 * (1.0 - pud * 0.85));
+    } else {
+      s.normal = bumpXZ(s.normal, g * 0.12);
+    }
   } else if (kind == 2u) {
     // Follaje / palmeras: acabado mate sin reflejo especular del cielo, normal suavizada hacia arriba en billboards dobles y dispersión subsuperficial solar
     s.normal = normalize(vec3f(in.nrm.x * 0.55, abs(in.nrm.y) * 0.55 + 0.45, in.nrm.z * 0.55));

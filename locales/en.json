@@ -49,6 +49,8 @@
   "rival_title": "AI Rival Car",
   "rival_btn_enabled": "Rival: Enabled",
   "rival_btn_disabled": "Rival: Disabled (Solo)",
+  "ghost_btn_enabled": "Ghost: Enabled",
+  "ghost_btn_disabled": "Ghost: Disabled",
   "options_rival_title": "AI Rival Car",
   "options_rival_hint": "Choose whether you want an AI rival competing with you on the track or practice solo. The rival is chosen at random from all available real models.",
   "btn_reroll_rival": "🎲 Change rival randomly",

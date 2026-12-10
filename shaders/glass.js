@@ -6,6 +6,15 @@ WGSL["glass"] =
 #include mesh_vert
 #include fwd_common
 fn shade(in: V2F, ff: bool) -> vec4f {
+  let ghostK = sat(O.p0.w);
+  if (ghostK > 0.01) {
+    if (ghostK > 0.98) { discard; }
+#ifdef GLASS_MUL
+    return vec4f(mix(vec3f(1.0), vec3f(0.75, 0.94, 1.0), 1.0 - ghostK), 1.0);
+#else
+    return vec4f(vec3f(0.18, 0.65, 0.95) * (1.0 - ghostK) * 0.55, 0.0);
+#endif
+  }
   var N = normalize(in.nrm); if (!ff) { N = -N; }
   let V = normalize(F.camPos.xyz - in.wpos);
   let id = matId(in.mat);

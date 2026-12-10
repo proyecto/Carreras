@@ -319,12 +319,13 @@ fn asphaltSurf(in: V2F) -> Surface {
   var N = bumpXZ(Ng, grad);
   // ---- tramos mojados ----
   var wet = 0.0;
-  if (in.col.g > 0.001) {
+  let effWet = max(in.col.g, sat(F.car2.z) * 0.85);
+  if (effWet > 0.001) {
     // "profundidad" del agua: depresiones de baja frecuencia + surcos de rueda + borde de pista; contorno orgánico por ruido fino
     let lo = textureSample(tNoise, sLin, vec2f(s * 0.0125 + 0.37, d * 0.062)).r * 0.56 + textureSample(tNoise, sLin, vec2f(s * 0.031, d * 0.11 + 0.4)).g * 0.24 + textureSample(tNoise, sLin, xz * 0.047 + 0.13).r * 0.2;
     let fine = (n2.r - 0.5) * 0.02 + (n3.r - 0.5) * 0.035 + (n4.r - 0.5) * 0.012;    // el borde sigue el árido: nítido e irregular, no una máscara blanda
     let edge = smoothstep(2.4, 5.2, abs(d)) * 0.05 + rutG * 0.085;      // el agua se acumula en los surcos y en el borde
-    let lvl = lo + fine + edge - mix(0.78, 0.665, in.col.g);
+    let lvl = lo + fine + edge - mix(0.78, 0.665, effWet);
     // seco → húmedo (halo ancho, oscurece y alisa) → película de agua → lámina. Todo en rampas suaves sin borde duro.
     let lw = fwidth(lvl) * 0.75;                                        // anchura de 1 píxel en unidades del nivel
     let damp = smoothstep(-0.09, -0.035, lvl);

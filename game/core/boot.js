@@ -175,6 +175,17 @@ async function bootSimulation(autoDrive) {
             : saved.rival !== false;
     GAME.rivalEnabled = rivalEnabled;
 
+    const ghostParam = typeof Q !== "undefined" ? Q.get("ghost") : null;
+    const ghostEnabled =
+      !rivalEnabled &&
+      (ghostParam !== null
+        ? ghostParam !== "0" && ghostParam !== "false"
+        : typeof window !== "undefined" &&
+            typeof window.__ghostEnabled !== "undefined"
+          ? !!window.__ghostEnabled
+          : saved.ghost !== false);
+    GAME.ghostEnabled = ghostEnabled;
+
     const rivalCountParam =
       typeof Q !== "undefined"
         ? parseInt(Q.get("rivals") || Q.get("rivalCount"), 10)
@@ -368,6 +379,18 @@ async function bootSimulation(autoDrive) {
     GAME.night = isNight;
     if (typeof window !== "undefined") window.__nightMode = isNight;
 
+    const weatherParam = typeof Q !== "undefined" ? Q.get("weather") : null;
+    const isWet =
+      weatherParam !== null
+        ? weatherParam === "wet" || weatherParam === "rain" || weatherParam === "1"
+        : typeof window !== "undefined" && typeof window.__weather === "string"
+          ? window.__weather === "wet"
+          : saved.weather === "wet";
+    GAME.weather = isWet ? "wet" : "dry";
+    GAME.trackGrip = isWet ? 0.97 : 0.97; // Green (97%) -> Fast (98.5%) -> Optimum (100%)
+    GAME.trackRubberKm = 0;
+    if (typeof window !== "undefined") window.__weather = GAME.weather;
+
     if (rivalEnabled) {
       const rivalId =
         (typeof window !== "undefined" && window.__rivalCarId) ||
@@ -454,6 +477,26 @@ async function bootSimulation(autoDrive) {
         };
         window.__car = activeCar;
       }
+    }
+    // Instancia el coche fantasma (clon ligero sin colisiones) solo cuando se corre sin rivales
+    if (
+      !rivalEnabled &&
+      ghostEnabled &&
+      activeCar &&
+      typeof cloneCarModelForGrid === "function"
+    ) {
+      CARS.ghost = cloneCarModelForGrid(activeCar, "ghost");
+    } else {
+      CARS.ghost = null;
+    }
+    if (
+      typeof GhostSystem !== "undefined" &&
+      typeof GhostSystem.init === "function"
+    ) {
+      GhostSystem.init(
+        (activeTrack && activeTrack.id) || "",
+        (activeCar && activeCar.id) || "",
+      );
     }
     // Construye todos los coches rivales registrados en CARS.list
     if (rivalEnabled && CARS.list && CARS.list.length > 0) {

@@ -49,6 +49,8 @@
   "rival_title": "Coche Rival IA",
   "rival_btn_enabled": "Rival: Activado",
   "rival_btn_disabled": "Rival: Desactivado (Solo)",
+  "ghost_btn_enabled": "Fantasma: Activado",
+  "ghost_btn_disabled": "Fantasma: Desactivado",
   "options_rival_title": "Coche Rival IA",
   "options_rival_hint": "Elige si quieres competir contra un rival IA en pista o rodar en solitario. El coche rival se escoge al azar entre todos los modelos reales disponibles.",
   "btn_reroll_rival": "🎲 Cambiar rival al azar",

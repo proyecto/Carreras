@@ -20,6 +20,39 @@ function uiToggleRival() {
   uiUpdatePrimaryBtn();
 }
 
+function uiToggleGhost() {
+  UI.selGhost = !UI.selGhost;
+  uiUpdateGhostDOM();
+  uiUpdatePrimaryBtn();
+}
+
+function uiUpdateGhostDOM() {
+  const show = !UI.selRival;
+  const on = UI.selGhost !== false;
+  const label =
+    typeof I18N !== "undefined"
+      ? I18N.t(on ? "ghost_btn_enabled" : "ghost_btn_disabled")
+      : on
+        ? "Fantasma: Activado"
+        : "Fantasma: Desactivado";
+  const btnMain = $("btn-toggle-ghost");
+  const txtMain = $("ghost-toggle-text");
+  if (btnMain) {
+    btnMain.style.display = show ? "" : "none";
+    btnMain.classList.toggle("is-active", on);
+    btnMain.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (txtMain) txtMain.textContent = label;
+  const btnOpt = $("b-opt-ghost");
+  const txtOpt = $("opt-ghost-text");
+  if (btnOpt) {
+    btnOpt.style.display = show ? "" : "none";
+    btnOpt.classList.toggle("is-active", on);
+    btnOpt.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (txtOpt) txtOpt.textContent = label;
+}
+
 function uiChangeRivalCount(val) {
   const minR = _rcV("raceConfig.minRivals", 1);
   const maxR = _rcV("raceConfig.maxRivals", 29);
@@ -56,6 +89,25 @@ function uiUpdateNightDOM() {
   }
   if (icon) icon.textContent = isNight ? "🌙" : "☀️";
   if (txt) txt.textContent = isNight ? "Noche" : "Día";
+}
+
+function uiToggleWeather() {
+  UI.selWeather = UI.selWeather === "wet" ? "dry" : "wet";
+  uiUpdateWeatherDOM();
+  uiUpdatePrimaryBtn();
+}
+
+function uiUpdateWeatherDOM() {
+  const isWet = UI.selWeather === "wet";
+  const btn = $("btn-toggle-weather");
+  const icon = $("weather-toggle-icon");
+  const txt = $("weather-toggle-text");
+  if (btn) {
+    btn.classList.toggle("is-night", isWet);
+    btn.setAttribute("aria-pressed", isWet ? "true" : "false");
+  }
+  if (icon) icon.textContent = isWet ? "🌧️" : "☀️";
+  if (txt) txt.textContent = isWet ? "Lluvia" : "Seco";
 }
 
 function _populateLapSelect(sel) {
@@ -242,6 +294,7 @@ function uiUpdateRivalDOM() {
   if (btnReroll) {
     btnReroll.style.display = enabled ? "inline-block" : "none";
   }
+  uiUpdateGhostDOM();
 }
 function uiSyncFallbackClass(container) {
   if (

@@ -33,19 +33,26 @@ async function runAcE2ETestSuite() {
   vm.createContext(ctx);
 
   // -------------------------------------------------------------------------
-  // 3. Cargar la cadena exacta de scripts de index.html (salvo main.js auto-boot)
+  // 3. Cargar la cadena exacta de scripts desde config/scripts.json (salvo main.js auto-boot)
   // -------------------------------------------------------------------------
-  const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const scriptRegex = /<script\s+src="([^"?]+)(?:\?[^"]*)?"\s*><\/script>/g;
-  const scripts = [];
-  let match;
-  while ((match = scriptRegex.exec(indexHtml)) !== null) {
-    scripts.push(match[1]);
-  }
+  const scriptsCfg = JSON.parse(
+    fs.readFileSync(path.join(root, "config/scripts.json"), "utf8"),
+  );
+  const scripts = Array.isArray(scriptsCfg.scripts) ? scriptsCfg.scripts : [];
   assert(
     scripts.length >= 40,
-    `Cadena de scripts extraída de index.html (${scripts.length} módulos)`,
+    `Cadena de scripts extraída de config/scripts.json (${scripts.length} módulos)`,
   );
+  for (const partial of [
+    "partials/options.html",
+    "partials/showroom.html",
+    "partials/race-finish.html",
+  ]) {
+    assert(
+      fs.existsSync(path.join(root, partial)),
+      `Existe el parcial HTML: ${partial}`,
+    );
+  }
 
   for (const relScript of scripts) {
     if (relScript.endsWith("game/core/main.js")) continue; // Ejecutaremos el flujo controlado paso a paso

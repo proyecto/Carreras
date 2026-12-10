@@ -1,0 +1,61 @@
+  <div id="race-finish" style="display:none" role="dialog" aria-modal="true" aria-labelledby="rf-headline">
+    <div class="rf-card">
+      <div class="rf-header">
+        <div class="rf-header-left">
+          <div id="rf-pos-badge" class="rf-pos-badge is-gold">P1</div>
+          <div>
+            <div class="rf-kicker">🏁 Carrera finalizada</div>
+            <h2 id="rf-headline" class="rf-headline">¡Victoria! Has terminado 1º</h2>
+            <p id="rf-subtitle" class="rf-subtitle">Circuito · 3 vueltas</p>
+          </div>
+        </div>
+        <div class="rf-summary-pills">
+          <div class="rf-stat">
+            <span class="rf-stat-label">Tu tiempo global</span>
+            <span id="rf-player-global" class="rf-stat-val">-:--.--</span>
+          </div>
+          <div class="rf-stat">
+            <span class="rf-stat-label">Tu mejor vuelta</span>
+            <span id="rf-player-best" class="rf-stat-val">-:--.--</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="rf-strategy" aria-label="Resumen de estrategia de neumáticos">
+        <h3 class="rf-strategy-title">Estrategia de neumáticos</h3>
+        <div class="rf-strategy-grid">
+          <div class="rf-strategy-stat">
+            <span>Compuestos utilizados</span>
+            <strong id="rf-tyre-compounds">MED</strong>
+          </div>
+          <div class="rf-strategy-stat">
+            <span>Paradas en boxes</span>
+            <strong id="rf-pit-stops">0</strong>
+          </div>
+          <div class="rf-strategy-stat">
+            <span>Desgaste final medio</span>
+            <strong id="rf-tyre-wear">0%</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="rf-table-wrap">
+        <table class="rf-table">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Piloto / Coche</th>
+              <th class="rf-align-right">Tiempo global</th>
+              <th class="rf-align-right">Mejor vuelta</th>
+            </tr>
+          </thead>
+          <tbody id="rf-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="rf-actions">
+        <button type="button" class="rf-btn" onclick="uiCloseRaceFinish('restart')">Volver a correr</button>
+        <button type="button" id="rf-btn-finish" class="rf-btn rf-btn-primary" onclick="uiCloseRaceFinish('menu')">Terminar</button>
+      </div>
+    </div>
+  </div>

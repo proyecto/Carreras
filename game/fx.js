@@ -269,6 +269,56 @@ function fxStep() {
         p[q + 11] = fxRnd() * K;
       }
   }
+  // Estela de spray de agua en lluvia (jugador + rivales cercanos sobre asfalto)
+  if (typeof GAME !== "undefined" && GAME.weather === "wet") {
+    const K = 1 / 65536;
+    const emitSprayFor = (veh, isPlayer) => {
+      if (!veh || !veh.wx) return;
+      const spd = Math.sqrt(veh.vx * veh.vx + veh.vy * veh.vy);
+      if (spd < 11) return;
+      if (!isPlayer) {
+        const dx = veh.x - V.x,
+          dz = veh.z - V.z;
+        if (dx * dx + dz * dz > 120 * 120) return;
+      }
+      const c = Math.cos(veh.yaw),
+        s = Math.sin(veh.yaw),
+        wvx = veh.vx * c - veh.vy * s,
+        wvz = veh.vx * s + veh.vy * c;
+      const spdK = Math.min(1.0, (spd - 10) / 55);
+      const startIdx = isPlayer ? 0 : 2; // Rivales emiten desde eje trasero para máxima eficiencia
+      for (let i = startIdx; i < 4; i++) {
+        const z0 = veh.wzone ? veh.wzone[i] : ZONE.ASPHALT;
+        if (z0 !== ZONE.ASPHALT && z0 !== ZONE.KERB && z0 !== ZONE.PIT) continue;
+        if (fxRnd() < (isPlayer ? 0.45 : 0.65) * spdK * 65536) {
+          const q = FX.pNext * 12,
+            p = FX.p;
+          FX.pNext = (FX.pNext + 1) % PT_N;
+          p[q] = veh.wx[i] - c * 0.35 + (fxRnd() * K - 0.5) * 0.3;
+          p[q + 1] = veh.wy[i] + 0.14 + fxRnd() * K * 0.16;
+          p[q + 2] = veh.wz[i] - s * 0.35 + (fxRnd() * K - 0.5) * 0.3;
+          p[q + 3] = wvx * 0.28 + (fxRnd() * K - 0.5) * 1.4;
+          p[q + 4] = 0.65 + spdK * 1.65 + fxRnd() * K * 0.7;
+          p[q + 5] = wvz * 0.28 + (fxRnd() * K - 0.5) * 1.4;
+          p[q + 6] = 0;
+          p[q + 7] = 0.42 + fxRnd() * K * 0.48;
+          p[q + 8] = 0.24 + spdK * 0.28;
+          p[q + 9] = fxRnd() * K * 6.28;
+          p[q + 10] = 4; // Spray de agua
+          p[q + 11] = fxRnd() * K;
+        }
+      }
+    };
+    emitSprayFor(V, true);
+    if (
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance.rivals
+    ) {
+      for (let r = 0; r < gridManagerInstance.rivals.length; r++) {
+        emitSprayFor(gridManagerInstance.rivals[r].veh, false);
+      }
+    }
+  }
   // Chispas metálicas del fondo plano cuando la suspensión toca tope (compresión Eau Rouge / pianos a alta velocidad)
   const bot = V.bottoming || 0;
   const spdSpark = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
@@ -359,12 +409,19 @@ function fxFrame() {
     const a =
       kind === 3
         ? Math.max(0, 1 - t * t)
-        : (Math.min(1, t * 45) * Math.pow(1 - t, 1.6) * (kind === 0 ? 0.5 : 0.42)) /
-          (1 + t * 2.2);
+        : kind === 4
+          ? (Math.min(1, t * 28) * Math.pow(1 - t, 1.5) * 0.36) / (1 + t * 1.6)
+          : (Math.min(1, t * 45) * Math.pow(1 - t, 1.6) * (kind === 0 ? 0.5 : 0.42)) /
+            (1 + t * 2.2);
     if (kind === 3) {
       o[w + 4] = 1.0;
       o[w + 5] = 0.72 - t * 0.35;
       o[w + 6] = 0.22 - t * 0.18;
+    } else if (kind === 4) {
+      // Spray de agua traslúcido en pista mojada
+      o[w + 4] = 0.72;
+      o[w + 5] = 0.79;
+      o[w + 6] = 0.86;
     } else if (kind === 0) {
       o[w + 4] = 0.5;
       o[w + 5] = 0.52;

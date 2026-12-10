@@ -37,6 +37,7 @@
         { id: "soft", name: "Blandos", short: "SOFT", color: "#ef4444", muMult: 1.06, wearRate: 1.65, optTemp: 90 },
         { id: "medium", name: "Medios", short: "MED", color: "#eab308", muMult: 1.0, wearRate: 1.0, optTemp: 85 },
         { id: "hard", name: "Duros", short: "HARD", color: "#e2e8f0", muMult: 0.95, wearRate: 0.58, optTemp: 80 },
+        { id: "wet", name: "Lluvia", short: "WET", color: "#38bdf8", muMult: 0.96, wearRate: 1.25, optTemp: 55 },
       ],
     };
 

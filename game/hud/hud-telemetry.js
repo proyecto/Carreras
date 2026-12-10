@@ -24,7 +24,19 @@ const HUD_TYRE_COMPOUNDS = {
   soft: { lbl: "SOFT", col: "#ef4444" },
   medium: { lbl: "MED", col: "#eab308" },
   hard: { lbl: "HARD", col: "#e2e8f0" },
+  wet: { lbl: "WET", col: "#38bdf8" },
 };
+const _BAR_TO_PSI = 14.5038;
+
+function _imoTempColor(t, opt) {
+  if (!Number.isFinite(t)) return "#38bdf8";
+  const d = t - opt;
+  if (d < -25) return "#38bdf8";
+  if (d < -10) return "#67e8f9";
+  if (d <= 15) return "#4ade80";
+  if (d <= 28) return "#fb923c";
+  return "#ef4444";
+}
 
 function _setHudText(element, value) {
   if (element && element.textContent !== value) element.textContent = value;
@@ -94,6 +106,47 @@ function _tyreAlert(wear, coreTemp, surfaceTemp, optimalTemp) {
 function hudUpdateTelemetry(d, rpm) {
   _setHudText(d.rpmNum, `${rpm} RPM`);
 
+  // 0a. Barra de Delta en tiempo real contra la mejor vuelta (GhostSystem)
+  if (d.deltaRow) {
+    const curLapT =
+      typeof LAP !== "undefined" && LAP[3] === 1
+        ? Math.max(0, (VEH.time || 0) - LAP[0])
+        : -1;
+    const delta =
+      curLapT >= 0 &&
+      typeof GhostSystem !== "undefined" &&
+      typeof GhostSystem.getDelta === "function"
+        ? GhostSystem.getDelta(VEH.lapS || 0, curLapT)
+        : null;
+    if (delta === null || !Number.isFinite(delta)) {
+      if (d.deltaRow.dataset.state !== "idle") d.deltaRow.dataset.state = "idle";
+    } else {
+      const state = delta <= 0 ? "faster" : "slower";
+      if (d.deltaRow.dataset.state !== state) d.deltaRow.dataset.state = state;
+      const sign = delta <= 0 ? "-" : "+";
+      _setHudText(d.deltaVal, `${sign}${Math.abs(delta).toFixed(3)}`);
+      const pct = Math.min(50, (Math.abs(delta) / 2.0) * 50);
+      if (d.deltaFill) {
+        d.deltaFill.style.width = `${pct.toFixed(1)}%`;
+        d.deltaFill.style.left = delta <= 0 ? `${(50 - pct).toFixed(1)}%` : "50%";
+      }
+    }
+  }
+
+  // 0b. Etiqueta de estado de pista (WET / GREEN / FAST / OPT)
+  if (d.trackPill && typeof GAME !== "undefined") {
+    const isWet = GAME.weather === "wet";
+    const wetFlag = isWet ? "1" : "0";
+    if (d.trackPill.dataset.wet !== wetFlag) d.trackPill.dataset.wet = wetFlag;
+    if (isWet) {
+      _setHudText(d.trackPill, "🌧️ WET");
+    } else {
+      const g = GAME.trackGrip || 0.97;
+      const lbl = g >= 0.995 ? "OPT" : g >= 0.982 ? "FAST" : "GREEN";
+      _setHudText(d.trackPill, `${lbl} ${Math.round(g * 100)}%`);
+    }
+  }
+
   // 1. Estado de los 4 neumáticos + compuesto
   const compId = VEH.tyreCompound || "medium";
   const comp = HUD_TYRE_COMPOUNDS[compId] || HUD_TYRE_COMPOUNDS.medium;
@@ -132,10 +185,29 @@ function hudUpdateTelemetry(d, rpm) {
         detail.compColor = comp.col;
         detail.comp.style.color = comp.col;
       }
-      _setHudText(detail.pressure, Number.isFinite(pressure) ? pressure.toFixed(2) : "--");
+      const psiVal = Number.isFinite(pressure) ? pressure * _BAR_TO_PSI : NaN;
+      _setHudText(detail.pressure, Number.isFinite(psiVal) ? psiVal.toFixed(1) : "--");
+      if (detail.pressure && Number.isFinite(psiVal)) {
+        detail.pressure.style.color =
+          psiVal >= 26.5 && psiVal <= 28.5
+            ? "#4ade80"
+            : psiVal < 26.5
+              ? "#38bdf8"
+              : "#fb923c";
+      }
       _setHudText(detail.core, Number.isFinite(coreTemp) ? `${Math.round(coreTemp)}°` : "--");
       _setHudText(detail.surface, Number.isFinite(surfaceTemp) ? `${Math.round(surfaceTemp)}°` : "--");
       _setHudText(detail.wear, `${Math.max(0, Math.round((1 - w) * 100))}%`);
+      if (detail.imo && VEH.tyreIMO && VEH.tyreIMO.length === 12) {
+        const k3 = i * 3;
+        for (let z = 0; z < 3; z++) {
+          const cell = detail.imo[z];
+          if (!cell) continue;
+          const tz = VEH.tyreIMO[k3 + z];
+          _setHudText(cell, Number.isFinite(tz) ? `${Math.round(tz)}°` : "--");
+          cell.style.background = _imoTempColor(tz, optimalTemp);
+        }
+      }
       if (detail.wearColor !== wearColor) {
         detail.wearColor = wearColor;
         detail.wear.style.color = wearColor;
