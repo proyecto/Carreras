@@ -42,6 +42,13 @@
     "stuckReverseSec": { "value": 1.1, "desc": "Duración de la maniobra de marcha atrás para desatascarse (s)" },
     "offTrackSpeedCapMs": { "value": 22.0, "desc": "Velocidad límite cuando la IA se sale del asfalto para reincorporarse (m/s)" },
     "cooldownSpeedMs": { "value": 34.0, "desc": "Velocidad máxima en vuelta de enfriamiento post-carrera (m/s)" },
-    "sandRescueSec": { "value": 60.0, "desc": "Segundos atrapado en grava antes de rescate automático a boxes" }
+    "sandRescueSec": { "value": 60.0, "desc": "Segundos atrapado en grava antes de rescate automático a boxes" },
+    "pitStratMinLaps": { "value": 5, "desc": "Número mínimo de vueltas de carrera para activar paradas estratégicas de IA" },
+    "pitStratLapFrac": { "value": 0.52, "desc": "Fracción de carrera a partir de la cual se abre la ventana de parada IA" },
+    "pitStratWearThreshold": { "value": 0.62, "desc": "Desgaste medio de neumáticos que dispara parada estratégica IA" },
+    "pitStratEntryMinM": { "value": 40.0, "desc": "Distancia mínima antes de entrada a boxes para iniciar desvío IA (m)" },
+    "pitStratEntryMaxM": { "value": 260.0, "desc": "Distancia máxima antes de entrada a boxes para iniciar desvío IA (m)" },
+    "pitStratExitMinM": { "value": 15.0, "desc": "Distancia tras salida de boxes para liberar modo parada IA (m)" },
+    "pitStratExitMaxM": { "value": 220.0, "desc": "Ventana máxima tras salida de boxes para confirmar reincorporación IA (m)" }
   }
 }

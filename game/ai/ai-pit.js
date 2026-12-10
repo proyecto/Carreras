@@ -5,34 +5,41 @@ function aiPitGuidance(V, slot, speed, targetD, maxL, maxR) {
   let aiSpeedCap = 1e9;
   let inPitGuidance = false;
 
-  // Estrategia de parada en boxes por desgaste/ventana de carrera (en carreras de >= 5 vueltas)
+  // Estrategia de parada en boxes por desgaste/ventana de carrera (parámetros desde config/game/ai.json)
+  const pitMinLaps = typeof _aiV === "function" ? _aiV("pitStratMinLaps", 5) : 5;
   if (
     !V.aiPitMode &&
     !V.aiDidRacePit &&
     typeof GAME !== "undefined" &&
     GAME &&
-    GAME.totalLaps >= 5 &&
+    GAME.totalLaps >= pitMinLaps &&
     typeof PitSystem !== "undefined" &&
     TRK.pit &&
     typeof TRK.pit.entryS === "number"
   ) {
-    const targetPitLap = Math.max(2, Math.floor(GAME.totalLaps * 0.52) + (slot % 2));
+    const lapFrac = typeof _aiV === "function" ? _aiV("pitStratLapFrac", 0.52) : 0.52;
+    const wearLim = typeof _aiV === "function" ? _aiV("pitStratWearThreshold", 0.62) : 0.62;
+    const entryMin = typeof _aiV === "function" ? _aiV("pitStratEntryMinM", 40.0) : 40.0;
+    const entryMax = typeof _aiV === "function" ? _aiV("pitStratEntryMaxM", 260.0) : 260.0;
+    const targetPitLap = Math.max(2, Math.floor(GAME.totalLaps * lapFrac) + (slot % 2));
     const avgWear =
       V.tyreWear && V.tyreWear.length === 4
         ? (V.tyreWear[0] + V.tyreWear[1] + V.tyreWear[2] + V.tyreWear[3]) * 0.25
         : 0;
-    if ((V.laps || 0) >= targetPitLap || avgWear > 0.62) {
+    if ((V.laps || 0) >= targetPitLap || avgWear > wearLim) {
       const dToEntry = PitSystem.circSignedDist(V.s, TRK.pit.entryS, TRK.L);
-      if (dToEntry > 40 && dToEntry < 260) {
+      if (dToEntry > entryMin && dToEntry < entryMax) {
         V.aiPitMode = "PASS_THROUGH";
         V.aiStratPit = true;
       }
     }
   }
   if (V.aiStratPit && V.aiPitMode === "PASS_THROUGH" && typeof PitSystem !== "undefined" && TRK.pit) {
+    const exitMin = typeof _aiV === "function" ? _aiV("pitStratExitMinM", 15.0) : 15.0;
+    const exitMax = typeof _aiV === "function" ? _aiV("pitStratExitMaxM", 220.0) : 220.0;
     const pqCheck = PitSystem.query(V.s, V.d, TRK);
     const dAfterExit = PitSystem.circSignedDist(TRK.pit.exitS, V.s, TRK.L);
-    if (!pqCheck.inCorridor && dAfterExit > 15 && dAfterExit < 220) {
+    if (!pqCheck.inCorridor && dAfterExit > exitMin && dAfterExit < exitMax) {
       V.aiPitMode = null;
       V.aiStratPit = false;
       V.aiDidRacePit = true;

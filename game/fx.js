@@ -232,16 +232,19 @@ function fxStep() {
         }
       }
     } else FX.active[i] = 0;
-    // Partículas (nube de humo intensa al bloquear rueda con ABS 0 + polvo denso al pisar grava)
+    // Partículas (parámetros desde config/game/fx.json)
     const speed = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
     const isLocked = !!(V.wheelLocked && V.wheelLocked[i]);
+    const lockBase = _fxC.lockedSmokeBaseRate ? _fxC.lockedSmokeBaseRate.value : 0.55;
+    const lockGain = _fxC.lockedSmokeSpeedGain ? _fxC.lockedSmokeSpeedGain.value : 0.02;
+    const gravRate = _fxC.gravelDustRate ? _fxC.gravelDustRate.value : 0.55;
     const rate = hard
       ? isLocked && speed > 4
-        ? Math.min(1.0, 0.55 + speed * 0.02)
+        ? Math.min(1.0, lockBase + speed * lockGain)
         : sl > 0.62
           ? (sl - 0.62) * 1.0 * Math.min(1, speed * 0.1)
           : 0
-      : Math.min(1, speed / 12) * (zone === ZONE.GRAVEL ? 0.55 : 0.3);
+      : Math.min(1, speed / 12) * (zone === ZONE.GRAVEL ? gravRate : 0.3);
     for (let rep = 0; rep < (isLocked ? 3 : 2); rep++)
       if (rate > 0 && fxRnd() < rate * (rep ? 0.6 : 1) * 65536) {
         const q = FX.pNext * 12,
@@ -269,7 +272,9 @@ function fxStep() {
   // Chispas metálicas del fondo plano cuando la suspensión toca tope (compresión Eau Rouge / pianos a alta velocidad)
   const bot = V.bottoming || 0;
   const spdSpark = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
-  if (bot > 0.12 && spdSpark > 28) {
+  const minBot = _fxC.sparkMinBottoming ? _fxC.sparkMinBottoming.value : 0.12;
+  const minSparkSpd = _fxC.sparkMinSpeedMs ? _fxC.sparkMinSpeedMs.value : 28.0;
+  if (bot > minBot && spdSpark > minSparkSpd) {
     const c = Math.cos(V.yaw),
       s = Math.sin(V.yaw),
       wvx = V.vx * c - V.vy * s,

@@ -3,6 +3,11 @@
     "_comment": "Constantes de marcas de neumático y partículas de humo/polvo",
     "maxSkidSegments": { "value": 4096, "desc": "Número máximo de segmentos de marca de neumático" },
     "maxParticles": { "value": 900, "desc": "Número máximo simultáneo de partículas de humo/polvo" },
-    "rngSeed": { "value": 7, "desc": "Semilla pseudoaleatoria inicial para partículas" }
+    "rngSeed": { "value": 7, "desc": "Semilla pseudoaleatoria inicial para partículas" },
+    "lockedSmokeBaseRate": { "value": 0.55, "desc": "Tasa base de emisión de humo blanco al bloquear rueda (ABS 0)" },
+    "lockedSmokeSpeedGain": { "value": 0.02, "desc": "Incremento de humo por m/s al bloquear rueda" },
+    "gravelDustRate": { "value": 0.55, "desc": "Tasa de emisión de polvo ocre al pisar grava" },
+    "sparkMinBottoming": { "value": 0.12, "desc": "Umbral mínimo de tope de suspensión para emitir chispas" },
+    "sparkMinSpeedMs": { "value": 28.0, "desc": "Velocidad mínima para emitir chispas del fondo plano (m/s)" }
   }
 }

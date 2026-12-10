@@ -108,15 +108,19 @@ function sndControl() {
     sr = 0,
     loose = 0,
     kerb = 0;
-  const usBoost = (V.understeer || 0) * 0.42;
+  const _tc = (typeof _auC !== "undefined" && _auC && _auC.tyreCue) || {};
+  const usBoost = (V.understeer || 0) * (_tc.understeerBoost ? _tc.understeerBoost.value : 0.42);
+  const lockSlip = _tc.lockedSlip ? _tc.lockedSlip.value : 0.92;
+  const gravGain = _tc.gravelLooseGain ? _tc.gravelLooseGain.value : 0.35;
+  const kerbGain = _tc.kerbGain ? _tc.kerbGain.value : 0.28;
   for (let i = 0; i < 4; i++) {
     const z = V.wzone[i];
-    const locked = V.wheelLocked && V.wheelLocked[i] ? 0.92 : 0;
+    const locked = V.wheelLocked && V.wheelLocked[i] ? lockSlip : 0;
     const s = Math.max(V.slip[i], locked, i < 2 ? usBoost : 0);
     if (z === ZONE.GRASS || z === ZONE.GRAVEL || z === ZONE.ROUGH)
-      loose += z === ZONE.GRAVEL ? 0.35 : 0.25;
+      loose += z === ZONE.GRAVEL ? gravGain : 0.25;
     else {
-      if (z === ZONE.KERB) kerb += 0.28;
+      if (z === ZONE.KERB) kerb += kerbGain;
       if (s > 0.03) {
         if (i & 1) {
           if (s > sr) sr = s;

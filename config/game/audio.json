@@ -2,6 +2,12 @@
   "audio": {
     "_comment": "Constantes globales del sintetizador de audio procedural",
     "masterVolume": { "value": 0.4, "desc": "Volumen general del sintetizador" },
+    "tyreCue": {
+      "understeerBoost": { "value": 0.42, "desc": "Aporte de subviraje delantero al canto progresivo de neumático" },
+      "lockedSlip": { "value": 0.92, "desc": "Nivel de deslizamiento inyectado al bloquear rueda con ABS 0" },
+      "gravelLooseGain": { "value": 0.35, "desc": "Peso sonoro por rueda sobre grava" },
+      "kerbGain": { "value": 0.28, "desc": "Peso sonoro por rueda al pisar piano" }
+    },
     "ambientGain": { "value": 0.5, "desc": "Ganancia de las capas ambientales" },
     "blockSize": { "value": 32, "desc": "Tamaño de bloque de procesamiento de muestras" },
     "cylinderGains": { "value": [1, 0.8, 0.92, 0.74], "desc": "Ganancias asimétricas de los 4 cilindros del motor" },
