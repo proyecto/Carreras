@@ -100,7 +100,10 @@ class ChaseCameraStrategy {
     const baseEyeH = _chaseC.eyeHeight
       ? Math.max(1.72, _chaseC.eyeHeight.value)
       : 1.72;
-    let ey = gs.chaseY + baseEyeH + climbLift;
+    const suspShake =
+      ((veh.kerbJolt || 0) * 0.022 + (veh.bottoming || 0) * 0.032) *
+      Math.sin((veh.time || 0) * 68);
+    let ey = gs.chaseY + baseEyeH + climbLift + suspShake;
 
     const minClr = Math.max(
       0.85,

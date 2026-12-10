@@ -148,12 +148,18 @@ fn vert(in: VIn) -> VSOut {
   let V = normalize(F.camPos.xyz - in.pos.xyz);
   let ph = 0.55 + 0.45 * pow(sat(dot(-V, F.sunDir.xyz) * 0.5 + 0.5), 3.0) * 2.2;
   let amb = max(F.sh[0].rgb + F.sh[1].rgb * 0.5, vec3f(0.0));
-  o.col = vec4f(in.col.rgb * (F.sunCol.rgb * (0.15 + 0.85 * sh) * ph / PI + amb * 1.2), in.col.a);
-  o.ext = vec4f(in.misc.y, 0.0, 0.0, 0.0);
+  let isSpark = step(0.5, in.misc.z);
+  let smokeCol = in.col.rgb * (F.sunCol.rgb * (0.15 + 0.85 * sh) * ph / PI + amb * 1.2);
+  o.col = vec4f(mix(smokeCol, in.col.rgb * 3.8, isSpark), in.col.a);
+  o.ext = vec4f(in.misc.y, isSpark, 0.0, 0.0);
   return o;
 }
 fn shade(in: V2F, ff: bool) -> vec4f {
   let r = length(in.uv);
+  if (in.ext.y > 0.5) {
+    let core = smoothstep(0.95, 0.05, r);
+    return vec4f(in.col.rgb * core, core * in.col.a);
+  }
   // dos niveles de ruido con desplazamiento por semilla: bordes rasgados y núcleo con relieve
   let sd = vec2f(in.ext.x * 7.3, in.ext.x * 3.1);
   let n = textureSampleLevel(tNoise, sLin, in.uv * 0.19 + sd, 1.0);

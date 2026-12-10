@@ -263,6 +263,38 @@ function fxStep() {
         p[q + 11] = fxRnd() * K;
       }
   }
+  // Chispas metálicas del fondo plano cuando la suspensión toca tope (compresión Eau Rouge / pianos a alta velocidad)
+  const bot = V.bottoming || 0;
+  const spdSpark = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
+  if (bot > 0.12 && spdSpark > 28) {
+    const c = Math.cos(V.yaw),
+      s = Math.sin(V.yaw),
+      wvx = V.vx * c - V.vy * s,
+      wvz = V.vx * s + V.vy * c;
+    const K = 1 / 65536;
+    const sparkCount = bot > 0.5 ? 4 : 2;
+    for (let rep = 0; rep < sparkCount; rep++) {
+      if (fxRnd() < bot * 0.9 * 65536) {
+        const q = FX.pNext * 12,
+          p = FX.p;
+        FX.pNext = (FX.pNext + 1) % PT_N;
+        const lat = (fxRnd() * K - 0.5) * 1.1;
+        const lon = -0.35 - fxRnd() * K * 0.9;
+        p[q] = V.x + c * lon - s * lat;
+        p[q + 1] = V.y + 0.06;
+        p[q + 2] = V.z + s * lon + c * lat;
+        p[q + 3] = wvx * 0.35 - c * (4 + fxRnd() * K * 5) + (fxRnd() * K - 0.5) * 2.2;
+        p[q + 4] = 0.8 + fxRnd() * K * 2.2;
+        p[q + 5] = wvz * 0.35 - s * (4 + fxRnd() * K * 5) + (fxRnd() * K - 0.5) * 2.2;
+        p[q + 6] = 0;
+        p[q + 7] = 0.16 + fxRnd() * K * 0.22;
+        p[q + 8] = 0.045 + fxRnd() * K * 0.045;
+        p[q + 9] = fxRnd() * K * 6.28;
+        p[q + 10] = 3; // Chispa incandescente
+        p[q + 11] = fxRnd() * K;
+      }
+    }
+  }
 }
 // Por frame: integra física de partículas y sube búferes modificados
 function fxFrame() {
@@ -291,24 +323,41 @@ function fxFrame() {
       continue;
     }
     p[q + 6] = age;
-    const k = Math.exp(-dt * 1.6);
-    p[q + 3] = p[q + 3] * k + R.wind[0] * 0.6 * dt;
-    p[q + 5] = p[q + 5] * k + R.wind[1] * 0.6 * dt;
-    p[q + 4] = p[q + 4] * Math.exp(-dt * 0.9) + 0.25 * dt;
-    p[q] += p[q + 3] * dt;
-    p[q + 1] += p[q + 4] * dt;
-    p[q + 2] += p[q + 5] * dt;
+    const kind = p[q + 10];
+    if (kind === 3) {
+      // Física balística rápida para chispas del fondo plano
+      p[q + 4] -= 9.8 * dt;
+      p[q] += p[q + 3] * dt;
+      p[q + 1] = Math.max(0.02, p[q + 1] + p[q + 4] * dt);
+      p[q + 2] += p[q + 5] * dt;
+    } else {
+      const k = Math.exp(-dt * 1.6);
+      p[q + 3] = p[q + 3] * k + R.wind[0] * 0.6 * dt;
+      p[q + 5] = p[q + 5] * k + R.wind[1] * 0.6 * dt;
+      p[q + 4] = p[q + 4] * Math.exp(-dt * 0.9) + 0.25 * dt;
+      p[q] += p[q + 3] * dt;
+      p[q + 1] += p[q + 4] * dt;
+      p[q + 2] += p[q + 5] * dt;
+    }
     const t = age / life,
-      kind = p[q + 10],
       w = n * 12;
     o[w] = p[q];
-    o[w + 1] = p[q + 1] + p[q + 8] * 0.5;
+    o[w + 1] = p[q + 1] + (kind === 3 ? 0 : p[q + 8] * 0.5);
     o[w + 2] = p[q + 2];
-    o[w + 3] = p[q + 8] * (1 + Math.sqrt(t) * (kind === 0 ? 3.4 : 3.2));
+    o[w + 3] =
+      kind === 3
+        ? p[q + 8] * (1 - t * 0.55)
+        : p[q + 8] * (1 + Math.sqrt(t) * (kind === 0 ? 3.4 : 3.2));
     const a =
-      (Math.min(1, t * 45) * Math.pow(1 - t, 1.6) * (kind === 0 ? 0.5 : 0.42)) /
-      (1 + t * 2.2);
-    if (kind === 0) {
+      kind === 3
+        ? Math.max(0, 1 - t * t)
+        : (Math.min(1, t * 45) * Math.pow(1 - t, 1.6) * (kind === 0 ? 0.5 : 0.42)) /
+          (1 + t * 2.2);
+    if (kind === 3) {
+      o[w + 4] = 1.0;
+      o[w + 5] = 0.72 - t * 0.35;
+      o[w + 6] = 0.22 - t * 0.18;
+    } else if (kind === 0) {
       o[w + 4] = 0.5;
       o[w + 5] = 0.52;
       o[w + 6] = 0.55;
@@ -324,6 +373,8 @@ function fxFrame() {
     o[w + 7] = a;
     o[w + 8] = p[q + 9] + t * 0.8;
     o[w + 9] = p[q + 11];
+    o[w + 10] = kind === 3 ? 1.0 : 0.0;
+    o[w + 11] = 0.0;
     n++;
   }
   FX.pAlive = n;

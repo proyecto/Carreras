@@ -83,6 +83,10 @@ function createVehicleState() {
     spin: new Float32Array(4),
     omega: new Float32Array(4),
     susp: new Float32Array(4),
+    suspVel: new Float32Array(4),
+    prevGPitch: 0,
+    bottoming: 0,
+    kerbJolt: 0,
     slip: new Float32Array(4), // Intensidad de derrape por rueda 0..1 (humo y marcas de neumático)
     wx: new Float32Array(4),
     wy: new Float32Array(4),
@@ -335,6 +339,11 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
   V.whint.fill(-1);
   V.omega.fill(0);
   V.slip.fill(0);
+  if (V.susp) V.susp.fill(0);
+  if (V.suspVel) V.suspVel.fill(0);
+  V.prevGPitch = 0;
+  V.bottoming = 0;
+  V.kerbJolt = 0;
   vin[0] = 0;
   vin[1] = 0;
   vin[2] = 0;

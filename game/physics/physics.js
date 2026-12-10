@@ -246,8 +246,13 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   if (Tdrive > maxTdrive) Tdrive = maxTdrive;
   Tdrive -=
     (1 - throttle) * 0.012 * rpmE * Math.sign(wheelSpd) * Math.abs(ratio) * 0.1; // Freno motor
-  // --- Carga vertical por rueda (peso estático + transferencia longitudinal/lateral + carga aerodinámica)
-  const W = effM * g,
+  // --- Carga vertical por rueda + curvatura vertical (compresión Eau Rouge / rasante Raidillon)
+  // + suspensión física independiente (muelle, amortiguador asimétrico, barra estabilizadora ARB y pianos 3D)
+  const dPitchDt = (V.gPitch - (V.prevGPitch || 0)) / dt;
+  V.prevGPitch = V.gPitch;
+  const aVertCrest = Math.max(-4.6, Math.min(5.6, V.vx * dPitchDt * 0.85));
+  const gEff = Math.max(4.5, g + aVertCrest);
+  const W = effM * gEff,
     dFx = (effM * V.ax * P.h) / P.L,
     dFy = (effM * V.ay * P.h) / P.tw;
   const cosg = Math.cos(V.gPitch);
@@ -264,22 +269,60 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const aSplit = P.aeroSplitF !== undefined ? P.aeroSplitF : 0.4;
   const dFzAeroF = aeroDown * aSplit * 0.5 * (1.0 - aeroWake * maxDirtyF);
   const dFzAeroR = aeroDown * (1 - aSplit) * 0.5 * (1.0 - aeroWake * maxDirtyR);
-  V.fz[0] = Math.max(
-    60,
-    (((W * P.b) / P.L) * cosg - dFx) * 0.5 + dFy * 0.56 + dFzAeroF,
-  );
-  V.fz[1] = Math.max(
-    60,
-    (((W * P.b) / P.L) * cosg - dFx) * 0.5 - dFy * 0.56 + dFzAeroF,
-  );
-  V.fz[2] = Math.max(
-    60,
-    (((W * P.a) / P.L) * cosg + dFx) * 0.5 + dFy * 0.44 + dFzAeroR,
-  );
-  V.fz[3] = Math.max(
-    60,
-    (((W * P.a) / P.L) * cosg + dFx) * 0.5 - dFy * 0.44 + dFzAeroR,
-  );
+  const fzT0 = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 + dFy * 0.56 + dFzAeroF);
+  const fzT1 = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 - dFy * 0.56 + dFzAeroF);
+  const fzT2 = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 + dFy * 0.44 + dFzAeroR);
+  const fzT3 = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 - dFy * 0.44 + dFzAeroR);
+  const fzTargets = [fzT0, fzT1, fzT2, fzT3];
+  if (!V.suspVel || V.suspVel.length !== 4) V.suspVel = new Float32Array(4);
+  const suspStiff = P.damperStiff || 1.0;
+  const suspDamp = P.damperDamp || 1.0;
+  const maxTravel = 0.064 + (P.rideHeightM || 0);
+  const spdRamp = Math.min(1, speed / 8);
+  let bottomingPeak = 0;
+  let kerbJoltAcc = 0;
+  for (let i = 0; i < 4; i++) {
+    const front = i < 2;
+    const kSpring = (front ? 96000 : 88000) * suspStiff;
+    const xEq = fzTargets[i] / kSpring;
+    const wz = V.wzone[i];
+    let bump = 0;
+    if (wz === ZONE.KERB) {
+      bump = (0.020 + 0.016 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+      kerbJoltAcc += Math.abs(bump) * 24;
+    } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
+      bump = 0.011 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
+    }
+    const wn = 22 * Math.sqrt(Math.max(0.5, suspStiff));
+    // Amortiguación asimétrica GT3: rebote más firme (0.82) que compresión (0.62)
+    const zeta = (V.suspVel[i] < 0 ? 0.82 : 0.62) * suspDamp;
+    const acc = (xEq + bump - V.susp[i]) * (wn * wn) - 2 * zeta * wn * V.suspVel[i];
+    V.suspVel[i] = Math.max(-1.8, Math.min(1.8, V.suspVel[i] + acc * dt));
+    V.susp[i] = Math.max(-0.025, Math.min(0.095, V.susp[i] + V.suspVel[i] * dt));
+  }
+  for (let i = 0; i < 4; i++) {
+    const front = i < 2;
+    const pair = i ^ 1;
+    const kSpring = (front ? 96000 : 88000) * suspStiff;
+    const kArb = (front ? 34000 : 24000) * suspStiff;
+    const fArb = kArb * (V.susp[i] - V.susp[pair]);
+    let fBump = 0;
+    if (V.susp[i] > maxTravel) {
+      const over = V.susp[i] - maxTravel;
+      fBump = over * 260000;
+      if (speed > 32) {
+        bottomingPeak = Math.max(bottomingPeak, Math.min(1, over / 0.014));
+      }
+    }
+    const fzDyn =
+      kSpring * V.susp[i] +
+      (front ? 4200 : 3800) * V.suspVel[i] +
+      fArb * 0.35 +
+      fBump;
+    V.fz[i] = Math.max(60, Math.min(fzTargets[i] * 1.9 + 4000, fzDyn));
+  }
+  V.bottoming += (bottomingPeak - (V.bottoming || 0)) * 0.45;
+  V.kerbJolt += (Math.min(1, kerbJoltAcc) - (V.kerbJolt || 0)) * 0.35;
   if (isPlayerVeh && typeof TyreModel !== "undefined")
     TyreModel.step(V, dt, speed, brake);
   // --- Fuerzas de neumáticos (curvas de fricción Pacejka)
@@ -589,7 +632,14 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const kR = 78 * dampStiff,
     cR = 9.5 * (P.damperDamp || 1.0);
   const rollScale = 0.0058 / Math.sqrt(Math.max(0.5, dampStiff));
-  const rollT = Math.min(0.062, Math.max(-0.062, V.ay * rollScale)),
+  // Balanceo adicional por pianos asimétricos (sacudida física al morder un piano por un lado)
+  const kerbRollPulse =
+    ((V.wzone[0] === ZONE.KERB || V.wzone[2] === ZONE.KERB ? 1 : 0) -
+      (V.wzone[1] === ZONE.KERB || V.wzone[3] === ZONE.KERB ? 1 : 0)) *
+    0.012 *
+    Math.min(1, speed / 12) *
+    Math.sin(V.s * 5.2);
+  const rollT = Math.min(0.068, Math.max(-0.068, V.ay * rollScale + kerbRollPulse)),
     pitchT = Math.min(
       0.03,
       Math.max(-0.03, -V.ax * (V.ax < 0 ? 0.0034 : 0.003)),
