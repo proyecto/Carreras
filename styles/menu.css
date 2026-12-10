@@ -252,3 +252,12 @@
 .btn-night-toggle.is-night:hover {
   background: rgba(79, 70, 229, 0.46);
 }
+.btn-weather-toggle.is-rain {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(14, 116, 144, 0.36);
+  color: #bae6fd;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+}
+.btn-weather-toggle.is-rain:hover {
+  background: rgba(14, 116, 144, 0.52);
+}

@@ -48,6 +48,16 @@
 
       <div class="gr-body">
         <div class="gr-field">
+          <label for="gr-preset">Preset de circuito</label>
+          <select id="gr-preset" onchange="if(this.value)uiGaragePreset(this.value)">
+            <option value="">— Personalizado —</option>
+            <option value="monza_low">Monza Baja Carga</option>
+            <option value="spa_bal">Spa Equilibrado</option>
+            <option value="monaco_high">Mónaco Alta Carga</option>
+            <option value="wet_safe">Lluvia Seguro</option>
+          </select>
+        </div>
+        <div class="gr-field">
           <label for="gr-wing">Alerón trasero</label>
           <select id="gr-wing" onchange="uiGarageUpdate('wing', this.value)"></select>
         </div>
@@ -83,6 +93,15 @@
         <div class="gr-slider-field">
           <div class="gr-slider-row"><span>🛑 Reparto de frenada</span><span id="gr-brake-val">60% Del</span></div>
           <input id="gr-brake" type="range" min="48" max="72" step="1" value="60" oninput="uiGarageUpdate('brakeBiasF', Number(this.value))">
+        </div>
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>🌡️ Presión frío Del / Tras</span><span id="gr-psi-val">20.3 / 20.3 PSI</span></div>
+          <input id="gr-psi-f" type="range" min="17.5" max="23.5" step="0.1" value="20.3" oninput="uiGarageUpdate('psiFront', Number(this.value))">
+          <input id="gr-psi-r" type="range" min="17.5" max="23.5" step="0.1" value="20.3" oninput="uiGarageUpdate('psiRear', Number(this.value))">
+        </div>
+        <div class="gr-slider-field">
+          <div class="gr-slider-row"><span>⚙️ Diferencial (Power)</span><span id="gr-diff-val">55%</span></div>
+          <input id="gr-diff" type="range" min="20" max="85" step="5" value="55" oninput="uiGarageUpdate('diffPower', Number(this.value))">
         </div>
       </div>
 

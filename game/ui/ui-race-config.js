@@ -80,15 +80,18 @@ function uiToggleNight() {
 
 function uiUpdateNightDOM() {
   const isNight = !!UI.selNight;
-  const btn = $("btn-toggle-night");
-  const icon = $("night-toggle-icon");
-  const txt = $("night-toggle-text");
-  if (btn) {
-    btn.classList.toggle("is-night", isNight);
-    btn.setAttribute("aria-pressed", isNight ? "true" : "false");
+  const pairs = [
+    [$("btn-toggle-night"), $("night-toggle-icon"), $("night-toggle-text")],
+    [$("b-opt-night"), $("opt-night-icon"), $("opt-night-text")],
+  ];
+  for (const [btn, icon, txt] of pairs) {
+    if (btn) {
+      btn.classList.toggle("is-night", isNight);
+      btn.setAttribute("aria-pressed", isNight ? "true" : "false");
+    }
+    if (icon) icon.textContent = isNight ? "🌙" : "☀️";
+    if (txt) txt.textContent = isNight ? "Noche" : "Día";
   }
-  if (icon) icon.textContent = isNight ? "🌙" : "☀️";
-  if (txt) txt.textContent = isNight ? "Noche" : "Día";
 }
 
 function uiToggleWeather() {
@@ -99,15 +102,30 @@ function uiToggleWeather() {
 
 function uiUpdateWeatherDOM() {
   const isWet = UI.selWeather === "wet";
-  const btn = $("btn-toggle-weather");
-  const icon = $("weather-toggle-icon");
-  const txt = $("weather-toggle-text");
-  if (btn) {
-    btn.classList.toggle("is-night", isWet);
-    btn.setAttribute("aria-pressed", isWet ? "true" : "false");
+  const pairs = [
+    [$("btn-toggle-weather"), $("weather-toggle-icon"), $("weather-toggle-text")],
+    [$("b-opt-weather"), $("opt-weather-icon"), $("opt-weather-text")],
+  ];
+  for (const [btn, icon, txt] of pairs) {
+    if (btn) {
+      btn.classList.toggle("is-rain", isWet);
+      btn.setAttribute("aria-pressed", isWet ? "true" : "false");
+    }
+    if (icon) icon.textContent = isWet ? "🌧️" : "☀️";
+    if (txt) txt.textContent = isWet ? "Lluvia" : "Sol";
   }
-  if (icon) icon.textContent = isWet ? "🌧️" : "☀️";
-  if (txt) txt.textContent = isWet ? "Lluvia" : "Seco";
+}
+
+function uiChangeSessionMode(val) {
+  UI.selSessionMode =
+    val === "quali" || val === "practice" ? val : "race";
+  uiUpdateSessionModeDOM();
+  uiUpdatePrimaryBtn();
+}
+
+function uiUpdateSessionModeDOM() {
+  const sel = $("session-mode-select");
+  if (sel) sel.value = UI.selSessionMode || "race";
 }
 
 function _populateLapSelect(sel) {

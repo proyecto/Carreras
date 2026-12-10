@@ -195,10 +195,14 @@ const TyreModel = (() => {
         (load - 1) * 2;
       vehicle.tyreCoreTemp[i] +=
         (coreTarget - vehicle.tyreCoreTemp[i]) * coreBlend;
+      const coldBar =
+        vehicle.setup && Number.isFinite(i < 2 ? vehicle.setup.psiFront : vehicle.setup.psiRear)
+          ? (i < 2 ? vehicle.setup.psiFront : vehicle.setup.psiRear) / BAR_TO_PSI
+          : CONFIG.coldPressureBar;
       vehicle.tyrePressure[i] = pressureAtTemp(
         vehicle.tyreCoreTemp[i],
         ambientC,
-        CONFIG.coldPressureBar,
+        coldBar,
       );
 
       // Suciedad / marbles fuera de la trazada ideal

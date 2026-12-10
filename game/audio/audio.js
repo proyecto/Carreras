@@ -128,6 +128,7 @@ function sndControl() {
       }
     } // El neumático solo chirría en asfalto/superficie dura
   }
+  if ((V.kerbJolt || 0) > 0.02) kerb = Math.min(1.0, kerb + V.kerbJolt * 1.4);
   const kv = sp < 12 ? sp / 12 : 1,
     kvTire = sp < 4 ? sp / 4 : 1,
     dx = GS.cx - cp[0],

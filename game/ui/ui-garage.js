@@ -66,6 +66,15 @@
     uiGarageRefresh();
   }
 
+  function uiGaragePreset(presetId) {
+    if (typeof GarageSetup === "undefined" || !GarageSetup.applyPreset) return;
+    const car = _activeShowroomCar();
+    if (!car) return;
+    const next = GarageSetup.applyPreset(car.id, presetId);
+    _applyLivePreview(car, next);
+    uiGarageRefresh();
+  }
+
   function _renderSelect(id, items, selectedId) {
     const sel = /** @type {HTMLSelectElement|null} */ (document.getElementById(id));
     if (!sel) return;
@@ -127,6 +136,10 @@
     setSlider("gr-ride", "gr-ride-val", s.rideHeightMm, `${s.rideHeightMm > 0 ? "+" : ""}${s.rideHeightMm} mm`);
     setSlider("gr-camber", "gr-camber-val", s.camberDeg, `${Number(s.camberDeg).toFixed(1)}°`);
     setSlider("gr-brake", "gr-brake-val", s.brakeBiasF, `${s.brakeBiasF}% Del`);
+    setSlider("gr-psi-f", "gr-psi-val", s.psiFront || 20.3, `${Number(s.psiFront || 20.3).toFixed(1)} / ${Number(s.psiRear || 20.3).toFixed(1)} PSI`);
+    const psiR = document.getElementById("gr-psi-r");
+    if (psiR) psiR.value = String(s.psiRear || 20.3);
+    setSlider("gr-diff", "gr-diff-val", s.diffPower || 55, `${s.diffPower || 55}%`);
 
     const statsEl = document.getElementById("gr-summary");
     if (statsEl) {
@@ -142,6 +155,7 @@
     w.uiToggleGarage = uiToggleGarage;
     w.uiGarageUpdate = uiGarageUpdate;
     w.uiGarageReset = uiGarageReset;
+    w.uiGaragePreset = uiGaragePreset;
     w.uiGarageRefresh = uiGarageRefresh;
   }
 })();

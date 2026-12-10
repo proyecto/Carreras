@@ -13,14 +13,14 @@
   <link rel="stylesheet" href="styles/base.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/loading.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/hud.css?v=racing_mirror_f1_v393">
-  <link rel="stylesheet" href="styles/menu.css?v=racing_mirror_f1_v393">
+  <link rel="stylesheet" href="styles/menu.css?v=racing_mirror_f1_v394">
   <link rel="stylesheet" href="styles/picker.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/showroom.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/finish.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/options.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/multiplayer.css?v=racing_mirror_f1_v393">
   <script>
-    window.CACHE_VERSION = 'racing_mirror_f1_v393';
+    window.CACHE_VERSION = 'racing_mirror_f1_v395';
     window.addEventListener('error', function (e) {
       var st = document.getElementById('loading-status');
       var info = document.getElementById('loading-car-track');
@@ -112,6 +112,13 @@
               <span id="ghost-toggle-text" data-i18n="ghost_btn_enabled">Fantasma: Activado</span>
             </button>
             <div id="lap-count-wrapper" class="lap-count-wrapper">
+              <label for="session-mode-select" class="lap-count-label">Sesión:</label>
+              <select id="session-mode-select" class="lap-count-select" onchange="uiChangeSessionMode(this.value)"
+                aria-label="Modo de sesión">
+                <option value="race">🏁 Carrera</option>
+                <option value="quali">⏱️ Clasif. → Carrera</option>
+                <option value="practice">🔧 Práctica</option>
+              </select>
               <label for="lap-count-select" class="lap-count-label" data-i18n="lap_count_label">Vueltas:</label>
               <select id="lap-count-select" class="lap-count-select" onchange="uiChangeTotalLaps(this.value)"
                 aria-label="Número de vueltas">
@@ -121,10 +128,10 @@
                 <span id="night-toggle-icon" aria-hidden="true">☀️</span>
                 <span id="night-toggle-text">Día</span>
               </button>
-              <button type="button" id="btn-toggle-weather" class="btn-night-toggle" onclick="uiToggleWeather()"
-                aria-pressed="false" title="Alternar pista seca o lluvia">
+              <button type="button" id="btn-toggle-weather" class="btn-night-toggle btn-weather-toggle" onclick="uiToggleWeather()"
+                aria-pressed="false" title="Alternar sol o lluvia">
                 <span id="weather-toggle-icon" aria-hidden="true">☀️</span>
-                <span id="weather-toggle-text">Seco</span>
+                <span id="weather-toggle-text">Sol</span>
               </button>
             </div>
           </div>
@@ -134,6 +141,8 @@
           <button id="b0" type="button" data-i18n="btn_start">Start</button>
           <button id="b-multiplayer" type="button" class="btn-multiplayer" onclick="uiOpenMultiplayer()"
             data-i18n="btn_multiplayer">🌐 Multijugador</button>
+          <button id="b-motec" type="button" onclick="if(typeof MotecTelemetry!=='undefined')MotecTelemetry.open()">📊 Telemetría</button>
+          <button id="b-replay" type="button" onclick="if(typeof ReplaySystem!=='undefined')ReplaySystem.enter()">🎬 Replay</button>
           <button id="b1" type="button" data-i18n="btn_bench">Benchmark</button>
           <button id="b-opt" type="button" onclick="uiShowOptions(true)" data-i18n="btn_options">⚙️ Opciones</button>
         </div>
@@ -149,7 +158,7 @@
   <div id="slot-race-finish"></div>
 
   <!-- Cargador modular de parciales HTML, manifiestos y cadena ordenada de scripts (config/scripts.json) -->
-  <script src="engine/bootstrap-loader.js?v=racing_mirror_f1_v393"></script>
+  <script src="engine/bootstrap-loader.js?v=racing_mirror_f1_v395"></script>
 </body>
 
 </html>

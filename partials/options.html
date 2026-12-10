@@ -68,6 +68,16 @@
               <select id="opt-lap-count-select" class="lap-count-select" onchange="uiChangeTotalLaps(this.value)"
                 aria-label="Número de vueltas">
               </select>
+              <button type="button" id="b-opt-night" class="btn-night-toggle" onclick="uiToggleNight()"
+                aria-pressed="false" title="Alternar carrera de día o de noche">
+                <span id="opt-night-icon" aria-hidden="true">☀️</span>
+                <span id="opt-night-text">Día</span>
+              </button>
+              <button type="button" id="b-opt-weather" class="btn-night-toggle btn-weather-toggle" onclick="uiToggleWeather()"
+                aria-pressed="false" title="Alternar sol o lluvia">
+                <span id="opt-weather-icon" aria-hidden="true">☀️</span>
+                <span id="opt-weather-text">Sol</span>
+              </button>
             </div>
             <div id="opt-rival-info" class="opt-rival-info">
               <span id="opt-rival-car-name" class="opt-rival-car-name"></span>
@@ -140,6 +150,16 @@
         </fieldset>
 
         <!-- 3. Mando y Atajos -->
+        <fieldset class="pick-group options-group">
+          <legend>🎮 Mando / Volante: FFB y Calibración</legend>
+          <div class="options-rival-row">
+            <label>Fuerza FFB <input type="range" min="0" max="1" step="0.1" value="0.8" oninput="if(typeof GamepadFFB!=='undefined')GamepadFFB.save({gain:Number(this.value)})"></label>
+            <label>Zona muerta <input type="range" min="0" max="0.25" step="0.01" value="0.08" oninput="if(typeof GamepadFFB!=='undefined')GamepadFFB.save({deadzone:Number(this.value)})"></label>
+            <label>Curva dirección <input type="range" min="1" max="2.5" step="0.05" value="1.35" oninput="if(typeof GamepadFFB!=='undefined')GamepadFFB.save({steerGamma:Number(this.value)})"></label>
+          </div>
+        </fieldset>
+
+        <!-- 3b. Mando y Atajos -->
         <fieldset class="pick-group options-group">
           <legend data-i18n="controls_gamepad">Mando / Gamepad & Atajos</legend>
           <div class="cols">

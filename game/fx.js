@@ -353,6 +353,35 @@ function fxStep() {
       }
     }
   }
+  // Llamaradas de escape (backfire) al reducir marcha o cortar gas a altas RPM
+  if ((V.backfire || 0) > 0.25) {
+    const c = Math.cos(V.yaw),
+      s = Math.sin(V.yaw),
+      wvx = V.vx * c - V.vy * s,
+      wvz = V.vx * s + V.vy * c;
+    const K = 1 / 65536;
+    for (let rep = 0; rep < 2; rep++) {
+      if (fxRnd() < V.backfire * 0.85 * 65536) {
+        const q = FX.pNext * 12,
+          p = FX.p;
+        FX.pNext = (FX.pNext + 1) % PT_N;
+        const side = (rep === 0 ? -0.34 : 0.34) + (fxRnd() * K - 0.5) * 0.08;
+        const lon = -2.18;
+        p[q] = V.x + c * lon - s * side;
+        p[q + 1] = V.y + 0.34 + (fxRnd() * K - 0.5) * 0.05;
+        p[q + 2] = V.z + s * lon + c * side;
+        p[q + 3] = wvx * 0.5 - c * (6.5 + fxRnd() * K * 3.5);
+        p[q + 4] = 0.15 + fxRnd() * K * 0.35;
+        p[q + 5] = wvz * 0.5 - s * (6.5 + fxRnd() * K * 3.5);
+        p[q + 6] = 0;
+        p[q + 7] = 0.09 + fxRnd() * K * 0.07;
+        p[q + 8] = 0.14 + fxRnd() * K * 0.1;
+        p[q + 9] = fxRnd() * K * 6.28;
+        p[q + 10] = 5; // Llamarada de escape
+        p[q + 11] = fxRnd() * K;
+      }
+    }
+  }
 }
 // Por frame: integra física de partículas y sube búferes modificados
 function fxFrame() {
@@ -382,11 +411,16 @@ function fxFrame() {
     }
     p[q + 6] = age;
     const kind = p[q + 10];
+    const isEmissiveFx = kind === 3 || kind === 5;
     if (kind === 3) {
       // Física balística rápida para chispas del fondo plano
       p[q + 4] -= 9.8 * dt;
       p[q] += p[q + 3] * dt;
       p[q + 1] = Math.max(0.02, p[q + 1] + p[q + 4] * dt);
+      p[q + 2] += p[q + 5] * dt;
+    } else if (kind === 5) {
+      p[q] += p[q + 3] * dt;
+      p[q + 1] += p[q + 4] * dt;
       p[q + 2] += p[q + 5] * dt;
     } else {
       const k = Math.exp(-dt * 1.6);
@@ -400,14 +434,16 @@ function fxFrame() {
     const t = age / life,
       w = n * 12;
     o[w] = p[q];
-    o[w + 1] = p[q + 1] + (kind === 3 ? 0 : p[q + 8] * 0.5);
+    o[w + 1] = p[q + 1] + (isEmissiveFx ? 0 : p[q + 8] * 0.5);
     o[w + 2] = p[q + 2];
     o[w + 3] =
       kind === 3
         ? p[q + 8] * (1 - t * 0.55)
-        : p[q + 8] * (1 + Math.sqrt(t) * (kind === 0 ? 3.4 : 3.2));
+        : kind === 5
+          ? p[q + 8] * (1 + t * 0.8)
+          : p[q + 8] * (1 + Math.sqrt(t) * (kind === 0 ? 3.4 : 3.2));
     const a =
-      kind === 3
+      isEmissiveFx
         ? Math.max(0, 1 - t * t)
         : kind === 4
           ? (Math.min(1, t * 28) * Math.pow(1 - t, 1.5) * 0.36) / (1 + t * 1.6)
@@ -417,6 +453,11 @@ function fxFrame() {
       o[w + 4] = 1.0;
       o[w + 5] = 0.72 - t * 0.35;
       o[w + 6] = 0.22 - t * 0.18;
+    } else if (kind === 5) {
+      // Llamarada de escape: núcleo azul-blanco -> cola naranja
+      o[w + 4] = 0.55 + t * 0.45;
+      o[w + 5] = 0.65 - t * 0.25;
+      o[w + 6] = 1.0 - t * 0.9;
     } else if (kind === 4) {
       // Spray de agua traslúcido en pista mojada
       o[w + 4] = 0.72;
@@ -438,7 +479,7 @@ function fxFrame() {
     o[w + 7] = a;
     o[w + 8] = p[q + 9] + t * 0.8;
     o[w + 9] = p[q + 11];
-    o[w + 10] = kind === 3 ? 1.0 : 0.0;
+    o[w + 10] = isEmissiveFx ? 1.0 : 0.0;
     o[w + 11] = 0.0;
     n++;
   }

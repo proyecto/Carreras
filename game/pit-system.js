@@ -509,7 +509,7 @@
           compound,
           lap: Math.max(1, (veh.laps || 0) + 1),
         });
-        if (veh.damage) {
+        if (veh.damage && veh.pitRepairDamage !== false) {
           veh.damage.front = 0;
           veh.damage.rear = 0;
           veh.damage.suspL = 0;
@@ -532,7 +532,8 @@
       veh.pitState = "BOX";
       if (spd < 3.8) {
         veh.pitState = "SERVICING";
-        const currentCompound = veh.tyreCompound || "medium";
+        const currentCompound =
+          veh.pitTargetCompound || veh.tyreCompound || "medium";
         const tyreModel = /** @type {any} */ (globalThis).TyreModel;
         veh.pitTargetCompound =
           tyreModel && tyreModel.isValidCompound(currentCompound)
@@ -540,9 +541,11 @@
             : "medium";
         const fuelMax = veh.fuelMax || 100;
         const desiredFuel =
-          veh.setup && typeof veh.setup.fuelL === "number"
-            ? Math.max(veh.setup.fuelL, Math.min(fuelMax, (veh.fuel || 0) + 25))
-            : fuelMax;
+          typeof veh.pitTargetFuelAdd === "number"
+            ? Math.min(fuelMax, (veh.fuel || 0) + Math.max(0, veh.pitTargetFuelAdd))
+            : veh.setup && typeof veh.setup.fuelL === "number"
+              ? Math.max(veh.setup.fuelL, Math.min(fuelMax, (veh.fuel || 0) + 25))
+              : fuelMax;
         const targetFuel = Math.min(
           fuelMax,
           Math.max(veh.fuel || 0, desiredFuel),

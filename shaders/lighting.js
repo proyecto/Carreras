@@ -239,6 +239,17 @@ struct LOut { @location(0) col: vec4f }
       col += diffC * tl * coatAtt;
     }
   }
+  // Destello cálido sobre el asfalto por chispas del fondo plano o llamarada de escape (F.car2.w)
+  let fxFlash = sat(F.car2.w);
+  if (fxFlash > 0.02) {
+    let pCarF = (F.carInv * vec4f(wp, 1.0)).xyz;
+    if (pCarF.x < -0.6 && pCarF.x > -7.5 && abs(pCarF.z) < 4.5 && pCarF.y < 1.0 && pCarF.y > -0.6) {
+      let dF = length(vec2f(pCarF.x + 2.2, pCarF.z * 1.1));
+      let attF = fxFlash / (1.0 + dF * dF * 0.55);
+      let flashCol = select(vec3f(2.2, 0.85, 0.18), vec3f(4.2, 1.55, 0.32), isNight);
+      col += diffC * flashCol * attF * coatAtt;
+    }
+  }
   if (sss > 0.0) {
     // Follaje: dispersión subsuperficial y transmisión
     let back = sat(dot(-N, L)) * 0.6 + sat(dot(V, -L)) * sat(-nl + 0.3) * 0.5;

@@ -54,6 +54,8 @@
       </div>
 
       <div class="rf-actions">
+        <button type="button" class="rf-btn" onclick="if(typeof MotecTelemetry!=='undefined')MotecTelemetry.open()">📊 Telemetría</button>
+        <button type="button" class="rf-btn" onclick="if(typeof ReplaySystem!=='undefined')ReplaySystem.enter()">🎬 Replay</button>
         <button type="button" class="rf-btn" onclick="uiCloseRaceFinish('restart')">Volver a correr</button>
         <button type="button" id="rf-btn-finish" class="rf-btn rf-btn-primary" onclick="uiCloseRaceFinish('menu')">Terminar</button>
       </div>

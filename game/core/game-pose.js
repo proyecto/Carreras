@@ -89,6 +89,8 @@ function gamePose() {
     const w = V.omega[i];
     const wp = objParams(C.slotWheel[i]);
     wp[0] = w < 0 ? -w : w;
+    const bt = V.brakeTemp ? V.brakeTemp[i] : 120;
+    wp[1] = Math.max(0, Math.min(1, (bt - 420) / 360));
     wp[3] = 0;
   }
   if (typeof R !== "undefined") {
@@ -145,7 +147,7 @@ function gamePose() {
   }
   f[o2 + 2] =
     typeof GAME !== "undefined" && GAME.weather === "wet" ? 1.0 : 0.0;
-  f[o2 + 3] = 0.0;
+  f[o2 + 3] = Math.min(1.0, Math.max(V.bottoming || 0, V.backfire || 0));
   const POSE_CFG =
     (typeof window !== "undefined" && window.__CFG_GAME_CORE_GAME_POSE) ||
     (typeof require === "function"

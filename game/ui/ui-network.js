@@ -181,6 +181,11 @@ function uiSelectionChanged() {
         ? window.__weather
         : "dry";
   const weatherChanged = (UI.selWeather || "dry") !== weatherCurrent;
+  const sessionCurrent =
+    typeof GAME !== "undefined" && typeof GAME.sessionMode === "string"
+      ? GAME.sessionMode
+      : "race";
+  const sessionChanged = (UI.selSessionMode || "race") !== sessionCurrent;
   return (
     carChanged ||
     trkChanged ||
@@ -190,7 +195,8 @@ function uiSelectionChanged() {
     totalLapsChanged ||
     nightChanged ||
     ghostChanged ||
-    weatherChanged
+    weatherChanged ||
+    sessionChanged
   );
 }
 function uiUpdatePrimaryBtn() {
@@ -224,6 +230,7 @@ function uiApplySelection(startDirectly = true) {
     night: !!UI.selNight,
     ghost: !!UI.selGhost,
     weather: UI.selWeather === "wet" ? "wet" : "dry",
+    sessionMode: UI.selSessionMode || "race",
   });
   if (typeof setMsg === "function")
     setMsg(typeof I18N !== "undefined" ? I18N.t("loading") : "Loading…");
@@ -234,6 +241,8 @@ function uiApplySelection(startDirectly = true) {
   p.set("laps", String(UI.selTotalLaps || 3));
   p.set("night", UI.selNight ? "1" : "0");
   p.set("weather", UI.selWeather === "wet" ? "wet" : "dry");
+  p.set("session", UI.selSessionMode || "race");
+  p.delete("gridSlot");
   p.set("rival", UI.selRival ? "1" : "0");
   if (UI.selRival) {
     p.set("rivals", String(UI.selRivalCount));

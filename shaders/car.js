@@ -48,12 +48,17 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.rough = select(0.23, max(0.08, rghIn), hasPbr);
     s.coat = select(0.45, coatIn, hasPbr);
   } else if (id == 0u) {
-    // Discos de freno ventilados y perforados PCCB
+    // Discos de freno ventilados y perforados PCCB + incandescencia térmica (O.p0.y = brakeGlow 0..1)
     let rad = length(p.xy);
     let groove = 0.88 + 0.12 * sin(rad * 260.0);
-    s.albedo = select(select(vec3f(0.28, 0.29, 0.31), in.col.rgb, hasPbr), baseCol, hasTex) * groove;
-    s.metal = 0.84;
-    s.rough = 0.26;
+    let glow = sat(O.p0.y);
+    let nightK = step(0.5, F.sunDir.w);
+    let baseDisc = select(select(vec3f(0.28, 0.29, 0.31), in.col.rgb, hasPbr), baseCol, hasTex) * groove;
+    let hotCol = mix(vec3f(0.95, 0.14, 0.01), vec3f(1.0, 0.56, 0.08), glow);
+    s.albedo = mix(baseDisc, hotCol, glow * 0.88);
+    s.metal = mix(0.84, 0.20, glow);
+    s.rough = mix(0.26, 0.42, glow);
+    s.emissive = glow * glow * mix(1.6, 3.2, nightK);
   } else if (id == 1u) {
     // Pinzas de freno Porsche PCCB / competición
     s.albedo = select(select(vec3f(0.85, 0.58, 0.02), in.col.rgb, hasPbr), baseCol, hasTex);

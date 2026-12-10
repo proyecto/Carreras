@@ -138,7 +138,81 @@
       48,
       Math.min(72, Number(s.brakeBiasF) || d.brakeBiasF),
     );
+    s.psiFront = Math.max(17.0, Math.min(24.0, Number(s.psiFront) || 20.3));
+    s.psiRear = Math.max(17.0, Math.min(24.0, Number(s.psiRear) || 20.3));
+    s.arbFront = Math.max(1, Math.min(10, Number(s.arbFront) || 5));
+    s.arbRear = Math.max(1, Math.min(10, Number(s.arbRear) || 5));
+    s.diffPower = Math.max(20, Math.min(85, Number(s.diffPower) || 55));
     return s;
+  }
+
+  const PRESETS = {
+    monza_low: {
+      name: "Monza Baja Carga",
+      wing: "monza_low",
+      splitter: "std",
+      damper: "ohlins_stiff",
+      tyre: "medium",
+      rideHeightMm: -8,
+      camberDeg: -2.4,
+      brakeBiasF: 61,
+      psiFront: 20.4,
+      psiRear: 20.2,
+      arbFront: 6,
+      arbRear: 5,
+      diffPower: 50,
+    },
+    spa_bal: {
+      name: "Spa Equilibrado",
+      wing: "gt3_std",
+      splitter: "aero_pro",
+      damper: "bilstein_bal",
+      tyre: "medium",
+      rideHeightMm: 0,
+      camberDeg: -2.6,
+      brakeBiasF: 62,
+      psiFront: 20.3,
+      psiRear: 20.3,
+      arbFront: 5,
+      arbRear: 5,
+      diffPower: 55,
+    },
+    monaco_high: {
+      name: "Mónaco Alta Carga",
+      wing: "monaco_high",
+      splitter: "aero_pro",
+      damper: "urban_soft",
+      tyre: "soft",
+      rideHeightMm: 6,
+      camberDeg: -3.0,
+      brakeBiasF: 59,
+      psiFront: 20.1,
+      psiRear: 20.1,
+      arbFront: 4,
+      arbRear: 3,
+      diffPower: 65,
+    },
+    wet_safe: {
+      name: "Lluvia Seguro",
+      wing: "monaco_high",
+      splitter: "reinforced",
+      damper: "urban_soft",
+      tyre: "wet",
+      rideHeightMm: 10,
+      camberDeg: -1.8,
+      brakeBiasF: 58,
+      psiFront: 21.0,
+      psiRear: 21.0,
+      arbFront: 3,
+      arbRear: 2,
+      diffPower: 40,
+    },
+  };
+
+  function applyPreset(carId, presetId) {
+    const p = PRESETS[presetId];
+    if (!p) return get(carId);
+    return set(carId, p);
   }
 
   function get(carId) {
@@ -341,6 +415,8 @@
     get,
     set,
     reset,
+    applyPreset,
+    presets: PRESETS,
     applyToPhysics,
     initVehicle,
     getSummary,

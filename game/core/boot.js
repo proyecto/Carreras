@@ -162,9 +162,25 @@ async function bootSimulation(autoDrive) {
       (reqCarId && carManifest.find((c) => c.id === reqCarId)) ||
       carManifest[0];
 
-    // Configuración del rival IA: omitir carga de rivales si se arranca solo para el concesionario 3D
+    const sessionParam = typeof Q !== "undefined" ? Q.get("session") : null;
+    const sessionMode =
+      sessionParam === "quali" || sessionParam === "practice"
+        ? sessionParam
+        : typeof window !== "undefined" && typeof window.__sessionMode === "string"
+          ? window.__sessionMode
+          : saved.sessionMode === "quali" || saved.sessionMode === "practice"
+            ? saved.sessionMode
+            : "race";
+    GAME.sessionMode = sessionMode;
+    const gridSlotParam = typeof Q !== "undefined" ? Q.get("gridSlot") : null;
+    GAME.qualiGridSlot =
+      gridSlotParam !== null && Number.isFinite(parseInt(gridSlotParam, 10))
+        ? Math.max(0, parseInt(gridSlotParam, 10))
+        : null;
+
+    // Configuración del rival IA: omitir carga de rivales si se arranca solo para el concesionario 3D o clasificación/práctica
     const rivalParam = typeof Q !== "undefined" ? Q.get("rival") : null;
-    const rivalEnabled =
+    const rawRivalEnabled =
       typeof window !== "undefined" && window.__showroomBootNoRivals
         ? false
         : rivalParam !== null
@@ -173,7 +189,20 @@ async function bootSimulation(autoDrive) {
               typeof window.__rivalEnabled !== "undefined"
             ? window.__rivalEnabled
             : saved.rival !== false;
+    const rivalEnabled =
+      sessionMode === "quali" || sessionMode === "practice"
+        ? false
+        : rawRivalEnabled;
     GAME.rivalEnabled = rivalEnabled;
+    GAME.savedRivalCount = Math.max(
+      1,
+      Math.min(
+        29,
+        (typeof window !== "undefined" && window.__rivalCount) ||
+          saved.rivalCount ||
+          5,
+      ),
+    );
 
     const ghostParam = typeof Q !== "undefined" ? Q.get("ghost") : null;
     const ghostEnabled =

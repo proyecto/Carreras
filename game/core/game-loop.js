@@ -5,6 +5,8 @@ function gameRestart() {
   if (typeof GhostSystem !== "undefined" && typeof GhostSystem.resetCurrentLap === "function") {
     GhostSystem.resetCurrentLap();
   }
+  if (typeof MotecTelemetry !== "undefined") MotecTelemetry.resetCurrent();
+  if (typeof ReplaySystem !== "undefined") ReplaySystem.reset();
   const V = VEH;
   V.lapS = 0;
   V.offCount = 0;
@@ -60,10 +62,12 @@ function gameRestart() {
           1,
       ),
     );
-    // Posición aleatoria en la parrilla de salida (P1..P(rivalCount+1)) en modo individual
+    // Posición en parrilla: usa clasificación (qualiGridSlot) si viene de Q, o aleatoria
     const playerSlot = isNetActive
       ? 0
-      : Math.floor(Math.random() * (rivalCount + 1));
+      : typeof GAME.qualiGridSlot === "number"
+        ? Math.max(0, Math.min(rivalCount, GAME.qualiGridSlot))
+        : Math.floor(Math.random() * (rivalCount + 1));
     GAME.playerGridSlot = playerSlot;
     const pPose = gridSlotPose(playerSlot);
     vehicleReset(TRK.L + TRK.startS + pPose.ds, pPose.d, 0, VEH, VIN);
@@ -184,6 +188,7 @@ function gameRestart() {
   LAP[0] = LAP[1] = LAP[2] = 0;
   LAP[3] = 0;
   GAME.raceStartTime = 0;
+  if (typeof WeekendManager !== "undefined") WeekendManager.updateBanner();
   GAME.lightsOutTime = 0;
   raceStartTrigger();
   GS.alpha = 1;
@@ -324,7 +329,18 @@ function gameStep() {
       }
     }
   } else {
+    const prevGearBF = VEH.gear;
+    const prevThrBF = VEH.throttle || 0;
     vehicleStep(GS.keys, VEH, VIN);
+    // Detectar reducción de marcha o corte brusco de gas -> llamarada de escape (backfire)
+    if (VEH.backfire > 0) VEH.backfire = Math.max(0, VEH.backfire - PHYS_DT * 4.8);
+    else VEH.backfire = 0;
+    if (
+      (VEH.gear < prevGearBF && VEH.gear > 0 && VEH.rpm > 2900) ||
+      (prevThrBF > 0.62 && (VEH.throttle || 0) < 0.14 && VEH.rpm > 4300)
+    ) {
+      VEH.backfire = 1.0;
+    }
     if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {
       if (
         typeof gridManagerInstance !== "undefined" &&
@@ -357,7 +373,12 @@ function gameStep() {
     typeof GhostSystem !== "undefined" &&
     typeof GhostSystem.recordStep === "function"
   ) {
-    GhostSystem.recordStep(VEH, Math.max(0, VEH.time - LAP[0]));
+    const ltNow = Math.max(0, VEH.time - LAP[0]);
+    GhostSystem.recordStep(VEH, ltNow);
+    if (typeof MotecTelemetry !== "undefined") MotecTelemetry.recordStep(VEH, ltNow);
+  }
+  if (!isStartLocked && typeof ReplaySystem !== "undefined") {
+    ReplaySystem.recordStep(VEH, PHYS_DT);
   }
   // Evolución progresiva del agarre de pista (Green 95.5% -> Fast 98% -> Optimum 100%)
   if (!isStartLocked && typeof GAME !== "undefined" && GAME.weather !== "wet") {
@@ -386,6 +407,7 @@ function gameStep() {
     raceDirectorInstance.stepRules(PHYS_DT, VEH, ruleRivals);
   }
   if (GS.fxOn && typeof fxStep === "function") fxStep();
+  if (typeof GamepadFFB !== "undefined") GamepadFFB.step(VEH, PHYS_DT);
 }
 // Fusión de entradas de gamepad y teclado
 function padMerge(k) {
@@ -421,11 +443,31 @@ function lapCross() {
       ) {
         GhostSystem.onLapComplete(lt, !!V.lapInvalid);
       }
+      if (!GS.replayOn && typeof MotecTelemetry !== "undefined") {
+        MotecTelemetry.onLapComplete(lt, !!V.lapInvalid);
+      }
+      if (!GS.replayOn && !V.lapInvalid && typeof WeekendManager !== "undefined") {
+        WeekendManager.saveRecord(
+          (typeof TRACKS !== "undefined" && TRACKS.active && TRACKS.active.id) || "",
+          (typeof CARS !== "undefined" && CARS.active && CARS.active.id) || "",
+          lt,
+        );
+        WeekendManager.updateBanner();
+      }
     }
     V.lapInvalid = false;
     LAP[0] = t;
     LAP[3] = 1;
     GS.lapMax = V.laps;
+    if (
+      typeof GAME !== "undefined" &&
+      GAME.sessionMode === "quali" &&
+      V.laps >= 2 &&
+      typeof WeekendManager !== "undefined"
+    ) {
+      WeekendManager.startRaceFromQuali();
+      return;
+    }
     if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
       Patterns.EventBusSingleton.emit("lap:completed", {
         laps: V.laps,
@@ -434,7 +476,11 @@ function lapCross() {
       });
     }
     const totalLaps =
-      typeof GAME !== "undefined" && GAME.totalLaps ? GAME.totalLaps : null;
+      typeof GAME !== "undefined" && GAME.sessionMode === "practice"
+        ? null
+        : typeof GAME !== "undefined" && GAME.totalLaps
+          ? GAME.totalLaps
+          : null;
     if (totalLaps && V.laps >= totalLaps) {
       const rs =
         typeof raceDirectorInstance !== "undefined"
@@ -477,7 +523,9 @@ function lapCross() {
 // Cero boxing en llamadas de funciones críticas.
 function gameTick(fixed) {
   const dt = RT[2];
-  if (!GS.frozen) {
+  if (typeof ReplaySystem !== "undefined" && ReplaySystem.isActive()) {
+    ReplaySystem.tick(dt);
+  } else if (!GS.frozen) {
     if (fixed) {
       const n = (dt * 120 + 0.5) | 0;
       for (let i = 0; i < n; i++) gameStep();

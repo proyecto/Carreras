@@ -44,6 +44,7 @@ const UI = {
   selRivalCount: 1,
   selGhost: true,
   selWeather: "dry",
+  selSessionMode: "race",
 };
 const $ = (id) => document.getElementById(id);
 
@@ -153,11 +154,18 @@ function uiInit() {
         : saved.weather === "wet"
           ? "wet"
           : "dry";
+  UI.selSessionMode =
+    typeof GAME !== "undefined" && typeof GAME.sessionMode === "string"
+      ? GAME.sessionMode
+      : typeof window !== "undefined" && typeof window.__sessionMode === "string"
+        ? window.__sessionMode
+        : saved.sessionMode || "race";
   uiBuildSelectors();
   uiUpdateRivalDOM();
   uiUpdateLapsDOM();
   if (typeof uiUpdateNightDOM === "function") uiUpdateNightDOM();
   if (typeof uiUpdateWeatherDOM === "function") uiUpdateWeatherDOM();
+  if (typeof uiUpdateSessionModeDOM === "function") uiUpdateSessionModeDOM();
   hudInit();
   uiWarmup();
   uiSetupNetworkListeners();
@@ -178,6 +186,7 @@ function uiInit() {
         night: !!UI.selNight,
         ghost: !!UI.selGhost,
         weather: UI.selWeather === "wet" ? "wet" : "dry",
+        sessionMode: UI.selSessionMode || "race",
       });
       if (typeof window !== "undefined") {
         window.__activeCarEntry = null;
@@ -189,6 +198,7 @@ function uiInit() {
         window.__nightMode = !!UI.selNight;
         window.__ghostEnabled = !!UI.selGhost;
         window.__weather = UI.selWeather === "wet" ? "wet" : "dry";
+        window.__sessionMode = UI.selSessionMode || "race";
       }
       UI.el.style.display = "none";
       if (typeof bootSimulation === "function") {
