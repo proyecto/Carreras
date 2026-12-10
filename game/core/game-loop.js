@@ -223,6 +223,17 @@ function gameStep() {
     if (edge & K_TC) {
       VEH.tcLevel = ((VEH.tcLevel !== undefined ? VEH.tcLevel : 3) + 1) % 6;
     }
+    if (edge & K_ABS) {
+      VEH.absLevel = ((VEH.absLevel !== undefined ? VEH.absLevel : 3) + 1) % 6;
+    }
+    if (edge & K_BB_UP) {
+      const curBB = VEH.brakeBias !== undefined ? VEH.brakeBias : 0.62;
+      VEH.brakeBias = Math.min(0.72, Math.round((curBB + 0.01) * 100) / 100);
+    }
+    if (edge & K_BB_DN) {
+      const curBB = VEH.brakeBias !== undefined ? VEH.brakeBias : 0.62;
+      VEH.brakeBias = Math.max(0.52, Math.round((curBB - 0.01) * 100) / 100);
+    }
     if (edge & K_R) {
       // Recoloca el coche sin reiniciar el estado de los neumáticos
       const s = VEH.s;

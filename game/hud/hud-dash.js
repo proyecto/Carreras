@@ -140,17 +140,24 @@ function hudDrawDash() {
 
   box(210, 114, 102, 20, "#38bdf8", "#0c192c");
   txt("Brake Bias", 216, 124, "600 8.5px sans-serif", "#bae6fd", "left");
-  txt("0.50", 306, 124, "700 11px monospace", "#ffffff", "right");
+  const bbPct =
+    typeof VEH !== "undefined" && VEH.brakeBias !== undefined
+      ? `${Math.round(VEH.brakeBias * 100)}%`
+      : "62%";
+  txt(bbPct, 306, 124, "700 11px monospace", "#ffffff", "right");
 
   // Inferior izquierda: TC-LA, TC-LO, ABS
   const tcLvl =
     typeof VEH !== "undefined" && VEH.tcLevel !== undefined ? VEH.tcLevel : 3;
+  const absLvl =
+    typeof VEH !== "undefined" && VEH.absLevel !== undefined ? VEH.absLevel : 3;
+  const absLit = typeof VEH !== "undefined" && (VEH.absActive || 0) > 0.25;
   box(58, 117, 46, 17, "#ef4444", "#08101c");
   txt(`TC-LA ${tcLvl}`, 81, 125.5, "700 8.5px monospace", "#ffffff", "center");
   box(106, 117, 46, 17, "#22c55e", "#08101c");
   txt("TC-LO 0", 129, 125.5, "700 8.5px monospace", "#ffffff", "center");
-  box(82, 136, 46, 15, "#3b82f6", "#08101c");
-  txt("ABS 0", 105, 143.5, "700 8.5px monospace", "#ffffff", "center");
+  box(82, 136, 46, 15, absLit ? "#f59e0b" : "#3b82f6", absLit ? "#451a03" : "#08101c");
+  txt(`ABS ${absLvl}`, 105, 143.5, "700 8.5px monospace", absLit ? "#fde68a" : "#ffffff", "center");
 
   // Inferior centro: TYRE 6.30
   box(154, 111, 52, 39, "#eab308", "#08101c");

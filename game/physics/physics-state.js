@@ -35,7 +35,10 @@ const K_W = 1,
   K_PADS = 512,
   K_GEAR_UP = 1024,
   K_GEAR_DN = 2048,
-  K_TC = 4096;
+  K_TC = 4096,
+  K_ABS = 8192,
+  K_BB_UP = 16384,
+  K_BB_DN = 32768;
 // Entradas analógicas del mando: VIN[0] acelerador 0..1, VIN[1] freno 0..1, VIN[2] dirección -1..1.
 // Registro digital de entradas idéntico para teclado y vueltas guiadas.
 const VIN = new Float64Array(3);
@@ -115,6 +118,13 @@ function createVehicleState() {
     tyrePressure: new Float32Array(4).fill(coldTyrePressure),
     tyreCoreTemp: new Float32Array(4).fill(ambientTyreTemp),
     tyreSurfaceTemp: new Float32Array(4).fill(ambientTyreTemp),
+    tcLevel: 3,
+    absLevel: 3,
+    brakeBias: 0.62,
+    brakeTemp: new Float32Array(4).fill(120),
+    absActive: 0,
+    wheelLocked: new Uint8Array(4),
+    understeer: 0,
     damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
@@ -315,6 +325,10 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
     if (resetTyres && V.tyreWear) V.tyreWear.fill(0);
   }
   if (resetTyres && typeof TyreModel !== "undefined") TyreModel.reset(V);
+  if (resetTyres && V.brakeTemp) V.brakeTemp.fill(120);
+  if (V.wheelLocked) V.wheelLocked.fill(0);
+  V.absActive = 0;
+  V.understeer = 0;
   V.ax = V.ay = 0;
   V.roll = V.rollV = V.pitch = V.pitchV = V.heave = V.heaveV = 0;
   V.hint = -1;

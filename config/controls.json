@@ -11,6 +11,9 @@
     "gearUp": ["KeyE", ""],
     "gearDown": ["KeyQ", ""],
     "tc": ["KeyT", ""],
+    "abs": ["KeyY", ""],
+    "bbUp": ["KeyI", "BracketRight"],
+    "bbDown": ["KeyU", "BracketLeft"],
     "mute": ["KeyM", ""],
     "stats": ["KeyH", ""]
   },
@@ -25,7 +28,10 @@
     "lookBack": 128,
     "gearUp": 1024,
     "gearDown": 2048,
-    "tc": 4096
+    "tc": 4096,
+    "abs": 8192,
+    "bbUp": 16384,
+    "bbDown": 32768
   },
   "keyLabels": {
     "Space": "Espacio",

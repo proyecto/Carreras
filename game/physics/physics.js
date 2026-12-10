@@ -122,7 +122,18 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     Math.max(0.024, 0.6 / (1 + speed * 0.08 + speed * speed * 0.0028)),
   );
   // teclado: dirección digital progresiva; control: volante sigue la palanca
-  const sTgt = sInProg * sMax;
+  // + par de auto-alineamiento (self-aligning torque) al contravolantear sobreviraje
+  const satGain =
+    speed > 8.0 && Math.abs(V.vy) > 0.35
+      ? Math.max(
+          -0.085,
+          Math.min(
+            0.085,
+            Math.atan2(V.vy - V.r * P.b, Math.max(speed, 4.0)) * 0.24,
+          ),
+        )
+      : 0;
+  const sTgt = Math.max(-sMax, Math.min(sMax, sInProg * sMax + satGain));
   const sRate =
     (keys & K_PADS
       ? 2.8 + 6.0 * sMax
@@ -295,6 +306,24 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     isPlayerVeh && typeof TyreModel !== "undefined"
       ? TyreModel.optimalTempFor(V)
       : 85;
+  const absLvl =
+    V.absLevel !== undefined ? Math.max(0, Math.min(5, V.absLevel | 0)) : 3;
+  const rawBB =
+    V.brakeBias !== undefined
+      ? V.brakeBias
+      : P.brakeF !== undefined
+        ? P.brakeF
+        : 0.62;
+  const effBrakeF = Math.max(0.50, Math.min(0.74, rawBB));
+  if (!V.brakeTemp || V.brakeTemp.length !== 4) {
+    V.brakeTemp = new Float32Array(4).fill(120);
+  }
+  if (!V.wheelLocked || V.wheelLocked.length !== 4) {
+    V.wheelLocked = new Uint8Array(4);
+  }
+  let absTriggered = 0;
+  let frontUndersteer = 0;
+  const ambBrakeTemp = 30;
   for (let i = 0; i < 4; i++) {
     const front = i < 2,
       zone = V.wzone[i],
@@ -338,19 +367,46 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     // En coordenadas de la rueda
     const vl = front ? vxw * cs + vyw * sn : vxw,
       vt = front ? -vxw * sn + vyw * cs : vyw;
-    // longitudinal: demanda de tracción/freno limitada por fricción + EBD/ABS en eje trasero
+    // longitudinal: demanda de tracción/freno con Brake Bias, temperatura de discos y ABS 0..5
     let fxd = 0,
       locked = false,
-      spinning = false;
+      spinning = false,
+      absPulse = false;
     const tdShare = (front ? df : dr) * 0.5;
     if (tdShare > 0) fxd += (Tdrive * tdShare) / P.R;
-    const effBrakeF = Math.max(0.68, Math.min(0.76, (P.brakeF || 0.62) + 0.08));
+    // Eficacia térmica del disco de freno: frío (<220 °C) muerde menos, óptimo 220..720 °C, fading >720 °C
+    const bT = V.brakeTemp[i];
+    let brakeThermEff = 1.0;
+    if (isPlayerVeh) {
+      if (bT < 220) {
+        brakeThermEff = 0.86 + 0.14 * Math.max(0, (bT - ambBrakeTemp) / (220 - ambBrakeTemp));
+      } else if (bT > 720) {
+        brakeThermEff = Math.max(0.68, 1.0 - ((bT - 720) / 330) * 0.32);
+      }
+    }
     let bdem =
-      brake * P.m * g * 1.28 * (front ? effBrakeF : 1 - effBrakeF) * 0.5;
-    // EBD/ABS GT3: limita el frenado trasero al 68% de la capacidad real de la rueda para preservar agarre lateral
-    if (!front && !hand && brake > 0) {
-      const maxRearBrake = cap * 0.68;
-      if (bdem > maxRearBrake) bdem = maxRearBrake;
+      brake *
+      P.m *
+      g *
+      1.32 *
+      brakeThermEff *
+      (front ? effBrakeF : 1 - effBrakeF) *
+      0.5;
+    // Protección EBD trasera solo con ABS activo (permite trail braking real al bajar BB o desactivar ABS)
+    if (!front && !hand && brake > 0 && absLvl > 0) {
+      const ebdRatio = 0.72 + (5 - absLvl) * 0.04; // ABS 5 -> 0.72, ABS 1 -> 0.88
+      const maxRearBrake = cap * ebdRatio;
+      if (bdem > maxRearBrake) {
+        bdem = maxRearBrake;
+        absPulse = true;
+      }
+    }
+    // Actualización térmica del disco (calentamiento por energía disipada + enfriamiento por velocidad)
+    if (isPlayerVeh) {
+      const brakePowerW = Math.min(bdem, cap) * Math.abs(vl);
+      const heatRate = (front ? 0.00042 : 0.00034) * brakePowerW;
+      const coolRate = (0.018 + 0.0014 * speed) * Math.max(0, bT - ambBrakeTemp);
+      V.brakeTemp[i] = Math.max(ambBrakeTemp, Math.min(1080, bT + (heatRate - coolRate) * dt));
     }
     const dirL =
       Math.abs(vl) > 0.25
@@ -369,9 +425,13 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     fxd -= (P.crr + (ZDRAG[zone] + plowDrag) * dragVFactor) * V.fz[i] * dirL;
     let fx = fxd,
       latCap;
+    const isBrakingOver =
+      brake > 0.05 &&
+      !hand &&
+      bdem > (tdShare > 0 ? (Math.abs(Tdrive) * tdShare) / P.R : 0);
     if (locked) {
-      latCap = cap * 0.38;
-    } else if (Math.abs(fxd) > cap * 0.985) {
+      latCap = cap * 0.34;
+    } else if (Math.abs(fxd) > cap * 0.96) {
       if (
         tdShare > 0 &&
         (Math.abs(Tdrive) * tdShare) / P.R > bdem &&
@@ -380,23 +440,43 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         fx = Math.sign(fxd) * cap * 0.9;
         spinning = true;
         latCap = cap * 0.78;
-      } // patina con retención lateral de diferencial autoblocante (LSD)
-      else {
+      } else if (isBrakingOver && absLvl === 0 && Math.abs(vl) > 1.5) {
+        // ABS OFF: bloqueo real de la rueda (empezando por la rueda interior descargada al girar)
+        locked = true;
+        fx = Math.sign(fxd) * cap * 0.80;
+        latCap = cap * 0.34;
+      } else if (isBrakingOver && absLvl > 0) {
+        // ABS regulable 1..5: modulación pulsante (~14 Hz) entre retención y margen lateral
+        absPulse = true;
+        const pulse = 0.5 + 0.5 * Math.sin(V.time * 88 + i * 1.7);
+        const targetLong = 0.965 - absLvl * 0.016 - pulse * (0.04 + absLvl * 0.012);
+        fx = Math.sign(fxd) * cap * Math.max(0.76, targetLong);
+        const minLat = front ? 0.52 + absLvl * 0.045 : 0.66 + absLvl * 0.035;
+        latCap = cap * minLat;
+      } else {
         fx = Math.sign(fxd) * cap * 0.94;
-        latCap = cap * (front ? 0.68 : 0.82);
-      } // ABS / frenada límite con estabilidad direccional
+        latCap = cap * (front ? 0.66 : 0.80);
+      }
     } else {
       const fNorm = Math.min(1, Math.abs(fx) / Math.max(1, cap));
       latCap =
         cap *
         Math.max(
-          front ? 0.52 : 0.72,
+          front ? 0.50 : 0.70,
           Math.sqrt(Math.max(0, 1 - fNorm * fNorm)),
         );
     }
-    // lateral: Pacejka simplificado; a baja velocidad mezcla con amortiguación viscosa (estable en parado)
+    V.wheelLocked[i] = locked ? 1 : 0;
+    if (absPulse) absTriggered = 1;
+    // lateral: Pacejka + caída de agarre delantero por sobre-giro (understeer scrubbing)
     const alpha = Math.atan2(vt, Math.max(Math.abs(vl), 1.2));
     let fy = -cap * Math.sin(P.C * Math.atan(P.B * alpha));
+    if (front && speed > 10 && Math.abs(alpha) > 0.16) {
+      const overAlpha = Math.abs(alpha) - 0.16;
+      const scrub = Math.min(0.24, overAlpha * 0.65);
+      fy *= 1.0 - scrub;
+      frontUndersteer = Math.max(frontUndersteer, Math.min(1, overAlpha / 0.22));
+    }
     fy = fy * lowW + (1 - lowW) * ((-vt * P.m * 0.25) / 0.07);
     fy = Math.min(latCap, Math.max(-latCap, fy));
     // derrapagem para efeitos
@@ -433,9 +513,12 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     Fy += fby;
     Mz += wlx * fby - wlz * fbx;
   }
-  // Estabilidad aerodinámica, amortiguamiento de guinada y estabilización de frenada (EBD/ESC)
+  V.absActive += (absTriggered - V.absActive) * 0.35;
+  V.understeer += (frontUndersteer - V.understeer) * 0.25;
+  // Estabilidad aerodinámica, amortiguamiento de guiñada y respuesta de trail braking según Brake Bias / ABS
+  const trailMod = Math.max(0.45, Math.min(1.15, (effBrakeF - 0.50) / 0.16 + absLvl * 0.06));
   const brakeStab =
-    brake > 0 && !hand ? effM * (1.8 + 0.14 * Math.abs(V.vx)) * brake : 0;
+    brake > 0 && !hand ? effM * (1.5 + 0.11 * Math.abs(V.vx)) * brake * trailMod : 0;
   Mz -=
     (0.5 * 1.2 * (0.8 + (P.clA || 0) * 0.4) * P.L * P.L * Math.abs(V.vx) +
       effM * 1.8 +

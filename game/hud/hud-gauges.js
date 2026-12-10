@@ -378,6 +378,8 @@ function _ensureDigitalCluster() {
     `<div class="hd-race-stat"><span class="hd-race-label">MEJOR VUELTA</span><strong data-stat="best">--:--.---</strong></div>` +
     `<div class="hd-race-stat"><span class="hd-race-label">TIEMPO TOTAL</span><strong data-stat="elapsed">--:--.---</strong></div>` +
     `<div class="hd-race-stat"><span class="hd-race-label">VUELTA ACTUAL</span><strong data-stat="current">--:--.---</strong></div>` +
+    `<div class="hd-race-stat" title="T: TC · Y: ABS · [ / ]: Brake Bias"><span class="hd-race-label">TC · ABS · BB</span><strong data-stat="elec">3 · 3 · 62%</strong></div>` +
+    `<div class="hd-race-stat" title="Temperatura de discos de freno Delantero / Trasero"><span class="hd-race-label">FRENOS F/R</span><strong data-stat="brakes">120° / 120°</strong></div>` +
     `</div>` +
     `<div class="hd-tyre-details" aria-label="Telemetría individual de neumáticos">` +
     ["FL", "FR", "RL", "RR"]
@@ -424,6 +426,8 @@ function _ensureDigitalCluster() {
       best: el.querySelector('[data-stat="best"]'),
       elapsed: el.querySelector('[data-stat="elapsed"]'),
       current: el.querySelector('[data-stat="current"]'),
+      elec: el.querySelector('[data-stat="elec"]'),
+      brakes: el.querySelector('[data-stat="brakes"]'),
     },
     brkFill: el.querySelector(".is-brk"),
     thrFill: el.querySelector(".is-thr"),
@@ -591,6 +595,29 @@ function hudUpdateDigitalCluster() {
     d.tyrePct,
     `${Math.max(0, Math.round((1 - avgWear) * 100))}%`,
   );
+
+  // Electrónica (TC / ABS / Brake Bias) y temperatura de frenos F/R
+  if (d.raceStats.elec) {
+    const tcVal = VEH.tcLevel !== undefined ? VEH.tcLevel : 3;
+    const absVal = VEH.absLevel !== undefined ? VEH.absLevel : 3;
+    const bbVal = Math.round((VEH.brakeBias !== undefined ? VEH.brakeBias : 0.62) * 100);
+    const anyLock =
+      VEH.wheelLocked &&
+      (VEH.wheelLocked[0] || VEH.wheelLocked[1] || VEH.wheelLocked[2] || VEH.wheelLocked[3]);
+    const absTag = anyLock ? "LOCK" : (VEH.absActive || 0) > 0.25 ? `ABS*` : String(absVal);
+    _setHudText(d.raceStats.elec, `${tcVal} · ${absTag} · ${bbVal}%`);
+    const elecCol = anyLock ? "#ef4444" : (VEH.absActive || 0) > 0.25 ? "#f59e0b" : "#e2e8f0";
+    if (d.raceStats.elec.style.color !== elecCol) d.raceStats.elec.style.color = elecCol;
+  }
+  if (d.raceStats.brakes && VEH.brakeTemp) {
+    const tF = Math.round((VEH.brakeTemp[0] + VEH.brakeTemp[1]) * 0.5);
+    const tR = Math.round((VEH.brakeTemp[2] + VEH.brakeTemp[3]) * 0.5);
+    _setHudText(d.raceStats.brakes, `${tF}° / ${tR}°`);
+    const tMax = Math.max(tF, tR);
+    const brkCol =
+      tMax > 760 ? "#ef4444" : tMax > 660 ? "#f59e0b" : tMax < 200 ? "#38bdf8" : "#4ade80";
+    if (d.raceStats.brakes.style.color !== brkCol) d.raceStats.brakes.style.color = brkCol;
+  }
 
   const trackLength =
     typeof TRK !== "undefined" && Number.isFinite(TRK.L) ? TRK.L : 0;
