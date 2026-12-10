@@ -201,7 +201,7 @@ function frameUniforms() {
   f[k] = R.casc.splits[0];
   f[k + 1] = R.casc.splits[1];
   f[k + 2] = R.casc.splits[2];
-  f[k + 3] = 0;
+  f[k + 3] = R.flagMode || 0;
   k = o.fog;
   f[k] = R.fog[0];
   f[k + 1] = R.fog[1];

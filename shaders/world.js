@@ -95,7 +95,17 @@ fn surf(in: V2F, ff: bool) -> Surface {
   }
   else if (id == 7u) {
     let nightK = step(0.5, F.sunDir.w);
-    s.emissive = mix(0.65, 1.5, nightK);
+    let fl = F.shadowSplit.w;
+    let blink = step(0.0, sin(F.wind.w * 10.0));
+    if (fl > 0.5 && fl < 1.5) {
+      s.albedo = mix(vec3f(0.12, 0.08, 0.0), vec3f(1.0, 0.78, 0.02), blink);
+      s.emissive = mix(0.2, mix(1.0, 2.2, nightK), blink);
+    } else if (fl >= 1.5) {
+      s.albedo = mix(vec3f(0.02, 0.06, 0.14), vec3f(0.08, 0.55, 1.0), blink);
+      s.emissive = mix(0.2, mix(1.0, 2.2, nightK), blink);
+    } else {
+      s.emissive = mix(0.65, 1.5, nightK);
+    }
     s.rough = 0.15;
   }
   return s;

@@ -23,6 +23,26 @@ function _colV(path, fb) {
     : fb;
 }
 
+// Daños mecánicos/aerodinámicos por impactos fuertes (reparables al pasar por boxes)
+function _applyImpactDamage(V, impactSpeed, cornerIdx) {
+  if (!V || typeof VEH === "undefined" || V !== VEH || !V.damage) return;
+  if (!(impactSpeed > 6.5)) return;
+  const sev = Math.min(0.45, (impactSpeed - 6.5) / 36.0);
+  if (cornerIdx < 2) {
+    V.damage.front = Math.min(1, (V.damage.front || 0) + sev * 1.15);
+    if (impactSpeed > 15) {
+      V.damage.engine = Math.min(1, (V.damage.engine || 0) + sev * 0.45);
+    }
+  } else {
+    V.damage.rear = Math.min(1, (V.damage.rear || 0) + sev * 1.0);
+  }
+  if (cornerIdx === 0 || cornerIdx === 2) {
+    V.damage.suspL = Math.min(1, (V.damage.suspL || 0) + sev * 0.85);
+  } else {
+    V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * 0.85);
+  }
+}
+
 function vehicleCollide(veh = VEH) {
   const V = veh,
     P = V.vp || VP,
@@ -107,6 +127,7 @@ function vehicleCollide(veh = VEH) {
         V.r += (rx * nz - rz * nx) * -vn * barYawImp;
         V.r *= barYawDamp;
         V.hits++;
+        _applyImpactDamage(V, -vn, k);
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("collision:wall", {
             vn: -vn,
@@ -356,6 +377,9 @@ function vehicleCarCollide(v1, v2) {
 
           v1.hits++;
           v2.hits++;
+          const hitSpeed = -relVn;
+          if (v1 === VEH) _applyImpactDamage(v1, hitSpeed, i === 0 ? 0 : 2);
+          if (v2 === VEH) _applyImpactDamage(v2, hitSpeed, j === 0 ? 1 : 3);
           if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
             Patterns.EventBusSingleton.emit("collision:vehicle", {
               impulse: (deltaV1 + deltaV2) * 0.5,

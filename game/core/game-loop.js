@@ -344,6 +344,18 @@ function gameStep() {
     GAME.raceStartTime = LAP[0];
   }
   if (VEH.laps !== GS.lapSeen) lapCross();
+  if (!isStartLocked && typeof raceDirectorInstance !== "undefined" && typeof raceDirectorInstance.stepRules === "function") {
+    const ruleRivals =
+      GAME.rivalEnabled !== false &&
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance.rivals &&
+      gridManagerInstance.rivals.length
+        ? gridManagerInstance.rivals
+        : GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined"
+          ? [VEH_RIVAL]
+          : [];
+    raceDirectorInstance.stepRules(PHYS_DT, VEH, ruleRivals);
+  }
   if (GS.fxOn && typeof fxStep === "function") fxStep();
 }
 // Fusión de entradas de gamepad y teclado
@@ -369,11 +381,12 @@ function lapCross() {
     if (LAP[3] === 1) {
       const lt = t - LAP[0];
       LAP[1] = lt;
-      if (!GS.replayOn && (LAP[2] === 0 || lt < LAP[2])) {
+      if (!GS.replayOn && !V.lapInvalid && (LAP[2] === 0 || lt < LAP[2])) {
         LAP[2] = lt;
         GS.lapNew = true;
       }
     }
+    V.lapInvalid = false;
     LAP[0] = t;
     LAP[3] = 1;
     GS.lapMax = V.laps;

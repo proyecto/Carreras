@@ -11,27 +11,8 @@
 import fs from "fs";
 import path from "path";
 import { PrimBuilderBase } from "./prim-builder-base.mjs";
-
-export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const smoothstep = (a, b, x) => {
-  const t = clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-};
-/** Curva suave (smoothstep entre puntos de control [x, y]). */
-export function evalCurve(pts, x) {
-  if (x <= pts[0][0]) return pts[0][1];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, y0] = pts[i];
-    const [x1, y1] = pts[i + 1];
-    if (x <= x1) {
-      const t = (x - x0) / (x1 - x0);
-      const s = t * t * (3 - 2 * t);
-      return y0 + (y1 - y0) * s;
-    }
-  }
-  return pts[pts.length - 1][1];
-}
+import { packGlb } from "../glb/glb-writer.mjs";
+export { clamp, lerp, smoothstep, evalCurve } from "../glb/math.mjs";
 /** Curva Catmull-Rom (más fluida que smoothstep para siluetas largas). */
 export function evalSpline(pts, x) {
   const n = pts.length;
@@ -292,104 +273,16 @@ export class PrimBuilder extends PrimBuilderBase {
  * @param {string} generator
  */
 export function writeGlb(parts, materials, outPath, generator) {
-  const chunks = [];
-  let byteOffset = 0;
-  const bufferViews = [];
-  const accessors = [];
-  const meshes = [];
-  const nodes = [];
-  const pushBuffer = (typedArray, target) => {
-    const pad = (4 - (byteOffset % 4)) % 4;
-    if (pad > 0) {
-      chunks.push(Buffer.alloc(pad));
-      byteOffset += pad;
-    }
-    const buf = Buffer.from(typedArray.buffer, typedArray.byteOffset, typedArray.byteLength);
-    const bvIndex = bufferViews.length;
-    bufferViews.push({ buffer: 0, byteOffset, byteLength: buf.length, target });
-    chunks.push(buf);
-    byteOffset += buf.length;
-    return bvIndex;
-  };
   let totalVerts = 0;
   let totalTris = 0;
   for (const part of parts) {
-    const { pos, nrm, uv, idx } = part.prim;
-    if (pos.length === 0 || idx.length === 0) continue;
-    const fPos = new Float32Array(pos);
-    const fNrm = new Float32Array(nrm);
-    const fUv = new Float32Array(uv);
-    const useU32 = fPos.length / 3 > 65535;
-    const uIdx = useU32 ? new Uint32Array(idx) : new Uint16Array(idx);
-    totalVerts += fPos.length / 3;
-    totalTris += uIdx.length / 3;
-    const minP = [Infinity, Infinity, Infinity];
-    const maxP = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < fPos.length; i += 3) {
-      for (let k = 0; k < 3; k++) {
-        if (fPos[i + k] < minP[k]) minP[k] = fPos[i + k];
-        if (fPos[i + k] > maxP[k]) maxP[k] = fPos[i + k];
-      }
-    }
-    const bvPos = pushBuffer(fPos, 34962);
-    const bvNrm = pushBuffer(fNrm, 34962);
-    const bvUv = pushBuffer(fUv, 34962);
-    const bvIdx = pushBuffer(uIdx, 34963);
-    const accPos = accessors.length;
-    accessors.push({ bufferView: bvPos, componentType: 5126, count: fPos.length / 3, type: "VEC3", min: minP, max: maxP });
-    const accNrm = accessors.length;
-    accessors.push({ bufferView: bvNrm, componentType: 5126, count: fNrm.length / 3, type: "VEC3" });
-    const accUv = accessors.length;
-    accessors.push({ bufferView: bvUv, componentType: 5126, count: fUv.length / 2, type: "VEC2" });
-    const accIdx = accessors.length;
-    accessors.push({ bufferView: bvIdx, componentType: useU32 ? 5125 : 5123, count: uIdx.length, type: "SCALAR" });
-    const meshIdx = meshes.length;
-    meshes.push({
-      name: part.name,
-      primitives: [
-        {
-          attributes: { POSITION: accPos, NORMAL: accNrm, TEXCOORD_0: accUv },
-          indices: accIdx,
-          material: part.matIdx,
-        },
-      ],
-    });
-    nodes.push({ name: part.name, mesh: meshIdx });
+    if (!part.prim || !part.prim.pos.length || !part.prim.idx.length) continue;
+    totalVerts += part.prim.pos.length / 3;
+    totalTris += part.prim.idx.length / 3;
   }
-  const binPad = (4 - (byteOffset % 4)) % 4;
-  if (binPad > 0) {
-    chunks.push(Buffer.alloc(binPad));
-    byteOffset += binPad;
-  }
-  const binBuf = Buffer.concat(chunks);
-  const gltf = {
-    asset: { version: "2.0", generator },
-    scene: 0,
-    scenes: [{ nodes: nodes.map((_, i) => i) }],
-    nodes,
-    meshes,
-    materials,
-    accessors,
-    bufferViews,
-    buffers: [{ byteLength: binBuf.length }],
-  };
-  let jsonBuf = Buffer.from(JSON.stringify(gltf), "utf8");
-  const jsonPad = (4 - (jsonBuf.length % 4)) % 4;
-  if (jsonPad > 0) jsonBuf = Buffer.concat([jsonBuf, Buffer.from(" ".repeat(jsonPad), "utf8")]);
-  const totalLen = 12 + 8 + jsonBuf.length + 8 + binBuf.length;
-  const header = Buffer.alloc(12);
-  header.writeUInt32LE(0x46546c67, 0);
-  header.writeUInt32LE(2, 4);
-  header.writeUInt32LE(totalLen, 8);
-  const jsonHdr = Buffer.alloc(8);
-  jsonHdr.writeUInt32LE(jsonBuf.length, 0);
-  jsonHdr.writeUInt32LE(0x4e4f534a, 4);
-  const binHdr = Buffer.alloc(8);
-  binHdr.writeUInt32LE(binBuf.length, 0);
-  binHdr.writeUInt32LE(0x004e4942, 4);
-  const glb = Buffer.concat([header, jsonHdr, jsonBuf, binHdr, binBuf]);
+  const { glb, meshCount } = packGlb({ parts, materials, generator });
   const out = path.resolve(outPath);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, glb);
-  return { path: out, bytes: glb.length, meshes: meshes.length, verts: totalVerts, tris: totalTris };
+  return { path: out, bytes: glb.length, meshes: meshCount, verts: totalVerts, tris: totalTris };
 }

@@ -20,18 +20,17 @@ function runControlsTestSuite() {
   }
 
   const root = path.resolve(__dirname, "..");
-  const physicsCode =
-    fs.readFileSync(
-      path.join(root, "game", "physics", "physics-state.js"),
-      "utf8",
-    ) +
-    "\n" +
-    fs.readFileSync(path.join(root, "game", "physics", "physics.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(
-      path.join(root, "game", "physics", "physics-collision.js"),
-      "utf-8",
-    );
+  const physicsCode = [
+    "game/physics/physics-state.js",
+    "game/physics/physics-aero.js",
+    "game/physics/physics-suspension.js",
+    "game/physics/physics-brakes.js",
+    "game/physics/physics-laps.js",
+    "game/physics/physics.js",
+    "game/physics/physics-collision.js",
+  ]
+    .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
+    .join("\n");
   const gameCode = fs.readFileSync(
     path.join(root, "game", "core", "controls.js"),
     "utf-8",

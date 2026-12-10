@@ -309,6 +309,39 @@
   color: #38bdf8;
 }
 
+.hd-fia-banner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font: 800 11px/1.1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hd-fia-banner[data-state="yellow"] {
+  display: flex;
+  background: rgba(250, 204, 21, 0.92);
+  color: #111827;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+}
+.hd-fia-banner[data-state="blue"] {
+  display: flex;
+  background: rgba(37, 99, 235, 0.92);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.55);
+}
+.hd-fia-banner[data-state="penalty"] {
+  display: flex;
+  background: rgba(220, 38, 38, 0.9);
+  color: #ffffff;
+}
+.hd-fia-banner[data-state="damage"] {
+  display: flex;
+  background: rgba(234, 88, 12, 0.88);
+  color: #fff7ed;
+}
+
 /* Bloque central: pedales + marcha + velocidad */
 .hd-center {
   display: flex;

@@ -151,6 +151,86 @@ class RaceDirector {
       lastBeep: this.lastBeep,
     };
   }
+
+  /**
+   * Reglas FIA en tiempo real: Track Limits (4 ruedas fuera -> vuelta anulada / +5s cada 3 avisos)
+   * y banderas dinámicas (Amarilla local por rival lento/fuera de pista, Azul al ser doblado).
+   */
+  stepRules(dt, playerVeh, rivals = []) {
+    if (!playerVeh || typeof TRK === "undefined" || !TRK || !TRK.L) return;
+    const L = TRK.L;
+    if (playerVeh.offTrackCooldown > 0) {
+      playerVeh.offTrackCooldown = Math.max(0, playerVeh.offTrackCooldown - dt);
+    }
+    if (playerVeh.trackLimitToastTimer > 0) {
+      playerVeh.trackLimitToastTimer = Math.max(0, playerVeh.trackLimitToastTimer - dt);
+      if (playerVeh.trackLimitToastTimer === 0) playerVeh.trackLimitToast = "";
+    }
+
+    // 1. Track Limits: 4 ruedas fuera de asfalto/piano/pit a > 43 km/h
+    const spd = Math.hypot(playerVeh.vx || 0, playerVeh.vy || 0);
+    const inPit = playerVeh.pitState === "IN_LANE" || playerVeh.pitState === "BOX" || playerVeh.pitState === "SERVICING";
+    if (
+      !inPit &&
+      spd > 12 &&
+      playerVeh.offTrackCooldown <= 0 &&
+      playerVeh.wzone &&
+      typeof ZONE !== "undefined"
+    ) {
+      let offWheels = 0;
+      for (let i = 0; i < 4; i++) {
+        const z = playerVeh.wzone[i];
+        if (z !== ZONE.ASPHALT && z !== ZONE.KERB && z !== ZONE.PIT) offWheels++;
+      }
+      if (offWheels === 4) {
+        playerVeh.offTrackCooldown = 3.5;
+        playerVeh.lapInvalid = true;
+        playerVeh.trackLimitWarnings = (playerVeh.trackLimitWarnings || 0) + 1;
+        if (playerVeh.trackLimitWarnings >= 3) {
+          playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + 5.0;
+          playerVeh.trackLimitWarnings = 0;
+          playerVeh.trackLimitToast = `PENALIZACIÓN +5s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
+        } else {
+          playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/3 · VUELTA ANULADA`;
+        }
+        playerVeh.trackLimitToastTimer = 3.6;
+      }
+    }
+
+    // 2. Banderas dinámicas: Amarilla local (rival lento/fuera de pista delante) y Azul (líder doblando detrás)
+    let flag = 0; // 0 = verde, 1 = amarilla, 2 = azul
+    const pProg = (playerVeh.laps || 0) * L + (playerVeh.lapS || 0);
+    if (Array.isArray(rivals)) {
+      for (let i = 0; i < rivals.length; i++) {
+        const rv = rivals[i] && rivals[i].veh ? rivals[i].veh : rivals[i];
+        if (!rv || rv === playerVeh || rv.aiPitMode === "PARKED") continue;
+        let ds = (rv.s || 0) - (playerVeh.s || 0);
+        if (ds > L * 0.5) ds -= L;
+        if (ds < -L * 0.5) ds += L;
+        const rSpd = Math.hypot(rv.vx || 0, rv.vy || 0);
+        const rInPit = rv.pitState === "IN_LANE" || rv.pitState === "BOX" || rv.pitState === "SERVICING";
+        const rOff =
+          typeof ZONE !== "undefined" &&
+          rv.zone !== ZONE.ASPHALT &&
+          rv.zone !== ZONE.KERB &&
+          rv.zone !== ZONE.PIT;
+        // Bandera amarilla local si hay un coche lento/accidentado entre 15m y 480m delante
+        if (ds > 15 && ds < 480 && !rInPit && (rv.beached || rOff || rSpd < 14)) {
+          flag = 1;
+          break;
+        }
+        // Bandera azul si un rival que nos saca >= 0.75 vueltas se acerca a < 90m por detrás
+        if (flag === 0 && ds < 0 && ds > -90 && !rInPit) {
+          const rProg = (rv.laps || 0) * L + (rv.lapS || 0);
+          if (rProg - pProg >= L * 0.75) {
+            flag = 2;
+          }
+        }
+      }
+    }
+    playerVeh.activeFlag = flag;
+    if (typeof R !== "undefined" && R) R.flagMode = flag;
+  }
 }
 
 // Instancia singleton del director de carrera

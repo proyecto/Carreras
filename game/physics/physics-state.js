@@ -129,6 +129,13 @@ function createVehicleState() {
     absActive: 0,
     wheelLocked: new Uint8Array(4),
     understeer: 0,
+    trackLimitWarnings: 0,
+    penaltyTime: 0,
+    lapInvalid: false,
+    offTrackCooldown: 0,
+    trackLimitToast: "",
+    trackLimitToastTimer: 0,
+    activeFlag: 0,
     damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
@@ -330,6 +337,22 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
   }
   if (resetTyres && typeof TyreModel !== "undefined") TyreModel.reset(V);
   if (resetTyres && V.brakeTemp) V.brakeTemp.fill(120);
+  if (resetTyres) {
+    V.trackLimitWarnings = 0;
+    V.penaltyTime = 0;
+    V.lapInvalid = false;
+    V.trackLimitToast = "";
+    V.trackLimitToastTimer = 0;
+    if (V.damage) {
+      V.damage.front = 0;
+      V.damage.rear = 0;
+      V.damage.suspL = 0;
+      V.damage.suspR = 0;
+      V.damage.engine = 0;
+    }
+  }
+  V.offTrackCooldown = 0;
+  V.activeFlag = 0;
   if (V.wheelLocked) V.wheelLocked.fill(0);
   V.absActive = 0;
   V.understeer = 0;

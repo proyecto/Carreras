@@ -1,0 +1,125 @@
+"use strict";
+/*
+ * game/physics/physics-suspension.js
+ * Suspensión física independiente por rueda (muelle, amortiguador asimétrico,
+ * barra estabilizadora ARB, perfil 3D de pianos, curvatura vertical en compresiones/rasantes
+ * y cinemática de balanceo/cabeceo/heave del chasis).
+ * Cero asignaciones por paso de simulación.
+ */
+
+const _fzTargets = new Float64Array(4);
+
+function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
+  const dPitchDt = (V.gPitch - (V.prevGPitch || 0)) / dt;
+  V.prevGPitch = V.gPitch;
+  const aVertCrest = Math.max(-4.6, Math.min(5.6, V.vx * dPitchDt * 0.85));
+  const gEff = Math.max(4.5, g + aVertCrest);
+  const W = effM * gEff;
+  const dFx = (effM * V.ax * P.h) / P.L;
+  const dFy = (effM * V.ay * P.h) / P.tw;
+  const cosg = Math.cos(V.gPitch);
+
+  _fzTargets[0] = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 + dFy * 0.56 + dFzAeroF);
+  _fzTargets[1] = Math.max(60, (((W * P.b) / P.L) * cosg - dFx) * 0.5 - dFy * 0.56 + dFzAeroF);
+  _fzTargets[2] = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 + dFy * 0.44 + dFzAeroR);
+  _fzTargets[3] = Math.max(60, (((W * P.a) / P.L) * cosg + dFx) * 0.5 - dFy * 0.44 + dFzAeroR);
+
+  if (!V.suspVel || V.suspVel.length !== 4) V.suspVel = new Float32Array(4);
+  const suspStiff = P.damperStiff || 1.0;
+  const suspDamp = P.damperDamp || 1.0;
+  const maxTravel = 0.064 + (P.rideHeightM || 0);
+  const spdRamp = Math.min(1, speed / 8);
+  const wn = 22 * Math.sqrt(Math.max(0.5, suspStiff));
+  let bottomingPeak = 0;
+  let kerbJoltAcc = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const front = i < 2;
+    const kSpring = (front ? 96000 : 88000) * suspStiff;
+    const xEq = _fzTargets[i] / kSpring;
+    const wz = V.wzone[i];
+    let bump = 0;
+    if (wz === ZONE.KERB) {
+      bump = (0.020 + 0.016 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+      kerbJoltAcc += Math.abs(bump) * 24;
+    } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
+      bump = 0.011 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
+    }
+    // Amortiguación asimétrica GT3: rebote más firme (0.82) que compresión (0.62)
+    const zeta = (V.suspVel[i] < 0 ? 0.82 : 0.62) * suspDamp;
+    const acc = (xEq + bump - V.susp[i]) * (wn * wn) - 2 * zeta * wn * V.suspVel[i];
+    V.suspVel[i] = Math.max(-1.8, Math.min(1.8, V.suspVel[i] + acc * dt));
+    V.susp[i] = Math.max(-0.025, Math.min(0.095, V.susp[i] + V.suspVel[i] * dt));
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const front = i < 2;
+    const pair = i ^ 1;
+    const kSpring = (front ? 96000 : 88000) * suspStiff;
+    const kArb = (front ? 34000 : 24000) * suspStiff;
+    const fArb = kArb * (V.susp[i] - V.susp[pair]);
+    let fBump = 0;
+    if (V.susp[i] > maxTravel) {
+      const over = V.susp[i] - maxTravel;
+      fBump = over * 260000;
+      if (speed > 32) {
+        bottomingPeak = Math.max(bottomingPeak, Math.min(1, over / 0.014));
+      }
+    }
+    const fzDyn =
+      kSpring * V.susp[i] +
+      (front ? 4200 : 3800) * V.suspVel[i] +
+      fArb * 0.35 +
+      fBump;
+    V.fz[i] = Math.max(60, Math.min(_fzTargets[i] * 1.9 + 4000, fzDyn));
+  }
+
+  V.bottoming += (bottomingPeak - (V.bottoming || 0)) * 0.45;
+  V.kerbJolt += (Math.min(1, kerbJoltAcc) - (V.kerbJolt || 0)) * 0.35;
+}
+
+function stepChassisKinematics(V, P, dt, speed, aeroWake) {
+  const dampStiff = P.damperStiff || 1.0;
+  const kR = 78 * dampStiff;
+  const cR = 9.5 * (P.damperDamp || 1.0);
+  const rollScale = 0.0058 / Math.sqrt(Math.max(0.5, dampStiff));
+  const kerbRollPulse =
+    ((V.wzone[0] === ZONE.KERB || V.wzone[2] === ZONE.KERB ? 1 : 0) -
+      (V.wzone[1] === ZONE.KERB || V.wzone[3] === ZONE.KERB ? 1 : 0)) *
+    0.012 *
+    Math.min(1, speed / 12) *
+    Math.sin(V.s * 5.2);
+  const rollT = Math.min(0.068, Math.max(-0.068, V.ay * rollScale + kerbRollPulse));
+  const pitchT = Math.min(0.03, Math.max(-0.03, -V.ax * (V.ax < 0 ? 0.0034 : 0.003)));
+  V.rollV += ((rollT - V.roll) * kR - V.rollV * cR) * dt;
+  V.roll += V.rollV * dt;
+  V.pitchV += ((pitchT - V.pitch) * kR * 1.15 - V.pitchV * cR) * dt;
+  V.pitch += V.pitchV * dt;
+
+  let rough = 0;
+  for (let i = 0; i < 4; i++) {
+    rough +=
+      V.wzone[i] === ZONE.KERB
+        ? 0.5
+        : V.wzone[i] === ZONE.GRAVEL || V.wzone[i] === ZONE.ROUGH || V.wzone[i] === ZONE.GRASS
+          ? 1
+          : 0;
+  }
+  const buffetMinW = _phV("aeroWake.buffetMinWake", 0.15);
+  const buffetMinSpd = _phV("aeroWake.buffetMinSpeedMs", 35.0);
+  const wakeBuffet =
+    aeroWake > buffetMinW && speed > buffetMinSpd
+      ? aeroWake *
+        _phV("aeroWake.buffetAmpM", 0.008) *
+        Math.sin(
+          V.time * _phV("aeroWake.buffetTimeFreq", 47.0) +
+            V.s * _phV("aeroWake.buffetDistFreq", 0.35),
+        )
+      : 0;
+  const hT =
+    (rough > 0
+      ? Math.sin(V.time * 61) * 0.004 * rough * Math.min(1, Math.max(0, speed / 8))
+      : 0) + wakeBuffet;
+  V.heaveV += ((hT - V.heave) * 220 - V.heaveV * 14) * dt;
+  V.heave += V.heaveV * dt;
+}

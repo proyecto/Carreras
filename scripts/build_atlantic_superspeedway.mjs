@@ -18,6 +18,7 @@
  *  - models/tracks/atlantic_superspeedway.json
  */
 import fs from "node:fs";
+import { packGlb } from "./lib/glb/glb-writer.mjs";
 import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -961,135 +962,15 @@ const materials = [
   { name: "road_mark_orange", pbrMetallicRoughness: { baseColorFactor: [0.99, 0.36, 0.04, 1], metallicFactor: 0.0, roughnessFactor: 0.58 }, emissiveFactor: [0.18, 0.05, 0.0] },
 ];
 
-const chunks = [];
-let byteOffset = 0;
-const bufferViews = [];
-const accessors = [];
-const meshes = [];
-const nodes = [];
-
-function pushBuf(typedArray, target) {
-  const raw = Buffer.from(
-    typedArray.buffer,
-    typedArray.byteOffset,
-    typedArray.byteLength,
-  );
-  const pad = (4 - (raw.length % 4)) % 4;
-  const padded = pad ? Buffer.concat([raw, Buffer.alloc(pad)]) : raw;
-  const bvIdx = bufferViews.length;
-  bufferViews.push({
-    buffer: 0,
-    byteOffset,
-    byteLength: raw.length,
-    target,
-  });
-  chunks.push(padded);
-  byteOffset += padded.length;
-  return bvIdx;
-}
-
-for (const part of parts) {
-  if (!part.prim.idx.length) continue;
-  const posArr = new Float32Array(part.prim.pos);
-  const nrmArr = new Float32Array(part.prim.nrm);
-  const uvArr = new Float32Array(part.prim.uv);
-  const useU32 = posArr.length / 3 > 65535;
-  const idxArr = useU32
-    ? new Uint32Array(part.prim.idx)
-    : new Uint16Array(part.prim.idx);
-
-  const min = [Infinity, Infinity, Infinity];
-  const max = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < posArr.length; i += 3) {
-    for (let k = 0; k < 3; k++) {
-      if (posArr[i + k] < min[k]) min[k] = posArr[i + k];
-      if (posArr[i + k] > max[k]) max[k] = posArr[i + k];
-    }
-  }
-
-  const posBv = pushBuf(posArr, 34962);
-  const nrmBv = pushBuf(nrmArr, 34962);
-  const uvBv = pushBuf(uvArr, 34962);
-  const idxBv = pushBuf(idxArr, 34963);
-
-  const posAcc = accessors.length;
-  accessors.push({
-    bufferView: posBv,
-    componentType: 5126,
-    count: posArr.length / 3,
-    type: "VEC3",
-    min,
-    max,
-  });
-  const nrmAcc = accessors.length;
-  accessors.push({
-    bufferView: nrmBv,
-    componentType: 5126,
-    count: nrmArr.length / 3,
-    type: "VEC3",
-  });
-  const uvAcc = accessors.length;
-  accessors.push({
-    bufferView: uvBv,
-    componentType: 5126,
-    count: uvArr.length / 2,
-    type: "VEC2",
-  });
-  const idxAcc = accessors.length;
-  accessors.push({
-    bufferView: idxBv,
-    componentType: useU32 ? 5125 : 5123,
-    count: idxArr.length,
-    type: "SCALAR",
-  });
-
-  const meshIdx = meshes.length;
-  meshes.push({
-    name: part.name,
-    primitives: [
-      {
-        attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc },
-        indices: idxAcc,
-        material: part.matIdx,
-      },
-    ],
-  });
-  nodes.push({ name: part.name, mesh: meshIdx });
-}
-
-const binBuf = Buffer.concat(chunks);
-const gltf = {
-  asset: { version: "2.0", generator: "Carreras Atlantic Superspeedway Builder" },
-  scene: 0,
-  scenes: [{ nodes: nodes.map((_, i) => i) }],
-  nodes,
-  meshes,
+const { glb: atlanticGlb, meshCount: atlanticMeshCount } = packGlb({
+  parts,
   materials,
-  buffers: [{ byteLength: binBuf.length }],
-  bufferViews,
-  accessors,
-};
-
-let jsonBuf = Buffer.from(JSON.stringify(gltf), "utf8");
-const jPad = (4 - (jsonBuf.length % 4)) % 4;
-if (jPad) jsonBuf = Buffer.concat([jsonBuf, Buffer.from(" ".repeat(jPad))]);
-
-const totalBytes = 12 + 8 + jsonBuf.length + 8 + binBuf.length;
-const header = Buffer.alloc(12);
-header.write("glTF", 0, 4, "ascii");
-header.writeUInt32LE(2, 4);
-header.writeUInt32LE(totalBytes, 8);
-
-const jChunk = Buffer.alloc(8);
-jChunk.writeUInt32LE(jsonBuf.length, 0);
-jChunk.write("JSON", 4, 4, "ascii");
-
-const bChunk = Buffer.alloc(8);
-bChunk.writeUInt32LE(binBuf.length, 0);
-bChunk.write("BIN\0", 4, 4, "ascii");
-
+  generator: "Carreras Atlantic Superspeedway Builder",
+});
+const totalBytes = atlanticGlb.length;
+const meshes = { length: atlanticMeshCount };
 fs.mkdirSync(path.dirname(OUT_GLB), { recursive: true });
-fs.writeFileSync(OUT_GLB, Buffer.concat([header, jChunk, jsonBuf, bChunk, binBuf]));
+fs.writeFileSync(OUT_GLB, atlanticGlb);
 
 // ---- 11) Generar models/tracks/atlantic_superspeedway.json ----
 const points = [];

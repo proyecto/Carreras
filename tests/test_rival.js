@@ -52,14 +52,18 @@ function runRivalTestSuite() {
   const trackGpSpec = JSON.parse(
     fs.readFileSync(path.join(root, trackManifestList[0].json), "utf8"),
   );
-  const physCode =
-    fs.readFileSync(path.join(root, "game/physics/physics-state.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(path.join(root, "game/physics/physics-tyres.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(path.join(root, "game/physics/physics.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(path.join(root, "game/physics/physics-collision.js"), "utf8");
+  const physCode = [
+    "game/physics/physics-state.js",
+    "game/physics/physics-tyres.js",
+    "game/physics/physics-aero.js",
+    "game/physics/physics-suspension.js",
+    "game/physics/physics-brakes.js",
+    "game/physics/physics-laps.js",
+    "game/physics/physics.js",
+    "game/physics/physics-collision.js",
+  ]
+    .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
+    .join("\n");
   const aiCode = [
     "game/ai/ai-path.js",
     "game/ai/ai-pit.js",

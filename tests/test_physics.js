@@ -48,14 +48,18 @@ function runPhysicsTestSuite() {
     "\n" +
     fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
-  const physCode =
-    fs.readFileSync(path.join(root, "game/physics/physics-state.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(path.join(root, "game/physics/physics-tyres.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(path.join(root, "game/physics/physics.js"), "utf8") +
-    "\n" +
-    fs.readFileSync(path.join(root, "game/physics/physics-collision.js"), "utf8");
+  const physCode = [
+    "game/physics/physics-state.js",
+    "game/physics/physics-tyres.js",
+    "game/physics/physics-aero.js",
+    "game/physics/physics-suspension.js",
+    "game/physics/physics-brakes.js",
+    "game/physics/physics-laps.js",
+    "game/physics/physics.js",
+    "game/physics/physics-collision.js",
+  ]
+    .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
+    .join("\n");
 
   const trackManifestList = JSON.parse(
     fs.readFileSync(path.join(root, "models/tracks/manifest.json"), "utf8"),
@@ -140,10 +144,14 @@ function runPhysicsTestSuite() {
       "utf8",
     ),
   );
-  vm.runInContext(
-    fs.readFileSync(path.join(root, "game/hud/hud-gauges.js"), "utf8"),
-    ctx,
-  );
+  for (const f of [
+    "game/hud/hud-standings.js",
+    "game/hud/hud-telemetry.js",
+    "game/hud/hud-digital.js",
+    "game/hud/hud-gauges.js",
+  ]) {
+    vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx);
+  }
   vm.runInContext(
     "this.getVEH = () => VEH; this.vehicleStep = vehicleStep; this.applyCarPhysics = applyCarPhysics; this.vehicleReset = vehicleReset; this.TyreModel = TyreModel;",
     ctx,
