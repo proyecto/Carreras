@@ -131,6 +131,7 @@ function buildProceduralPaddockProps(ctx, set) {
       : [];
   const mb = new MeshBuilder(4096);
   const pos = new Float64Array(5);
+  const chaletsToBuild = [];
 
   for (const prop of trk.paddockProps) {
     if (!prop || !Number.isFinite(prop.s)) continue;
@@ -287,46 +288,18 @@ function buildProceduralPaddockProps(ctx, set) {
       mb.mat(6).color(beaconCol[0], beaconCol[1], beaconCol[2]);
       mb.box(cx, cy + roofY + 6.65, cz, 0.42, 0.42, 0.42);
     } else if (type === "chalet") {
-      // Chalet alpino de las Ardenas: planta baja de piedra, piso de madera, tejado inclinado de pizarra y ventanas cálidas
-      const halfL = (p.width || 13.0) * 0.5;
-      const halfW = (p.depth || 9.0) * 0.5;
-      const lowH = p.lowerHeight || 3.2;
-      const upH = p.upperHeight || 2.8;
-      const roofH = p.roofHeight || 3.4;
-      const stoneCol = p.stoneColor || [0.76, 0.74, 0.69];
-      const timbCol = p.timberColor || [0.34, 0.21, 0.12];
-      const roofCol = p.roofColor || [0.20, 0.22, 0.25];
-      const winCol = p.windowColor || [1.0, 0.88, 0.62];
-      const nx = -tz, nz = tx;
-
-      // Planta baja (piedra) + planta superior (madera oscura) + balcón
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL, halfW, 0, lowH, stoneCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL + 0.25, halfW + 0.25, lowH, lowH + upH, timbCol);
-      // Tejado inclinado a dos aguas (3 niveles escalonados de pizarra oscura)
-      const r0 = lowH + upH;
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL + 0.8, halfW + 0.9, r0, r0 + roofH * 0.34, roofCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL + 0.6, halfW * 0.66, r0 + roofH * 0.34, r0 + roofH * 0.68, roofCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL + 0.4, halfW * 0.30, r0 + roofH * 0.68, r0 + roofH, roofCol);
-      // Chimenea de piedra
-      _addOrientedPrism(mb, cx + tx * (halfL * 0.45), cy, cz + tz * (halfL * 0.45), tx, tz, 0.55, 0.55, r0 + roofH * 0.4, r0 + roofH + 1.3, stoneCol);
-      // Ventanas cálidas mirando a pista (emisivas en modo noche con mat 6)
-      const faceShift = -side * (halfW + 0.18);
-      for (const wx of [-halfL * 0.52, 0, halfL * 0.52]) {
-        _addOrientedPrism(
-          mb,
-          cx + tx * wx + nx * faceShift,
-          cy,
-          cz + tz * wx + nz * faceShift,
-          tx,
-          tz,
-          0.95,
-          0.12,
-          lowH + 0.65,
-          lowH + 2.05,
-          winCol,
-          6,
-        );
-      }
+      // Recolectar chalets para renderizarlos juntos en 1 solo draw call con textura 512x512 y tejado inclinado real
+      chaletsToBuild.push({
+        cx,
+        cy,
+        cz,
+        tx,
+        tz,
+        halfL: (p.width || 13.0) * 0.5,
+        halfW: (p.depth || 9.0) * 0.5,
+        wallH: (p.lowerHeight || 3.2) + (p.upperHeight || 2.8),
+        roofH: p.roofHeight || 3.4,
+      });
     } else {
       // Carpa blanca de paddock / fan zone
       const halfL = (p.width || 12.0) * 0.5;
@@ -355,6 +328,12 @@ function buildProceduralPaddockProps(ctx, set) {
   }
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (
+    chaletsToBuild.length > 0 &&
+    typeof buildProceduralTexturedChalets === "function"
+  ) {
+    buildProceduralTexturedChalets(chaletsToBuild, set);
+  }
 }
 
 // 3. Vallas metálicas de seguridad FIA catch-fencing sobre los muros delante de gradas (models/fences/)
