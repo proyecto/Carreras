@@ -1,0 +1,73 @@
+{
+  "id": "atlantic_superspeedway",
+  "name": "Atlantic Superspeedway",
+  "subtitle": "High-Banked 4-Lane Oval · 28° Banking",
+  "country": "USA",
+  "city": "Daytona Beach",
+  "width": "22m (4 carriles)",
+  "startD": 0.0,
+  "sun": { "elDeg": 42, "azDeg": 138, "colorElDeg": 38 },
+  "poses": [
+    {
+      "nome": "Recta Principal / Gradas",
+      "tipo": "coche",
+      "sFactor": 0.5,
+      "d": 0,
+      "yaw": 0,
+      "ojo": [4.2, 1.5, -3.2],
+      "blanco": [0, 0.7, 0],
+      "fov": 46
+    },
+    {
+      "nome": "Peralte 28° Curvas 1-2",
+      "tipo": "coche",
+      "sTurn1Mid": true,
+      "d": 2.0,
+      "yaw": 0,
+      "ojo": [-4.5, 2.2, 3.8],
+      "blanco": [0, 0.7, 0],
+      "fov": 48
+    },
+    {
+      "nome": "Recta Trasera 4 Carriles",
+      "tipo": "coche",
+      "sBackstretch": true,
+      "d": -2.0,
+      "yaw": 0,
+      "ojo": [4.6, 1.8, -3.5],
+      "blanco": [0, 0.7, 0],
+      "fov": 46
+    },
+    {
+      "nome": "Calle de Boxes / Pit Lane",
+      "tipo": "coche",
+      "sFactor": 0.5,
+      "d": -22.0,
+      "yaw": 0,
+      "ojo": [3.8, 1.6, 3.2],
+      "blanco": [0, 0.7, 0],
+      "fov": 48
+    }
+  ],
+  "pit": {
+    "side": -1,
+    "entryS": 225,
+    "commitS": 235,
+    "laneS0": 345,
+    "laneS1": 955,
+    "exitS": 1075,
+    "outerD": 30.8,
+    "boxS": 370,
+    "boxD": 28.0,
+    "boxCount": 15,
+    "boxStartS": 370,
+    "boxSpacing": 40,
+    "speedLimitKmh": 80
+  },
+  "yellowLineRule": true,
+  "terrain": { "type": "flat" },
+  "models": ["models/tracks/models/atlantic_superspeedway_part01.glb"],
+  "textureDir": "",
+  "textureCount": 0,
+  "ambient": { "foliage": 0.15, "cicadas": 0.1, "birds": 0.25, "crowd": 1.0 }
+}

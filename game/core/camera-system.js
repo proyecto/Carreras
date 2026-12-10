@@ -82,14 +82,17 @@ class ChaseCameraStrategy {
     gs.chasePitch +=
       (targetPitch - gs.chasePitch) * (1 - Math.exp(-dt * 4.5));
 
+    const gDistShift = Math.max(-0.32, Math.min(0.32, (veh.ax || 0) * 0.018));
     const dist =
       (_chaseC.baseDist ? _chaseC.baseDist.value : 5.3) +
       gs.speed *
-        (_chaseC.speedDistFactor ? _chaseC.speedDistFactor.value : 0.022);
+        (_chaseC.speedDistFactor ? _chaseC.speedDistFactor.value : 0.022) +
+      gDistShift;
     const cc = Math.cos(gs.chaseYaw),
       ss = Math.sin(gs.chaseYaw);
-    const ex = gs.cx + c * 0.2 * lb - cc * dist * lb;
-    const ez = gs.cz + s * 0.2 * lb - ss * dist * lb;
+    const latGShift = Math.max(-0.22, Math.min(0.22, (veh.ay || 0) * 0.012));
+    const ex = gs.cx + c * 0.2 * lb - cc * dist * lb - ss * latGShift;
+    const ez = gs.cz + s * 0.2 * lb - ss * dist * lb + cc * latGShift;
     const effPitch = gs.chasePitch * lb;
     // En subida (effPitch > 0) elevar la cámara para ver por encima del techo y el alerón;
     // en bajada/rasante (effPitch < 0) elevar suavemente para ver la caída por delante del morro
@@ -100,9 +103,12 @@ class ChaseCameraStrategy {
     const baseEyeH = _chaseC.eyeHeight
       ? Math.max(1.72, _chaseC.eyeHeight.value)
       : 1.72;
+    const hiSpdBuzz =
+      gs.speed > 56 ? Math.min(1, (gs.speed - 56) / 30) * 0.008 * Math.sin((veh.time || 0) * 95) : 0;
     const suspShake =
       ((veh.kerbJolt || 0) * 0.022 + (veh.bottoming || 0) * 0.032) *
-      Math.sin((veh.time || 0) * 68);
+        Math.sin((veh.time || 0) * 68) +
+      hiSpdBuzz;
     let ey = gs.chaseY + baseEyeH + climbLift + suspShake;
 
     const minClr = Math.max(
@@ -126,7 +132,9 @@ class ChaseCameraStrategy {
     q[3] = gs.cx + c * 3.2 * lb;
     q[4] = gs.cy + 1.08 + effPitch * 3.8;
     q[5] = gs.cz + s * 3.2 * lb;
-    q[6] = 0.93 + (gs.speed < 50 ? gs.speed : 50) * 0.0042;
+    // Apertura sutil de FOV por encima de 220 km/h (61.1 m/s) para potenciar la sensación de velocidad
+    const hiFovBoost = gs.speed > 61.1 ? Math.min(0.095, (gs.speed - 61.1) * 0.0036) : 0;
+    q[6] = 0.93 + (gs.speed < 50 ? gs.speed : 50) * 0.0042 + hiFovBoost;
     q[7] = rl;
   }
 }
@@ -139,13 +147,17 @@ class BonnetCameraStrategy {
 
   update(gs, veh, dt, q, lb) {
     const B = gs.body;
-    q[0] = B[0] * 0.5 + B[4] * 1.15 + B[12];
-    q[1] = B[1] * 0.5 + B[5] * 1.15 + B[13];
-    q[2] = B[2] * 0.5 + B[6] * 1.15 + B[14];
+    const hiFovBoost = gs.speed > 61.1 ? Math.min(0.075, (gs.speed - 61.1) * 0.003) : 0;
+    const shakeY =
+      ((veh.kerbJolt || 0) * 0.012 + (veh.bottoming || 0) * 0.018) *
+      Math.sin((veh.time || 0) * 68);
+    q[0] = B[0] * 0.5 + B[4] * (1.15 + shakeY) + B[12];
+    q[1] = B[1] * 0.5 + B[5] * (1.15 + shakeY) + B[13];
+    q[2] = B[2] * 0.5 + B[6] * (1.15 + shakeY) + B[14];
     q[3] = B[0] * 6.5 + B[4] * 0.52 + B[12];
     q[4] = B[1] * 6.5 + B[5] * 0.52 + B[13];
     q[5] = B[2] * 6.5 + B[6] * 0.52 + B[14];
-    q[6] = 1.0;
+    q[6] = 1.0 + hiFovBoost;
     q[7] = -(veh.gRoll + veh.roll) * 0.8;
 
     if (lb < 0) {
@@ -238,9 +250,15 @@ class CockpitCameraStrategy {
     const activeCar =
       typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
     const cam = activeCar && activeCar.cockpitCam ? activeCar.cockpitCam : null;
-    const ex = cam ? cam[0] : -0.15;
-    const ey = cam ? cam[1] : 0.96;
-    const ez = cam ? cam[2] : -0.34;
+    const gLong = Math.max(-0.045, Math.min(0.045, -(veh.ax || 0) * 0.0042));
+    const gLat = Math.max(-0.045, Math.min(0.045, -(veh.ay || 0) * 0.0045));
+    const gVert =
+      ((veh.kerbJolt || 0) * 0.011 + (veh.bottoming || 0) * 0.016) *
+        Math.sin((veh.time || 0) * 68) +
+      (gs.speed > 56 ? Math.min(1, (gs.speed - 56) / 30) * 0.003 * Math.sin((veh.time || 0) * 95) : 0);
+    const ex = (cam ? cam[0] : -0.15) + gLong;
+    const ey = (cam ? cam[1] : 0.96) + gVert;
+    const ez = (cam ? cam[2] : -0.34) + gLat;
     const tx = 8.0 * lb,
       ty = ey - 0.11,
       tz = ez;
@@ -250,7 +268,8 @@ class CockpitCameraStrategy {
     q[3] = B[0] * tx + B[4] * ty + B[8] * tz + B[12];
     q[4] = B[1] * tx + B[5] * ty + B[9] * tz + B[13];
     q[5] = B[2] * tx + B[6] * ty + B[10] * tz + B[14];
-    q[6] = 1.05;
+    const hiFovBoost = gs.speed > 61.1 ? Math.min(0.075, (gs.speed - 61.1) * 0.003) : 0;
+    q[6] = 1.05 + hiFovBoost;
     q[7] = -(veh.gRoll + veh.roll);
   }
 }

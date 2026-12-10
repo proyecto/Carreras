@@ -5,6 +5,20 @@
     "minPauseS": { "value": 0.8, "desc": "Pausa mínima aleatoria tras encender los 5 focos (s)" },
     "maxPauseSpanS": { "value": 1.2, "desc": "Rango adicional aleatorio de pausa antes de apagar luces (s)" },
     "doneExtraS": { "value": 1.8, "desc": "Tiempo tras Lights Out antes de finalizar la secuencia (s)" },
-    "lightsOutBeep": { "value": [1150, 0.38, 0.36], "desc": "Pitido de salida [freqHz, durS, gain]" }
+    "lightsOutBeep": { "value": [1150, 0.38, 0.36], "desc": "Pitido de salida [freqHz, durS, gain]" },
+    "trackLimits": {
+      "minSpeedMs": { "value": 12.0, "desc": "Velocidad mínima para contabilizar 4 ruedas fuera (m/s)" },
+      "cooldownS": { "value": 3.5, "desc": "Tiempo mínimo entre avisos consecutivos (s)" },
+      "warningsForPenalty": { "value": 3, "desc": "Número de avisos que disparan penalización de tiempo" },
+      "penaltySec": { "value": 5.0, "desc": "Penalización en segundos al alcanzar el límite de avisos" },
+      "toastDurationS": { "value": 3.6, "desc": "Duración del aviso en HUD (s)" }
+    },
+    "flags": {
+      "yellowMinDistM": { "value": 15.0, "desc": "Distancia mínima por delante para activar bandera amarilla (m)" },
+      "yellowMaxDistM": { "value": 480.0, "desc": "Distancia máxima por delante para activar bandera amarilla (m)" },
+      "yellowSlowSpeedMs": { "value": 14.0, "desc": "Velocidad por debajo de la cual un rival activa amarilla (m/s)" },
+      "blueMaxDistM": { "value": 90.0, "desc": "Distancia máxima por detrás para activar bandera azul (m)" },
+      "blueLapLeadMin": { "value": 0.75, "desc": "Ventaja mínima en vueltas para mostrar bandera azul" }
+    }
   }
 }

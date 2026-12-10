@@ -1,20 +1,29 @@
 "use strict";
-// Panel de opciones y remapeo de controles
-const CONTROL_ACTIONS = [
-  { id: "accel", labelKey: "action_accel" },
-  { id: "brake", labelKey: "action_brake" },
-  { id: "left", labelKey: "action_left" },
-  { id: "right", labelKey: "action_right" },
-  { id: "handbrake", labelKey: "action_handbrake" },
-  { id: "gearUp", labelKey: "action_gear_up", fallback: "Subir marcha" },
-  { id: "gearDown", labelKey: "action_gear_down", fallback: "Bajar marcha" },
-  { id: "tc", labelKey: "action_tc", fallback: "Control de tracción (TC)" },
-  { id: "camera", labelKey: "action_camera" },
-  { id: "lookBack", labelKey: "action_look_back" },
-  { id: "reset", labelKey: "action_reset" },
-  { id: "mute", labelKey: "action_mute" },
-  { id: "stats", labelKey: "action_stats" },
-];
+// Panel de opciones y remapeo de controles (lista de acciones desde config/controls.json)
+function _getControlActions() {
+  const cfg = typeof window !== "undefined" && window.__CFG_CONTROLS;
+  if (cfg && Array.isArray(cfg.controlActions) && cfg.controlActions.length) {
+    return cfg.controlActions;
+  }
+  return [
+    { id: "accel", labelKey: "action_accel" },
+    { id: "brake", labelKey: "action_brake" },
+    { id: "left", labelKey: "action_left" },
+    { id: "right", labelKey: "action_right" },
+    { id: "handbrake", labelKey: "action_handbrake" },
+    { id: "gearUp", labelKey: "action_gear_up", fallback: "Subir marcha" },
+    { id: "gearDown", labelKey: "action_gear_down", fallback: "Bajar marcha" },
+    { id: "tc", labelKey: "action_tc", fallback: "Control de tracción (TC)" },
+    { id: "abs", labelKey: "action_abs", fallback: "Nivel ABS (0-5)" },
+    { id: "bbUp", labelKey: "action_bb_up", fallback: "Brake Bias (+1% Del.)" },
+    { id: "bbDown", labelKey: "action_bb_down", fallback: "Brake Bias (-1% Del.)" },
+    { id: "camera", labelKey: "action_camera" },
+    { id: "lookBack", labelKey: "action_look_back" },
+    { id: "reset", labelKey: "action_reset" },
+    { id: "mute", labelKey: "action_mute" },
+    { id: "stats", labelKey: "action_stats" },
+  ];
+}
 
 function uiShowOptions(show) {
   if (typeof UI !== "undefined" && UI.listeningKey) {

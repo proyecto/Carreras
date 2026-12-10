@@ -130,7 +130,7 @@ function buildProceduralBridges(ctx, set) {
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
   if (bridgeBanners.length > 0 && typeof buildProceduralTexturedBridgeBanners === "function") {
-    buildProceduralTexturedBridgeBanners(bridgeBanners, set);
+    buildProceduralTexturedBridgeBanners(bridgeBanners, set, trk.signageBanners);
   }
 }
 
@@ -438,6 +438,6 @@ function buildProceduralBillboards(ctx, set) {
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
   if (texturedBoards.length > 0 && typeof buildProceduralTexturedBillboards === "function") {
-    buildProceduralTexturedBillboards(texturedBoards, set);
+    buildProceduralTexturedBillboards(texturedBoards, set, trk.signageBoards);
   }
 }

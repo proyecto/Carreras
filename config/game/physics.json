@@ -56,7 +56,28 @@
       "baseRollStiff": { "value": 78.0, "desc": "Rigidez angular base de balanceo de carrocería" },
       "baseRollDamp": { "value": 9.5, "desc": "Amortiguación angular base de carrocería" },
       "rollGain": { "value": 0.0058, "desc": "Ganancia de balanceo lateral por m/s²" },
-      "maxRollRad": { "value": 0.062, "desc": "Ángulo máximo de balanceo de carrocería (rad)" }
+      "maxRollRad": { "value": 0.068, "desc": "Ángulo máximo de balanceo de carrocería (rad)" },
+      "springFrontN": { "value": 96000, "desc": "Rigidez de muelle delantero por rueda (N/m)" },
+      "springRearN": { "value": 88000, "desc": "Rigidez de muelle trasero por rueda (N/m)" },
+      "arbFrontN": { "value": 34000, "desc": "Rigidez barra estabilizadora delantera (N/m)" },
+      "arbRearN": { "value": 24000, "desc": "Rigidez barra estabilizadora trasera (N/m)" },
+      "reboundZeta": { "value": 0.82, "desc": "Factor de amortiguación en rebote GT3" },
+      "bumpZeta": { "value": 0.62, "desc": "Factor de amortiguación en compresión GT3" },
+      "maxTravelM": { "value": 0.064, "desc": "Recorrido útil antes de tope de compresión / fondo plano (m)" },
+      "bumpstopStiffN": { "value": 260000, "desc": "Rigidez progresiva del bumpstop al hacer tope (N/m)" }
+    },
+    "brakes": {
+      "ambientTempC": { "value": 30, "desc": "Temperatura ambiente base de los discos (°C)" },
+      "initialTempC": { "value": 120, "desc": "Temperatura inicial de discos en parrilla (°C)" },
+      "optimalMinC": { "value": 220, "desc": "Inicio de ventana térmica óptima de frenos (°C)" },
+      "fadeStartC": { "value": 720, "desc": "Inicio de fading progresivo por sobrecalentamiento (°C)" },
+      "maxTempC": { "value": 1080, "desc": "Temperatura máxima de discos (°C)" },
+      "coldMinEff": { "value": 0.86, "desc": "Eficacia mínima en frío de los discos" },
+      "fadeMinEff": { "value": 0.68, "desc": "Eficacia mínima con fading severo" },
+      "heatRateFront": { "value": 0.00042, "desc": "Tasa de calentamiento delantero por vatio frenado" },
+      "heatRateRear": { "value": 0.00034, "desc": "Tasa de calentamiento trasero por vatio frenado" },
+      "coolBase": { "value": 0.018, "desc": "Enfriamiento base convectivo de discos" },
+      "coolSpeed": { "value": 0.0014, "desc": "Enfriamiento adicional por velocidad del aire" }
     },
     "initialState": {
       "_comment": "Valores iniciales del estado de cada vehículo al instanciarse o reiniciarse sin setup específico",

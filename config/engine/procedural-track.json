@@ -1,0 +1,49 @@
+{
+  "proceduralTrack": {
+    "_comment": "Paletas y rótulos por defecto para circuitos procedurales (sobrescribibles desde el JSON de cada circuito)",
+    "signage": {
+      "defaultGantryBands": [
+        { "bg": "#0d3d22", "top": "#f2c300", "bot": "#d41e24", "title": "GT3 CHAMPIONSHIP", "sub": "SECTOR 1  ·  GRAND PRIX", "flag": false },
+        { "bg": "#10284e", "top": "#28a9e0", "bot": "#f2c300", "title": "SECTOR 2", "sub": "ENDURANCE SERIES  ·  GT3", "flag": false },
+        { "bg": "#1b1f26", "top": "#d41e24", "bot": "#f2f4f7", "title": "MOTORSPORT ARENA", "sub": "WORLD GT3 CHALLENGE", "check": true },
+        { "bg": "#7a1216", "top": "#f2c300", "bot": "#14171c", "title": "SECTOR 3", "sub": "FINAL SECTOR  ·  FULL THROTTLE", "check": true }
+      ],
+      "defaultBillboardBoards": [
+        { "bg": "#0e4225", "acc": "#f2c300", "main": "GT3 WORLD SERIES", "sub": "ENDURANCE CHAMPIONSHIP", "style": "check" },
+        { "bg": "#b5181e", "acc": "#ffffff", "main": "MOTORSPORT RACING", "sub": "OFFICIAL CIRCUIT", "style": "check" },
+        { "bg": "#14161a", "acc": "#f5c800", "main": "PIRELLO  P ZERO", "sub": "OFFICIAL TYRE SUPPLIER", "style": "stripe" },
+        { "bg": "#123060", "acc": "#e62429", "main": "ENDURANCE GP", "sub": "INTERNATIONAL CIRCUIT", "style": "check" }
+      ]
+    },
+    "foliage": {
+      "forestTints": [
+        [0.86, 0.94, 0.84],
+        [0.74, 0.88, 0.88],
+        [0.98, 1.06, 0.88],
+        [1.06, 1.08, 0.78],
+        [1.08, 0.96, 0.70],
+        [1.18, 0.88, 0.56]
+      ]
+    },
+    "crowd": {
+      "fanPalette": [
+        [0.86, 0.14, 0.14],
+        [0.92, 0.78, 0.08],
+        [0.14, 0.42, 0.85],
+        [0.92, 0.93, 0.95],
+        [0.16, 0.56, 0.28],
+        [0.94, 0.46, 0.08],
+        [0.24, 0.27, 0.34],
+        [0.18, 0.68, 0.74]
+      ],
+      "teamSuits": [
+        [0.85, 0.12, 0.12],
+        [0.78, 0.82, 0.86],
+        [0.12, 0.34, 0.82],
+        [0.92, 0.93, 0.95],
+        [0.10, 0.50, 0.26],
+        [0.94, 0.44, 0.06]
+      ]
+    }
+  }
+}

@@ -162,14 +162,16 @@ function hudUpdateTelemetry(d, rpm) {
     const tF = Math.round((VEH.brakeTemp[0] + VEH.brakeTemp[1]) * 0.5);
     const tR = Math.round((VEH.brakeTemp[2] + VEH.brakeTemp[3]) * 0.5);
     _setHudText(d.raceStats.brakes, `${tF}° / ${tR}°`);
+    const bTh = _hdgC.brakeTempThresholds || { cold: 200, warn: 660, fade: 760 };
     const tMax = Math.max(tF, tR);
     const brkCol =
-      tMax > 760 ? "#ef4444" : tMax > 660 ? "#f59e0b" : tMax < 200 ? "#38bdf8" : "#4ade80";
+      tMax > bTh.fade ? "#ef4444" : tMax > bTh.warn ? "#f59e0b" : tMax < bTh.cold ? "#38bdf8" : "#4ade80";
     if (d.raceStats.brakes.style.color !== brkCol) d.raceStats.brakes.style.color = brkCol;
   }
 
-  // 3. Banner FIA (bandera amarilla/azul, Track Limits y daños reparables)
+  // 3. Banner FIA (bandera amarilla/azul, Track Limits y daños reparables, textos desde i18n.json)
   if (d.fiaBanner) {
+    const _t = (k, fb) => (typeof I18N !== "undefined" && I18N.t ? I18N.t(k) || fb : fb);
     let fiaState = "none";
     let fiaText = "";
     const dmg = VEH.damage;
@@ -178,16 +180,17 @@ function hudUpdateTelemetry(d, rpm) {
       : 0;
     if (VEH.activeFlag === 1) {
       fiaState = "yellow";
-      fiaText = "⚠ BANDERA AMARILLA · PELIGRO EN PISTA";
+      fiaText = _t("hud_flag_yellow", "⚠ BANDERA AMARILLA · PELIGRO EN PISTA");
     } else if (VEH.activeFlag === 2) {
       fiaState = "blue";
-      fiaText = "BANDERA AZUL · COCHE MÁS RÁPIDO DETRÁS";
+      fiaText = _t("hud_flag_blue", "BANDERA AZUL · COCHE MÁS RÁPIDO DETRÁS");
     } else if (VEH.trackLimitToastTimer > 0 && VEH.trackLimitToast) {
       fiaState = "penalty";
       fiaText = VEH.trackLimitToast;
     } else if (dmgMax >= 0.12) {
       fiaState = "damage";
-      fiaText = `🔧 DAÑO ${Math.min(100, Math.round(dmgMax * 100))}% (AERO/DIR) · REPARA EN BOXES`;
+      const pct = Math.min(100, Math.round(dmgMax * 100));
+      fiaText = _t("hud_damage_pit", "🔧 DAÑO {pct}% (AERO/DIR) · REPARA EN BOXES").replace("{pct}", String(pct));
     }
     const fiaKey = fiaState + "|" + fiaText;
     if (d.lastFiaKey !== fiaKey) {

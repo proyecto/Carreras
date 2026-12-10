@@ -1015,19 +1015,20 @@ for (let i = 0; i < N_SAMPLES; i++) {
   aiLine.push(round3(-6.2 - 2.4 * apexW));
 }
 
+const atlanticMeta = JSON.parse(
+  fs.readFileSync(
+    path.resolve("scripts/lib/tracks/atlantic-superspeedway/meta.json"),
+    "utf8",
+  ),
+);
+
 const trackJson = {
-  id: "atlantic_superspeedway",
-  name: "Atlantic Superspeedway",
-  subtitle: "High-Banked 4-Lane Oval · 28° Banking",
+  ...atlanticMeta,
   specs: `${(TOTAL_LEN / 1000).toFixed(3)} km · 2 curvas peraltadas (28°) · 4 carriles (22m) · Boxes`,
-  country: "USA",
-  city: "Daytona Beach",
   length: `${Math.round(TOTAL_LEN)}m`,
-  width: "22m (4 carriles)",
   ds: round3(DS),
   hw: HW,
   startS: round3(STRAIGHT_LEN * 0.5),
-  startD: 0.0,
   points,
   barL,
   barR,
@@ -1045,75 +1046,26 @@ const trackJson = {
     { name: "turn3_apex", s: round3(2 * STRAIGHT_LEN + TURN_LEN * 1.5), x: -(STRAIGHT_LEN * 0.5 + TURN_R + 30), y: 24, z: 0 },
     { name: "pit_lane", s: round3(STRAIGHT_LEN * 0.5), x: -20, y: 8, z: TURN_R - 24 },
   ],
-  sun: { elDeg: 42, azDeg: 138, colorElDeg: 38 },
-  poses: [
-    {
-      nome: "Recta Principal / Gradas",
-      tipo: "coche",
-      s: round3(STRAIGHT_LEN * 0.5),
-      d: 0,
-      yaw: 0,
-      ojo: [4.2, 1.5, -3.2],
-      blanco: [0, 0.7, 0],
-      fov: 46,
-    },
-    {
-      nome: "Peralte 28° Curvas 1-2",
-      tipo: "coche",
-      s: round3(STRAIGHT_LEN + TURN_LEN * 0.5),
-      d: 2.0,
-      yaw: 0,
-      ojo: [-4.5, 2.2, 3.8],
-      blanco: [0, 0.7, 0],
-      fov: 48,
-    },
-    {
-      nome: "Recta Trasera 4 Carriles",
-      tipo: "coche",
-      s: round3(1.5 * STRAIGHT_LEN + TURN_LEN),
-      d: -2.0,
-      yaw: 0,
-      ojo: [4.6, 1.8, -3.5],
-      blanco: [0, 0.7, 0],
-      fov: 46,
-    },
-    {
-      nome: "Calle de Boxes / Pit Lane",
-      tipo: "coche",
-      s: round3(STRAIGHT_LEN * 0.5),
-      d: -22.0,
-      yaw: 0,
-      ojo: [3.8, 1.6, 3.2],
-      blanco: [0, 0.7, 0],
-      fov: 48,
-    },
-  ],
+  poses: atlanticMeta.poses.map((p) => {
+    const sVal = p.sTurn1Mid
+      ? round3(STRAIGHT_LEN + TURN_LEN * 0.5)
+      : p.sBackstretch
+        ? round3(1.5 * STRAIGHT_LEN + TURN_LEN)
+        : round3(STRAIGHT_LEN * (p.sFactor || 0.5));
+    const out = { ...p, s: sVal };
+    delete out.sFactor;
+    delete out.sTurn1Mid;
+    delete out.sBackstretch;
+    return out;
+  }),
   pit: {
-    side: -1,
-    entryS: 225,
-    commitS: 235,
+    ...atlanticMeta.pit,
     commitD: round3(HW - 0.8),
-    laneS0: 345,
-    laneS1: 955,
-    exitS: 1075,
     wallD: round3(HW + APRON_W),
-    outerD: 30.8,
-    boxS: 370,
-    boxD: 28.0,
-    boxCount: 15,
-    boxStartS: 370,
-    boxSpacing: 40,
-    speedLimitKmh: 80,
   },
-  yellowLineRule: true,
   stand: { s0: 0, s1: round3(TOTAL_LEN), d0: 15, d1: 56 },
-  terrain: { type: "flat" },
-  models: ["models/tracks/models/atlantic_superspeedway_part01.glb"],
-  textureDir: "",
-  textureCount: 0,
   meshCount: meshes.length,
   rawMeshCount: meshes.length,
-  ambient: { foliage: 0.15, cicadas: 0.1, birds: 0.25, crowd: 1.0 },
   roadL,
   roadR,
   offL,

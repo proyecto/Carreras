@@ -5,6 +5,41 @@ function aiPitGuidance(V, slot, speed, targetD, maxL, maxR) {
   let aiSpeedCap = 1e9;
   let inPitGuidance = false;
 
+  // Estrategia de parada en boxes por desgaste/ventana de carrera (en carreras de >= 5 vueltas)
+  if (
+    !V.aiPitMode &&
+    !V.aiDidRacePit &&
+    typeof GAME !== "undefined" &&
+    GAME &&
+    GAME.totalLaps >= 5 &&
+    typeof PitSystem !== "undefined" &&
+    TRK.pit &&
+    typeof TRK.pit.entryS === "number"
+  ) {
+    const targetPitLap = Math.max(2, Math.floor(GAME.totalLaps * 0.52) + (slot % 2));
+    const avgWear =
+      V.tyreWear && V.tyreWear.length === 4
+        ? (V.tyreWear[0] + V.tyreWear[1] + V.tyreWear[2] + V.tyreWear[3]) * 0.25
+        : 0;
+    if ((V.laps || 0) >= targetPitLap || avgWear > 0.62) {
+      const dToEntry = PitSystem.circSignedDist(V.s, TRK.pit.entryS, TRK.L);
+      if (dToEntry > 40 && dToEntry < 260) {
+        V.aiPitMode = "PASS_THROUGH";
+        V.aiStratPit = true;
+      }
+    }
+  }
+  if (V.aiStratPit && V.aiPitMode === "PASS_THROUGH" && typeof PitSystem !== "undefined" && TRK.pit) {
+    const pqCheck = PitSystem.query(V.s, V.d, TRK);
+    const dAfterExit = PitSystem.circSignedDist(TRK.pit.exitS, V.s, TRK.L);
+    if (!pqCheck.inCorridor && dAfterExit > 15 && dAfterExit < 220) {
+      V.aiPitMode = null;
+      V.aiStratPit = false;
+      V.aiDidRacePit = true;
+      if (V.tyreWear) V.tyreWear.fill(0);
+    }
+  }
+
   // Pass-through: recorrer el carril rápido al límite de boxes sin detenerse.
   if (
     V.aiPitMode === "PASS_THROUGH" &&

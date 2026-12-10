@@ -23,23 +23,28 @@ function _colV(path, fb) {
     : fb;
 }
 
-// Daños mecánicos/aerodinámicos por impactos fuertes (reparables al pasar por boxes)
+// Daños mecánicos/aerodinámicos por impactos fuertes (leídos de config/game/physics-collision.json)
 function _applyImpactDamage(V, impactSpeed, cornerIdx) {
   if (!V || typeof VEH === "undefined" || V !== VEH || !V.damage) return;
-  if (!(impactSpeed > 6.5)) return;
-  const sev = Math.min(0.45, (impactSpeed - 6.5) / 36.0);
+  const minSpd = _colV("collision.damage.minImpactSpeedMs", 6.5);
+  if (!(impactSpeed > minSpd)) return;
+  const sevDiv = _colV("collision.damage.severityDivisorMs", 36.0);
+  const maxHit = _colV("collision.damage.maxSingleHit", 0.45);
+  const engMin = _colV("collision.damage.engineImpactMinMs", 15.0);
+  const sev = Math.min(maxHit, (impactSpeed - minSpd) / Math.max(1, sevDiv));
   if (cornerIdx < 2) {
-    V.damage.front = Math.min(1, (V.damage.front || 0) + sev * 1.15);
-    if (impactSpeed > 15) {
-      V.damage.engine = Math.min(1, (V.damage.engine || 0) + sev * 0.45);
+    V.damage.front = Math.min(1, (V.damage.front || 0) + sev * _colV("collision.damage.frontMult", 1.15));
+    if (impactSpeed > engMin) {
+      V.damage.engine = Math.min(1, (V.damage.engine || 0) + sev * _colV("collision.damage.engineMult", 0.45));
     }
   } else {
-    V.damage.rear = Math.min(1, (V.damage.rear || 0) + sev * 1.0);
+    V.damage.rear = Math.min(1, (V.damage.rear || 0) + sev * _colV("collision.damage.rearMult", 1.0));
   }
+  const suspMult = _colV("collision.damage.suspMult", 0.85);
   if (cornerIdx === 0 || cornerIdx === 2) {
-    V.damage.suspL = Math.min(1, (V.damage.suspL || 0) + sev * 0.85);
+    V.damage.suspL = Math.min(1, (V.damage.suspL || 0) + sev * suspMult);
   } else {
-    V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * 0.85);
+    V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * suspMult);
   }
 }
 

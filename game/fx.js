@@ -232,14 +232,17 @@ function fxStep() {
         }
       }
     } else FX.active[i] = 0;
-    // Partículas
+    // Partículas (nube de humo intensa al bloquear rueda con ABS 0 + polvo denso al pisar grava)
     const speed = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
+    const isLocked = !!(V.wheelLocked && V.wheelLocked[i]);
     const rate = hard
-      ? sl > 0.62
-        ? (sl - 0.62) * 1.0 * Math.min(1, speed * 0.1)
-        : 0
-      : Math.min(1, speed / 14) * 0.3;
-    for (let rep = 0; rep < 2; rep++)
+      ? isLocked && speed > 4
+        ? Math.min(1.0, 0.55 + speed * 0.02)
+        : sl > 0.62
+          ? (sl - 0.62) * 1.0 * Math.min(1, speed * 0.1)
+          : 0
+      : Math.min(1, speed / 12) * (zone === ZONE.GRAVEL ? 0.55 : 0.3);
+    for (let rep = 0; rep < (isLocked ? 3 : 2); rep++)
       if (rate > 0 && fxRnd() < rate * (rep ? 0.6 : 1) * 65536) {
         const q = FX.pNext * 12,
           p = FX.p,

@@ -29,6 +29,16 @@
       "axleOffsetM": { "value": 1.05, "desc": "Desplazamiento longitudinal de los dos círculos de colisión respecto al centro (m)" },
       "restitution": { "value": 0.22, "desc": "Coeficiente de restitución en impacto chapa con chapa GT" },
       "yawTorqueFactor": { "value": 0.001, "desc": "Par de guiñada por colisión excéntrica entre dos vehículos" }
+    },
+    "damage": {
+      "minImpactSpeedMs": { "value": 6.5, "desc": "Velocidad normal mínima de impacto para causar averías (m/s)" },
+      "severityDivisorMs": { "value": 36.0, "desc": "Divisor de severidad de impacto (m/s)" },
+      "maxSingleHit": { "value": 0.45, "desc": "Daño máximo acumulable en un solo impacto" },
+      "engineImpactMinMs": { "value": 15.0, "desc": "Velocidad mínima frontal para dañar el motor (m/s)" },
+      "frontMult": { "value": 1.15, "desc": "Multiplicador de daño aerodinámico frontal" },
+      "rearMult": { "value": 1.0, "desc": "Multiplicador de daño aerodinámico trasero" },
+      "suspMult": { "value": 0.85, "desc": "Multiplicador de daño lateral de suspensión/dirección" },
+      "engineMult": { "value": 0.45, "desc": "Multiplicador de daño de motor en impacto frontal fuerte" }
     }
   }
 }

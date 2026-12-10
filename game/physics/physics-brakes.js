@@ -39,18 +39,32 @@ function resolveWheelLongitudinal(
   let locked = false;
   let spinning = false;
   let absPulse = false;
-  const ambBrakeTemp = 30;
+  const ambBrakeTemp = _phV("brakes.ambientTempC", 30);
+  const optMinC = _phV("brakes.optimalMinC", 220);
+  const fadeStartC = _phV("brakes.fadeStartC", 720);
+  const maxTempC = _phV("brakes.maxTempC", 1080);
+  const coldMinEff = _phV("brakes.coldMinEff", 0.86);
+  const fadeMinEff = _phV("brakes.fadeMinEff", 0.68);
+  const heatRateF = _phV("brakes.heatRateFront", 0.00042);
+  const heatRateR = _phV("brakes.heatRateRear", 0.00034);
+  const coolBase = _phV("brakes.coolBase", 0.018);
+  const coolSpeed = _phV("brakes.coolSpeed", 0.0014);
 
   if (tdShare > 0) fxd += (Tdrive * tdShare) / P.R;
 
-  // Eficacia térmica del disco: frío (<220 °C) muerde menos, óptimo 220..720 °C, fading >720 °C
+  // Eficacia térmica del disco: frío (<optMinC) muerde menos, óptimo optMinC..fadeStartC, fading >fadeStartC
   const bT = V.brakeTemp[i];
   let brakeThermEff = 1.0;
   if (isPlayerVeh) {
-    if (bT < 220) {
-      brakeThermEff = 0.86 + 0.14 * Math.max(0, (bT - ambBrakeTemp) / (220 - ambBrakeTemp));
-    } else if (bT > 720) {
-      brakeThermEff = Math.max(0.68, 1.0 - ((bT - 720) / 330) * 0.32);
+    if (bT < optMinC) {
+      brakeThermEff =
+        coldMinEff +
+        (1.0 - coldMinEff) * Math.max(0, (bT - ambBrakeTemp) / Math.max(1, optMinC - ambBrakeTemp));
+    } else if (bT > fadeStartC) {
+      brakeThermEff = Math.max(
+        fadeMinEff,
+        1.0 - ((bT - fadeStartC) / Math.max(1, maxTempC - fadeStartC)) * (1.0 - fadeMinEff),
+      );
     }
   }
 
@@ -70,9 +84,9 @@ function resolveWheelLongitudinal(
   // Actualización térmica del disco
   if (isPlayerVeh) {
     const brakePowerW = Math.min(bdem, cap) * Math.abs(vl);
-    const heatRate = (front ? 0.00042 : 0.00034) * brakePowerW;
-    const coolRate = (0.018 + 0.0014 * speed) * Math.max(0, bT - ambBrakeTemp);
-    V.brakeTemp[i] = Math.max(ambBrakeTemp, Math.min(1080, bT + (heatRate - coolRate) * dt));
+    const heatRate = (front ? heatRateF : heatRateR) * brakePowerW;
+    const coolRate = (coolBase + coolSpeed * speed) * Math.max(0, bT - ambBrakeTemp);
+    V.brakeTemp[i] = Math.max(ambBrakeTemp, Math.min(maxTempC, bT + (heatRate - coolRate) * dt));
   }
 
   const dirL =

@@ -68,7 +68,9 @@ function hudDraw() {
           "border:1px solid rgba(255,190,80,0.85);color:#fff;font:700 15px/1.3 'Helvetica Neue',Arial,sans-serif;" +
           "letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 6px 24px rgba(0,0,0,0.55);" +
           "pointer-events:none;text-align:center;";
-        el.textContent = "EMPANZADO EN LA GRAVA — Pulsa R para volver a pista";
+        el.textContent =
+          (typeof I18N !== "undefined" && I18N.t && I18N.t("hud_beached")) ||
+          "EMPANZADO EN LA GRAVA — Pulsa R para volver a pista";
         document.body.appendChild(el);
         HUD.cbeached = el;
       }

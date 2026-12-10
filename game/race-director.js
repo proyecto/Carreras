@@ -167,12 +167,20 @@ class RaceDirector {
       if (playerVeh.trackLimitToastTimer === 0) playerVeh.trackLimitToast = "";
     }
 
-    // 1. Track Limits: 4 ruedas fuera de asfalto/piano/pit a > 43 km/h
+    const tlCfg = _rdC.trackLimits || {};
+    const flCfg = _rdC.flags || {};
+    const tlMinSpd = tlCfg.minSpeedMs ? tlCfg.minSpeedMs.value : 12.0;
+    const tlCooldown = tlCfg.cooldownS ? tlCfg.cooldownS.value : 3.5;
+    const tlWarnLimit = tlCfg.warningsForPenalty ? tlCfg.warningsForPenalty.value : 3;
+    const tlPenalty = tlCfg.penaltySec ? tlCfg.penaltySec.value : 5.0;
+    const tlToastDur = tlCfg.toastDurationS ? tlCfg.toastDurationS.value : 3.6;
+
+    // 1. Track Limits: 4 ruedas fuera de asfalto/piano/pit
     const spd = Math.hypot(playerVeh.vx || 0, playerVeh.vy || 0);
     const inPit = playerVeh.pitState === "IN_LANE" || playerVeh.pitState === "BOX" || playerVeh.pitState === "SERVICING";
     if (
       !inPit &&
-      spd > 12 &&
+      spd > tlMinSpd &&
       playerVeh.offTrackCooldown <= 0 &&
       playerVeh.wzone &&
       typeof ZONE !== "undefined"
@@ -183,21 +191,26 @@ class RaceDirector {
         if (z !== ZONE.ASPHALT && z !== ZONE.KERB && z !== ZONE.PIT) offWheels++;
       }
       if (offWheels === 4) {
-        playerVeh.offTrackCooldown = 3.5;
+        playerVeh.offTrackCooldown = tlCooldown;
         playerVeh.lapInvalid = true;
         playerVeh.trackLimitWarnings = (playerVeh.trackLimitWarnings || 0) + 1;
-        if (playerVeh.trackLimitWarnings >= 3) {
-          playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + 5.0;
+        if (playerVeh.trackLimitWarnings >= tlWarnLimit) {
+          playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + tlPenalty;
           playerVeh.trackLimitWarnings = 0;
-          playerVeh.trackLimitToast = `PENALIZACIÓN +5s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
+          playerVeh.trackLimitToast = `PENALIZACIÓN +${Math.round(tlPenalty)}s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
         } else {
-          playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/3 · VUELTA ANULADA`;
+          playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/${tlWarnLimit} · VUELTA ANULADA`;
         }
-        playerVeh.trackLimitToastTimer = 3.6;
+        playerVeh.trackLimitToastTimer = tlToastDur;
       }
     }
 
-    // 2. Banderas dinámicas: Amarilla local (rival lento/fuera de pista delante) y Azul (líder doblando detrás)
+    // 2. Banderas dinámicas: Amarilla local y Azul (parámetros desde config/game/race-director.json)
+    const yMinD = flCfg.yellowMinDistM ? flCfg.yellowMinDistM.value : 15.0;
+    const yMaxD = flCfg.yellowMaxDistM ? flCfg.yellowMaxDistM.value : 480.0;
+    const ySlowSpd = flCfg.yellowSlowSpeedMs ? flCfg.yellowSlowSpeedMs.value : 14.0;
+    const bMaxD = flCfg.blueMaxDistM ? flCfg.blueMaxDistM.value : 90.0;
+    const bLapLead = flCfg.blueLapLeadMin ? flCfg.blueLapLeadMin.value : 0.75;
     let flag = 0; // 0 = verde, 1 = amarilla, 2 = azul
     const pProg = (playerVeh.laps || 0) * L + (playerVeh.lapS || 0);
     if (Array.isArray(rivals)) {
@@ -214,15 +227,13 @@ class RaceDirector {
           rv.zone !== ZONE.ASPHALT &&
           rv.zone !== ZONE.KERB &&
           rv.zone !== ZONE.PIT;
-        // Bandera amarilla local si hay un coche lento/accidentado entre 15m y 480m delante
-        if (ds > 15 && ds < 480 && !rInPit && (rv.beached || rOff || rSpd < 14)) {
+        if (ds > yMinD && ds < yMaxD && !rInPit && (rv.beached || rOff || rSpd < ySlowSpd)) {
           flag = 1;
           break;
         }
-        // Bandera azul si un rival que nos saca >= 0.75 vueltas se acerca a < 90m por detrás
-        if (flag === 0 && ds < 0 && ds > -90 && !rInPit) {
+        if (flag === 0 && ds < 0 && ds > -bMaxD && !rInPit) {
           const rProg = (rv.laps || 0) * L + (rv.lapS || 0);
-          if (rProg - pProg >= L * 0.75) {
+          if (rProg - pProg >= L * bLapLead) {
             flag = 2;
           }
         }

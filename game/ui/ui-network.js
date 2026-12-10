@@ -59,7 +59,8 @@ function uiRenderControls() {
   if (!container || !ctrlMgr || !ctrlMgr.keys) return;
   container.innerHTML = "";
 
-  for (const act of CONTROL_ACTIONS) {
+  const actions = typeof _getControlActions === "function" ? _getControlActions() : [];
+  for (const act of actions) {
     const row = document.createElement("div");
     row.className = "ctrl-config-row";
 

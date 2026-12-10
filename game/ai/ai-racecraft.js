@@ -149,10 +149,13 @@ function aiRacecraft({
   const isStraightOrSweeper = curK < straightCurv && aheadK < straightCurv;
   let wantOff = 0;
   let passingClean = false;
+  // Salida táctica del rebufo en rectas largas (Kemmel / Blanchimont)
+  const inSlipstream = isStraightOrSweeper && (V.aeroWake || 0) > 0.22;
   const overtakeDist = isSlowObstacle
     ? _aiV("overtakeSlowDist", 68.0)
     : _aiV("overtakeMaxDist", 48.0) +
-      aggr * _aiV("overtakeAggrDistBonus", 14.0);
+      aggr * _aiV("overtakeAggrDistBonus", 14.0) +
+      (inSlipstream ? 10.0 : 0);
   const canOvertakeNow =
     tLaunch >= _aiV("overtakeLaunchMinSec", 0.35) &&
     (isStraightOrSweeper ||
@@ -167,8 +170,10 @@ function aiRacecraft({
         ? _aiV("overtakeMinRoomSlowM", 2.15)
         : _aiV("overtakeMinRoomM", 2.35);
     const passGap = _aiV("overtakeLateralOffset", 2.55);
+    // En rebufo limpio en recta, priorizar el lado con mayor amplitud para salir de la estela y adelantar por fuera
+    const slipOutBias = inSlipstream && blockingOther.sDiff < 38 ? 0.65 : 0;
     const scoreL = roomL - crowdInAhead * 1.4;
-    const scoreR = roomR - crowdOutAhead * 1.4;
+    const scoreR = roomR - crowdOutAhead * 1.4 + slipOutBias;
     if (
       (prefSide < 0 && roomL > minRoom - 0.15) ||
       (prefSide === 0 && roomL > minRoom && scoreL >= scoreR) ||
@@ -218,19 +223,19 @@ function aiRacecraft({
   }
 
   if (V.aiDefendT > 0) V.aiDefendT = Math.max(0, V.aiDefendT - 1 / 60);
-  const defendDistLimit = 10.0 + aggr * 12.0;
+  const defendDistLimit = 14.0 + aggr * 14.0;
   if (
     !passingClean &&
     chaserBehind &&
-    aggr >= 0.3 &&
+    aggr >= 0.25 &&
     chaserBehind.backDist <= defendDistLimit &&
     t >= 4.5 &&
-    Math.abs(AI.kline[i0]) < 0.0075 &&
+    Math.abs(AI.kline[i0]) < 0.008 &&
     freeL <= freeR - 0.8
   ) {
     let peakK = 0;
     const s0 = Math.max(4, Math.round(22 / ds));
-    const s1 = Math.min(42, Math.round(90 / ds));
+    const s1 = Math.min(48, Math.round(115 / ds));
     for (let q = s0; q <= s1; q += 2) {
       const kq = AI.kline[(i0 + q) % N];
       if (Math.abs(kq) > Math.abs(peakK)) peakK = kq;
@@ -239,8 +244,8 @@ function aiRacecraft({
       const turnSign = peakK > 0 ? 1 : -1;
       if (!V.aiDefendT || V.aiDefendSide === turnSign) {
         V.aiDefendSide = turnSign;
-        V.aiDefendT = 1.4 + aggr * 0.9;
-        const defShift = Math.min(2.4, (maxL + maxR) * (0.14 + aggr * 0.12));
+        V.aiDefendT = 1.6 + aggr * 1.0;
+        const defShift = Math.min(2.6, (maxL + maxR) * (0.16 + aggr * 0.12));
         const defendD =
           turnSign > 0
             ? Math.min(maxR - 1.1, Math.max(targetD, AI.line[ia] + defShift))
@@ -253,6 +258,29 @@ function aiRacecraft({
     }
   } else if (V.aiDefendT <= 0) {
     V.aiDefendSide = 0;
+  }
+
+  // Micro-errores humanos bajo presión (abrirse ligeramente en frenada si lleva perseguidor pegado <12m)
+  if (!isPlayer) {
+    if (V.aiMistakeCooldown > 0) V.aiMistakeCooldown = Math.max(0, V.aiMistakeCooldown - 1 / 60);
+    if (V.aiMistakeT > 0) {
+      V.aiMistakeT = Math.max(0, V.aiMistakeT - 1 / 60);
+      wantOff += (V.aiMistakeSide || 1) * 1.15;
+      aiSpeedCap = Math.min(aiSpeedCap, speed * 0.96);
+    } else if (chaserBehind && chaserBehind.backDist < 12.0 && t > 10.0) {
+      V.aiPressureT = (V.aiPressureT || 0) + 1 / 60;
+      if (V.aiPressureT > 2.8 && (V.aiMistakeCooldown || 0) <= 0 && aheadK > 0.014) {
+        const roll = Math.sin(t * 17.3 + (V.s || 0) * 0.13) * 43758.5453;
+        if (roll - Math.floor(roll) < 0.04 + (1 - aggr) * 0.03) {
+          V.aiMistakeT = 0.75;
+          V.aiMistakeSide = AI.kline[ia] > 0 ? -1 : 1; // Se abre hacia el exterior de la curva
+          V.aiMistakeCooldown = 18.0;
+          V.aiPressureT = 0;
+        }
+      }
+    } else {
+      V.aiPressureT = Math.max(0, (V.aiPressureT || 0) - 0.5 / 60);
+    }
   }
 
   const prevOff = V.aiLaneOff || 0;

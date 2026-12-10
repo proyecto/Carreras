@@ -27,7 +27,14 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
   if (!V.suspVel || V.suspVel.length !== 4) V.suspVel = new Float32Array(4);
   const suspStiff = P.damperStiff || 1.0;
   const suspDamp = P.damperDamp || 1.0;
-  const maxTravel = 0.064 + (P.rideHeightM || 0);
+  const springF = _phV("suspension.springFrontN", 96000);
+  const springR = _phV("suspension.springRearN", 88000);
+  const arbF = _phV("suspension.arbFrontN", 34000);
+  const arbR = _phV("suspension.arbRearN", 24000);
+  const rebZeta = _phV("suspension.reboundZeta", 0.82);
+  const bmpZeta = _phV("suspension.bumpZeta", 0.62);
+  const maxTravel = _phV("suspension.maxTravelM", 0.064) + (P.rideHeightM || 0);
+  const bumpStiff = _phV("suspension.bumpstopStiffN", 260000);
   const spdRamp = Math.min(1, speed / 8);
   const wn = 22 * Math.sqrt(Math.max(0.5, suspStiff));
   let bottomingPeak = 0;
@@ -35,7 +42,7 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
 
   for (let i = 0; i < 4; i++) {
     const front = i < 2;
-    const kSpring = (front ? 96000 : 88000) * suspStiff;
+    const kSpring = (front ? springF : springR) * suspStiff;
     const xEq = _fzTargets[i] / kSpring;
     const wz = V.wzone[i];
     let bump = 0;
@@ -45,8 +52,7 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
     } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
       bump = 0.011 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
     }
-    // Amortiguación asimétrica GT3: rebote más firme (0.82) que compresión (0.62)
-    const zeta = (V.suspVel[i] < 0 ? 0.82 : 0.62) * suspDamp;
+    const zeta = (V.suspVel[i] < 0 ? rebZeta : bmpZeta) * suspDamp;
     const acc = (xEq + bump - V.susp[i]) * (wn * wn) - 2 * zeta * wn * V.suspVel[i];
     V.suspVel[i] = Math.max(-1.8, Math.min(1.8, V.suspVel[i] + acc * dt));
     V.susp[i] = Math.max(-0.025, Math.min(0.095, V.susp[i] + V.suspVel[i] * dt));
@@ -55,13 +61,13 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
   for (let i = 0; i < 4; i++) {
     const front = i < 2;
     const pair = i ^ 1;
-    const kSpring = (front ? 96000 : 88000) * suspStiff;
-    const kArb = (front ? 34000 : 24000) * suspStiff;
+    const kSpring = (front ? springF : springR) * suspStiff;
+    const kArb = (front ? arbF : arbR) * suspStiff;
     const fArb = kArb * (V.susp[i] - V.susp[pair]);
     let fBump = 0;
     if (V.susp[i] > maxTravel) {
       const over = V.susp[i] - maxTravel;
-      fBump = over * 260000;
+      fBump = over * bumpStiff;
       if (speed > 32) {
         bottomingPeak = Math.max(bottomingPeak, Math.min(1, over / 0.014));
       }

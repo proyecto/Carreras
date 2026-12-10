@@ -24,124 +24,21 @@
   const FUEL_DENSITY_KG_PER_L = _gv("fuelDensityKgPerL", 0.75);
   const DEFAULT_FUEL_MAX = _gv("defaultFuelMaxL", 100);
 
-  const FALLBACK_PARTS = {
-    wing: [
-      {
-        id: "monza_low",
-        name: "Monza Baja Carga",
-        desc: "+velocidad punta, menos agarre en curva rápida",
-        clADelta: -0.35,
-        cdADelta: -0.06,
-        aeroSplitFDelta: 0.04,
-        massDelta: -2,
-      },
-      {
-        id: "gt3_std",
-        name: "GT3 Estándar",
-        desc: "Equilibrio oficial FIA GT3",
-        clADelta: 0.0,
-        cdADelta: 0.0,
-        aeroSplitFDelta: 0.0,
-        massDelta: 0,
-      },
-      {
-        id: "monaco_high",
-        name: "Mónaco Alta Carga",
-        desc: "+agarre trasero en curva, menos punta",
-        clADelta: 0.55,
-        cdADelta: 0.09,
-        aeroSplitFDelta: -0.05,
-        massDelta: 3,
-      },
-    ],
-    splitter: [
-      {
-        id: "std",
-        name: "Splitter Estándar",
-        desc: "Balance delantero de serie",
-        clADelta: 0.0,
-        cdADelta: 0.0,
-        aeroSplitFDelta: 0.0,
-        massDelta: 0,
-        frontResist: 1.0,
-      },
-      {
-        id: "aero_pro",
-        name: "Splitter Aero Pro",
-        desc: "+carga en el tren delantero, entrada más incisiva",
-        clADelta: 0.3,
-        cdADelta: 0.03,
-        aeroSplitFDelta: 0.06,
-        massDelta: 2,
-        frontResist: 0.9,
-      },
-      {
-        id: "reinforced",
-        name: "Splitter Reforzado",
-        desc: "+resistencia a golpes y pianos",
-        clADelta: 0.08,
-        cdADelta: 0.02,
-        aeroSplitFDelta: 0.02,
-        massDelta: 5,
-        frontResist: 1.35,
-      },
-    ],
-    damper: [
-      {
-        id: "urban_soft",
-        name: "Urbano Baches (Blando)",
-        desc: "Absorbe pianos y baches (Mónaco / Barcelona)",
-        stiffMult: 0.78,
-        dampMult: 0.85,
-        gripMult: 1.01,
-      },
-      {
-        id: "bilstein_bal",
-        name: "Bilstein Equilibrado",
-        desc: "Compromiso circuito estándar",
-        stiffMult: 1.0,
-        dampMult: 1.0,
-        gripMult: 1.0,
-      },
-      {
-        id: "ohlins_stiff",
-        name: "Öhlins Circuito (Duro)",
-        desc: "Respuesta directa y mínimo balanceo en asfalto liso",
-        stiffMult: 1.32,
-        dampMult: 1.22,
-        gripMult: 1.02,
-      },
-    ],
-    tyre: [
-      {
-        id: "soft",
-        name: "Blandos (Soft)",
-        short: "SOFT",
-        color: "#ef4444",
-        muMult: 1.06,
-        wearRate: 1.65,
-        optTemp: 90,
-      },
-      {
-        id: "medium",
-        name: "Medios (Medium)",
-        short: "MED",
-        color: "#eab308",
-        muMult: 1.0,
-        wearRate: 1.0,
-        optTemp: 85,
-      },
-      {
-        id: "hard",
-        name: "Duros (Hard)",
-        short: "HARD",
-        color: "#e2e8f0",
-        muMult: 0.95,
-        wearRate: 0.58,
-        optTemp: 80,
-      },
-    ],
-  };
+  const FALLBACK_PARTS =
+    (typeof window !== "undefined" && window.__CFG_GAME_PARTS) ||
+    (typeof require === "function"
+      ? (() => { try { return require("../config/game/parts.json"); } catch { return null; } })()
+      : null) || {
+      wing: [{ id: "gt3_std", name: "GT3 Estándar", clADelta: 0, cdADelta: 0, aeroSplitFDelta: 0, massDelta: 0 }],
+      splitter: [{ id: "std", name: "Estándar", clADelta: 0, cdADelta: 0, aeroSplitFDelta: 0, frontResist: 1.0 }],
+      suspension: [{ id: "gt3_race", name: "GT3 Carrera", stiffMult: 1.0, dampMult: 1.0, rideDelta: 0 }],
+      camber: [{ id: "race", name: "Carrera", camberRad: -0.044, gripMult: 1.02 }],
+      tyre: [
+        { id: "soft", name: "Blandos", short: "SOFT", color: "#ef4444", muMult: 1.06, wearRate: 1.65, optTemp: 90 },
+        { id: "medium", name: "Medios", short: "MED", color: "#eab308", muMult: 1.0, wearRate: 1.0, optTemp: 85 },
+        { id: "hard", name: "Duros", short: "HARD", color: "#e2e8f0", muMult: 0.95, wearRate: 0.58, optTemp: 80 },
+      ],
+    };
 
   let _parts = FALLBACK_PARTS;
   let _store = {};
@@ -358,8 +255,10 @@
     if (!veh) return;
     const s = isAI ? defaultSetup() : get(carId);
     veh.fuelMax = DEFAULT_FUEL_MAX;
-    veh.fuel = isAI ? DEFAULT_FUEL_MAX : s.fuelL;
-    veh.fuelStart = veh.fuel;
+    if (resetTyres || typeof veh.fuel !== "number") {
+      veh.fuel = isAI ? DEFAULT_FUEL_MAX : s.fuelL;
+      veh.fuelStart = veh.fuel;
+    }
     if (resetTyres) veh.tyreCompound = s.tyre;
     if (!veh.tyreWear || veh.tyreWear.length !== 4) {
       veh.tyreWear = new Float32Array(4);
@@ -371,7 +270,9 @@
       veh.pitTargetCompound = s.tyre;
       veh.tyreStints = [{ compound: s.tyre, lap: 1 }];
     }
-    veh.damage = { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 };
+    if (resetTyres || !veh.damage) {
+      veh.damage = { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 };
+    }
     veh.setup = s;
   }
 

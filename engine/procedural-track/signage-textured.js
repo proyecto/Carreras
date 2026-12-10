@@ -60,8 +60,18 @@ function _drawCheckeredBar(g, x, y, w, h, sq) {
   }
 }
 
-function _getSignageTexture(key) {
-  if (_signageTexCache[key]) return _signageTexCache[key];
+function _getProcTrackCfg() {
+  return (
+    (typeof window !== "undefined" &&
+      window.__CFG_ENGINE_PROCEDURAL_TRACK &&
+      window.__CFG_ENGINE_PROCEDURAL_TRACK.proceduralTrack) ||
+    {}
+  );
+}
+
+function _getSignageTexture(key, customItems) {
+  const cacheKey = customItems ? `${key}:${JSON.stringify(customItems).length}` : key;
+  if (_signageTexCache[cacheKey]) return _signageTexCache[cacheKey];
   if (typeof document === "undefined") return null;
 
   const cvs = document.createElement("canvas");
@@ -74,15 +84,20 @@ function _getSignageTexture(key) {
   }
   const g = cvs.getContext("2d");
   if (!g) return null;
+  const ptCfg = _getProcTrackCfg();
+  const sigCfg = ptCfg.signage || {};
 
   if (key === "gantry") {
-    // 4 bandas horizontales de 1024x128 para arcos y puentes sobre la pista
-    const bands = [
-      { bg: "#0d3d22", top: "#f2c300", bot: "#d41e24", title: "SPA-ARDENNES", sub: "EAU ROUGE  ·  RAIDILLON", flag: true },
-      { bg: "#10284e", top: "#28a9e0", bot: "#f2c300", title: "SECTOR 1", sub: "KEMMEL STRAIGHT  ·  GT3", flag: false },
-      { bg: "#1b1f26", top: "#d41e24", bot: "#f2f4f7", title: "GT3 CHAMPIONSHIP", sub: "POUHON  ·  ARDENNES GP", check: true },
-      { bg: "#7a1216", top: "#f2c300", bot: "#14171c", title: "SECTOR 3", sub: "BLANCHIMONT  ·  300 KM/H", flag: true },
-    ];
+    // 4 bandas horizontales de 1024x128 desde JSON del circuito o config/engine/procedural-track.json
+    const bands =
+      Array.isArray(customItems) && customItems.length >= 4
+        ? customItems
+        : sigCfg.defaultGantryBands || [
+            { bg: "#0d3d22", top: "#f2c300", bot: "#d41e24", title: "GT3 CHAMPIONSHIP", sub: "SECTOR 1", flag: false },
+            { bg: "#10284e", top: "#28a9e0", bot: "#f2c300", title: "SECTOR 2", sub: "ENDURANCE GT3", flag: false },
+            { bg: "#1b1f26", top: "#d41e24", bot: "#f2f4f7", title: "MOTORSPORT", sub: "GT3 SERIES", check: true },
+            { bg: "#7a1216", top: "#f2c300", bot: "#14171c", title: "SECTOR 3", sub: "FINAL SECTOR", check: true },
+          ];
     for (let i = 0; i < 4; i++) {
       const b = bands[i];
       const y0 = i * 128;
@@ -116,13 +131,16 @@ function _getSignageTexture(key) {
       g.fillText(b.sub, 512, y0 + 96);
     }
   } else if (key === "billboard") {
-    // 4 bandas horizontales de 1024x128 para vallas publicitarias laterales
-    const boards = [
-      { bg: "#0e4225", acc: "#f2c300", main: "SPA-ARDENNES", sub: "CIRCUIT DES ARDENNES · 7.004 KM", style: "flag" },
-      { bg: "#b5181e", acc: "#ffffff", main: "GT3 WORLD SERIES", sub: "ENDURANCE CHAMPIONSHIP", style: "check" },
-      { bg: "#14161a", acc: "#f5c800", main: "PIRELLO  P ZERO", sub: "OFFICIAL TYRE SUPPLIER", style: "stripe" },
-      { bg: "#123060", acc: "#e62429", main: "ARDENNES MOTORSPORT", sub: "BELGIUM GRAND PRIX", style: "flag" },
-    ];
+    // 4 bandas horizontales de 1024x128 desde JSON del circuito o config/engine/procedural-track.json
+    const boards =
+      Array.isArray(customItems) && customItems.length >= 4
+        ? customItems
+        : sigCfg.defaultBillboardBoards || [
+            { bg: "#0e4225", acc: "#f2c300", main: "GT3 WORLD SERIES", sub: "ENDURANCE CHAMPIONSHIP", style: "check" },
+            { bg: "#b5181e", acc: "#ffffff", main: "MOTORSPORT RACING", sub: "OFFICIAL CIRCUIT", style: "check" },
+            { bg: "#14161a", acc: "#f5c800", main: "PIRELLO  P ZERO", sub: "OFFICIAL TYRE SUPPLIER", style: "stripe" },
+            { bg: "#123060", acc: "#e62429", main: "ENDURANCE GP", sub: "INTERNATIONAL CIRCUIT", style: "check" },
+          ];
     for (let i = 0; i < 4; i++) {
       const b = boards[i];
       const y0 = i * 128;
@@ -230,7 +248,7 @@ function _getSignageTexture(key) {
     g.fillText("END SPEED LIMIT", 204, 458);
   }
 
-  return _uploadSignageCanvas(key, cvs);
+  return _uploadSignageCanvas(cacheKey, cvs);
 }
 
 function _addSignageUvQuad(mb, p0, p1, p2, p3, uv0, uv1, uv2, uv3) {
@@ -249,9 +267,9 @@ function _addSignageUvQuad(mb, p0, p1, p2, p3, uv0, uv1, uv2, uv3) {
   mb.tri(i0, i2, i3);
 }
 
-function _uploadTexturedSignageSet(mb, texKey, fallbackSet, maxDist = 900) {
+function _uploadTexturedSignageSet(mb, texKey, fallbackSet, maxDist = 900, customItems = null) {
   if (!mb || mb.ni <= 0) return;
-  const tex = _getSignageTexture(texKey);
+  const tex = _getSignageTexture(texKey, customItems);
   if (
     tex &&
     typeof R !== "undefined" &&
@@ -286,7 +304,7 @@ function _uploadTexturedSignageSet(mb, texKey, fallbackSet, maxDist = 900) {
 }
 
 // 1. Paneles frontales y traseros texturizados para arcos y puentes (1 draw call)
-function buildProceduralTexturedBridgeBanners(banners, fallbackSet) {
+function buildProceduralTexturedBridgeBanners(banners, fallbackSet, customBanners = null) {
   if (!Array.isArray(banners) || banners.length === 0 || typeof MeshBuilder === "undefined") return;
   const mb = new MeshBuilder(banners.length * 16 + 16);
   mb.mat(0).color(1, 1, 1);
@@ -314,11 +332,11 @@ function buildProceduralTexturedBridgeBanners(banners, fallbackSet) {
     _addSignageUvQuad(mb, rBL, rTL, rTR, rBR, [0, v1], [0, v0], [1, v0], [1, v1]);
   }
 
-  _uploadTexturedSignageSet(mb, "gantry", fallbackSet, 1000);
+  _uploadTexturedSignageSet(mb, "gantry", fallbackSet, 1000, customBanners);
 }
 
 // 2. Vallas publicitarias laterales texturizadas (1 draw call)
-function buildProceduralTexturedBillboards(boards, fallbackSet) {
+function buildProceduralTexturedBillboards(boards, fallbackSet, customBoards = null) {
   if (!Array.isArray(boards) || boards.length === 0 || typeof MeshBuilder === "undefined") return;
   const mb = new MeshBuilder(boards.length * 12 + 16);
   mb.mat(0).color(1, 1, 1);
@@ -345,7 +363,7 @@ function buildProceduralTexturedBillboards(boards, fallbackSet) {
     _addSignageUvQuad(mb, bl, tl, tr, br, [0, v1], [0, v0], [1, v0], [1, v1]);
   }
 
-  _uploadTexturedSignageSet(mb, "billboard", fallbackSet, 850);
+  _uploadTexturedSignageSet(mb, "billboard", fallbackSet, 850, customBoards);
 }
 
 // 3. Señalización de Pit Lane (PIT IN, 70 KM/H, PIT EXIT) desde trk.pit (1 draw call texturizado)
@@ -411,7 +429,8 @@ function buildProceduralPitLaneSigns(ctx, set) {
   const addPoleSign = (sPos, dPos, v0, v1) => {
     trackPos(sPos, dPos, pos);
     const cx = pos[0], cz = pos[2], tx = pos[3], tz = pos[4];
-    const cy = typeof sampleTerrain === "function" ? Math.max(pos[1], sampleTerrain(cx, cz)) : pos[1];
+    const tHit = typeof sampleTerrain === "function" ? sampleTerrain(cx, cz) : null;
+    const cy = tHit && Number.isFinite(tHit.y) ? Math.max(pos[1], tHit.y) : pos[1];
     const nx = -tz, nz = tx;
     const poleH = p.poleSignHeight || 3.4;
     const halfW = (p.poleSignWidth || 1.55) * 0.5;
@@ -490,7 +509,8 @@ function buildProceduralMarshalPosts(ctx, set) {
     const dOff = side * (railOff + (mp.extraD || 2.8));
     trackPos(mp.s, dOff, pos);
     const cx = pos[0], cz = pos[2], tx = pos[3], tz = pos[4];
-    const cy = typeof sampleTerrain === "function" ? Math.max(pos[1] - 0.1, sampleTerrain(cx, cz)) : pos[1];
+    const tHit = typeof sampleTerrain === "function" ? sampleTerrain(cx, cz) : null;
+    const cy = tHit && Number.isFinite(tHit.y) ? Math.max(pos[1] - 0.1, tHit.y) : pos[1];
     const nx = -tz, nz = tx;
 
     // Caseta abierta de comisarios: base + parapeto naranja FIA + franja blanca + 4 postes + techo

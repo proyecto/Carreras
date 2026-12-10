@@ -1,6 +1,6 @@
 {
   "_comment": "Manifiesto central de todos los archivos de configuración JSON cargados por engine/config-loader.js",
-  "count": 60,
+  "count": 61,
   "files": [
     {
       "path": "config/controls.json",
@@ -45,6 +45,10 @@
     {
       "path": "config/engine/post.json",
       "global": "__CFG_ENGINE_POST"
+    },
+    {
+      "path": "config/engine/procedural-track.json",
+      "global": "__CFG_ENGINE_PROCEDURAL_TRACK"
     },
     {
       "path": "config/engine/props/pit-box-3d.json",

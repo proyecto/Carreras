@@ -13,6 +13,11 @@
       "warn": 0.45,
       "crit": 0.22
     },
+    "brakeTempThresholds": {
+      "cold": 200,
+      "warn": 660,
+      "fade": 760
+    },
     "tyreTempWarnDeltaC": {
       "value": 20,
       "desc": "Diferencia sobre temperatura óptima que activa aviso térmico (°C)"

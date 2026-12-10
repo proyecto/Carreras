@@ -111,7 +111,68 @@ function buildProceduralFoliage(ctx, set) {
     return h - Math.floor(h);
   };
 
-  const addTreeInstance = (targetMb, source, model, x, y, z, scale, rotation) => {
+  // Paleta cromática del bosque leída desde config/engine/procedural-track.json
+  const ptCfg =
+    typeof window !== "undefined" &&
+    window.__CFG_ENGINE_PROCEDURAL_TRACK &&
+    window.__CFG_ENGINE_PROCEDURAL_TRACK.proceduralTrack;
+  const forestTints =
+    (ptCfg && ptCfg.foliage && Array.isArray(ptCfg.foliage.forestTints) && ptCfg.foliage.forestTints.length
+      ? ptCfg.foliage.forestTints
+      : null) || [
+      [0.86, 0.94, 0.84],
+      [0.74, 0.88, 0.88],
+      [0.98, 1.06, 0.88],
+      [1.06, 1.08, 0.78],
+      [1.08, 0.96, 0.70],
+      [1.18, 0.88, 0.56],
+    ];
+
+  const addBushCluster = (targetMb, x, y, z, radius, height, seedVal, tint) => {
+    // 2 matas bajas de sotobosque/helecho (~16 tris totales) para romper la linde entre pradera y tronco
+    for (let b = 0; b < 2; b++) {
+      const ang = seedVal * 6.28 + b * 2.4;
+      const dist = b === 0 ? 0 : radius * 0.55;
+      const bx = x + Math.cos(ang) * dist;
+      const bz = z + Math.sin(ang) * dist;
+      const br = radius * (b === 0 ? 1.0 : 0.72);
+      const bh = height * (b === 0 ? 1.0 : 0.78);
+      const col = [
+        Math.min(1, 0.13 * tint[0] * (0.85 + 0.25 * b)),
+        Math.min(1, 0.27 * tint[1] * (0.88 + 0.22 * b)),
+        Math.min(1, 0.09 * tint[2] * (0.85 + 0.20 * b)),
+      ];
+      targetMb.mat(5).color(col[0], col[1], col[2], 1);
+      const segs = 5;
+      const yMid = y + bh * 0.52;
+      const yTop = y + bh;
+      const topIdx = targetMb.v(bx, yTop, bz, 0, 1, 0, 0.5, 0.5);
+      const ring = [];
+      for (let k = 0; k < segs; k++) {
+        const a = ang + (k / segs) * Math.PI * 2;
+        const jr = br * (0.82 + 0.32 * hash01(seedVal * 31, k, b));
+        const ca = Math.cos(a),
+          sa = Math.sin(a);
+        ring.push(targetMb.v(bx + ca * jr, yMid, bz + sa * jr, ca * 0.85, 0.5, sa * 0.85, 0, 0));
+      }
+      const botRing = [];
+      for (let k = 0; k < segs; k++) {
+        const a = ang + (k / segs) * Math.PI * 2;
+        const jr = br * 0.68;
+        const ca = Math.cos(a),
+          sa = Math.sin(a);
+        botRing.push(targetMb.v(bx + ca * jr, y - 0.12, bz + sa * jr, ca, -0.2, sa, 0, 0));
+      }
+      for (let k = 0; k < segs; k++) {
+        const kn = (k + 1) % segs;
+        targetMb.tri(topIdx, ring[kn], ring[k]);
+        targetMb.tri(ring[k], ring[kn], botRing[kn]);
+        targetMb.tri(ring[k], botRing[kn], botRing[k]);
+      }
+    }
+  };
+
+  const addTreeInstance = (targetMb, source, model, x, y, z, scale, rotation, tint, lumMult) => {
     const base = targetMb.nv;
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
@@ -130,10 +191,10 @@ function buildProceduralFoliage(ctx, set) {
       let g = source.u8[b + 33] / 255;
       let blue = source.u8[b + 34] / 255;
       if (source.u8[b + 28] === 1) {
-        const variation = 0.72 + 0.28 * r;
-        r = leafColor[0] * variation;
-        g = leafColor[1] * variation;
-        blue = leafColor[2] * variation;
+        const variation = (0.70 + 0.30 * r) * lumMult;
+        r = Math.min(1, leafColor[0] * tint[0] * variation);
+        g = Math.min(1, leafColor[1] * tint[1] * variation);
+        blue = Math.min(1, leafColor[2] * tint[2] * variation);
       }
 
       targetMb.mat(5).color(r, g, blue, source.u8[b + 35] / 255);
@@ -229,6 +290,13 @@ function buildProceduralFoliage(ctx, set) {
         if (terrainHit.dist < Math.max(12, terrainHit.barMax + 4.5)) continue;
 
         const shadeSeed = hash01(i, side, row + 53);
+        const tintRoll = hash01(i, side, row + 89);
+        const tintIdx =
+          tintRoll < 0.10
+            ? 5
+            : Math.floor(hash01(i, side, row + 97) * 5) % 5;
+        const tint = forestTints[tintIdx];
+        const lumMult = 0.84 + 0.32 * hash01(i, side, row + 103);
         const modelIndex =
           Math.floor(hash01(i, side, row + 37) * treeMeshes.length) %
           treeMeshes.length;
@@ -248,7 +316,35 @@ function buildProceduralFoliage(ctx, set) {
           treeZ,
           scale,
           rot,
+          tint,
+          lumMult,
         );
+
+        // Arbustos bajos / maleza en la linde del bosque (primera fila) para romper la transición pradera-tronco
+        if (row === 0 && hash01(i, side, 131) < 0.72) {
+          const bushOff = Math.max(barAtSide + 2.8, offset - (2.4 + hash01(i, side, 137) * 3.0));
+          const bushAlong = alongJitter + (hash01(i, side, 149) - 0.5) * 6.0;
+          const bx = point[0] + nx * side * bushOff + tx * bushAlong;
+          const bz =
+            (point.length >= 3 ? point[2] : point[1]) +
+            nz * side * bushOff +
+            tz * bushAlong;
+          if (!isExcluded(bx, bz)) {
+            const bHit = sampleTerrain(bx, bz);
+            if (bHit.dist >= Math.max(10, bHit.barMax + 2.2)) {
+              addBushCluster(
+                getChunkMb(backChunks, chunkIdx),
+                bx,
+                bHit.y,
+                bz,
+                1.1 + hash01(i, side, 157) * 1.1,
+                0.85 + hash01(i, side, 163) * 0.95,
+                shadeSeed,
+                tint,
+              );
+            }
+          }
+        }
       }
     }
   }
