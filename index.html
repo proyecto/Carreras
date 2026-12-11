@@ -13,14 +13,14 @@
   <link rel="stylesheet" href="styles/base.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/loading.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/hud.css?v=racing_mirror_f1_v393">
-  <link rel="stylesheet" href="styles/menu.css?v=racing_mirror_f1_v394">
+  <link rel="stylesheet" href="styles/menu.css?v=racing_mirror_f1_v423">
   <link rel="stylesheet" href="styles/picker.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/showroom.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/finish.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/options.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/multiplayer.css?v=racing_mirror_f1_v393">
   <script>
-    window.CACHE_VERSION = 'racing_mirror_f1_v422';
+    window.CACHE_VERSION = 'racing_mirror_f1_v423';
     window.addEventListener('error', function (e) {
       var st = document.getElementById('loading-status');
       var info = document.getElementById('loading-car-track');
@@ -148,6 +148,7 @@
           <button id="b1" type="button" data-i18n="btn_bench">Benchmark</button>
           <button id="b-opt" type="button" onclick="uiShowOptions(true)" data-i18n="btn_options">⚙️ Opciones</button>
         </div>
+        <div id="menu-version-badge" class="menu-version-badge" aria-label="Versión cargada"></div>
       </div>
 
       <!-- Parcial cargado dinámicamente: partials/options.html -->
@@ -160,7 +161,13 @@
   <div id="slot-race-finish"></div>
 
   <!-- Cargador modular de parciales HTML, manifiestos y cadena ordenada de scripts (config/scripts.json) -->
-  <script src="engine/bootstrap-loader.js?v=racing_mirror_f1_v422"></script>
+  <script>
+    (function () {
+      var el = document.getElementById('menu-version-badge');
+      if (el && window.CACHE_VERSION) el.textContent = 'Build · ' + window.CACHE_VERSION;
+    })();
+  </script>
+  <script src="engine/bootstrap-loader.js?v=racing_mirror_f1_v423"></script>
 </body>
 
 </html>

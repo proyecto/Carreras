@@ -261,3 +261,14 @@
 .btn-weather-toggle.is-rain:hover {
   background: rgba(14, 116, 144, 0.52);
 }
+
+/* ── Etiqueta discreta de versión cargada ── */
+.menu-version-badge {
+  margin-top: 0.85em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.48);
+  text-align: right;
+  user-select: text;
+}
