@@ -168,7 +168,8 @@ fn altOf(p: vec3f) -> f32 { return length(p + vec3f(0.0, RP, 0.0)) - RP; }
 `;
 WGSL["skyfn"] = `// Consulta al cielo precalculado + disco solar.
 fn skyUV(d: vec3f) -> vec2f {
-  let el = asin(clamp(d.y, -1.0, 1.0)); let az = atan2(d.z, d.x);
+  // Evita muestrear la banda azul-gris bajo el horizonte (intersección con la esfera terrestre)
+  let el = asin(clamp(max(d.y, 0.008), -1.0, 1.0)); let az = atan2(d.z, d.x);
   let t = pow(sat((el - SKY_EL0) / SKY_ELR), 1.0 / 1.5);
   return vec2f(az / (2.0 * PI), 1.0 - t);
 }

@@ -261,6 +261,8 @@ function uiSet(st) {
     uiUpdateRivalDOM();
   }
   uiUpdatePrimaryBtn();
+  const bRestart = $("b-restart");
+  if (bRestart) bRestart.style.display = st === ST.PAUSA ? "" : "none";
   UI.b1.style.display = st === ST.INICIO || !GS.replay ? "none" : "";
   UI.b1.textContent =
     st === ST.RESULT
@@ -322,6 +324,11 @@ function uiDrive() {
   GS.replayOn = false;
   gameRestart();
   uiSet(ST.JOGO);
+}
+function uiRestartRace() {
+  if (!GAME.ready) return;
+  sndStart();
+  uiDrive();
 }
 function uiReplay() {
   if (!GS.replay) return;

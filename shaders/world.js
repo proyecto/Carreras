@@ -36,6 +36,36 @@ fn surf(in: V2F, ff: bool) -> Surface {
   return s;
 }
 `;
+WGSL["world_crowd_photo"] =
+  `// Mecánicos GT3 y comisarios FIA con textura fotorrealista RGBA (billboard cilíndrico + recorte TAA).
+struct VIn { @location(0) pos: vec3f, @location(1) nrm: vec4f, @location(2) uv: vec2f, @location(3) mat: vec4u, @location(4) col: vec4f }
+@group(3) @binding(0) var tAtlas: texture_2d<f32>;
+fn vert(in: VIn) -> VSOut {
+  var o: VSOut;
+  let tc = P.camPos.xyz - in.pos; let th = normalize(vec3f(tc.x, 0.0, tc.z) + vec3f(1e-5, 0.0, 0.0));
+  let right = vec3f(th.z, 0.0, -th.x);
+  o.wpos = in.pos + right * in.nrm.x + vec3f(0.0, in.nrm.y * 2.0, 0.0);
+  o.pwpos = o.wpos;
+  o.nrm = normalize(th * 0.78 + right * sign(in.nrm.x) * 0.65 + vec3f(0.0, 0.35, 0.0));
+  o.uv = in.uv; o.mat = in.mat.x | (in.mat.y << 8u) | (in.mat.z << 16u) | (in.mat.w << 24u); o.col = in.col; o.ext = vec4f(0.0);
+  return o;
+}
+fn surf(in: V2F, ff: bool) -> Surface {
+  var s = surfDefault(normalize(in.nrm));
+  let t = textureSampleBias(tAtlas, sLin, in.uv, -0.5);
+  let aw = max(fwidth(t.a) * 1.2, 0.04); let cov = sat((t.a - 0.5) / aw + 0.5);
+#ifdef PASS_GBUF
+  if (cov < ign(in.pos.xy, F.misc.y) * 0.98 + 0.01) { discard; }
+#else
+  if (t.a < 0.5) { discard; }
+#endif
+  s.albedo = t.rgb * in.col.rgb;
+  s.rough = 0.84;
+  s.ao = in.col.a;
+  s.sss = 0.04;
+  return s;
+}
+`;
 WGSL["world_fence"] =
   `// Alambrada (pase forward de transparentes): malla metálica romboidal analítica sin aliasing.
 // UV en metros; hilos nítidos de cerca y opacidad suave de lejos.

@@ -367,6 +367,43 @@ function buildProceduralTerrain(ctx, set) {
       terrainMb.quadI(a, a + strideRow, a + strideRow + 1, a + 1);
     }
   }
+  // Faldón de pradera continua hasta ~2.6 km (plano y sin muro vertical) para fundirse invisiblemente con el cielo
+  const cx = (x0 + x1) * 0.5;
+  const cz = (z0 + z1) * 0.5;
+  const halfX = (x1 - x0) * 0.5;
+  const halfZ = (z1 - z0) * 0.5;
+  const ringSegs = 64;
+  const ringRadii = [1.0, 1.7, 3.2];
+  const ringBase = [];
+  const liftFar = useGrassTex ? 1.24 : 1.0;
+  for (let ri = 0; ri < ringRadii.length; ri++) {
+    const rScale = ringRadii[ri];
+    const startIdx = terrainMb.n;
+    ringBase.push(startIdx);
+    for (let si = 0; si < ringSegs; si++) {
+      const ang = (si / ringSegs) * Math.PI * 2;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const boxScale = 1 / Math.max(Math.abs(ca), Math.abs(sa), 1e-4);
+      const bx = cx + ca * boxScale * halfX;
+      const bz = cz + sa * boxScale * halfZ;
+      const px = ri === 0 ? bx : cx + (bx - cx) * rScale;
+      const pz = ri === 0 ? bz : cz + (bz - cz) * rScale;
+      const baseS = sampleTerrain(bx, bz);
+      const drop = ri === 0 ? 0 : ri === 1 ? -1.5 : -6.0;
+      const py = baseS.y + drop;
+      terrainMb.color(0.08 * liftFar, 0.14 * liftFar, 0.036 * liftFar);
+      terrainMb.v(px, py, pz, 0, 1, 0, px * 0.055, pz * 0.055);
+    }
+  }
+  for (let ri = 0; ri < ringRadii.length - 1; ri++) {
+    const b0 = ringBase[ri];
+    const b1 = ringBase[ri + 1];
+    for (let si = 0; si < ringSegs; si++) {
+      const sNext = (si + 1) % ringSegs;
+      terrainMb.quadI(b0 + si, b1 + si, b1 + sNext, b0 + sNext);
+    }
+  }
   if (useGrassTex) {
     addTexturedProceduralBatch(terrainMb, "grass", 5, 1e9, set);
   } else {

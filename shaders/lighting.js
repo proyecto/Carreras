@@ -305,11 +305,20 @@ struct LOut { @location(0) col: vec4f }
   if (coat > 0.0) { envC = mix(vec3f(lum(envC)), envC, 0.6); col += envC * min(fSchlick1(0.08, nv), 0.26) * coat * mix(specOcc, 1.0, 0.5) * 1.4; }
   // Emisivo
   col += albedo * (m.z * m.z) * 16.0;
-  // Niebla y dispersión atmosférica
+  // Niebla y dispersión atmosférica + fundido exacto con skyColor(dir) en el horizonte (cero costura)
   let dir = -V; let od = fogOD(F.camPos.xyz, dir, dist); let T = exp(-od);
   let nearD = min(dist, VOL_DIST); let Tn = exp(-fogOD(F.camPos.xyz, dir, nearD));
   let sunIn = fogSunCol(dir) * max(0.0, (1.0 - T) - (1.0 - Tn) * (1.0 - hv.g));
   col = col * T + fogAmbCol(dir) * (1.0 - T) + sunIn;
+  let horizonK = smoothstep(260.0, 1250.0, dist);
+  if (horizonK > 0.001) {
+    var skyRef = skyColor(dir);
+    if (!isNight) {
+      let fogScatterH = fogSunCol(dir) * (1.0 - Tn) * (1.0 - hv.g) * 0.85;
+      skyRef = max(skyRef * Tn - fogScatterH, skyRef * 0.4);
+    }
+    col = mix(col, skyRef, horizonK * horizonK);
+  }
   o.col = vec4f(col, 1.0);
   return o;
 }

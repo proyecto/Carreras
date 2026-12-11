@@ -30282,6 +30282,13 @@
       "main": "ARDENNES MOTORSPORT",
       "sub": "BELGIUM GRAND PRIX",
       "style": "flag"
+    },
+    {
+      "bg": "#101216",
+      "acc": "#f2c300",
+      "main": "I ♥ ARDENNES",
+      "sub": "EAU ROUGE  ·  RAIDILLON",
+      "style": "flag"
     }
   ],
   "startS": 340,
@@ -39160,11 +39167,36 @@
       "side": -1
     },
     {
-      "name": "Grada Raidillon",
-      "s0": 1460,
-      "s1": 1680,
+      "name": "Grada Bajada Eau Rouge (S1-S2)",
+      "s0": 1030,
+      "s1": 1270,
+      "d0": 22,
+      "d1": 40,
+      "side": -1
+    },
+    {
+      "name": "Grada Eau Rouge (Gold 4)",
+      "s0": 1310,
+      "s1": 1435,
       "d0": 34,
-      "d1": 52,
+      "d1": 50,
+      "side": -1
+    },
+    {
+      "name": "Grada Raidillon (Gold 3)",
+      "s0": 1460,
+      "s1": 1700,
+      "d0": 36,
+      "d1": 56,
+      "side": -1,
+      "yOffset": 5
+    },
+    {
+      "name": "Grada Final Kemmel (S7)",
+      "s0": 2680,
+      "s1": 2880,
+      "d0": 24,
+      "d1": 42,
       "side": -1
     },
     {
@@ -39173,6 +39205,30 @@
       "s1": 3120,
       "d0": 38,
       "d1": 56,
+      "side": -1
+    },
+    {
+      "name": "Grada Virage de Bruxelles",
+      "s0": 3660,
+      "s1": 3860,
+      "d0": 36,
+      "d1": 54,
+      "side": -1
+    },
+    {
+      "name": "Grada Pouhon (S3)",
+      "s0": 4400,
+      "s1": 4680,
+      "d0": 38,
+      "d1": 56,
+      "side": 1
+    },
+    {
+      "name": "Grada Fan Area (S5-S6)",
+      "s0": 4820,
+      "s1": 5120,
+      "d0": 24,
+      "d1": 42,
       "side": -1
     },
     {

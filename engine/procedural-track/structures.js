@@ -109,8 +109,14 @@ function buildProceduralGrandstand(trk, set) {
         continue;
       }
       const lateralSign = extra.side === -1 ? 1 : -1;
+      const yOff = Number.isFinite(extra.yOffset) ? extra.yOffset : 0;
       const toExtra = (builder, startVertex) => {
         transformProceduralPropToTrack(builder, startVertex, 0, lateralSign);
+        if (yOff !== 0) {
+          for (let i = startVertex; i < builder.nv; i++) {
+            builder.f32[i * 9 + 1] += yOff;
+          }
+        }
       };
       GrandstandProps.createGrandstand(
         { mb, md, toStraight: toExtra },
@@ -121,6 +127,23 @@ function buildProceduralGrandstand(trk, set) {
           d0: -Math.abs(extra.d0),
         },
       );
+      // Podio/muro de hormigón bajo gradas elevadas (ej. Raidillon Gold 3 sobre la ladera)
+      if (yOff > 0.5) {
+        const podStart = mb.nv;
+        const pLen = extra.s1 - extra.s0;
+        const pDep = Math.max(8, (extra.d1 || extra.d0 + 16) - extra.d0);
+        mb.mat(5, 220, 0, 0);
+        mb.color(0.24, 0.25, 0.27);
+        mb.box(
+          -(extra.s0 + extra.s1) * 0.5,
+          yOff * 0.5 - 1.0,
+          -(Math.abs(extra.d0) + pDep * 0.5),
+          pLen,
+          yOff + 2.0,
+          pDep,
+        );
+        transformProceduralPropToTrack(mb, podStart, 0, lateralSign);
+      }
     }
   }
   // Excluir la grada del pase de sombras evita oscurecer la pista a corta distancia.
