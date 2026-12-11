@@ -222,6 +222,8 @@ export function compileProceduralTrack(trackDir, outDir = "models/tracks") {
     billboards: props.billboards,
     marshalPosts: props.marshalPosts,
     signageBanners: props.signageBanners,
+    caravanPark: props.caravanPark,
+    escapeIslands: props.escapeIslands,
     signageBoards: props.signageBoards,
     startS: meta.startS,
     startD: meta.startD,

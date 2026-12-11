@@ -101,14 +101,6 @@
       "side": -1
     },
     {
-      "name": "Grada Virage de Bruxelles",
-      "s0": 3660,
-      "s1": 3860,
-      "d0": 36,
-      "d1": 54,
-      "side": -1
-    },
-    {
       "name": "Grada Pouhon (S3)",
       "s0": 4400,
       "s1": 4680,
@@ -139,6 +131,25 @@
       "d0": 32,
       "d1": 50,
       "side": -1
+    }
+  ],
+  "caravanPark": {
+    "s0": 3250,
+    "s1": 3600,
+    "side": -1,
+    "d0": 25,
+    "rows": 2,
+    "countPerRow": 8
+  },
+  "escapeIslands": [
+    {
+      "name": "Escapatoria Chicane des Combes",
+      "s0": 2945,
+      "s1": 3185,
+      "side": -1,
+      "dCenter": 14.5,
+      "halfW": 4.8,
+      "halfL": 74
     }
   ],
   "signageBanners": [

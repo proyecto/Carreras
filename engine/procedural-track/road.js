@@ -341,6 +341,30 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
             bankJ,
           );
         }
+      } else if (style === "asphalt") {
+        // Escapatoria asfaltada limpia (ej. Les Combes con islote verde FIA y carril de reincorporación)
+        const spanI = barI - outerI;
+        const spanJ = barJ - outerJ;
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          outerI, outerI + spanI * 0.92,
+          outerJ, outerJ + spanJ * 0.92,
+          [0.19, 0.20, 0.21],
+          0.03,
+          0.03,
+          bankI,
+          bankJ,
+        );
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          outerI + spanI * 0.92, barI,
+          outerJ + spanJ * 0.92, barJ,
+          [0.14, 0.26, 0.11],
+          0.03,
+          0.03,
+          bankI,
+          bankJ,
+        );
       } else if (style === "gravel") {
         // Banda verde/asfaltada estrecha tras el piano + profunda puzolana de grava hasta la barrera
         const gStartI = Math.min(barI, Math.max(outerI + 1.4, gravEdgeAt(i, side) || outerI + 1.6));

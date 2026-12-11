@@ -53,6 +53,7 @@
     "engine/procedural-track/paddock-textured.js",
     "engine/procedural-track/signage-textured.js",
     "engine/procedural-track/crowd.js",
+    "engine/procedural-track/camping-roundabout.js",
     "engine/procedural-track/track-props.js",
     "engine/procedural-track-world.js",
     "engine/ac-dds-loader.js",

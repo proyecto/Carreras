@@ -63,11 +63,11 @@
       "name": "Les Combes L",
       "s0": 2900,
       "s1": 3240,
-      "ramp": 80,
-      "extra": 23.5,
-      "style": "gravel",
+      "ramp": 75,
+      "extra": 26,
+      "style": "asphalt",
       "barrier": "tecpro",
-      "gravelOffset": 3.2
+      "offSurface": 6
     },
     {
       "name": "Bruxelles",
@@ -228,7 +228,7 @@
         "s0": 2900,
         "s1": 4120,
         "ramp": 90,
-        "weight": 0.86
+        "weight": 0.88
       },
       {
         "name": "Pouhon Hill",
@@ -265,7 +265,7 @@
         "s0": 2920,
         "s1": 4120,
         "ramp": 95,
-        "weight": 0.82
+        "weight": 0.90
       },
       {
         "name": "Pouhon",
