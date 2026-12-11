@@ -144,6 +144,32 @@
       ]
     }
   ],
+  "standingCrowds": [
+    {
+      "name": "Pelouse Final Kemmel",
+      "s0": 2740,
+      "s1": 3005,
+      "side": -1,
+      "extraD": 2.8,
+      "rows": 2
+    },
+    {
+      "name": "Pelouse Les Combes Derecha",
+      "s0": 3040,
+      "s1": 3320,
+      "side": 1,
+      "extraD": 2.6,
+      "rows": 2
+    },
+    {
+      "name": "Pelouse Bruxelles",
+      "s0": 3680,
+      "s1": 3960,
+      "side": -1,
+      "extraD": 3.0,
+      "rows": 2
+    }
+  ],
   "signageBanners": [
     { "bg": "#0d3d22", "top": "#f2c300", "bot": "#d41e24", "title": "SPA-ARDENNES", "sub": "EAU ROUGE  ·  RAIDILLON", "flag": true },
     { "bg": "#10284e", "top": "#28a9e0", "bot": "#f2c300", "title": "SECTOR 1", "sub": "KEMMEL STRAIGHT  ·  GT3", "flag": false },

@@ -538,6 +538,49 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
         eNorms.push([dz / len, -dx / len]);
       }
 
+      // Helper de barra Armco galvanizada brillante (misma iluminación y normales exteriores que road.js)
+      // Nota: (nxA, nzA) apunta hacia la IZQUIERDA (+exterior), así que la cara interior (hacia pista) tiene normal (-nx, -nz)
+      const addArmcoSpan = (xA, yA, zA, nxA, nzA, xB, yB, zB, nxB, nzB, withPost) => {
+        const addBar = (y0, y1, ht, col) => {
+          mb.mat(5).color(col[0], col[1], col[2]);
+          const aInX = xA - nxA * ht, aInZ = zA - nzA * ht;
+          const aOutX = xA + nxA * ht, aOutZ = zA + nzA * ht;
+          const bInX = xB - nxB * ht, bInZ = zB - nzB * ht;
+          const bOutX = xB + nxB * ht, bOutZ = zB + nzB * ht;
+          // Tapa superior (+Y)
+          mb.quad(aOutX, yA + y1, aOutZ, aInX, yA + y1, aInZ, bInX, yB + y1, bInZ, bOutX, yB + y1, bOutZ);
+          // Cara interior mirando hacia la pista (-nx, -nz)
+          mb.quad(aInX, yA + y0, aInZ, bInX, yB + y0, bInZ, bInX, yB + y1, bInZ, aInX, yA + y1, aInZ);
+          // Cara exterior mirando hacia el bosque (+nx, +nz)
+          mb.quad(aOutX, yA + y0, aOutZ, aOutX, yA + y1, aOutZ, bOutX, yB + y1, bOutZ, bOutX, yB + y0, bOutZ);
+        };
+        addBar(0.40, 0.58, 0.06, [0.72, 0.75, 0.79]);
+        addBar(0.66, 0.84, 0.06, [0.76, 0.79, 0.83]);
+        if (withPost) {
+          mb.mat(5).color(0.30, 0.32, 0.35);
+          mb.cyl(xA, yA, zA, 0.055, yA + 0.90, 0.055, 6, true, true);
+        }
+      };
+
+      // Conectores Armco solapados con el guardarraíl de road.js en entrada (sEntry - 18) y salida (sExit + 18)
+      if (typeof ctx.railDistanceAt === "function") {
+        const sIn = sEntry - 18;
+        trackPos(sIn, side * ctx.railDistanceAt(sIn, side), pos);
+        const kX = pos[0], kY = pos[1], kZ = pos[2];
+        const knX = side < 0 ? pos[4] : -pos[4], knZ = side < 0 ? -pos[3] : pos[3];
+        const e0X = ePts2D[0][0] + eNorms[0][0] * (halfRW + 2.2);
+        const e0Z = ePts2D[0][1] + eNorms[0][1] * (halfRW + 2.2);
+        addArmcoSpan(kX, kY, kZ, knX, knZ, e0X, yAt(e0X, e0Z), e0Z, eNorms[0][0], eNorms[0][1], true);
+
+        const sOut = sExit + 18;
+        trackPos(sOut, side * ctx.railDistanceAt(sOut, side), pos);
+        const oX = pos[0], oY = pos[1], oZ = pos[2];
+        const onX = side < 0 ? pos[4] : -pos[4], onZ = side < 0 ? -pos[3] : pos[3];
+        const eLX = ePts2D[eN - 1][0] + eNorms[eN - 1][0] * (halfRW + 2.2);
+        const eLZ = ePts2D[eN - 1][1] + eNorms[eN - 1][1] * (halfRW + 2.2);
+        addArmcoSpan(eLX, yAt(eLX, eLZ), eLZ, eNorms[eN - 1][0], eNorms[eN - 1][1], oX, oY, oZ, onX, onZ, true);
+      }
+
       // Cinta asfaltada del carril de escapatoria + línea blanca exterior + arcén verde + guardarraíl Armco
       mbBypassAsphalt.mat(useBypassTex ? 1 : 5, 244, 0, 0).color(0.185, 0.192, 0.200, 1);
       for (let i = 0; i < eN - 1; i++) {
@@ -567,25 +610,7 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
         if (i >= 0 && i <= eN - 2) {
           const rxA = ax + anx * (halfRW + 2.2), rzA = az + anz * (halfRW + 2.2), ryA = yAt(rxA, rzA);
           const rxB = bx + bnx * (halfRW + 2.2), rzB = bz + bnz * (halfRW + 2.2), ryB = yAt(rxB, rzB);
-          const segLen = Math.hypot(rxB - rxA, rzB - rzA);
-          const segYaw = Math.atan2(rzB - rzA, rxB - rxA);
-          // Doble viga galvanizada brillante con normales exteriores limpias
-          const addRailBar = (y0, y1, ht, col) => {
-            mb.mat(5, 200, 0, 0).color(col[0], col[1], col[2], 1);
-            const aInX = rxA - anx * ht, aInZ = rzA - anz * ht;
-            const aOutX = rxA + anx * ht, aOutZ = rzA + anz * ht;
-            const bInX = rxB - bnx * ht, bInZ = rzB - bnz * ht;
-            const bOutX = rxB + bnx * ht, bOutZ = rzB + bnz * ht;
-            mb.quad(aInX, ryA + y1, aInZ, aOutX, ryA + y1, aOutZ, bOutX, ryB + y1, bOutZ, bInX, ryB + y1, bInZ);
-            mb.quad(aInX, ryA + y0, aInZ, aInX, ryA + y1, aInZ, bInX, ryB + y1, bInZ, bInX, ryB + y0, bInZ);
-            mb.quad(aOutX, ryA + y0, aOutZ, bOutX, ryB + y0, bOutZ, bOutX, ryB + y1, bOutZ, aOutX, ryA + y1, aOutZ);
-          };
-          addRailBar(0.40, 0.58, 0.06, [0.74, 0.77, 0.81]);
-          addRailBar(0.66, 0.84, 0.06, [0.78, 0.81, 0.85]);
-          if (i % 2 === 0) {
-            mb.mat(5).color(0.35, 0.37, 0.40, 1);
-            mb.cyl(rxA, ryA, rzA, 0.055, ryA + 0.90, 0.055, 6, true, true);
-          }
+          addArmcoSpan(rxA, ryA, rzA, anx, anz, rxB, ryB, rzB, bnx, bnz, i % 2 === 0);
           // Valla FIA (postes metálicos + cables tensores) justo detrás del guardarraíl exterior
           const fxA = ax + anx * (halfRW + 3.4), fzA = az + anz * (halfRW + 3.4), fyA = yAt(fxA, fzA);
           const fxB = bx + bnx * (halfRW + 3.4), fzB = bz + bnz * (halfRW + 3.4), fyB = yAt(fxB, fzB);
@@ -650,8 +675,8 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
         leftIn.push([lix, yAt(lix, liz) + 0.072, liz]);
       }
 
-      // Base asfaltada continua entre la chicane y el carril de escapatoria (sin huecos ni triángulos grises fuera)
-      mbBypassAsphalt.mat(useBypassTex ? 1 : 5, 244, 0, 0).color(0.18, 0.186, 0.194, 1);
+      // Base asfaltada continua entre la chicane y el carril de escapatoria (sin huecos ni triángulos verdes)
+      mbBypassAsphalt.mat(useBypassTex ? 1 : 5, 244, 0, 0).color(0.185, 0.192, 0.200, 1);
       for (let k = 0; k < K; k++) {
         const a0 = [rightEdge[k][0], rightEdge[k][1] - 0.025, rightEdge[k][2]];
         const b0 = [rightEdge[k + 1][0], rightEdge[k + 1][1] - 0.025, rightEdge[k + 1][2]];
@@ -659,6 +684,64 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
         const a1 = [leftEdge[k][0], leftEdge[k][1] - 0.025, leftEdge[k][2]];
         addUpQuad(mbBypassAsphalt, a0, b0, b1, a1, 4.2);
       }
+      // Relleno asfaltado limpio en la boca de entrada (bifurcación) y en la boca de salida (reincorporación)
+      const addMouthFill = (sA, sB, eA, eB, steps) => {
+        for (let m = 0; m < steps; m++) {
+          const f0 = m / steps, f1 = (m + 1) / steps;
+          trackPos(sA + f0 * (sB - sA), side * (hw + 0.6), pos);
+          const t0 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
+          trackPos(sA + f1 * (sB - sA), side * (hw + 0.6), pos);
+          const t1 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
+          const sampleE = (ef) => {
+            const i0 = Math.min(eN - 1, Math.max(0, Math.floor(ef)));
+            const i1 = Math.min(eN - 1, i0 + 1);
+            const t = ef - i0;
+            const ex = ePts2D[i0][0] * (1 - t) + ePts2D[i1][0] * t;
+            const ez = ePts2D[i0][1] * (1 - t) + ePts2D[i1][1] * t;
+            return [ex, yAt(ex, ez) + 0.026, ez];
+          };
+          const p0 = sampleE(eA + f0 * (eB - eA));
+          const p1 = sampleE(eA + f1 * (eB - eA));
+          addUpQuad(mbBypassAsphalt, t0, t1, p1, p0, 4.2);
+        }
+      };
+      addMouthFill(sEntry, sChic0 + 8, 0, eIdxStart + 1, 6);
+      addMouthFill(sChic1 - 8, sExit + 6, eIdxEnd - 1, eN - 1, 6);
+      // Cierre exacto de las esquinas de asfalto entre las puntas retraídas de la rotonda y el carril de pista
+      for (const kIdx of [0, 1, K - 1, K]) {
+        const sNear = sChic0 + (kIdx / K) * (sChic1 - sChic0);
+        const sNext = sChic0 + (Math.min(K, kIdx + 1) / K) * (sChic1 - sChic0);
+        if (kIdx < K) {
+          trackPos(sNear, side * (hw + 0.6), pos);
+          const tr0 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
+          trackPos(sNext, side * (hw + 0.6), pos);
+          const tr1 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
+          const re0 = [rightEdge[kIdx][0], rightEdge[kIdx][1] - 0.028, rightEdge[kIdx][2]];
+          const re1 = [rightEdge[kIdx + 1][0], rightEdge[kIdx + 1][1] - 0.028, rightEdge[kIdx + 1][2]];
+          addUpQuad(mbBypassAsphalt, tr0, tr1, re1, re0, 4.2);
+        }
+      }
+      // Triángulo exacto de cierre tras la punta sur y norte del piano de la rotonda
+      trackPos(sExit, side * (hw + 0.6), pos);
+      const pExitTrk = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
+      addUpQuad(
+        mbBypassAsphalt,
+        [rightEdge[K - 1][0], rightEdge[K - 1][1] - 0.028, rightEdge[K - 1][2]],
+        [rightEdge[K][0], rightEdge[K][1] - 0.028, rightEdge[K][2]],
+        [leftEdge[K][0], leftEdge[K][1] - 0.028, leftEdge[K][2]],
+        pExitTrk,
+        4.2,
+      );
+      trackPos(sEntry, side * (hw + 0.6), pos);
+      const pEntTrk = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
+      addUpQuad(
+        mbBypassAsphalt,
+        pEntTrk,
+        [rightEdge[0][0], rightEdge[0][1] - 0.028, rightEdge[0][2]],
+        [leftEdge[0][0], leftEdge[0][1] - 0.028, leftEdge[0][2]],
+        [leftEdge[1][0], leftEdge[1][1] - 0.028, leftEdge[1][2]],
+        4.2,
+      );
 
       // Superficie interior de la rotonda en 3 franjas limpias (como en satélite y Street View):
       // Norte (0..42%): verde menta FIA | Centro (42..54%): banda gris de asfalto | Sur (54..100%): césped natural

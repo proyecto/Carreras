@@ -30260,6 +30260,32 @@
       ]
     }
   ],
+  "standingCrowds": [
+    {
+      "name": "Pelouse Final Kemmel",
+      "s0": 2740,
+      "s1": 3005,
+      "side": -1,
+      "extraD": 2.8,
+      "rows": 2
+    },
+    {
+      "name": "Pelouse Les Combes Derecha",
+      "s0": 3040,
+      "s1": 3320,
+      "side": 1,
+      "extraD": 2.6,
+      "rows": 2
+    },
+    {
+      "name": "Pelouse Bruxelles",
+      "s0": 3680,
+      "s1": 3960,
+      "side": -1,
+      "extraD": 3,
+      "rows": 2
+    }
+  ],
   "signageBoards": [
     {
       "bg": "#0e4225",

@@ -241,6 +241,79 @@ function buildProceduralCrowd(ctx) {
     }
   }
 
+  // 1b. Público de pie tras las vallas en zonas de pelouse (sin grada: Kemmel, Les Combes, Bruxelles)
+  if (Array.isArray(trk.standingCrowds)) {
+    for (let zi = 0; zi < trk.standingCrowds.length; zi++) {
+      const sc = trk.standingCrowds[zi];
+      if (!sc || !Number.isFinite(sc.s0) || !Number.isFinite(sc.s1)) continue;
+      const side = sc.side < 0 ? -1 : 1;
+      const rows = Math.max(1, sc.rows || 2);
+      const extraD = sc.extraD || 2.8;
+      const len = Math.max(8, sc.s1 - sc.s0);
+      const cols = Math.max(6, Math.floor(len / 1.45));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (hash01(zi * 113 + r, c, 37) > occupancy * 0.92) continue;
+          const sPos = sc.s0 + (c + 0.5) * (len / cols) + (hash01(zi, r, c) - 0.5) * 0.7;
+          const railOff = railDistanceAt(sPos, side);
+          const dOff = side * (railOff + extraD + r * 1.35 + hash01(c, r, zi) * 0.45);
+          trackPos(sPos, dOff, pos);
+          const hit = typeof sampleTerrain === "function" ? sampleTerrain(pos[0], pos[2]) : null;
+          const py = hit && Number.isFinite(hit.y) ? Math.max(pos[1] - 0.15, hit.y) : pos[1];
+          const slot = Math.floor(hash01(zi, r * 29, c) * 6) % 6;
+          const flip = hash01(c, zi, r * 11) > 0.5;
+          const h = 1.62 + hash01(zi, c, r) * 0.22;
+          const tint = 0.85 + hash01(r, c, zi * 7) * 0.18;
+          addBillboard(mbFans, pos[0], py, pos[2], slot, 6, h, flip, tint, 0.92);
+        }
+      }
+    }
+  }
+
+  // 1c. Público de pie tras la valla exterior de las escapatorias (ej. Les Combes Pelouse)
+  if (Array.isArray(trk.escapeIslands)) {
+    const catmullPts = (pts, steps) => {
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let k = 0; k < steps; k++) {
+          const u = k / steps, u2 = u * u, u3 = u2 * u;
+          out.push([
+            0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+            0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3),
+          ]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    for (let ei = 0; ei < trk.escapeIslands.length; ei++) {
+      const isl = trk.escapeIslands[ei];
+      if (!isl || !Array.isArray(isl.escapeWaypoints) || isl.escapeWaypoints.length < 3) continue;
+      const halfRW = (isl.roadWidth ?? 10.5) * 0.5;
+      const ePts = catmullPts(isl.escapeWaypoints, 14);
+      for (let i = 2; i < ePts.length - 2; i++) {
+        const pPrev = ePts[i - 1], pNext = ePts[i + 1];
+        const dx = pNext[0] - pPrev[0], dz = pNext[1] - pPrev[1];
+        const len = Math.hypot(dx, dz) || 1;
+        const enx = dz / len, enz = -dx / len;
+        for (let r = 0; r < 2; r++) {
+          if (hash01(ei * 71 + r, i, 53) > occupancy * 0.90) continue;
+          const dOff = halfRW + 4.3 + r * 1.25 + hash01(i, r, 59) * 0.4;
+          const fx = ePts[i][0] + enx * dOff;
+          const fz = ePts[i][1] + enz * dOff;
+          const hit = typeof sampleTerrain === "function" ? sampleTerrain(fx, fz) : null;
+          const fy = hit && Number.isFinite(hit.y) ? hit.y : (typeof hfAt === "function" ? hfAt(fx, fz) : 136);
+          const slot = Math.floor(hash01(ei, r * 37, i) * 6) % 6;
+          const flip = hash01(i, ei, r * 13) > 0.5;
+          const h = 1.62 + hash01(ei, i, r) * 0.22;
+          const tint = 0.85 + hash01(r, i, ei * 9) * 0.18;
+          addBillboard(mbFans, fx, fy, fz, slot, 6, h, flip, tint, 0.92);
+        }
+      }
+    }
+  }
+
   // 2. Comisarios FIA fotorrealistas en cada puesto de pista (slot 3 = mono naranja + bandera)
   if (Array.isArray(trk.marshalPosts)) {
     for (let mi = 0; mi < trk.marshalPosts.length; mi++) {
