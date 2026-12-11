@@ -341,29 +341,74 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
             bankJ,
           );
         }
-      } else if (style === "asphalt") {
-        // Escapatoria asfaltada limpia (ej. Les Combes con islote verde FIA y carril de reincorporación)
-        const spanI = barI - outerI;
-        const spanJ = barJ - outerJ;
+      } else if (style === "asphalt_bypass") {
+        // Borde asfaltado limpio de la chicane; la vía recta de escapatoria + isleta central + guardarraíl
+        // exterior los construye camping-roundabout.js en coordenadas reales de mundo (sin solapamientos)
         addRunoffBand(
           xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-          outerI, outerI + spanI * 0.92,
-          outerJ, outerJ + spanJ * 0.92,
-          [0.19, 0.20, 0.21],
-          0.03,
-          0.03,
+          outerI, outerI + 2.4,
+          outerJ, outerJ + 2.4,
+          useSurfTex ? [0.185, 0.192, 0.200] : [0.16, 0.165, 0.172],
+          0.024,
+          0.024,
+          bankI,
+          bankJ,
+          asphaltMb,
+          useSurfTex ? 1 : 5,
+          244,
+          4.2,
+          segS,
+          nextS,
+        );
+      } else if (style === "asphalt") {
+        // Escapatoria asfaltada limpia texturizada (ej. Les Combes con islote verde FIA y carril de reincorporación)
+        const spanI = barI - outerI;
+        const spanJ = barJ - outerJ;
+        const asphEndI = outerI + spanI * 0.90;
+        const asphEndJ = outerJ + spanJ * 0.90;
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          outerI, asphEndI,
+          outerJ, asphEndJ,
+          useSurfTex ? [0.185, 0.192, 0.200] : [0.16, 0.165, 0.172],
+          0.024,
+          0.024,
+          bankI,
+          bankJ,
+          asphaltMb,
+          useSurfTex ? 1 : 5,
+          244,
+          4.2,
+          segS,
+          nextS,
+        );
+        // Línea blanca exterior de la escapatoria
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          asphEndI - 0.22, asphEndI,
+          asphEndJ - 0.22, asphEndJ,
+          [0.86, 0.86, 0.82],
+          0.036,
+          0.036,
           bankI,
           bankJ,
         );
+        // Franja verde estrecha hasta el guardarraíl exterior
         addRunoffBand(
           xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-          outerI + spanI * 0.92, barI,
-          outerJ + spanJ * 0.92, barJ,
-          [0.14, 0.26, 0.11],
-          0.03,
-          0.03,
+          asphEndI, barI,
+          asphEndJ, barJ,
+          useSurfTex ? [0.15, 0.26, 0.08] : [0.13, 0.24, 0.09],
+          0.025,
+          0.025,
           bankI,
           bankJ,
+          grassMb,
+          useSurfTex ? 0 : 5,
+          235,
+          10.0,
+          segS,
+          nextS,
         );
       } else if (style === "gravel") {
         // Banda verde/asfaltada estrecha tras el piano + profunda puzolana de grava hasta la barrera
@@ -425,21 +470,23 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
       }
 
       // Faldón verde exterior texturizado para enlazar suavemente con el terreno 3D esculpido
-      addRunoffBand(
-        xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-        barI, barI + 16.0, barJ, barJ + 16.0,
-        useSurfTex ? [0.145, 0.23, 0.062] : [0.115, 0.185, 0.048],
-        0.01,
-        -0.55,
-        bankI,
-        bankJ,
-        grassMb,
-        useSurfTex ? 0 : 5,
-        235,
-        10.0,
-        segS,
-        nextS,
-      );
+      if (style !== "asphalt_bypass") {
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          barI, barI + 16.0, barJ, barJ + 16.0,
+          useSurfTex ? [0.145, 0.23, 0.062] : [0.115, 0.185, 0.048],
+          0.01,
+          -0.55,
+          bankI,
+          bankJ,
+          grassMb,
+          useSurfTex ? 0 : 5,
+          235,
+          10.0,
+          segS,
+          nextS,
+        );
+      }
     }
   }
 
@@ -504,6 +551,7 @@ function buildProceduralBarriers(ctx, mb) {
       const idx = ((Math.floor(sA / dsVal) % n) + n) % n;
       const inPit = hasPitLane && side === pitSide && isInPitSpan(sA);
       const style = inPit ? "wall" : barrierStyleAt(idx, side);
+      if (style === "none") continue;
 
       if (style === "painted_wall") {
         // Muro FIA pintado (base verde oscuro + franja superior amarilla y roja estilo Raidillon / Bus Stop)

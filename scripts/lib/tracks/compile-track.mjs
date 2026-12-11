@@ -71,8 +71,13 @@ function evaluateSurfaceProfiles(cfg, N, ds, hw) {
       const w = windowS(s, z.s0, z.s1, z.ramp);
       extraBarL = Math.max(extraBarL, baseMargin + z.extra * w);
       if (w > 0.22) {
-        if (z.style === "asphalt_striped") activeStripedL = z;
-        else if (z.style === "gravel" && !activeGravelL) activeGravelL = z;
+        if (
+          z.style === "asphalt_striped" ||
+          z.style === "asphalt" ||
+          z.style === "asphalt_bypass"
+        ) {
+          activeStripedL = z;
+        } else if (z.style === "gravel" && !activeGravelL) activeGravelL = z;
       }
     }
 
@@ -82,8 +87,13 @@ function evaluateSurfaceProfiles(cfg, N, ds, hw) {
       const w = windowS(s, z.s0, z.s1, z.ramp);
       extraBarR = Math.max(extraBarR, baseMargin + z.extra * w);
       if (w > 0.22) {
-        if (z.style === "asphalt_striped") activeStripedR = z;
-        else if (z.style === "gravel" && !activeGravelR) activeGravelR = z;
+        if (
+          z.style === "asphalt_striped" ||
+          z.style === "asphalt" ||
+          z.style === "asphalt_bypass"
+        ) {
+          activeStripedR = z;
+        } else if (z.style === "gravel" && !activeGravelR) activeGravelR = z;
       }
     }
 

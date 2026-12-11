@@ -232,8 +232,8 @@ function buildProceduralFoliage(ctx, set) {
     return arr[ci];
   };
 
-  // Paso de 4 muestras (~16 m) y hasta 4 filas escalonadas usando exclusivamente modelos de models/trees/
-  const step = 4;
+  // Paso de 3 muestras (~12 m) y hasta 4 filas densas escalonadas para formar un muro real de bosque
+  const step = 3;
   for (let i = 2; i < n; i += step) {
     const point = trk.points[i];
     const prev = trk.points[(i - 1 + n) % n];
@@ -269,14 +269,14 @@ function buildProceduralFoliage(ctx, set) {
 
         const baseOff =
           row === 0
-            ? barAtSide + 6.5
+            ? barAtSide + 4.5
             : row === 1
-              ? barAtSide + 18
+              ? barAtSide + 12.5
               : row === 2
-                ? barAtSide + 34
-                : barAtSide + 54;
-        const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? 7 : 15);
-        const alongJitter = (hash01(i, side, row + 23) - 0.5) * 14;
+                ? barAtSide + 24
+                : barAtSide + 40;
+        const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? 5 : 10);
+        const alongJitter = (hash01(i, side, row + 23) - 0.5) * 10;
         const offset = baseOff + lateralJitter;
 
         const treeX = point[0] + nx * side * offset + tx * alongJitter;
@@ -320,10 +320,10 @@ function buildProceduralFoliage(ctx, set) {
           lumMult,
         );
 
-        // Arbustos bajos / maleza en la linde del bosque (primera fila) para romper la transición pradera-tronco
-        if (row === 0 && hash01(i, side, 131) < 0.72) {
-          const bushOff = Math.max(barAtSide + 2.8, offset - (2.4 + hash01(i, side, 137) * 3.0));
-          const bushAlong = alongJitter + (hash01(i, side, 149) - 0.5) * 6.0;
+        // Arbustos altos / sotobosque denso en la linde del bosque para cerrar el horizonte tras la valla
+        if (row === 0 && hash01(i, side, 131) < 0.88) {
+          const bushOff = Math.max(barAtSide + 2.2, offset - (1.8 + hash01(i, side, 137) * 2.5));
+          const bushAlong = alongJitter + (hash01(i, side, 149) - 0.5) * 5.0;
           const bx = point[0] + nx * side * bushOff + tx * bushAlong;
           const bz =
             (point.length >= 3 ? point[2] : point[1]) +
@@ -331,18 +331,74 @@ function buildProceduralFoliage(ctx, set) {
             tz * bushAlong;
           if (!isExcluded(bx, bz)) {
             const bHit = sampleTerrain(bx, bz);
-            if (bHit.dist >= Math.max(10, bHit.barMax + 2.2)) {
+            if (bHit.dist >= Math.max(10, bHit.barMax + 1.8)) {
               addBushCluster(
                 getChunkMb(backChunks, chunkIdx),
                 bx,
                 bHit.y,
                 bz,
-                1.1 + hash01(i, side, 157) * 1.1,
-                0.85 + hash01(i, side, 163) * 0.95,
+                1.8 + hash01(i, side, 157) * 1.6,
+                1.6 + hash01(i, side, 163) * 1.8,
                 shadeSeed,
                 tint,
               );
             }
+          }
+        }
+      }
+    }
+  }
+
+  // Bosque real (modelos de models/trees/) justo detrás de la valla exterior de las escapatorias (ej. Les Combes)
+  if (Array.isArray(trk.escapeIslands)) {
+    const catmullPts = (pts, steps) => {
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let k = 0; k < steps; k++) {
+          const u = k / steps, u2 = u * u, u3 = u2 * u;
+          out.push([
+            0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+            0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3),
+          ]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    const bypassChunk = Math.floor(chunkCount * 0.45);
+    for (const isl of trk.escapeIslands) {
+      if (!isl || !Array.isArray(isl.escapeWaypoints) || isl.escapeWaypoints.length < 3) continue;
+      const halfRW = (isl.roadWidth ?? 10.5) * 0.5;
+      const ePts = catmullPts(isl.escapeWaypoints, 5);
+      for (let i = 0; i < ePts.length; i++) {
+        const pPrev = ePts[Math.max(0, i - 1)];
+        const pNext = ePts[Math.min(ePts.length - 1, i + 1)];
+        const dx = pNext[0] - pPrev[0], dz = pNext[1] - pPrev[1];
+        const len = Math.hypot(dx, dz) || 1;
+        const enx = dz / len, enz = -dx / len; // exterior izquierdo de la escapatoria
+        for (let row = 0; row < 3; row++) {
+          const dOff = halfRW + 8.5 + row * 9.0 + hash01(i, row, 211) * 4.5;
+          const tx = ePts[i][0] + enx * dOff;
+          const tz = ePts[i][1] + enz * dOff;
+          if (isExcluded(tx, tz)) continue;
+          const tHit = sampleTerrain(tx, tz);
+          const shadeSeed = hash01(i, row, 223);
+          const tint = forestTints[Math.floor(hash01(i, row, 227) * 5) % 5];
+          const lumMult = 0.85 + 0.30 * hash01(i, row, 229);
+          const mIdx = Math.floor(hash01(i, row, 233) * treeMeshes.length) % treeMeshes.length;
+          const { model, mesh } = treeMeshes[mIdx];
+          const scale = (row === 0 ? 1.0 : 1.15) + shadeSeed * 0.42;
+          const rot = hash01(i, row, 239) * Math.PI * 2;
+          const targetMb = row === 0 && i % 2 === 0
+            ? getChunkMb(frontChunks, bypassChunk)
+            : getChunkMb(backChunks, bypassChunk);
+          addTreeInstance(targetMb, mesh, model, tx, tHit.y - 0.35, tz, scale, rot, tint, lumMult);
+          if (row === 0) {
+            const bx = ePts[i][0] + enx * (halfRW + 5.6);
+            const bz = ePts[i][1] + enz * (halfRW + 5.6);
+            const bHit = sampleTerrain(bx, bz);
+            addBushCluster(getChunkMb(backChunks, bypassChunk), bx, bHit.y, bz, 2.2, 2.0, shadeSeed, tint);
           }
         }
       }

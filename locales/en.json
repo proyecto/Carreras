@@ -121,6 +121,7 @@
   "tool_f": "watch replay lap",
   "tool_poses": "fixed camera poses",
   "tool_footer": "Automatic transmission · Lap times start upon crossing the finish line",
+  "hud_beached": "BEACHED IN GRAVEL · PRESS R",
   "cars": {
     "porsche-911-1979": {
       "name": "Porsche 911 / 935 Turbo",

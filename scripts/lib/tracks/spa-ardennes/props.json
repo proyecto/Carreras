@@ -85,22 +85,6 @@
       "yOffset": 5.0
     },
     {
-      "name": "Grada Final Kemmel (S7)",
-      "s0": 2680,
-      "s1": 2880,
-      "d0": 24,
-      "d1": 42,
-      "side": -1
-    },
-    {
-      "name": "Grada Chicane des Combes",
-      "s0": 2940,
-      "s1": 3120,
-      "d0": 38,
-      "d1": 56,
-      "side": -1
-    },
-    {
       "name": "Grada Pouhon (S3)",
       "s0": 4400,
       "s1": 4680,
@@ -134,22 +118,30 @@
     }
   ],
   "caravanPark": {
-    "s0": 3250,
-    "s1": 3600,
+    "s0": 3350,
+    "s1": 3650,
     "side": -1,
-    "d0": 25,
-    "rows": 2,
-    "countPerRow": 8
+    "d0": 34,
+    "rows": 3,
+    "countPerRow": 10,
+    "tents": 48
   },
   "escapeIslands": [
     {
       "name": "Escapatoria Chicane des Combes",
-      "s0": 2945,
-      "s1": 3185,
+      "sEntry": 3018,
+      "sExit": 3320,
       "side": -1,
-      "dCenter": 14.5,
-      "halfW": 4.8,
-      "halfL": 74
+      "roadWidth": 10.5,
+      "escapeWaypoints": [
+        [592, 704],
+        [605, 742],
+        [608, 785],
+        [601, 828],
+        [584, 868],
+        [560, 902],
+        [533, 926]
+      ]
     }
   ],
   "signageBanners": [
@@ -298,48 +290,6 @@
       "side": 1,
       "d": 38,
       "color": [0.18, 0.32, 0.68]
-    },
-    {
-      "name": "Carpa Fan Zone Les Combes 1",
-      "model": "paddock_tent",
-      "s": 3030,
-      "side": -1,
-      "d": 60
-    },
-    {
-      "name": "Carpa Fan Zone Les Combes 2",
-      "model": "paddock_tent",
-      "s": 3110,
-      "side": -1,
-      "d": 60
-    },
-    {
-      "name": "Carpa Fan Zone Les Combes 3",
-      "model": "paddock_tent",
-      "s": 3190,
-      "side": -1,
-      "d": 60
-    },
-    {
-      "name": "Carpa Fan Zone Les Combes 4",
-      "model": "paddock_tent",
-      "s": 3070,
-      "side": -1,
-      "d": 76
-    },
-    {
-      "name": "Carpa Fan Zone Les Combes 5",
-      "model": "paddock_tent",
-      "s": 3150,
-      "side": -1,
-      "d": 76
-    },
-    {
-      "name": "Carpa Fan Zone Les Combes 6",
-      "model": "paddock_tent",
-      "s": 3230,
-      "side": -1,
-      "d": 76
     }
   ],
   "catchFences": [

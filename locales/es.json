@@ -121,6 +121,7 @@
   "tool_f": "ver repetición grabada",
   "tool_poses": "poses de cámara fijas",
   "tool_footer": "Cambio automático · La vuelta cuenta al cruzar la línea de meta",
+  "hud_beached": "ENCALLADO EN GRAVA · PULSA R",
   "cars": {
     "porsche-911-1979": {
       "name": "Porsche 911 / 935 Turbo",

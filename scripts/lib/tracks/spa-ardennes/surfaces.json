@@ -61,13 +61,13 @@
     },
     {
       "name": "Les Combes L",
-      "s0": 2900,
-      "s1": 3240,
-      "ramp": 75,
-      "extra": 26,
-      "style": "asphalt",
-      "barrier": "tecpro",
-      "offSurface": 6
+      "s0": 3022,
+      "s1": 3320,
+      "ramp": 14,
+      "extra": 74,
+      "style": "asphalt_bypass",
+      "barrier": "none",
+      "offSurface": 2
     },
     {
       "name": "Bruxelles",
@@ -113,13 +113,13 @@
   "runoffZonesR": [
     {
       "name": "Les Combes R",
-      "s0": 3100,
+      "s0": 2880,
       "s1": 3360,
-      "ramp": 75,
-      "extra": 14.5,
+      "ramp": 60,
+      "extra": 15.5,
       "style": "gravel",
       "barrier": "tecpro",
-      "gravelOffset": 3
+      "gravelOffset": 1.8
     },
     {
       "name": "Pouhon",
@@ -189,9 +189,9 @@
       {
         "name": "Kemmel",
         "s0": 1840,
-        "s1": 2860,
-        "ramp": 90,
-        "weight": 0.82
+        "s1": 3220,
+        "ramp": 85,
+        "weight": 0.84
       },
       {
         "name": "Campus",
@@ -225,10 +225,10 @@
       },
       {
         "name": "South Meadow",
-        "s0": 2900,
+        "s0": 3250,
         "s1": 4120,
-        "ramp": 90,
-        "weight": 0.88
+        "ramp": 80,
+        "weight": 0.90
       },
       {
         "name": "Pouhon Hill",
