@@ -550,6 +550,14 @@ function buildProceduralBarriers(ctx, mb) {
 
       const idx = ((Math.floor(sA / dsVal) % n) + n) % n;
       const inPit = hasPitLane && side === pitSide && isInPitSpan(sA);
+      // Delante del edificio de boxes la contención física sigue activa en physics-collision.js (outerLimit),
+      // pero omitimos el murito visual entre pit lane y garajes para ver los boxes completos de suelo a techo
+      if (inPit && trk.pit && Number.isFinite(trk.pit.bldS0) && Number.isFinite(trk.pit.bldS1)) {
+        const b0 = Math.min(trk.pit.bldS0, trk.pit.bldS1) - 2;
+        const b1 = Math.max(trk.pit.bldS0, trk.pit.bldS1) + 2;
+        const sMid = (sA + sB) * 0.5;
+        if (sMid >= b0 && sMid <= b1) continue;
+      }
       const style = inPit ? "wall" : barrierStyleAt(idx, side);
       if (style === "none") continue;
 

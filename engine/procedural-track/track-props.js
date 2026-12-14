@@ -156,6 +156,7 @@ function buildProceduralPaddockProps(ctx, set) {
   const trucksToBuild = [];
   const towersToBuild = [];
   const enduranceBaysToBuild = [];
+  const tentsToBuild = [];
 
   for (const prop of trk.paddockProps) {
     if (!prop || !Number.isFinite(prop.s)) continue;
@@ -263,29 +264,18 @@ function buildProceduralPaddockProps(ctx, set) {
         roofH: p.roofHeight || 3.4,
       });
     } else {
-      // Carpa blanca de paddock / fan zone
-      const halfL = (p.width || 12.0) * 0.5;
-      const halfW = (p.depth || 8.0) * 0.5;
-      const wallH = p.wallHeight || 3.0;
-      const roofH = p.roofHeight || 2.2;
-      const roofCol = p.roofColor || [0.92, 0.93, 0.94];
-      const accCol = p.accentColor || [0.80, 0.10, 0.10];
-      const poleCol = p.poleColor || [0.42, 0.44, 0.48];
-      const nx = -tz, nz = tx;
-
-      // 4 postes de esquina
-      mb.mat(5).color(poleCol[0], poleCol[1], poleCol[2]);
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const px = cx + tx * sx * (halfL - 0.3) + nx * sz * (halfW - 0.3);
-          const pz = cz + tz * sx * (halfL - 0.3) + nz * sz * (halfW - 0.3);
-          mb.cyl(px, cy, pz, 0.1, cy + wallH, 0.1, 6, true, true);
-        }
-      }
-      // Techo blanco escalonado + faldón de color
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL, halfW, wallH - 0.35, wallH, accCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL, halfW, wallH, wallH + roofH * 0.5, roofCol);
-      _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL * 0.62, halfW * 0.62, wallH + roofH * 0.5, wallH + roofH, roofCol);
+      // Pabellón / Carpa Hospitality VIP fotorrealista con cubierta tensada a 4 aguas (1 draw call)
+      tentsToBuild.push({
+        cx,
+        cy: cy + 0.22,
+        cz,
+        tx,
+        tz,
+        halfL: (p.width || 13.5) * 0.5,
+        halfW: (p.depth || 9.0) * 0.5,
+        wallH: p.wallHeight || 3.4,
+        roofH: p.roofHeight || 2.1,
+      });
     }
   }
 
@@ -301,6 +291,9 @@ function buildProceduralPaddockProps(ctx, set) {
   }
   if (enduranceBaysToBuild.length > 0 && typeof buildProceduralTexturedEndurancePits === "function") {
     buildProceduralTexturedEndurancePits(enduranceBaysToBuild, set);
+  }
+  if (tentsToBuild.length > 0 && typeof buildProceduralTexturedTents === "function") {
+    buildProceduralTexturedTents(tentsToBuild, set);
   }
 }
 
