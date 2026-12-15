@@ -1,0 +1,83 @@
+{
+  "oval": {
+    "straightLen": 1300.0,
+    "turnRadius": 235.0,
+    "nSamples": 1360,
+    "ringSegs": 480,
+    "hw": 11.0,
+    "apronW": 4.5,
+    "bankStraightDeg": 4.0,
+    "bankTurnDeg": 28.0,
+    "transLen": 150.0,
+    "saferWallOut": 1.1,
+    "saferWallH": 1.45
+  },
+  "grass": {
+    "x0": -1350,
+    "x1": 1350,
+    "z0": -720,
+    "z1": 720,
+    "y": -0.06,
+    "mowBandW": 22.0,
+    "uvRepeatM": 8.5
+  },
+  "pit": {
+    "openS0": 225.0,
+    "openS1": 1075.0,
+    "laneWidth": 16.0,
+    "commitX": -415.0,
+    "boxCount": 15,
+    "boxStartX": -280,
+    "boxSpacing": 40
+  },
+  "bowl": {
+    "segs": 240,
+    "nTiers": 12,
+    "tierDepth": 3.2,
+    "tierRise": 1.65,
+    "baseY": 2.2,
+    "dOffset": 3.4,
+    "aisleEverySeg": 16,
+    "floodlightEverySeg": 10
+  },
+  "stand": {
+    "side": 1,
+    "absoluteS": true,
+    "d1": 56,
+    "dOffset": 0.0,
+    "rows": 24,
+    "tierRows": 2,
+    "rowDepth": 3.2,
+    "rowRise": 1.65,
+    "baseY": 2.22,
+    "seatStep": 3.2,
+    "bankOuterLift": true,
+    "aisleBowlSegs": 240,
+    "aisleEverySeg": 16
+  },
+  "truckColors": [
+    [0.94, 0.95, 0.97],
+    [0.86, 0.16, 0.14],
+    [0.16, 0.36, 0.78],
+    [0.92, 0.76, 0.16],
+    [0.78, 0.81, 0.85]
+  ],
+  "truckRows": [
+    { "x0": -420, "x1": 420, "step": 36, "z": 122, "dirZ": -1, "excludeAbsX": 35 },
+    { "x0": -440, "x1": -55, "step": 38, "z": 48, "dirZ": 1 },
+    { "x0": -440, "x1": -55, "step": 38, "z": -48, "dirZ": -1 },
+    { "x0": 55, "x1": 440, "step": 38, "z": 48, "dirZ": 1 },
+    { "x0": 55, "x1": 440, "step": 38, "z": -48, "dirZ": -1 },
+    { "x0": -380, "x1": 380, "step": 48, "z": -120, "dirZ": 1, "excludeAbsX": 40 }
+  ],
+  "paddockTents": [
+    [-490, 95, 22, 12], [-490, 45, 22, 12], [-490, -15, 22, 12], [-490, -85, 22, 12],
+    [490, 95, 22, 12], [490, 45, 22, 12], [490, -15, 22, 12], [490, -85, 22, 12],
+    [-220, 152, 26, 10], [-140, 152, 26, 10], [140, 152, 26, 10], [220, 152, 26, 10],
+    [-180, -148, 28, 11], [0, -148, 34, 12], [180, -148, 28, 11]
+  ],
+  "safetyVehicles": [
+    [600, 110], [600, -110], [650, 0],
+    [-600, 110], [-600, -110], [-650, 0]
+  ]
+}

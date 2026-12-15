@@ -128,7 +128,7 @@ function buildProceduralBridges(ctx, set) {
     }
   }
 
-  if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (mb.ni > 0 && set) set.add(mb.upload(), 0, 5);
   if (bridgeBanners.length > 0 && typeof buildProceduralTexturedBridgeBanners === "function") {
     buildProceduralTexturedBridgeBanners(bridgeBanners, set, trk.signageBanners);
   }
@@ -279,7 +279,7 @@ function buildProceduralPaddockProps(ctx, set) {
     }
   }
 
-  if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (mb.ni > 0 && set) set.add(mb.upload(), 0, 5);
   if (chaletsToBuild.length > 0 && typeof buildProceduralTexturedChalets === "function") {
     buildProceduralTexturedChalets(chaletsToBuild, set);
   }
@@ -383,7 +383,7 @@ function buildProceduralCatchFences(ctx, set) {
     }
   }
 
-  if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (mb.ni > 0 && set) set.add(mb.upload(), 0, 5);
 }
 
 // 4. Vallas publicitarias bajas al borde de pista/muro (models/signage/)
@@ -429,7 +429,7 @@ function buildProceduralBillboards(ctx, set) {
     });
   }
 
-  if (mb.ni > 0) set.add(mb.upload(), 0, 5);
+  if (mb.ni > 0 && set) set.add(mb.upload(), 0, 5);
   if (texturedBoards.length > 0 && typeof buildProceduralTexturedBillboards === "function") {
     buildProceduralTexturedBillboards(texturedBoards, set, trk.signageBoards);
   }

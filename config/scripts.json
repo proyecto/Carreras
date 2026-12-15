@@ -127,6 +127,7 @@
     "game/replay-system.js",
     "game/core/gamepad-ffb.js",
     "game/hud/hud-pit-mfd.js",
+  "game/hud/hud-spotter.js",
     "game/core/game-pose.js",
     "game/core/game.js",
     "game/core/game-loop.js",

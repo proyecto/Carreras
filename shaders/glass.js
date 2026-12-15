@@ -18,6 +18,17 @@ fn shade(in: V2F, ff: bool) -> vec4f {
   var N = normalize(in.nrm); if (!ff) { N = -N; }
   let V = normalize(F.camPos.xyz - in.wpos);
   let id = matId(in.mat);
+  if (id == 2u) {
+    // Sombra analítica de contacto bajo el fondo plano y las 4 ruedas (jugador y rivales)
+    let q = abs(in.uv) - vec2f(0.56, 0.42);
+    let d = length(max(q, vec2f(0.0)));
+    let occ = smoothstep(0.46, 0.0, d);
+#ifdef GLASS_MUL
+    return vec4f(vec3f(1.0 - occ * occ * 0.72), 1.0);
+#else
+    return vec4f(0.0);
+#endif
+  }
   var milk = 0.0;
   var flute = 1.0;
   if (id == 1u) {

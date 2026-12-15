@@ -134,6 +134,19 @@ async function buildStandardCar(ctx) {
           gl.tri(gI[i], gI[i + 1], gI[i + 2]);
       }
 
+      // Sombra de contacto bajo el coche (id = 2 en shaders/glass.js, 0 draw calls extra)
+      {
+        const b = gl.nv;
+        gl.mat(2);
+        gl.color(1, 1, 1, 1);
+        gl.v(-2.42, 0.032, -1.24, 0, 1, 0, -1, -1);
+        gl.v(2.52, 0.032, -1.24, 0, 1, 0, 1, -1);
+        gl.v(2.52, 0.032, 1.24, 0, 1, 0, 1, 1);
+        gl.v(-2.42, 0.032, 1.24, 0, 1, 0, -1, 1);
+        gl.tri(b, b + 1, b + 2);
+        gl.tri(b, b + 2, b + 3);
+      }
+
       // Subida de rueda estándar
       if (wheelV && wheelI) {
         const wV =

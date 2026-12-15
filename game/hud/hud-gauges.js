@@ -77,6 +77,7 @@ function hudDraw() {
       HUD.cbeached.style.display = showBeached ? "block" : "none";
     }
     if (typeof PitSystem !== "undefined") PitSystem.updateHud(HUD.vis);
+    if (typeof SpotterHud !== "undefined") SpotterHud.update(HUD.vis);
   }
   const H = HUD,
     K = H.K,

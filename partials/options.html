@@ -40,6 +40,18 @@
           </div>
         </fieldset>
 
+        <!-- 1d. Spotter / Copiloto por voz -->
+        <fieldset class="pick-group options-group">
+          <legend>Spotter / Copiloto por voz</legend>
+          <p class="options-hint">Avisos de voz en pista sobre coches en paralelo, próximas curvas y cambios de rasante.</p>
+          <div class="options-rival-row">
+            <button type="button" id="b-opt-spotter" class="btn-rival-toggle" onclick="uiToggleSpotter()" aria-pressed="false">
+              <span aria-hidden="true">🎙️</span>
+              <span id="opt-spotter-text">Spotter: Desactivado</span>
+            </button>
+          </div>
+        </fieldset>
+
         <!-- 2. Coche Rival IA -->
         <fieldset class="pick-group options-group">
           <legend data-i18n="options_rival_title">Coche Rival IA</legend>

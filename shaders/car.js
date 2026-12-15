@@ -26,10 +26,37 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.rough = 0.035;
     s.metal = 0.97;
   } else if (id == 8u || id == 16u || id == 43u) {
-    // Pintura multicapa metálica con barniz Clearcoat
+    // Pintura multicapa metálica con barniz Clearcoat + librea GT3 procedural en coches sin atlas
     let flake = textureSample(tNoise, sLin, p.xz * 42.0 + p.xy * 31.0).rgb - 0.5;
     s.normal = normalize(s.normal + flake * 0.0025);
-    s.albedo = baseCol;
+    var paintCol = baseCol;
+    if (!hasTex) {
+      let isLight = lum(baseCol) > 0.36;
+      let stripeCol = select(vec3f(0.92, 0.93, 0.95), vec3f(0.08, 0.09, 0.11), isLight);
+      let accentCol = vec3f(0.84, 0.10, 0.08);
+      // Franja central deportiva GT3 sobre capó, techo y zaga + doble filete lateral
+      let topMask = smoothstep(0.25, 0.55, s.normal.y);
+      let centerStripe = (1.0 - smoothstep(0.17, 0.19, abs(p.z))) * topMask;
+      let pinStripe = (smoothstep(0.22, 0.23, abs(p.z)) * (1.0 - smoothstep(0.255, 0.265, abs(p.z)))) * topMask;
+      paintCol = mix(paintCol, stripeCol, centerStripe * 0.88);
+      paintCol = mix(paintCol, accentCol, pinStripe * 0.92);
+      // Faldón inferior deportivo oscuro + línea de acento en ambos costados
+      let sideMask = smoothstep(0.35, 0.70, abs(s.normal.z));
+      let skirt = (1.0 - smoothstep(0.29, 0.31, p.y)) * sideMask;
+      let sideLine = smoothstep(0.31, 0.32, p.y) * (1.0 - smoothstep(0.345, 0.355, p.y)) * sideMask;
+      paintCol = mix(paintCol, vec3f(0.04, 0.045, 0.055), skirt * 0.92);
+      paintCol = mix(paintCol, accentCol, sideLine * 0.90);
+      // Porta-dorsal FIA GT3 en ambas puertas (rectángulo blanco con cabecera roja)
+      let inPlateX = smoothstep(0.36, 0.34, abs(p.x - 0.05));
+      let inPlateY = smoothstep(0.43, 0.45, p.y) * smoothstep(0.77, 0.75, p.y);
+      let plate = inPlateX * inPlateY * sideMask;
+      let plateHeader = smoothstep(0.67, 0.69, p.y) * plate;
+      let plateInner = smoothstep(0.33, 0.31, abs(p.x - 0.05)) * smoothstep(0.46, 0.48, p.y) * smoothstep(0.74, 0.72, p.y) * sideMask;
+      paintCol = mix(paintCol, vec3f(0.07, 0.08, 0.10), plate * 0.95);
+      paintCol = mix(paintCol, vec3f(0.93, 0.94, 0.95), plateInner * 0.96);
+      paintCol = mix(paintCol, accentCol, plateHeader * plateInner * 0.96);
+    }
+    s.albedo = paintCol;
     s.metal = select(0.22, max(0.12, metIn), hasPbr);
     s.rough = select(0.12, clamp(rghIn, 0.05, 0.18), hasPbr);
     s.coat = select(0.95, max(0.85, coatIn), hasPbr);

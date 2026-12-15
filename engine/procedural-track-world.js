@@ -68,6 +68,17 @@ function buildTrackReusableModels(trk) {
   if (Array.isArray(trk.paddockTents) && trk.paddockTents.length > 0 && typeof buildProceduralTexturedTents === "function") {
     buildProceduralTexturedTents(trk.paddockTents, null);
   }
+  if (Array.isArray(trk.billboards) && trk.billboards.length > 0 && typeof buildProceduralBillboards === "function") {
+    const railFallback = (sVal, side) => {
+      const arr = side < 0 ? trk.barL : trk.barR;
+      if (Array.isArray(arr) && arr.length > 0 && trk.ds > 0) {
+        const idx = ((Math.floor(sVal / trk.ds) % arr.length) + arr.length) % arr.length;
+        return arr[idx];
+      }
+      return (trk.hw || 11) + 1.0;
+    };
+    buildProceduralBillboards({ trk, sampleTerrain: null, railDistanceAt: railFallback }, null);
+  }
   if (Array.isArray(trk.crowdModels) && trk.crowdModels.length > 0 && typeof buildProceduralCrowd === "function") {
     buildProceduralCrowd({ trk, sampleTerrain: null, railDistanceAt: null });
   }
