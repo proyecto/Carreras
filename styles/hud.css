@@ -69,7 +69,7 @@
 /* ---- HUD Digital Unificado (Velocidad, RPM, Marcha, Gasolina y 4 Neumáticos) ---- */
 #hdigital {
   position: fixed;
-  z-index: 20;
+  z-index: 12;
   pointer-events: none;
   display: none;
   flex-direction: column;

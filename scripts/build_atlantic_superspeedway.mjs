@@ -189,32 +189,37 @@ class PrimBuilder {
     this.addQuad(b1, d1p, c1, a1);
   }
 
-  /** Caja alineada a ejes mundo (para gradas/boxes en tramos rectos) */
-  addWorldBox(x0, x1, y0, y1, z0, z1) {
+  /** Caja alineada a ejes mundo (para gradas/boxes/pórticos con UVs proporcionales en metros) */
+  addWorldBox(x0, x1, y0, y1, z0, z1, uvScale = 0.28) {
     const p = (x, y, z) => [x, y, z];
+    const ux = Math.max(0.5, Math.abs(x1 - x0) * uvScale);
+    const uy = Math.max(0.5, Math.abs(y1 - y0) * uvScale);
+    const uz = Math.max(0.5, Math.abs(z1 - z0) * uvScale);
     // +Y
-    this.addQuad(p(x0, y1, z0), p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), [0, 1, 0]);
+    this.addQuad(p(x0, y1, z0), p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), [0, 1, 0], [0, 0], [0, uz], [ux, uz], [ux, 0]);
     // -Y
-    this.addQuad(p(x0, y0, z1), p(x0, y0, z0), p(x1, y0, z0), p(x1, y0, z1), [0, -1, 0]);
+    this.addQuad(p(x0, y0, z1), p(x0, y0, z0), p(x1, y0, z0), p(x1, y0, z1), [0, -1, 0], [0, 0], [0, uz], [ux, uz], [ux, 0]);
     // +X
-    this.addQuad(p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), p(x1, y0, z1), [1, 0, 0]);
+    this.addQuad(p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), p(x1, y0, z1), [1, 0, 0], [0, 0], [0, uy], [uz, uy], [uz, 0]);
     // -X
-    this.addQuad(p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), p(x0, y0, z0), [-1, 0, 0]);
+    this.addQuad(p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), p(x0, y0, z0), [-1, 0, 0], [0, 0], [0, uy], [uz, uy], [uz, 0]);
     // +Z
-    this.addQuad(p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1), [0, 0, 1]);
+    this.addQuad(p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1), [0, 0, 1], [0, 0], [ux, 0], [ux, uy], [0, uy]);
     // -Z
-    this.addQuad(p(x1, y0, z0), p(x0, y0, z0), p(x0, y1, z0), p(x1, y1, z0), [0, 0, -1]);
+    this.addQuad(p(x1, y0, z0), p(x0, y0, z0), p(x0, y1, z0), p(x1, y1, z0), [0, 0, -1], [0, 0], [ux, 0], [ux, uy], [0, uy]);
   }
 }
 
 // ---- 4) Inicializar mallas por material ----
 const roadAsphalt = new PrimBuilder();
+const roadAsphaltGroove = new PrimBuilder();
 const roadApron = new PrimBuilder();
 const pitAsphalt = new PrimBuilder();
 const roadMarkWhite = new PrimBuilder();
 const roadMarkYellow = new PrimBuilder();
 const roadMarkOrange = new PrimBuilder();
 const grassInfield = new PrimBuilder();
+const grassInfieldMow = new PrimBuilder();
 const wallSafer = new PrimBuilder();
 const wallAccentRed = new PrimBuilder();
 const wallPit = new PrimBuilder();
@@ -233,6 +238,8 @@ const pitboxBuilding = new PrimBuilder();
 const gantryStart = new PrimBuilder();
 const lightPole = new PrimBuilder();
 const lightGlow = new PrimBuilder();
+const towerJumbotron = new PrimBuilder();
+const towerPylon = new PrimBuilder();
 const truckTrailerWhite = new PrimBuilder();
 const truckTrailerRed = new PrimBuilder();
 const truckTrailerBlue = new PrimBuilder();
@@ -257,7 +264,7 @@ for (let i = 0; i < RING_SEGS; i++) {
   const v0 = s0 * 0.08;
   const v1 = s1 * 0.08;
 
-  // 5a. Asfalto principal peraltado de 22 m (d = -HW .. +HW) en 4 franjas transversales para curvatura/UV limpia
+  // 5a. Asfalto principal peraltado de 22 m (d = -HW .. +HW) en 4 franjas transversales con UVs proporcionadas para textura real de asfalto
   const nCross = 4;
   for (let c = 0; c < nCross; c++) {
     const dA = -HW + (c / nCross) * (2 * HW);
@@ -272,13 +279,14 @@ for (let i = 0; i < RING_SEGS; i++) {
     const nd = -slope * ny;
     const nx = -p00[3].tz * nd;
     const nz = p00[3].tx * nd;
-    roadAsphalt.addQuad(
+    const lanePrim = c < 2 ? roadAsphaltGroove : roadAsphalt;
+    lanePrim.addQuad(
       p00, p01, p11, p10,
       [nx, ny, nz],
-      [c / nCross, v0],
-      [(c + 1) / nCross, v0],
-      [(c + 1) / nCross, v1],
-      [c / nCross, v1],
+      [c * 1.4, v0],
+      [(c + 1) * 1.4, v0],
+      [(c + 1) * 1.4, v1],
+      [c * 1.4, v1],
     );
   }
 
@@ -290,26 +298,29 @@ for (let i = 0; i < RING_SEGS; i++) {
     const p10 = worldPt(s1, dA, 0, true);
     const p11 = worldPt(s1, dB, 0, true);
     const p01 = worldPt(s0, dB, 0, true);
-    roadApron.addQuad(p00, p01, p11, p10, [0, 1, 0], [0, v0], [1, v0], [1, v1], [0, v1]);
+    roadApron.addQuad(p00, p01, p11, p10, [0, 1, 0], [0, v0], [1.2, v0], [1.2, v1], [0, v1]);
   }
 
   // 5c. Doble línea amarilla interior (d = -HW + 0.35 y -HW + 0.75) y línea blanca exterior (d = +HW - 0.35)
-  const addStripe = (prim, dMid, halfW, yLift = 0.025) => {
+  // Cada línea lleva su propia fase UV longitudinal (vPhase) para que el desgaste de pintura y goma sea único
+  const addStripe = (prim, dMid, halfW, vPhase = 0, yLift = 0.025) => {
     const q00 = worldPt(s0, dMid - halfW, yLift, false);
     const q10 = worldPt(s1, dMid - halfW, yLift, false);
     const q11 = worldPt(s1, dMid + halfW, yLift, false);
     const q01 = worldPt(s0, dMid + halfW, yLift, false);
-    prim.addQuad(q00, q01, q11, q10);
+    const sv0 = s0 * 0.042 + vPhase;
+    const sv1 = s1 * 0.042 + vPhase;
+    prim.addQuad(q00, q01, q11, q10, null, [0, sv0], [1, sv0], [1, sv1], [0, sv1]);
   };
-  addStripe(roadMarkYellow, -HW + 0.35, 0.12);
-  addStripe(roadMarkYellow, -HW + 0.75, 0.12);
-  addStripe(roadMarkWhite, HW - 0.35, 0.14);
+  addStripe(roadMarkYellow, -HW + 0.35, 0.12, 0.0);
+  addStripe(roadMarkYellow, -HW + 0.75, 0.12, 3.7);
+  addStripe(roadMarkWhite, HW - 0.35, 0.14, 1.3);
 
   // Líneas discontinuas blancas separando los 4 carriles (d = -5.5, 0.0, +5.5)
   if (i % 2 === 0) {
-    addStripe(roadMarkWhite, -5.5, 0.1);
-    addStripe(roadMarkWhite, 0.0, 0.1);
-    addStripe(roadMarkWhite, 5.5, 0.1);
+    addStripe(roadMarkWhite, -5.5, 0.1, 2.1);
+    addStripe(roadMarkWhite, 0.0, 0.1, 5.4);
+    addStripe(roadMarkWhite, 5.5, 0.1, 8.9);
   }
 
   // 5d. Muro exterior SAFER continuo en d = +HW .. +HW + 1.1 m, altura 1.45 m sobre el borde exterior
@@ -325,12 +336,14 @@ for (let i = 0; i < RING_SEGS; i++) {
     const t1o = worldPt(s1, dOut, wallH, false);
     const g0o = [t0o[0], -0.5, t0o[2]];
     const g1o = [t1o[0], -0.5, t1o[2]];
-    // Cara interior del muro SAFER (mirando hacia la pista, normal -D)
-    wallSafer.addQuad(b0, t0, t1, b1);
+    // Cara interior del muro SAFER (mirando hacia la pista, normal -D) con UVs longitudinales desgastadas
+    const wu0 = s0 * 0.14;
+    const wu1 = s1 * 0.14;
+    wallSafer.addQuad(b0, t0, t1, b1, null, [wu0, 1], [wu0, 0], [wu1, 0], [wu1, 1]);
     // Coronación superior del muro (normal +Y)
-    wallSafer.addQuad(t0, t0o, t1o, t1);
+    wallSafer.addQuad(t0, t0o, t1o, t1, null, [wu0, 0], [wu0, 0.35], [wu1, 0.35], [wu1, 0]);
     // Talud / pared exterior del peralte hasta el suelo (Y = -0.5, normal +D)
-    wallSafer.addQuad(t0o, g0o, g1o, t1o);
+    wallSafer.addQuad(t0o, g0o, g1o, t1o, null, [wu0, 0], [wu0, 1], [wu1, 1], [wu1, 0]);
 
     // Franja roja superior alternando cada 2 segmentos sobre la cara interior del muro
     if (i % 4 < 2) {
@@ -338,7 +351,7 @@ for (let i = 0; i < RING_SEGS; i++) {
       const r1 = worldPt(s1, dIn - 0.03, wallH - 0.34, false);
       const r0t = worldPt(s0, dIn - 0.03, wallH - 0.06, false);
       const r1t = worldPt(s1, dIn - 0.03, wallH - 0.06, false);
-      wallAccentRed.addQuad(r0, r0t, r1t, r1);
+      wallAccentRed.addQuad(r0, r0t, r1t, r1, null, [wu0, 1], [wu0, 0], [wu1, 0], [wu1, 1]);
     }
 
     // Postes de valla de contención (catch fence) cada 2 segmentos + cable superior
@@ -360,8 +373,36 @@ for (let i = 0; i < RING_SEGS; i++) {
   }
 }
 
-// ---- 6) Suelo verde del infield y exterior del estadio (Y = -0.06 m para cero Z-fighting) ----
-grassInfield.addWorldBox(-1350, 1350, -1.2, -0.06, -720, 720);
+// ---- 6) Césped natural texturizado del infield y exterior del estadio (Y = -0.06 m, bandas de siega + UV mundo repetibles) ----
+{
+  const GX0 = -1350;
+  const GX1 = 1350;
+  const GZ0 = -720;
+  const GZ1 = 720;
+  const GY = -0.06;
+  const MOW_BAND_W = 22.0; // Franjas alternas de siega de estadio cada 22 m
+  const UV_SCALE = 1 / 8.5; // 1 repetición de textura 1024x1024 cada 8.5 m
+  let bandIdx = 0;
+  for (let x0 = GX0; x0 < GX1; x0 += MOW_BAND_W, bandIdx++) {
+    const x1 = Math.min(GX1, x0 + MOW_BAND_W);
+    const target = bandIdx % 2 === 0 ? grassInfield : grassInfieldMow;
+    const u0 = x0 * UV_SCALE;
+    const u1 = x1 * UV_SCALE;
+    const v0 = GZ0 * UV_SCALE;
+    const v1 = GZ1 * UV_SCALE;
+    target.addQuad(
+      [x0, GY, GZ0],
+      [x0, GY, GZ1],
+      [x1, GY, GZ1],
+      [x1, GY, GZ0],
+      [0, 1, 0],
+      [u0, v0],
+      [u0, v1],
+      [u1, v1],
+      [u1, v0],
+    );
+  }
+}
 
 // ---- 6b) Bloques 3D de hormigón tipo New Jersey (circuitos urbanos) en todo el borde interior ----
 const JERSEY_PROF = [
@@ -476,8 +517,18 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
   const pitZTrackEdge = TURN_R - HW - APRON_W; // Z = 235 - 15.5 = 219.5
   const pitZInner = pitZTrackEdge - 16.0; // Z = 203.5 (calle de boxes + cajones de 16 m de ancho)
 
-  // Asfalto continuo de la calle de boxes y bocas de entrada/salida (plano a Y = 0.005 m)
-  pitAsphalt.addWorldBox(-310, 310, -0.15, 0.005, pitZInner, pitZTrackEdge + 0.5);
+  // Asfalto continuo de la calle de boxes y bocas de entrada/salida (plano a Y = 0.005 m, con UVs mundo repetibles)
+  pitAsphalt.addQuad(
+    [-310, 0.005, pitZInner],
+    [-310, 0.005, pitZTrackEdge + 0.5],
+    [310, 0.005, pitZTrackEdge + 0.5],
+    [310, 0.005, pitZInner],
+    [0, 1, 0],
+    [-31, pitZInner * 0.1],
+    [-31, (pitZTrackEdge + 0.5) * 0.1],
+    [31, (pitZTrackEdge + 0.5) * 0.1],
+    [31, pitZInner * 0.1],
+  );
   // Rampas diagonales de entrada (izquierda, X = -430..-305) y salida (derecha, X = +305..+430)
   pitAsphalt.addQuad(
     [-430, 0.005, pitZTrackEdge + 0.4],
@@ -485,6 +536,10 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     [-305, 0.005, pitZInner],
     [-430, 0.005, pitZTrackEdge - 0.5],
     [0, 1, 0],
+    [-43, (pitZTrackEdge + 0.4) * 0.1],
+    [-30.5, (pitZTrackEdge + 0.4) * 0.1],
+    [-30.5, pitZInner * 0.1],
+    [-43, (pitZTrackEdge - 0.5) * 0.1],
   );
   pitAsphalt.addQuad(
     [305, 0.005, pitZTrackEdge + 0.4],
@@ -492,6 +547,10 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     [430, 0.005, pitZTrackEdge - 0.5],
     [305, 0.005, pitZInner],
     [0, 1, 0],
+    [30.5, (pitZTrackEdge + 0.4) * 0.1],
+    [43, (pitZTrackEdge + 0.4) * 0.1],
+    [43, (pitZTrackEdge - 0.5) * 0.1],
+    [30.5, pitZInner * 0.1],
   );
 
   // Muro separador de boxes (pit wall) construido con bloques 3D New Jersey (X = -305 .. +305)
@@ -508,9 +567,8 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     const dzOut = pitZTrackEdge - pitZInner;
     const lenOut = Math.hypot(dxOut, dzOut);
     addJerseyLine(305, pitZInner, 425, pitZTrackEdge, -dzOut / lenOut, dxOut / lenOut, false, 1);
-
-    // Bordillo de bloques New Jersey al fondo del pit lane frente a los garajes (Z = pitZInner)
-    addJerseyLine(-305, pitZInner, 305, pitZInner, 0, 1, false, 0);
+    // Delante de los garajes (Z = pitZInner) no ponemos muro visual New Jersey para ver de suelo a techo
+    // el interior 3D de 5 caras de standard_pit_building (la contención física outerLimit sigue activa).
   }
 
   // Línea amarilla de límite de velocidad de boxes (entrada X = -305, salida X = +305)
@@ -531,16 +589,12 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
   // Línea blanca separando carril rápido y carril de parada en boxes
   roadMarkWhite.addWorldBox(-325, 325, 0.01, 0.03, pitZInner + 6.5, pitZInner + 6.9);
 
-  // 15 cajones de boxes (1 por equipo, 30 coches máx.) + edificios de garajes + marquesina continua
-  pitboxBuilding.addWorldBox(-306, 306, 0, 5.8, pitZInner - 12.0, pitZInner - 0.8);
-  gstandRoof.addWorldBox(-308, 308, 5.5, 6.2, pitZInner - 12.5, pitZInner + 2.6);
+  // 15 cajones de parada pintados en el asfalto (el edificio de 30 garajes huecos 3D y mecánicos se montan desde models/pit-buildings/ y models/crowd/)
   for (let b = 0; b < 15; b++) {
     const bx = -280 + b * 40;
     roadMarkWhite.addWorldBox(bx - 6, bx + 6, 0.01, 0.03, pitZInner + 0.4, pitZInner + 0.7);
     roadMarkWhite.addWorldBox(bx - 6.2, bx - 5.9, 0.01, 0.03, pitZInner + 0.4, pitZInner + 5.8);
     roadMarkWhite.addWorldBox(bx + 5.9, bx + 6.2, 0.01, 0.03, pitZInner + 0.4, pitZInner + 5.8);
-    wallPit.addWorldBox(bx - 16, bx - 15.2, 0, 5.6, pitZInner + 0.8, pitZInner + 1.6);
-    wallAccentRed.addWorldBox(bx - 10, bx + 10, 4.6, 5.4, pitZInner - 0.9, pitZInner - 0.6);
   }
 }
 
@@ -606,12 +660,15 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     const s1 = (i + 1) * BOWL_STEP;
     const isAisle = i % 16 === 0; // Pasillos de escaleras de hormigón cada 16 secciones
 
+    const su0 = s0 * 0.18;
+    const su1 = s1 * 0.18;
+
     // Muro frontal de hormigón del anillo inferior (normal -D mirando a la pista)
     const f0b = worldPt(s0, D_BASE, 0.0, false);
     const f1b = worldPt(s1, D_BASE, 0.0, false);
     const f0t = worldPt(s0, D_BASE, 2.2, false);
     const f1t = worldPt(s1, D_BASE, 2.2, false);
-    gstandConcrete.addQuad(f0b, f0t, f1t, f1b);
+    gstandConcrete.addQuad(f0b, f0t, f1t, f1b, null, [su0, 1], [su0, 0], [su1, 0], [su1, 1]);
 
     // 12 gradas escalonadas con público denso 3D rodeando los 360°
     for (let t = 0; t < N_TIERS; t++) {
@@ -628,51 +685,12 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
       const r1t = worldPt(s1, dB, yB, false);
 
       // Grada horizontal (+Y) y contrahuella (-D mirando hacia la pista)
+      // Nota: el público fotorrealista 360° se instancia dinámicamente desde models/crowd/track_spectators.json
       const prim = isAisle
         ? gstandConcrete
         : seatPalette[(t * 3 + Math.floor(i / 4)) % seatPalette.length];
-      prim.addQuad(p00, p01, p11, p10);
-      gstandConcrete.addQuad(p01, r0t, r1t, p11);
-
-      // Público 3D abarrotando la grada (~17 000 espectadores en 360°, 2 filas por escalón)
-      if (!isAisle) {
-        for (let row = 0; row < 2; row++) {
-          const dRow = dA + 0.65 + row * 1.45;
-          const yRow = yA + row * 0.48;
-          // ~6 espectadores por tramo de ~17 m y fila (denso, hombro con hombro)
-          const nSpec = 6;
-          const segSpan = (s1 - s0) / nSpec;
-          for (let k = 0; k < nSpec; k++) {
-            if (standRand() > 0.86) continue; // 86% de ocupación (estadio lleno con huecos naturales)
-            const sMid = s0 + (k + 0.2 + standRand() * 0.6) * segSpan;
-            const dSpec = dRow + (standRand() - 0.5) * 0.35;
-            const torsoH = 0.62 + standRand() * 0.34;
-            const halfW = 0.34 + standRand() * 0.12;
-            const headW = 0.18;
-            const headH = 0.28;
-            const shirtPrim =
-              standCrowdPalette[Math.floor(standRand() * standCrowdPalette.length)];
-
-            // Torso mirando hacia la pista (-D) + hombros (+Y)
-            const t0 = worldPt(sMid - halfW, dSpec, yRow + 0.15, false);
-            const t1 = worldPt(sMid - halfW, dSpec, yRow + 0.15 + torsoH, false);
-            const t2 = worldPt(sMid + halfW, dSpec, yRow + 0.15 + torsoH, false);
-            const t3 = worldPt(sMid + halfW, dSpec, yRow + 0.15, false);
-            shirtPrim.addQuad(t0, t1, t2, t3);
-
-            const sh1 = worldPt(sMid - halfW, dSpec + 0.38, yRow + 0.15 + torsoH, false);
-            const sh2 = worldPt(sMid + halfW, dSpec + 0.38, yRow + 0.15 + torsoH, false);
-            shirtPrim.addQuad(t1, sh1, sh2, t2);
-
-            // Cabeza mirando hacia la pista (-D)
-            const h0 = worldPt(sMid - headW, dSpec + 0.05, yRow + 0.15 + torsoH, false);
-            const h1 = worldPt(sMid - headW, dSpec + 0.05, yRow + 0.15 + torsoH + headH, false);
-            const h2 = worldPt(sMid + headW, dSpec + 0.05, yRow + 0.15 + torsoH + headH, false);
-            const h3 = worldPt(sMid + headW, dSpec + 0.05, yRow + 0.15 + torsoH, false);
-            crowdWhite.addQuad(h0, h1, h2, h3);
-          }
-        }
-      }
+      prim.addQuad(p00, p01, p11, p10, null, [su0, 0], [su0, 1], [su1, 1], [su1, 0]);
+      gstandConcrete.addQuad(p01, r0t, r1t, p11, null, [su0, 1], [su0, 0], [su1, 0], [su1, 1]);
     }
 
     // Anillo superior de palcos VIP / prensa con cristales oscuros + cubierta volada 360°
@@ -697,10 +715,10 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     const rb1 = worldPt(s1, dRoofBack, ySkyTop + 0.8, false);
     const rf0t = worldPt(s0, dRoofFront, ySkyTop + 1.1, false);
     const rf1t = worldPt(s1, dRoofFront, ySkyTop + 1.1, false);
-    gstandRoof.addQuad(rf0t, rb0, rb1, rf1t);
-    gstandRoof.addQuad(rf0, rf0t, rf1t, rf1);
+    gstandRoof.addQuad(rf0t, rb0, rb1, rf1t, null, [su0, 0], [su0, 2.5], [su1, 2.5], [su1, 0]);
+    gstandRoof.addQuad(rf0, rf0t, rf1t, rf1, null, [su0, 1], [su0, 0], [su1, 0], [su1, 1]);
     // Cara inferior de la visera mirando hacia las gradas (-Y)
-    gstandConcrete.addQuad(rf0, rf1, rb1, rb0);
+    gstandConcrete.addQuad(rf0, rf1, rb1, rb0, null, [su0, 0], [su1, 0], [su1, 2.0], [su0, 2.0]);
 
     // Muro trasero exterior del estadio cerrando el coliseo hasta el suelo (Y = -0.5)
     const bk0t = worldPt(s0, dSkyBack, ySkyTop, false);
@@ -710,112 +728,91 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     gstandConcrete.addQuad(bk0t, bk0g, bk1g, bk1t);
 
     // Torres de iluminación de estadio repartidas por los 360° (cada 10 secciones -> 24 torres)
+    // Diseño 3D realista: mástil metálico + brazo en celosía + marco oscuro orientado hacia la pista (-D) + 3 filas de focos LED
     if (i % 10 === 0) {
       const pt = worldPt(s0, dSkyBack - 1.5, ySkyTop, false);
-      lightPole.addWorldBox(pt[0] - 0.65, pt[0] + 0.65, pt[1], pt[1] + 15.0, pt[2] - 0.65, pt[2] + 0.65);
-      lightGlow.addWorldBox(pt[0] - 4.0, pt[0] + 4.0, pt[1] + 11.5, pt[1] + 15.2, pt[2] - 4.0, pt[2] + 4.0);
+      const pm = pt[3];
+      // Vector unitario hacia la pista (-D) y tangente (T)
+      const inX = pm.tz, inZ = -pm.tx;
+      const tX = pm.tx, tZ = pm.tz;
+      const bx = pt[0], by = pt[1], bz = pt[2];
+      // Mástil metálico esbelto (0.7 m x 0.7 m, altura 14.2 m)
+      lightPole.addWorldBox(bx - 0.35, bx + 0.35, by, by + 14.2, bz - 0.35, bz + 0.35);
+      // Marco / parrilla metálica oscura orientada hacia el óvalo (6.4 m ancho x 0.45 m fondo x 2.3 m alto)
+      const addOrientedBox = (prim, cx, cy0, cy1, cz, halfW, halfD) => {
+        const p = (w, y, d) => [cx + tX * w + inX * d, y, cz + tZ * w + inZ * d];
+        const b0 = p(-halfW, cy0, -halfD), b1 = p(halfW, cy0, -halfD), b2 = p(halfW, cy0, halfD), b3 = p(-halfW, cy0, halfD);
+        const u0 = p(-halfW, cy1, -halfD), u1 = p(halfW, cy1, -halfD), u2 = p(halfW, cy1, halfD), u3 = p(-halfW, cy1, halfD);
+        prim.addQuad(u0, u3, u2, u1); // top
+        prim.addQuad(b0, b1, b2, b3); // bottom
+        prim.addQuad(b3, b2, u2, u3); // front (hacia pista +in)
+        prim.addQuad(b1, b0, u0, u1); // back (-in)
+        prim.addQuad(b0, b3, u3, u0); // left
+        prim.addQuad(b2, b1, u1, u2); // right
+      };
+      // Carcasa trasera oscura de aluminio estructural (nunca parece un bloque blanco desde atrás)
+      addOrientedBox(gantryStart, bx + inX * 0.4, by + 11.8, by + 14.3, bz + inZ * 0.4, 3.2, 0.24);
+      // 3 barras horizontales compactas de focos LED únicamente en la cara frontal mirando a la pista
+      for (const fy of [12.15, 12.95, 13.75]) {
+        const l0 = [bx + tX * -2.85 + inX * 0.67, by + fy, bz + tZ * -2.85 + inZ * 0.67];
+        const l1 = [bx + tX * 2.85 + inX * 0.67, by + fy, bz + tZ * 2.85 + inZ * 0.67];
+        const l2 = [bx + tX * 2.85 + inX * 0.67, by + fy + 0.34, bz + tZ * 2.85 + inZ * 0.67];
+        const l3 = [bx + tX * -2.85 + inX * 0.67, by + fy + 0.34, bz + tZ * -2.85 + inZ * 0.67];
+        lightGlow.addQuad(l0, l1, l2, l3, [inX, 0, inZ]);
+      }
     }
   }
 }
 
 // ---- 9B) INFIELD DE CARRERA: PADDOCK, CAMIONES DE EQUIPOS, TORRE CENTRAL, CARPAS Y GENTE EN LA BARRERA ----
 {
-  // Explanada asfaltada del paddock interior (Y = -0.02 m, debajo del pit lane y encima del césped)
-  pitAsphalt.addWorldBox(-540, 540, -0.15, -0.02, -162, 174);
+  // Explanada asfaltada del paddock interior (Y = -0.02 m, con UVs mundo repetibles cada 10 m)
+  pitAsphalt.addQuad(
+    [-540, -0.02, -162],
+    [-540, -0.02, 174],
+    [540, -0.02, 174],
+    [540, -0.02, -162],
+    [0, 1, 0],
+    [-54, -16.2],
+    [-54, 17.4],
+    [54, 17.4],
+    [54, -16.2],
+  );
   // Líneas perimetrales blancas de la zona de camiones y viales del paddock
   roadMarkWhite.addWorldBox(-520, 520, -0.015, 0.005, -152, -151.4);
   roadMarkWhite.addWorldBox(-520, 520, -0.015, 0.005, 162, 162.6);
   roadMarkWhite.addWorldBox(-520, 520, -0.015, 0.005, 6, 6.6);
 
-  // 1) Torre central de clasificación y pantallas gigantes (estilo coliseo oval, en X = 0, Z = 0)
+  // 1) Torre central de clasificación y pantallas gigantes texturizadas (models/paddock/scoring_tower_atlas.jpg, en X = 0, Z = 0)
   {
     const tx = 0, tz = 0;
-    // Pedestal y mástil central metálico (Y = 0 .. 44 m)
-    gstandConcrete.addWorldBox(tx - 4.5, tx + 4.5, 0, 3.2, tz - 4.5, tz + 4.5);
-    gantryStart.addWorldBox(tx - 2.2, tx + 2.2, 3.2, 44.0, tz - 2.2, tz + 2.2);
-    // Anillo estructural de pantallas gigantes 4 caras (Y = 30 .. 41 m)
-    gantryStart.addWorldBox(tx - 9.5, tx + 9.5, 29.5, 41.5, tz - 9.5, tz + 9.5);
-    // 4 pantallas luminosas (visibles desde las 2 rectas y las 2 curvas)
-    lightGlow.addWorldBox(tx - 8.4, tx + 8.4, 30.8, 39.8, tz + 9.52, tz + 9.75);
-    lightGlow.addWorldBox(tx - 8.4, tx + 8.4, 30.8, 39.8, tz - 9.75, tz - 9.52);
-    lightGlow.addWorldBox(tx + 9.52, tx + 9.75, 30.8, 39.8, tz - 8.4, tz + 8.4);
-    lightGlow.addWorldBox(tx - 9.75, tx - 9.52, 30.8, 39.8, tz - 8.4, tz + 8.4);
-    // Franja roja superior de coronación + columna de posiciones luminosa
-    wallAccentRed.addWorldBox(tx - 9.8, tx + 9.8, 40.2, 41.8, tz - 9.8, tz + 9.8);
-    wallAccentRed.addWorldBox(tx - 2.5, tx + 2.5, 10.0, 28.0, tz - 2.5, tz + 2.5);
+    // Pedestal de hormigón y estructura de acero interior (Y = 0 .. 43.5 m)
+    gstandConcrete.addWorldBox(tx - 4.8, tx + 4.8, 0, 3.2, tz - 4.8, tz + 4.8);
+    gantryStart.addWorldBox(tx - 2.4, tx + 2.4, 3.2, 43.5, tz - 2.4, tz + 2.4);
+    // Pilón vertical LED de clasificación (4 caras texturizadas 01..08 desde cuadrante inferior izquierdo del atlas)
+    const pW = 2.65, py0 = 3.5, py1 = 29.2;
+    const pu0 = 0.005, pu1 = 0.495, pv0 = 0.505, pv1 = 0.995;
+    towerPylon.addQuad([tx - pW, py0, tz + pW], [tx + pW, py0, tz + pW], [tx + pW, py1, tz + pW], [tx - pW, py1, tz + pW], [0, 0, 1], [pu0, pv1], [pu1, pv1], [pu1, pv0], [pu0, pv0]);
+    towerPylon.addQuad([tx + pW, py0, tz - pW], [tx - pW, py0, tz - pW], [tx - pW, py1, tz - pW], [tx + pW, py1, tz - pW], [0, 0, -1], [pu0, pv1], [pu1, pv1], [pu1, pv0], [pu0, pv0]);
+    towerPylon.addQuad([tx + pW, py0, tz + pW], [tx + pW, py0, tz - pW], [tx + pW, py1, tz - pW], [tx + pW, py1, tz + pW], [1, 0, 0], [pu0, pv1], [pu1, pv1], [pu1, pv0], [pu0, pv0]);
+    towerPylon.addQuad([tx - pW, py0, tz - pW], [tx - pW, py0, tz + pW], [tx - pW, py1, tz + pW], [tx - pW, py1, tz - pW], [-1, 0, 0], [pu0, pv1], [pu1, pv1], [pu1, pv0], [pu0, pv0]);
+    // Anillo estructural de pantallas gigantes 4 caras (Y = 29.5 .. 41.5 m)
+    gantryStart.addWorldBox(tx - 9.6, tx + 9.6, 29.5, 41.5, tz - 9.6, tz + 9.6);
+    // 4 pantallas Jumbotron LED "GT3 SERIES · LIVE" (mitad superior del atlas)
+    const jW = 8.9, jy0 = 30.5, jy1 = 40.3, jOff = 9.66;
+    const ju0 = 0.005, ju1 = 0.995, jv0 = 0.005, jv1 = 0.495;
+    towerJumbotron.addQuad([tx - jW, jy0, tz + jOff], [tx + jW, jy0, tz + jOff], [tx + jW, jy1, tz + jOff], [tx - jW, jy1, tz + jOff], [0, 0, 1], [ju0, jv1], [ju1, jv1], [ju1, jv0], [ju0, jv0]);
+    towerJumbotron.addQuad([tx + jW, jy0, tz - jOff], [tx - jW, jy0, tz - jOff], [tx - jW, jy1, tz - jOff], [tx + jW, jy1, tz - jOff], [0, 0, -1], [ju0, jv1], [ju1, jv1], [ju1, jv0], [ju0, jv0]);
+    towerJumbotron.addQuad([tx + jOff, jy0, tz + jW], [tx + jOff, jy0, tz - jW], [tx + jOff, jy1, tz - jW], [tx + jOff, jy1, tz + jW], [1, 0, 0], [ju0, jv1], [ju1, jv1], [ju1, jv0], [ju0, jv0]);
+    towerJumbotron.addQuad([tx - jOff, jy0, tz - jW], [tx - jOff, jy0, tz + jW], [tx - jOff, jy1, tz + jW], [tx - jOff, jy1, tz - jW], [-1, 0, 0], [ju0, jv1], [ju1, jv1], [ju1, jv0], [ju0, jv0]);
+    // Coronación superior de acero + antena de comunicaciones
+    wallAccentRed.addWorldBox(tx - 9.85, tx + 9.85, 40.8, 41.7, tz - 9.85, tz + 9.85);
+    lightPole.addWorldBox(tx - 0.22, tx + 0.22, 43.5, 51.0, tz - 0.22, tz + 0.22);
   }
 
-  // Helper: camión tráiler 3D de equipo de carreras (cabeza tractora + remolque de 14.5 m + ruedas + toldo)
-  const trailerPalette = [truckTrailerWhite, truckTrailerRed, truckTrailerBlue, truckTrailerYellow];
-  const addRaceHauler = (cx, cz, dirZ, colorIdx) => {
-    // dirZ = +1 -> cabina mirando a +Z; dirZ = -1 -> cabina mirando a -Z
-    const trPrim = trailerPalette[colorIdx % trailerPalette.length];
-    const halfW = 1.35;
-    const trLen = 14.5;
-    const cabLen = 3.8;
-    const zTr0 = dirZ > 0 ? cz - trLen * 0.5 : cz - trLen * 0.5;
-    const zTr1 = zTr0 + trLen;
-    // Remolque principal (Y = 0.9 .. 4.15 m)
-    trPrim.addWorldBox(cx - halfW, cx + halfW, 0.9, 4.15, zTr0, zTr1);
-    // Franja superior contrastada en el remolque
-    const stripePrim = colorIdx % 2 === 0 ? wallAccentRed : gstandRoof;
-    stripePrim.addWorldBox(cx - halfW - 0.04, cx + halfW + 0.04, 3.35, 3.85, zTr0 + 0.4, zTr1 - 0.4);
-    // Ruedas / bajos oscuros del remolque
-    truckCabDark.addWorldBox(cx - halfW + 0.1, cx + halfW - 0.1, 0.0, 0.92, zTr0 + 1.0, zTr0 + 4.4);
-    truckCabDark.addWorldBox(cx - halfW + 0.1, cx + halfW - 0.1, 0.0, 0.92, zTr1 - 3.6, zTr1 - 1.2);
-    // Cabeza tractora delante del remolque
-    const zCab0 = dirZ > 0 ? zTr1 + 0.35 : zTr0 - 0.35 - cabLen;
-    const zCab1 = zCab0 + cabLen;
-    const cabColor = colorIdx % 3 === 0 ? trPrim : truckCabDark;
-    cabColor.addWorldBox(cx - 1.25, cx + 1.25, 0.7, 3.35, zCab0, zCab1);
-    // Parabrisas oscuro + ruedas tractoras
-    gstandGlass.addWorldBox(cx - 1.28, cx + 1.28, 2.0, 3.05, zCab0 + 0.25, zCab1 - 0.25);
-    truckCabDark.addWorldBox(cx - 1.3, cx + 1.3, 0.0, 0.85, zCab0 + 0.3, zCab1 - 0.3);
-    // Toldo / carpa lateral de trabajo junto a algunos camiones
-    if (colorIdx % 2 === 0) {
-      tentWhite.addWorldBox(cx + halfW, cx + halfW + 4.0, 3.4, 3.65, zTr0 + 1.5, zTr1 - 1.5);
-      lightPole.addWorldBox(cx + halfW + 3.8, cx + halfW + 4.0, 0.0, 3.4, zTr0 + 1.7, zTr0 + 1.9);
-      lightPole.addWorldBox(cx + halfW + 3.8, cx + halfW + 4.0, 0.0, 3.4, zTr1 - 1.9, zTr1 - 1.7);
-    }
-  };
-
-  // 2) 3 filas paralelas de camiones tráiler de equipos en el paddock (38 camiones en total)
-  let truckIdx = 0;
-  // Fila Norte (detrás de los garajes de boxes, Z = +122)
-  for (let tx = -420; tx <= 420; tx += 36) {
-    if (Math.abs(tx) < 35) continue; // Dejar pasillo hacia la torre central
-    addRaceHauler(tx, 122, -1, truckIdx++);
-  }
-  // Fila Central Oeste y Este (Z = +48 y Z = -48)
-  for (let tx = -440; tx <= -55; tx += 38) {
-    addRaceHauler(tx, 48, 1, truckIdx++);
-    addRaceHauler(tx, -48, -1, truckIdx++);
-  }
-  for (let tx = 55; tx <= 440; tx += 38) {
-    addRaceHauler(tx, 48, 1, truckIdx++);
-    addRaceHauler(tx, -48, -1, truckIdx++);
-  }
-  // Fila Sur (zona de TV / hospitalidad / logística, Z = -120)
-  for (let tx = -380; tx <= 380; tx += 48) {
-    if (Math.abs(tx) < 40) continue;
-    addRaceHauler(tx, -120, 1, truckIdx++);
-  }
-
-  // 3) Carpas de hospitalidad, centro médico, compuesto de TV y garajes técnicos en el infield
-  const tentLocations = [
-    [-490, 95, 22, 12], [-490, 45, 22, 12], [-490, -15, 22, 12], [-490, -85, 22, 12],
-    [490, 95, 22, 12], [490, 45, 22, 12], [490, -15, 22, 12], [490, -85, 22, 12],
-    [-220, 152, 26, 10], [-140, 152, 26, 10], [140, 152, 26, 10], [220, 152, 26, 10],
-    [-180, -148, 28, 11], [0, -148, 34, 12], [180, -148, 28, 11],
-  ];
-  for (let k = 0; k < tentLocations.length; k++) {
-    const [cx, cz, w, d] = tentLocations[k];
-    // Techo blanco de carpa + faldón rojo/azul + pilares metálicos
-    tentWhite.addWorldBox(cx - w * 0.5, cx + w * 0.5, 3.4, 4.4, cz - d * 0.5, cz + d * 0.5);
-    const trim = k % 2 === 0 ? wallAccentRed : gstandSeatsBlue;
-    trim.addWorldBox(cx - w * 0.5 - 0.1, cx + w * 0.5 + 0.1, 3.1, 3.55, cz - d * 0.5 - 0.1, cz + d * 0.5 + 0.1);
-    pitboxBuilding.addWorldBox(cx - w * 0.44, cx + w * 0.44, 0, 3.2, cz - d * 0.42, cz + d * 0.42);
-  }
+  // 2) Camiones tráiler texturizados (38 equipos) y Carpas VIP 3D tensadas (15 pabellones)
+  // Se instancian desde los modelos reutilizables models/paddock/ en buildTrackReusableModels()
+  // usando las listas paddockTrucks y paddockTents exportadas en atlantic_superspeedway.json.
 
   // 4) Vehículos de seguridad / ambulancias / grúas apostados junto a las curvas 1-2 y 3-4
   for (const [sx, sz] of [
@@ -828,54 +825,8 @@ function addJerseyLine(x0, z0, x1, z1, nx, nz, bothSidesStripe = false, startIdx
     lightGlow.addWorldBox(sx - 0.5, sx + 0.5, 2.7, 2.95, sz - 0.7, sz + 0.7);
   }
 
-  // 5) Gente en la barrera (espectadores, fotógrafos, comisarios y mecánicos) + público en el paddock
-  const crowdPalette = [crowdRed, crowdBlue, crowdWhite, crowdYellow, crowdDark];
-  let seed = 1337;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const addPerson = (px, pz, paletteIdx) => {
-    const prim = crowdPalette[paletteIdx % crowdPalette.length];
-    const h = 1.62 + (paletteIdx % 4) * 0.07;
-    // Piernas oscuras + torso de color + cabeza
-    crowdDark.addWorldBox(px - 0.18, px + 0.18, 0.0, 0.82, pz - 0.14, pz + 0.14);
-    prim.addWorldBox(px - 0.24, px + 0.24, 0.82, h - 0.26, pz - 0.17, pz + 0.17);
-    crowdWhite.addWorldBox(px - 0.13, px + 0.13, h - 0.25, h, pz - 0.13, pz + 0.13);
-  };
-
-  // Gente apoyada a lo largo de TODA la barrera interior de bloques New Jersey (recta trasera y curvas)
-  for (let s = 0; s < TOTAL_LEN; s += 7.5) {
-    // Saltar la boca abierta de boxes (en boxes la gente está detrás del muro separador y en garajes)
-    if (s > 220 && s < 1080) continue;
-    const cluster = rand() < 0.72 ? (rand() < 0.45 ? 2 : 1) : 0;
-    for (let c = 0; c < cluster; c++) {
-      const sOff = s + (rand() - 0.5) * 4.0;
-      const dOff = -HW - APRON_W - 1.15 - rand() * 2.2;
-      const pt = worldPt(sOff, dOff, 0, true);
-      addPerson(pt[0], pt[2], Math.floor(rand() * 100));
-    }
-  }
-  // Mecánicos e ingenieros junto al muro de boxes y frente a los 14 garajes
-  const pitZTrackEdge = TURN_R - HW - APRON_W;
-  const pitZInner = pitZTrackEdge - 16.0;
-  for (let x = -280; x <= 280; x += 9.5) {
-    if (rand() < 0.75) {
-      // Detrás del muro divisor de boxes (lado pit lane)
-      addPerson(x + (rand() - 0.5) * 3.0, pitZTrackEdge - 1.2 - rand() * 0.6, Math.floor(rand() * 100));
-    }
-    if (rand() < 0.8) {
-      // Frente a los garajes
-      addPerson(x + (rand() - 0.5) * 3.5, pitZInner + 0.6 + rand() * 1.4, Math.floor(rand() * 100));
-    }
-  }
-  // Grupos de personal y público paseando por el paddock entre los camiones y carpas
-  for (let p = 0; p < 220; p++) {
-    const px = -510 + rand() * 1020;
-    const pz = -148 + rand() * 296;
-    if (Math.abs(px) < 12 && Math.abs(pz) < 12) continue;
-    addPerson(px, pz, p);
-  }
+  // 5) El público de la barrera interior, mecánicos/comisarios de boxes y personal del paddock
+  // se instancian desde los modelos reutilizables models/crowd/pit_crew_gt3.json y track_spectators.json.
 }
 
 // ---- 10) Empaquetado GLB 2.0 ----
@@ -919,32 +870,53 @@ const parts = [
   { name: "crowd_orange", prim: crowdOrange, matIdx: 35 },
   { name: "crowd_green", prim: crowdGreen, matIdx: 36 },
   { name: "road_mark_orange", prim: roadMarkOrange, matIdx: 37 },
+  { name: "grass_infield_mow", prim: grassInfieldMow, matIdx: 38 },
+  { name: "tower_jumbotron", prim: towerJumbotron, matIdx: 39 },
+  { name: "tower_pylon", prim: towerPylon, matIdx: 40 },
+  { name: "road_asphalt_groove", prim: roadAsphaltGroove, matIdx: 41 },
 ];
 
+const images = [
+  { uri: "models/tracks/textures/fn_nurburgring/grass_base2.dds" },
+  { uri: "models/paddock/scoring_tower_atlas.jpg" },
+  { uri: "models/tracks/textures/fn_monza/asphalt.dds" },
+  { uri: "models/tracks/textures/fn_monza/asph-pitlane-t.dds" },
+  { uri: "models/tracks/textures/fn_monza/whiteline_albedo.dds" },
+  { uri: "models/tracks/textures/fn_monza/yellowline.dds" },
+  { uri: "models/tracks/textures/fn_monza/concrete_jersey_albedo_2.dds" },
+  { uri: "models/tracks/textures/fn_monza/pitwall.dds" },
+  { uri: "models/tracks/textures/fn_monza/painted_scraped_sheet_white_albedo.dds" },
+  { uri: "models/tracks/textures/fn_monza/metal_galvanized2_1k_albedo.dds" },
+  { uri: "models/tracks/textures/rmi_imola2001/concretesteps_white.dds" },
+  { uri: "models/tracks/textures/rmi_imola2001/gstand_seats.dds" },
+  { uri: "models/tracks/textures/rmi_imola2001/gstand_whiteroof.dds" },
+];
+const textures = images.map((_, idx) => ({ source: idx }));
+
 const materials = [
-  { name: "road_asphalt", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.165, 0.175, 1], metallicFactor: 0.02, roughnessFactor: 0.86 } },
-  { name: "road_apron", pbrMetallicRoughness: { baseColorFactor: [0.22, 0.225, 0.235, 1], metallicFactor: 0.02, roughnessFactor: 0.88 } },
-  { name: "pit_asphalt", pbrMetallicRoughness: { baseColorFactor: [0.28, 0.285, 0.295, 1], metallicFactor: 0.02, roughnessFactor: 0.84 } },
-  { name: "road_mark_white", pbrMetallicRoughness: { baseColorFactor: [0.92, 0.92, 0.9, 1], metallicFactor: 0.0, roughnessFactor: 0.72 } },
-  { name: "road_mark_yellow", pbrMetallicRoughness: { baseColorFactor: [0.95, 0.76, 0.1, 1], metallicFactor: 0.0, roughnessFactor: 0.72 } },
-  { name: "grass_infield", pbrMetallicRoughness: { baseColorFactor: [0.18, 0.36, 0.14, 1], metallicFactor: 0.0, roughnessFactor: 0.96 } },
-  { name: "wall_safer", pbrMetallicRoughness: { baseColorFactor: [0.82, 0.83, 0.85, 1], metallicFactor: 0.04, roughnessFactor: 0.75 } },
-  { name: "wall_accent_red", pbrMetallicRoughness: { baseColorFactor: [0.85, 0.12, 0.1, 1], metallicFactor: 0.05, roughnessFactor: 0.55 } },
-  { name: "wall_pit", pbrMetallicRoughness: { baseColorFactor: [0.76, 0.77, 0.79, 1], metallicFactor: 0.04, roughnessFactor: 0.78 } },
-  { name: "wall_jersey_concrete", pbrMetallicRoughness: { baseColorFactor: [0.64, 0.635, 0.615, 1], metallicFactor: 0.02, roughnessFactor: 0.91 } },
-  { name: "wall_jersey_red", pbrMetallicRoughness: { baseColorFactor: [0.84, 0.11, 0.09, 1], metallicFactor: 0.03, roughnessFactor: 0.58 } },
-  { name: "wall_jersey_white", pbrMetallicRoughness: { baseColorFactor: [0.92, 0.92, 0.9, 1], metallicFactor: 0.02, roughnessFactor: 0.62 } },
-  { name: "fence_catch", pbrMetallicRoughness: { baseColorFactor: [0.32, 0.34, 0.38, 1], metallicFactor: 0.7, roughnessFactor: 0.45 } },
-  { name: "gstand_concrete", pbrMetallicRoughness: { baseColorFactor: [0.58, 0.59, 0.61, 1], metallicFactor: 0.02, roughnessFactor: 0.86 } },
-  { name: "gstand_seats_red", pbrMetallicRoughness: { baseColorFactor: [0.78, 0.14, 0.12, 1], metallicFactor: 0.05, roughnessFactor: 0.62 } },
-  { name: "gstand_seats_blue", pbrMetallicRoughness: { baseColorFactor: [0.12, 0.28, 0.68, 1], metallicFactor: 0.05, roughnessFactor: 0.62 } },
-  { name: "gstand_seats_white", pbrMetallicRoughness: { baseColorFactor: [0.88, 0.89, 0.91, 1], metallicFactor: 0.05, roughnessFactor: 0.65 } },
-  { name: "gstand_seats_yellow", pbrMetallicRoughness: { baseColorFactor: [0.92, 0.74, 0.14, 1], metallicFactor: 0.04, roughnessFactor: 0.62 } },
+  { name: "road_asphalt", pbrMetallicRoughness: { baseColorTexture: { index: 2 }, baseColorFactor: [0.47, 0.48, 0.50, 1], metallicFactor: 0.02, roughnessFactor: 0.91 }, extras: { matKind: 1 } },
+  { name: "road_apron", pbrMetallicRoughness: { baseColorTexture: { index: 2 }, baseColorFactor: [0.54, 0.55, 0.57, 1], metallicFactor: 0.02, roughnessFactor: 0.88 }, extras: { matKind: 1 } },
+  { name: "pit_asphalt", pbrMetallicRoughness: { baseColorTexture: { index: 2 }, baseColorFactor: [0.58, 0.59, 0.61, 1], metallicFactor: 0.02, roughnessFactor: 0.86 }, extras: { matKind: 1 } },
+  { name: "road_mark_white", pbrMetallicRoughness: { baseColorTexture: { index: 4 }, baseColorFactor: [0.96, 0.96, 0.94, 1], metallicFactor: 0.0, roughnessFactor: 0.78 } },
+  { name: "road_mark_yellow", pbrMetallicRoughness: { baseColorTexture: { index: 5 }, baseColorFactor: [1.0, 0.94, 0.78, 1], metallicFactor: 0.0, roughnessFactor: 0.78 } },
+  { name: "grass_infield", pbrMetallicRoughness: { baseColorTexture: { index: 0 }, baseColorFactor: [0.56, 0.61, 0.50, 1], metallicFactor: 0.0, roughnessFactor: 0.92 } },
+  { name: "wall_safer", pbrMetallicRoughness: { baseColorTexture: { index: 6 }, baseColorFactor: [0.90, 0.90, 0.91, 1], metallicFactor: 0.03, roughnessFactor: 0.86 } },
+  { name: "wall_accent_red", pbrMetallicRoughness: { baseColorTexture: { index: 8 }, baseColorFactor: [0.88, 0.14, 0.11, 1], metallicFactor: 0.06, roughnessFactor: 0.68 } },
+  { name: "wall_pit", pbrMetallicRoughness: { baseColorTexture: { index: 6 }, baseColorFactor: [0.88, 0.88, 0.89, 1], metallicFactor: 0.03, roughnessFactor: 0.86 } },
+  { name: "wall_jersey_concrete", pbrMetallicRoughness: { baseColorTexture: { index: 6 }, baseColorFactor: [0.82, 0.81, 0.79, 1], metallicFactor: 0.02, roughnessFactor: 0.92 } },
+  { name: "wall_jersey_red", pbrMetallicRoughness: { baseColorTexture: { index: 8 }, baseColorFactor: [0.88, 0.13, 0.11, 1], metallicFactor: 0.04, roughnessFactor: 0.68 } },
+  { name: "wall_jersey_white", pbrMetallicRoughness: { baseColorTexture: { index: 8 }, baseColorFactor: [0.94, 0.94, 0.92, 1], metallicFactor: 0.03, roughnessFactor: 0.70 } },
+  { name: "fence_catch", pbrMetallicRoughness: { baseColorTexture: { index: 9 }, baseColorFactor: [0.42, 0.44, 0.48, 1], metallicFactor: 0.65, roughnessFactor: 0.52 } },
+  { name: "gstand_concrete", pbrMetallicRoughness: { baseColorTexture: { index: 10 }, baseColorFactor: [0.82, 0.80, 0.78, 1], metallicFactor: 0.02, roughnessFactor: 0.90 } },
+  { name: "gstand_seats_red", pbrMetallicRoughness: { baseColorTexture: { index: 11 }, baseColorFactor: [0.88, 0.22, 0.20, 1], metallicFactor: 0.05, roughnessFactor: 0.72 } },
+  { name: "gstand_seats_blue", pbrMetallicRoughness: { baseColorTexture: { index: 11 }, baseColorFactor: [0.22, 0.42, 0.84, 1], metallicFactor: 0.05, roughnessFactor: 0.72 } },
+  { name: "gstand_seats_white", pbrMetallicRoughness: { baseColorTexture: { index: 11 }, baseColorFactor: [0.92, 0.93, 0.95, 1], metallicFactor: 0.05, roughnessFactor: 0.74 } },
+  { name: "gstand_seats_yellow", pbrMetallicRoughness: { baseColorTexture: { index: 11 }, baseColorFactor: [0.96, 0.82, 0.22, 1], metallicFactor: 0.04, roughnessFactor: 0.72 } },
   { name: "gstand_glass", pbrMetallicRoughness: { baseColorFactor: [0.1, 0.14, 0.2, 1], metallicFactor: 0.35, roughnessFactor: 0.18 } },
-  { name: "gstand_roof", pbrMetallicRoughness: { baseColorFactor: [0.9, 0.91, 0.93, 1], metallicFactor: 0.15, roughnessFactor: 0.42 } },
+  { name: "gstand_roof", pbrMetallicRoughness: { baseColorTexture: { index: 12 }, baseColorFactor: [0.94, 0.95, 0.97, 1], metallicFactor: 0.12, roughnessFactor: 0.54 } },
   { name: "pitbox_building", pbrMetallicRoughness: { baseColorFactor: [0.24, 0.26, 0.3, 1], metallicFactor: 0.12, roughnessFactor: 0.68 } },
-  { name: "gantry_start", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.18, 0.22, 1], metallicFactor: 0.6, roughnessFactor: 0.42 } },
-  { name: "light_tower_pole", pbrMetallicRoughness: { baseColorFactor: [0.46, 0.48, 0.52, 1], metallicFactor: 0.75, roughnessFactor: 0.38 } },
+  { name: "gantry_start", pbrMetallicRoughness: { baseColorTexture: { index: 9 }, baseColorFactor: [0.28, 0.30, 0.34, 1], metallicFactor: 0.58, roughnessFactor: 0.48 } },
+  { name: "light_tower_pole", pbrMetallicRoughness: { baseColorTexture: { index: 9 }, baseColorFactor: [0.58, 0.60, 0.64, 1], metallicFactor: 0.70, roughnessFactor: 0.46 } },
   { name: "light_lamp_glow", pbrMetallicRoughness: { baseColorFactor: [1.0, 0.98, 0.9, 1], metallicFactor: 0.0, roughnessFactor: 0.1 }, emissiveFactor: [1.0, 0.96, 0.84] },
   { name: "truck_trailer_white", pbrMetallicRoughness: { baseColorFactor: [0.91, 0.92, 0.93, 1], metallicFactor: 0.15, roughnessFactor: 0.45 } },
   { name: "truck_trailer_red", pbrMetallicRoughness: { baseColorFactor: [0.82, 0.14, 0.11, 1], metallicFactor: 0.15, roughnessFactor: 0.45 } },
@@ -960,11 +932,17 @@ const materials = [
   { name: "crowd_orange", pbrMetallicRoughness: { baseColorFactor: [0.94, 0.42, 0.1, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
   { name: "crowd_green", pbrMetallicRoughness: { baseColorFactor: [0.16, 0.62, 0.26, 1], metallicFactor: 0.0, roughnessFactor: 0.85 } },
   { name: "road_mark_orange", pbrMetallicRoughness: { baseColorFactor: [0.99, 0.36, 0.04, 1], metallicFactor: 0.0, roughnessFactor: 0.58 }, emissiveFactor: [0.18, 0.05, 0.0] },
+  { name: "grass_infield_mow", pbrMetallicRoughness: { baseColorTexture: { index: 0 }, baseColorFactor: [0.65, 0.70, 0.57, 1], metallicFactor: 0.0, roughnessFactor: 0.90 } },
+  { name: "tower_jumbotron", pbrMetallicRoughness: { baseColorTexture: { index: 1 }, baseColorFactor: [1.0, 1.0, 1.0, 1], metallicFactor: 0.05, roughnessFactor: 0.35 }, extras: { matKind: 4, emissive: 0.48 } },
+  { name: "tower_pylon", pbrMetallicRoughness: { baseColorTexture: { index: 1 }, baseColorFactor: [1.0, 1.0, 1.0, 1], metallicFactor: 0.12, roughnessFactor: 0.42 }, extras: { matKind: 4, emissive: 0.32 } },
+  { name: "road_asphalt_groove", pbrMetallicRoughness: { baseColorTexture: { index: 2 }, baseColorFactor: [0.34, 0.35, 0.37, 1], metallicFactor: 0.02, roughnessFactor: 0.80 }, extras: { matKind: 1 } },
 ];
 
 const { glb: atlanticGlb, meshCount: atlanticMeshCount } = packGlb({
   parts,
   materials,
+  images,
+  textures,
   generator: "Carreras Atlantic Superspeedway Builder",
 });
 const totalBytes = atlanticGlb.length;
@@ -995,14 +973,14 @@ for (let i = 0; i < N_SAMPLES; i++) {
   // Exterior (d > 0 = barR): límite estricto pegado al muro SAFER (imposible salir por fuera)
   roadR.push(HW);
   barR.push(round3(HW - 0.05));
-  offR.push(0.1);
+  offR.push(6);
   gravR.push(0);
   // Interior (d < 0):
   // - roadL = 10.2 m (justo en la doble línea amarilla interior: PROHIBIDO bajar al arcén para ganar tiempo!)
   // - barL = 15.35 m (muro físico de bloques 3D New Jersey; el arcén queda solo para boxes/emergencias)
   roadL.push(round3(HW - 0.8));
   barL.push(round3(HW + APRON_W - 0.15));
-  offL.push(0.5);
+  offL.push(6);
   gravL.push(0);
   // Línea óptima IA: siempre POR ENCIMA de la doble línea amarilla (-6.2 m en rectas -> -8.6 m en ápices)
   const apex1 = STRAIGHT_LEN + TURN_LEN * 0.5;
@@ -1022,8 +1000,71 @@ const atlanticMeta = JSON.parse(
   ),
 );
 
+const paddockTrucks = [];
+{
+  const teamColors = [
+    [0.94, 0.95, 0.97], // Blanco perlado
+    [0.86, 0.16, 0.14], // Rojo escudería
+    [0.16, 0.36, 0.78], // Azul racing
+    [0.92, 0.76, 0.16], // Amarillo GT3
+    [0.78, 0.81, 0.85], // Plata
+  ];
+  let idx = 0;
+  const pushTruck = (cx, cz, dirZ) => {
+    paddockTrucks.push({
+      cx,
+      cy: -0.02,
+      cz,
+      tx: 0,
+      tz: dirZ,
+      trailerLength: 13.6,
+      cabLength: 3.2,
+      width: 2.65,
+      trailerHeight: 4.05,
+      cabHeight: 3.35,
+      color: teamColors[idx++ % teamColors.length],
+    });
+  };
+  for (let tx = -420; tx <= 420; tx += 36) {
+    if (Math.abs(tx) < 35) continue;
+    pushTruck(tx, 122, -1);
+  }
+  for (let tx = -440; tx <= -55; tx += 38) {
+    pushTruck(tx, 48, 1);
+    pushTruck(tx, -48, -1);
+  }
+  for (let tx = 55; tx <= 440; tx += 38) {
+    pushTruck(tx, 48, 1);
+    pushTruck(tx, -48, -1);
+  }
+  for (let tx = -380; tx <= 380; tx += 48) {
+    if (Math.abs(tx) < 40) continue;
+    pushTruck(tx, -120, 1);
+  }
+}
+
+const paddockTents = [
+  [-490, 95, 22, 12], [-490, 45, 22, 12], [-490, -15, 22, 12], [-490, -85, 22, 12],
+  [490, 95, 22, 12], [490, 45, 22, 12], [490, -15, 22, 12], [490, -85, 22, 12],
+  [-220, 152, 26, 10], [-140, 152, 26, 10], [140, 152, 26, 10], [220, 152, 26, 10],
+  [-180, -148, 28, 11], [0, -148, 34, 12], [180, -148, 28, 11],
+].map(([cx, cz, w, d]) => ({
+  cx,
+  cy: -0.02,
+  cz,
+  tx: 1,
+  tz: 0,
+  halfL: w * 0.5,
+  halfW: d * 0.5,
+  wallH: 3.4,
+  roofH: 2.2,
+}));
+
 const trackJson = {
   ...atlanticMeta,
+  textureCount: images.length,
+  paddockTrucks,
+  paddockTents,
   specs: `${(TOTAL_LEN / 1000).toFixed(3)} km · 2 curvas peraltadas (28°) · 4 carriles (22m) · Boxes`,
   length: `${Math.round(TOTAL_LEN)}m`,
   ds: round3(DS),
@@ -1063,7 +1104,24 @@ const trackJson = {
     commitD: round3(HW - 0.8),
     wallD: round3(HW + APRON_W),
   },
-  stand: { s0: 0, s1: round3(TOTAL_LEN), d0: 15, d1: 56 },
+  stand: {
+    side: 1,
+    absoluteS: true,
+    s0: 0,
+    s1: round3(TOTAL_LEN),
+    d0: round3(HW + 3.4),
+    d1: 56,
+    dOffset: 0.0,
+    rows: 24,
+    tierRows: 2,
+    rowDepth: 3.2,
+    rowRise: 1.65,
+    baseY: 2.22,
+    seatStep: 3.2,
+    bankOuterLift: true,
+    aisleBowlSegs: 240,
+    aisleEverySeg: 16,
+  },
   meshCount: meshes.length,
   rawMeshCount: meshes.length,
   roadL,

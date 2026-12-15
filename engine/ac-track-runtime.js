@@ -27,8 +27,14 @@ fn surf(in: V2F, ff: bool) -> Surface {
   s.metal = matB(in.mat);
   let kind = matId(in.mat);
   if (kind == 1u) {
-    // Micro-relieve de grano de asfalto en pista + reflejos y charcos dinámicos en lluvia (F.car2.z)
+    // Micro-relieve de grano mineral + variación macro de desgaste/engomado de asfalto + reflejos/charcos en lluvia (F.car2.z)
     let g = textureSample(tNoise, sLin, in.wpos.xz * 2.2).rg - 0.5;
+    let m1 = textureSample(tNoise, sLin, in.wpos.xz * 0.018).r;
+    let m2 = textureSample(tNoise, sLin, in.wpos.xz * 0.095 + vec2f(0.41, 0.23)).g;
+    let m3 = textureSample(tNoise, sLin, in.wpos.xz * 0.45 + vec2f(0.17, 0.63)).r;
+    let macVar = m1 * 0.45 + m2 * 0.35 + m3 * 0.20;
+    s.albedo *= (0.84 + macVar * 0.32);
+    s.rough = clamp(s.rough + (0.5 - macVar) * 0.16, 0.52, 0.96);
     let wetK = sat(F.car2.z);
     if (wetK > 0.01) {
       let wn1 = textureSample(tNoise, sLin, in.wpos.xz * 0.032).r;
@@ -37,9 +43,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
       s.albedo *= mix(1.0, 0.54, wetK * 0.65 + pud * 0.35);
       s.rough = mix(s.rough, mix(0.24, 0.06, pud), wetK);
       s.wet = max(s.wet, wetK * 0.36 + pud * 0.60);
-      s.normal = bumpXZ(n, g * 0.12 * (1.0 - pud * 0.85));
+      s.normal = bumpXZ(n, g * 0.14 * (1.0 - pud * 0.85));
     } else {
-      s.normal = bumpXZ(s.normal, g * 0.12);
+      s.normal = bumpXZ(s.normal, g * 0.14);
     }
   } else if (kind == 2u) {
     // Follaje / palmeras: acabado mate sin reflejo especular del cielo, normal suavizada hacia arriba en billboards dobles y dispersión subsuperficial solar
@@ -529,6 +535,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
       return _tmpQ[6];
     };
 
+    const allowKerbs = spec.hasKerbs !== false;
+
     globalThis.zoneAtQ = function zoneAtQ(q) {
       if (!q) return 0;
       const i0 = (q[4] | 0) % N;
@@ -544,7 +552,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
       if (ad <= roadD) return 0; // ASPHALT
       const gravD = d < 0 ? gravL[i0] : gravR[i0];
       if (gravD > 0 && ad >= gravD) return 3; // GRAVEL (arenal real)
-      if (ad <= roadD + 1.35) return 1; // KERB (piano pisable)
+      const barD = d < 0 ? barL[i0] : barR[i0];
+      if (allowKerbs && barD - roadD >= 0.75 && ad <= roadD + 1.35) return 1; // KERB (piano pisable)
       return d < 0 ? offL[i0] : offR[i0]; // GRASS (2) o CONCRETE (6)
     };
 
@@ -561,7 +570,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
       if (ad <= roadD) return 0;
       const gravD = dVal < 0 ? gravL[i0] : gravR[i0];
       if (gravD > 0 && ad >= gravD) return 3;
-      if (ad <= roadD + 1.35) return 1;
+      const barD = dVal < 0 ? barL[i0] : barR[i0];
+      if (allowKerbs && barD - roadD >= 0.75 && ad <= roadD + 1.35) return 1;
       return dVal < 0 ? offL[i0] : offR[i0];
     };
 

@@ -103,12 +103,9 @@ class ChaseCameraStrategy {
     const baseEyeH = _chaseC.eyeHeight
       ? Math.max(1.72, _chaseC.eyeHeight.value)
       : 1.72;
-    const hiSpdBuzz =
-      gs.speed > 56 ? Math.min(1, (gs.speed - 56) / 30) * 0.008 * Math.sin((veh.time || 0) * 95) : 0;
     const suspShake =
-      ((veh.kerbJolt || 0) * 0.022 + (veh.bottoming || 0) * 0.032) *
-        Math.sin((veh.time || 0) * 68) +
-      hiSpdBuzz;
+      ((veh.kerbJolt || 0) * 0.009 + (veh.bottoming || 0) * 0.014) *
+      Math.sin((veh.time || 0) * 48);
     let ey = gs.chaseY + baseEyeH + climbLift + suspShake;
 
     const minClr = Math.max(
@@ -149,8 +146,8 @@ class BonnetCameraStrategy {
     const B = gs.body;
     const hiFovBoost = gs.speed > 61.1 ? Math.min(0.075, (gs.speed - 61.1) * 0.003) : 0;
     const shakeY =
-      ((veh.kerbJolt || 0) * 0.012 + (veh.bottoming || 0) * 0.018) *
-      Math.sin((veh.time || 0) * 68);
+      ((veh.kerbJolt || 0) * 0.005 + (veh.bottoming || 0) * 0.008) *
+      Math.sin((veh.time || 0) * 48);
     q[0] = B[0] * 0.5 + B[4] * (1.15 + shakeY) + B[12];
     q[1] = B[1] * 0.5 + B[5] * (1.15 + shakeY) + B[13];
     q[2] = B[2] * 0.5 + B[6] * (1.15 + shakeY) + B[14];
@@ -253,9 +250,8 @@ class CockpitCameraStrategy {
     const gLong = Math.max(-0.045, Math.min(0.045, -(veh.ax || 0) * 0.0042));
     const gLat = Math.max(-0.045, Math.min(0.045, -(veh.ay || 0) * 0.0045));
     const gVert =
-      ((veh.kerbJolt || 0) * 0.011 + (veh.bottoming || 0) * 0.016) *
-        Math.sin((veh.time || 0) * 68) +
-      (gs.speed > 56 ? Math.min(1, (gs.speed - 56) / 30) * 0.003 * Math.sin((veh.time || 0) * 95) : 0);
+      ((veh.kerbJolt || 0) * 0.005 + (veh.bottoming || 0) * 0.008) *
+      Math.sin((veh.time || 0) * 48);
     const ex = (cam ? cam[0] : -0.15) + gLong;
     const ey = (cam ? cam[1] : 0.96) + gVert;
     const ez = (cam ? cam[2] : -0.34) + gLat;

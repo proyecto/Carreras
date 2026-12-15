@@ -1,13 +1,15 @@
 {
   "id": "standard_pit_building",
-  "name": "Standard pit building with 18 garages",
+  "name": "FIA GT3 5-Face 3D Pit Building with VIP Paddock Club",
   "type": "procedural-pit-building",
   "generator": "standard",
   "seed": 37,
+  "surfacesTexture": "models/pit-buildings/pit_garage_surfaces.jpg",
   "params": {
     "nBays": 28,
     "hGarage": 4.3,
     "hFirstFloor": 5.45,
-    "hTotal": 9.9
+    "hTotal": 9.9,
+    "roomDepthM": 9.6
   }
 }

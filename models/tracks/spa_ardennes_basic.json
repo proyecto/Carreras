@@ -39180,6 +39180,10 @@
     "speedLimitKmh": 70
   },
   "pitBuildingModel": "standard_pit_building",
+  "crowdModels": [
+    "pit_crew_gt3",
+    "track_spectators"
+  ],
   "standModel": "standard_grandstand",
   "streetLightModel": "fia_circuit_floodlight",
   "stand": {

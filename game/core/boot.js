@@ -124,6 +124,7 @@ async function loadManifests() {
       loadJsonModelCatalog("models/signage/manifest.json", "SIGNAGE_MODELS"),
       loadJsonModelCatalog("models/paddock/manifest.json", "PADDOCK_MODELS"),
       loadJsonModelCatalog("models/fences/manifest.json", "FENCE_MODELS"),
+      loadJsonModelCatalog("models/crowd/manifest.json", "CROWD_MODELS"),
     ]);
   }
 }
@@ -467,6 +468,12 @@ async function bootSimulation(autoDrive) {
       (!Array.isArray(activeTrack.models) || activeTrack.models.length === 0)
     ) {
       buildProceduralTrackWorld(activeTrack);
+    } else if (
+      typeof buildTrackReusableModels === "function" &&
+      activeTrack &&
+      (activeTrack.pitBuildingModel || Array.isArray(activeTrack.crowdModels))
+    ) {
+      buildTrackReusableModels(activeTrack);
     }
     await skyInit();
     await new Promise((r) => setTimeout(r, 16));

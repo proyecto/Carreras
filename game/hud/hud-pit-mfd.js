@@ -19,7 +19,7 @@ const PitMfd = (() => {
     const style = document.createElement("style");
     style.textContent = `
       #pit-mfd {
-        position: fixed; left: 18px; bottom: 165px; z-index: 25;
+        position: fixed; left: 18px; bottom: 165px; z-index: 14;
         display: none; flex-direction: column; gap: 6px;
         width: 248px; padding: 10px 12px; border-radius: 10px;
         background: rgba(9, 13, 22, 0.92); border: 1px solid rgba(56, 189, 248, 0.45);

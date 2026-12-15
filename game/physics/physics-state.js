@@ -260,11 +260,11 @@ function groundQ(wi, veh = VEH) {
       const kx = ad - roadEdge;
       if (kx > 0 && kx < KERB_W)
         y +=
-          0.012 +
-          0.045 *
+          0.008 +
+          0.022 *
             Math.sin(Math.min(1, kx / (KERB_W * 0.82)) * PI * 0.5) *
             (kx > KERB_W * 0.82 ? (KERB_W - kx) / (KERB_W * 0.18) : 1) +
-          0.012 * Math.sin(q[2] * 5.2);
+          0.0045 * Math.sin(q[2] * 5.2);
     }
   } else {
     hfAtQ(q);

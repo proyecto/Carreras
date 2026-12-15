@@ -664,7 +664,7 @@
       const el = document.createElement("div");
       el.id = "hpit";
       el.style.cssText =
-        "position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:46;" +
+        "position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:16;" +
         "min-width:290px;padding:10px 20px;border-radius:8px;background:rgba(14,16,22,0.92);" +
         "border:1.5px solid rgba(255,190,40,0.9);color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;" +
         "box-shadow:0 8px 28px rgba(0,0,0,0.6);pointer-events:none;text-align:center;";
