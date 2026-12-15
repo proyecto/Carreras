@@ -28,13 +28,15 @@ fn surf(in: V2F, ff: bool) -> Surface {
   let kind = matId(in.mat);
   if (kind == 1u) {
     // Micro-relieve de grano mineral + variación macro de desgaste/engomado de asfalto + reflejos/charcos en lluvia (F.car2.z)
-    let g = textureSample(tNoise, sLin, in.wpos.xz * 2.2).rg - 0.5;
-    let m1 = textureSample(tNoise, sLin, in.wpos.xz * 0.018).r;
-    let m2 = textureSample(tNoise, sLin, in.wpos.xz * 0.095 + vec2f(0.41, 0.23)).g;
-    let m3 = textureSample(tNoise, sLin, in.wpos.xz * 0.45 + vec2f(0.17, 0.63)).r;
-    let macVar = m1 * 0.45 + m2 * 0.35 + m3 * 0.20;
-    s.albedo *= (0.84 + macVar * 0.32);
-    s.rough = clamp(s.rough + (0.5 - macVar) * 0.16, 0.52, 0.96);
+    let g1 = textureSample(tNoise, sLin, in.wpos.xz * 2.4).rg - 0.5;
+    let g2 = textureSample(tNoise, sLin, in.wpos.xz * 7.5 + vec2f(0.29, 0.73)).rg - 0.5;
+    let g = g1 * 0.55 + g2 * 0.45;
+    let m1 = textureSample(tNoise, sLin, in.wpos.xz * 0.022).r;
+    let m2 = textureSample(tNoise, sLin, in.wpos.xz * 0.12 + vec2f(0.41, 0.23)).g;
+    let m3 = textureSample(tNoise, sLin, in.wpos.xz * 0.55 + vec2f(0.17, 0.63)).r;
+    let macVar = m1 * 0.42 + m2 * 0.36 + m3 * 0.22;
+    s.albedo *= (0.74 + macVar * 0.44 + g2.x * 0.22);
+    s.rough = clamp(s.rough - 0.14 + (0.5 - macVar) * 0.26, 0.38, 0.88);
     let wetK = sat(F.car2.z);
     if (wetK > 0.01) {
       let wn1 = textureSample(tNoise, sLin, in.wpos.xz * 0.032).r;
@@ -43,9 +45,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
       s.albedo *= mix(1.0, 0.54, wetK * 0.65 + pud * 0.35);
       s.rough = mix(s.rough, mix(0.24, 0.06, pud), wetK);
       s.wet = max(s.wet, wetK * 0.36 + pud * 0.60);
-      s.normal = bumpXZ(n, g * 0.14 * (1.0 - pud * 0.85));
+      s.normal = bumpXZ(n, g * 0.26 * (1.0 - pud * 0.85));
     } else {
-      s.normal = bumpXZ(s.normal, g * 0.14);
+      s.normal = bumpXZ(s.normal, g * 0.26);
     }
   } else if (kind == 2u) {
     // Follaje / palmeras: acabado mate sin reflejo especular del cielo, normal suavizada hacia arriba en billboards dobles y dispersión subsuperficial solar

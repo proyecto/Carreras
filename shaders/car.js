@@ -30,9 +30,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let flake = textureSample(tNoise, sLin, p.xz * 42.0 + p.xy * 31.0).rgb - 0.5;
     s.normal = normalize(s.normal + flake * 0.0025);
     s.albedo = baseCol;
-    s.metal = select(0.18, metIn, hasPbr);
-    s.rough = select(0.16, max(0.05, rghIn), hasPbr);
-    s.coat = select(0.92, coatIn, hasPbr);
+    s.metal = select(0.22, max(0.12, metIn), hasPbr);
+    s.rough = select(0.12, clamp(rghIn, 0.05, 0.18), hasPbr);
+    s.coat = select(0.95, max(0.85, coatIn), hasPbr);
     s.ao = smoothstep(-0.02, 0.36, p.y) * 0.32 + 0.68;
   } else if (id == 4u) {
     // Neumático slick / semi-slick de competición (respeta textura de flanco Pirelli/Michelin)

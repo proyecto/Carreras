@@ -108,11 +108,11 @@ fn carAO(wp: vec3f, n: vec3f) -> f32 {
   let q = vec2f(abs(lp.x - 0.07) - 1.72, abs(lp.z) - 0.72);
   let dOut = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0);   // Distancia con signo al rectángulo
   let h = max(0.26 - lp.y, 0.03);                                     // Altura del suelo del coche sobre el punto
-  let occ = sat(1.0 - (dOut + 0.03) / (h * 3.0 + 0.3));
-  // Neumáticos: oclusión de contacto
+  let occ = sat(1.0 - (dOut + 0.02) / (h * 2.6 + 0.24));
+  // Neumáticos: oclusión de contacto densa
   let dw = length(vec2f((abs(lp.x) - 1.181) * 0.8, abs(lp.z) - 0.66));
-  let wo = sat(1.0 - dw / 0.5);
-  return 1.0 - max(occ * occ * 0.94, wo * wo * 0.9) * sat(1.5 - h * 1.2);
+  let wo = sat(1.0 - dw / 0.46);
+  return 1.0 - max(occ * occ * 0.97, wo * wo * 0.95) * sat(1.6 - h * 1.15);
 }
 // Muestreo a media resolución con ponderación por profundidad
 fn halfSample(uv: vec2f, z: f32) -> vec2f {
@@ -190,15 +190,15 @@ struct LOut { @location(0) col: vec4f }
   var sh = 0.0;
   if (nl > -0.3 || sss > 0.0) { sh = sunShadowK(wp, N * select(1.0, 0.25, sss > 0.0), in.pos.xy, nl, select(1.0, 0.0, coat > 0.5)); }
   let cao = carAO(wp, N);
-  let sun = F.sunCol.rgb * sh * mix(1.0, cao, 0.7);
+  let sun = F.sunCol.rgb * sh * mix(1.0, cao, 0.88);
   let f0 = mix(vec3f(0.04), albedo, metal); let diffC = albedo * (1.0 - metal);
   let al = rough * rough;
   var col = vec3f(0.0);
   // Iluminación directa
   let nlc = sat(nl);
   var spec = fSchlick(f0, vh) * (dGGX(nh, al) * vSmith(nv, nlc, al));
-  // Superficies rugosas no metálicas y follaje: atenuación de lóbulo especular rasante
-  spec *= mix(1.0, 0.3 * a.a, smoothstep(0.78, 0.92, rough) * (1.0 - metal)) * (1.0 - sat(sss * FOLIAGE_SPEC_ATT));
+  // Superficies rugosas no metálicas y follaje: conservar brillo rasante del asfalto
+  spec *= mix(1.0, 0.52 * a.a, smoothstep(0.80, 0.94, rough) * (1.0 - metal)) * (1.0 - sat(sss * FOLIAGE_SPEC_ATT));
   var dif = diffC / PI;
   var coatAtt = 1.0;
   if (coat > 0.0) {
@@ -257,13 +257,13 @@ struct LOut { @location(0) col: vec4f }
   }
   // Iluminación ambiental
   var hv = halfSample(in.uv, dist * dot(-V, F.camFwd.xyz)); hv.g = mix(1.0, hv.g, 0.7);
-  let aoS = hv.r;
+  let aoS = pow(sat(hv.r), 1.35);
   let ao = min(a.a, aoS) * cao;
-  // Luz ambiental en sombras: balanceada para evitar tonos azules excesivos
+  // Luz ambiental en sombras: contraste cálido/frío estilo ACC (cielo azulado en sombra, sol cálido directo)
   var irr = shIrr(N);
   let sLum = max(lum(F.sunCol.rgb), 1e-4);
   let sNrm = F.sunCol.rgb / sLum;
-  irr = mix(vec3f(lum(irr)), irr, 0.15) * AMB_BOOST * pow(sNrm, vec3f(0.42));
+  irr = mix(vec3f(lum(irr)), irr, 0.56) * (AMB_BOOST * 0.84) * pow(sNrm, vec3f(0.30));
   // Iluminación real descendente desde las 8 farolas más cercanas del circuito (conos de luz sobre asfalto, muros y coche)
   if (isNight) {
     let lamps = array<vec4f, 8>(F.lamp0, F.lamp1, F.lamp2, F.lamp3, F.lamp4, F.lamp5, F.lamp6, F.lamp7);
@@ -291,18 +291,17 @@ struct LOut { @location(0) col: vec4f }
   // Horizonte: atenuación de reflejos bajo el plano de tierra
   var env = textureSampleLevel(tEnv, sClamp, R, envMip(rough)).rgb;
   env = mix(env, vec3f(lum(env)), sat(rough * 1.2 - 0.25) * 0.7);   // Superficies rugosas atenúan saturación de reflejo
-  var envC = textureSampleLevel(tEnv, sClamp, R, 0.9).rgb;
+  var envC = textureSampleLevel(tEnv, sClamp, R, 0.28).rgb;
 #ifdef SSR
   if (wet > 0.03 && dist < 160.0) {
     let r = ssr(wp, R, in.pos.xy, dist);
     env = mix(env, r.rgb, r.a * sat(wet * 1.15)); envC = env;
   }
 #endif
-  let envAtt = (1.0 - sat(sss * FOLIAGE_ENV_ATT)) * mix(1.0, 0.25, smoothstep(0.84, 0.96, rough) * (1.0 - metal));
-  col += env * envBRDF(f0, rough, nv) * specOcc * coatAtt * mix(1.0, cao, 0.7) * envAtt;
-  // Barniz (Clearcoat): reflejo con rugosidad superficial realista
-  // Reflejo atenuado y Fresnel limitado en ángulos rasantes para evitar artefactos en carrocería
-  if (coat > 0.0) { envC = mix(vec3f(lum(envC)), envC, 0.6); col += envC * min(fSchlick1(0.08, nv), 0.26) * coat * mix(specOcc, 1.0, 0.5) * 1.4; }
+  let envAtt = (1.0 - sat(sss * FOLIAGE_ENV_ATT)) * mix(1.0, 0.42, smoothstep(0.84, 0.96, rough) * (1.0 - metal));
+  col += env * envBRDF(f0, rough, nv) * specOcc * coatAtt * mix(1.0, cao, 0.85) * envAtt;
+  // Barniz (Clearcoat) automotriz nítido con reflejo Fresnel real del cielo y entorno
+  if (coat > 0.0) { envC = mix(vec3f(lum(envC)), envC, 0.90); col += envC * min(fSchlick1(0.06, nv), 0.56) * coat * mix(specOcc, 1.0, 0.6) * 1.85; }
   // Emisivo
   col += albedo * (m.z * m.z) * 16.0;
   // Niebla y dispersión atmosférica + fundido exacto con skyColor(dir) en el horizonte (cero costura)

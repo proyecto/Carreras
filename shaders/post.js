@@ -143,13 +143,17 @@ fn tone(c: vec3f) -> vec3f { return agx(c); }
   }
   // Viñeteado óptico
   let q = (in.uv - 0.5) * vec2f(F.post.z / 1.7778, 1.0); let vg = 1.0 - smoothstep(0.35, 1.25, length(q) * 1.45) * select(VIG_DAY, VIG_NIGHT, isNight);
-  // Balance de blancos (no invertir tonalidad azul fría en carreras nocturnas)
+  // Balance de blancos sutil (conserva calidez solar diurna estilo ACC)
   if (!isNight) {
     let sc = F.sunCol.rgb / lum(F.sunCol.rgb);
-    c *= pow(sc, vec3f(-0.5));
+    c *= pow(sc, vec3f(-0.22));
   }
   c *= ex * vg;
   var o = tone(c);
+  // Contraste fílmico S-curve sutil y saturación natural
+  let ol = lum(o);
+  o = clamp(mix(vec3f(ol), o, 1.09), vec3f(0.0), vec3f(1.0));
+  o = mix(o, o * o * (3.0 - 2.0 * o), 0.14);
   // Grano sutil y dithering triangular
   let h = hash22(in.pos.xy + vec2f(F.misc.y * 37.0, F.misc.y * 17.0));
   let tri = (h.x + h.y - 1.0);
