@@ -316,6 +316,10 @@ function sndUpdateRivals() {
     const vol = masterG * att * Math.max(0, edgeFade) * (0.45 + 0.55 * thr);
     const pan = Math.max(-1, Math.min(1, (dx * -fw[2] + dz * fw[0]) / (dist * fl)));
 
+    if (!Number.isFinite(baseHz) || !Number.isFinite(vol) || !Number.isFinite(pan)) {
+      voice.gain.gain.setTargetAtTime(0, now, 0.03);
+      continue;
+    }
     voice.osc1.frequency.setTargetAtTime(baseHz, now, 0.025);
     voice.osc2.frequency.setTargetAtTime(baseHz * harmMul, now, 0.025);
     voice.flt.frequency.setTargetAtTime(

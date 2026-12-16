@@ -1,0 +1,58 @@
+[
+  {
+    "id": "steering_wheels",
+    "category": "steering_wheel",
+    "name": "Volantes GT3",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/steering_wheels.json",
+    "active": true
+  },
+  {
+    "id": "seats",
+    "category": "seat",
+    "name": "Asientos Baquet FIA (Stratos / CorseShell / Korsak)",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/seats.json",
+    "active": true
+  },
+  {
+    "id": "mirrors",
+    "category": "mirror",
+    "name": "Retrovisores Laterales GT3",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/mirrors.json",
+    "active": true
+  },
+  {
+    "id": "rear_wings",
+    "category": "rear_wing",
+    "name": "Alerones Traseros GT3",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/rear_wings.json",
+    "active": true
+  },
+  {
+    "id": "front_splitters",
+    "category": "front_splitter",
+    "name": "Splitters Delanteros GT3",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/front_splitters.json",
+    "active": true
+  },
+  {
+    "id": "rims",
+    "category": "rim",
+    "name": "Llantas GT3 Forjadas",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/rims.json",
+    "active": true
+  },
+  {
+    "id": "brakes",
+    "category": "brake",
+    "name": "Frenos GT3 (Discos y Pinzas)",
+    "compatibleWith": "gt3",
+    "json": "models/cars/parts/brakes.json",
+    "active": true
+  }
+]

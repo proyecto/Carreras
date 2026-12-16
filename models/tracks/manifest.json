@@ -56,6 +56,14 @@
     "active": true
   },
   {
+    "id": "autodromo_di_brianza",
+    "name": "Autodromo di Brianza",
+    "subtitle": "Templo de la Velocidad · 5.75 km · 11 curvas",
+    "specs": "5.75 km · 11 curvas · Rectas de 330+ km/h · Chicanes y Parabólica · Boxes",
+    "json": "models/tracks/autodromo_di_brianza.json",
+    "active": true
+  },
+  {
     "id": "spa_ardennes_basic",
     "name": "Spa-Ardennes",
     "subtitle": "Circuito básico inspirado en Spa-Francorchamps",

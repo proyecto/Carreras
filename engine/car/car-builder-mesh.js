@@ -147,7 +147,9 @@ async function buildStandardCar(ctx) {
         gl.tri(b, b + 2, b + 3);
       }
 
-      // Subida de rueda estándar
+      // Subida de rueda estándar (separando neumático, llanta [matId=2] y freno [matId=0/1])
+      const wRim = new MeshBuilder(Math.max(512, Math.ceil(estWheelV * 0.4)));
+      const wBrake = new MeshBuilder(Math.max(256, Math.ceil(estWheelV * 0.2)));
       if (wheelV && wheelI) {
         const wV =
           typeof wheelV === "string" ? CarFactory.b64ToF32(wheelV) : wheelV;
@@ -156,31 +158,32 @@ async function buildStandardCar(ctx) {
         const nwV = wV.length / 9;
         const hasWC = wheelC && wheelC.length >= nwV * 4;
         const hasWM = wheelM && wheelM.length >= nwV * 3;
-        for (let i = 0; i < nwV; i++) {
-          const i9 = i * 9;
-          if (hasWM) {
-            const i3 = i * 3;
-            w.mat(wV[i9 + 8], wheelM[i3], wheelM[i3 + 1], wheelM[i3 + 2]);
-          } else {
-            w.mat(wV[i9 + 8]);
+        const emitTri = (dst, i0, i1, i2) => {
+          const base = dst.nv;
+          const idxs = [i0, i1, i2];
+          for (let k = 0; k < 3; k++) {
+            const vi = idxs[k], i9 = vi * 9;
+            if (hasWM) {
+              const i3 = vi * 3;
+              dst.mat(wV[i9 + 8], wheelM[i3], wheelM[i3 + 1], wheelM[i3 + 2]);
+            } else {
+              dst.mat(wV[i9 + 8]);
+            }
+            if (hasWC) {
+              const i4 = vi * 4;
+              dst.color(wheelC[i4], wheelC[i4 + 1], wheelC[i4 + 2], wheelC[i4 + 3]);
+            }
+            dst.v(wV[i9], wV[i9 + 1], wV[i9 + 2], wV[i9 + 3], wV[i9 + 4], wV[i9 + 5], wV[i9 + 6], wV[i9 + 7]);
           }
-          if (hasWC) {
-            const i4 = i * 4;
-            w.color(wheelC[i4], wheelC[i4 + 1], wheelC[i4 + 2], wheelC[i4 + 3]);
-          }
-          w.v(
-            wV[i9],
-            wV[i9 + 1],
-            wV[i9 + 2],
-            wV[i9 + 3],
-            wV[i9 + 4],
-            wV[i9 + 5],
-            wV[i9 + 6],
-            wV[i9 + 7],
-          );
+          dst.tri(base, base + 1, base + 2);
+        };
+        for (let i = 0; i + 2 < wI.length; i += 3) {
+          const a = wI[i], b = wI[i + 1], c = wI[i + 2];
+          const mid = Math.round(wV[a * 9 + 8]);
+          if (mid === 2) emitTri(wRim, a, b, c);
+          else if (mid === 0 || mid === 1) emitTri(wBrake, a, b, c);
+          else emitTri(w, a, b, c);
         }
-        for (let i = 0; i < wI.length; i += 3)
-          w.tri(wI[i], wI[i + 1], wI[i + 2]);
       }
 
       // Hook para personalizaciones adicionales del modelo
@@ -202,6 +205,22 @@ async function buildStandardCar(ctx) {
         const wm = w.upload();
         CAR.tris += 4 * (w.ni / 3);
         for (let i = 0; i < 4; i++) set.add(wm, CAR.slotWheel[i], 3);
+      }
+      if (wRim.ni > 0) {
+        const rm = wRim.upload();
+        CAR.tris += 4 * (wRim.ni / 3);
+        for (let i = 0; i < 4; i++) {
+          const it = set.add(rm, CAR.slotWheel[i], 3);
+          if (it) it.isRim = true;
+        }
+      }
+      if (wBrake.ni > 0) {
+        const bm = wBrake.upload();
+        CAR.tris += 4 * (wBrake.ni / 3);
+        for (let i = 0; i < 4; i++) {
+          const it = set.add(bm, CAR.slotWheel[i], 3);
+          if (it) it.isBrake = true;
+        }
       }
 
       const hasExtAtlas = !!(atlasB64 || textureUrl);

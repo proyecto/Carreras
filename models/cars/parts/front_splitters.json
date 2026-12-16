@@ -1,0 +1,60 @@
+{
+  "category": "front_splitter",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "splitter_gt3_standard",
+      "name": "Splitter Delantero Carbono Estándar",
+      "brand": "FIA GT3 Spec",
+      "description": "Labio delantero plano en fibra de carbono con tirantes de acero. Balance delantero neutro.",
+      "physics": {
+        "massDeltaKg": 0.0,
+        "cgShiftX": 0.0,
+        "clADelta": 0.0,
+        "cdADelta": 0.0,
+        "aeroSplitFDelta": 0.0
+      },
+      "geometry": {
+        "protrusionM": 0.09,
+        "diveplanes": 1,
+        "material": "carbon"
+      }
+    },
+    {
+      "id": "splitter_gt3_extended_diveplanes",
+      "name": "Splitter Extendido + Doble Canard",
+      "brand": "DownforceLab",
+      "description": "Mayor proyección frontal y doble aletín lateral para mejorar la entrada en curva (más carga en tren delantero).",
+      "physics": {
+        "massDeltaKg": 2.1,
+        "cgShiftX": 0.011,
+        "clADelta": 0.18,
+        "cdADelta": 0.026,
+        "aeroSplitFDelta": 0.032
+      },
+      "geometry": {
+        "protrusionM": 0.14,
+        "diveplanes": 2,
+        "material": "carbon"
+      }
+    },
+    {
+      "id": "splitter_gt3_low_drag_lip",
+      "name": "Splitter Corto Baja Resistencia",
+      "brand": "Veloce Aero",
+      "description": "Labio recortado sin canards para minimizar el arrastre aerodinámico en óvalos y rectas de más de 1 km.",
+      "physics": {
+        "massDeltaKg": -1.4,
+        "cgShiftX": -0.007,
+        "clADelta": -0.14,
+        "cdADelta": -0.022,
+        "aeroSplitFDelta": -0.022
+      },
+      "geometry": {
+        "protrusionM": 0.055,
+        "diveplanes": 0,
+        "material": "carbon"
+      }
+    }
+  ]
+}

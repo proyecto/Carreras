@@ -1,0 +1,57 @@
+{
+  "category": "seat",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "seat_recaro_pro_racer_carbon",
+      "name": "Stratos Pro Carbon FIA",
+      "brand": "Stratos Racing",
+      "description": "Baquet monocasco de carbono con orejeras HANS integradas. Rebaja peso y centro de gravedad.",
+      "physics": {
+        "massDeltaKg": -4.5,
+        "cgShiftX": -0.004,
+        "cgShiftY": -0.006
+      },
+      "geometry": {
+        "hansWings": true,
+        "shellMaterial": "carbon",
+        "padMaterial": "alcantara_dark",
+        "accentStripe": "red"
+      }
+    },
+    {
+      "id": "seat_sabelt_gtpad_endurance",
+      "name": "CorseShell GT-Pad Endurance",
+      "brand": "CorseShell",
+      "description": "Asiento FIA de resistencia con acolchado modular de alta densidad y soporte lumbar reforzado.",
+      "physics": {
+        "massDeltaKg": -2.2,
+        "cgShiftX": -0.002,
+        "cgShiftY": -0.003
+      },
+      "geometry": {
+        "hansWings": true,
+        "shellMaterial": "fiberglass",
+        "padMaterial": "alcantara_dark",
+        "accentStripe": "yellow"
+      }
+    },
+    {
+      "id": "seat_sparco_evo_kevlar",
+      "name": "Korsak Circuit II Kevlar",
+      "brand": "Korsak Motorsport",
+      "description": "Baquet compuesto en kevlar-carbono estándar de campeonato GT3 con sujeción lateral alta.",
+      "physics": {
+        "massDeltaKg": -3.1,
+        "cgShiftX": -0.003,
+        "cgShiftY": -0.004
+      },
+      "geometry": {
+        "hansWings": true,
+        "shellMaterial": "kevlar",
+        "padMaterial": "alcantara_dark",
+        "accentStripe": "blue"
+      }
+    }
+  ]
+}

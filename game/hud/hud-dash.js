@@ -3,18 +3,100 @@
 const HUD_DASH_CFG = (typeof window !== 'undefined' && window.__CFG_GAME_HUD_HUD_DASH)
   || (typeof require === 'function' ? (() => { try { return require('../../config/game/hud/hud-dash.json'); } catch { return {}; } })() : {});
 const _hdC = HUD_DASH_CFG.hudDrawDash || {};
+function _projectDashCorner(B, vp, lx, ly, lz, rect) {
+  const wx = B[0] * lx + B[4] * ly + B[8] * lz + B[12];
+  const wy = B[1] * lx + B[5] * ly + B[9] * lz + B[13];
+  const wz = B[2] * lx + B[6] * ly + B[10] * lz + B[14];
+  const cx = vp[0] * wx + vp[4] * wy + vp[8] * wz + vp[12];
+  const cy = vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13];
+  const cw = vp[3] * wx + vp[7] * wy + vp[11] * wz + vp[15];
+  if (cw <= 0.05) return null;
+  const nx = cx / cw;
+  const ny = cy / cw;
+  return [
+    rect.left + (nx * 0.5 + 0.5) * rect.width,
+    rect.top + (0.5 - ny * 0.5) * rect.height,
+  ];
+}
+
+function _getCanvasContentRect(cvs) {
+  const rect = cvs.getBoundingClientRect();
+  const cw = cvs.width || rect.width;
+  const ch = cvs.height || rect.height;
+  if (!cw || !ch || !rect.width || !rect.height) return rect;
+  const srcAsp = cw / ch;
+  const dstAsp = rect.width / rect.height;
+  if (dstAsp > srcAsp) {
+    const rw = rect.height * srcAsp;
+    return { left: rect.left + (rect.width - rw) * 0.5, top: rect.top, width: rw, height: rect.height };
+  }
+  const rh = rect.width / srcAsp;
+  return { left: rect.left, top: rect.top + (rect.height - rh) * 0.5, width: rect.width, height: rh };
+}
+
+function _syncDashTo3DBezel(el) {
+  if (
+    !el ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp ||
+    typeof document === "undefined"
+  ) {
+    return false;
+  }
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const dr = activeCar && activeCar.cockpitDash ? activeCar.cockpitDash : null;
+  if (!dr) return false;
+  const cvs = document.getElementById("c");
+  if (!cvs) return false;
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) return false;
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, dr.x, dr.y1, dr.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, dr.x, dr.y1, dr.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, dr.x, dr.y0, dr.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, dr.x, dr.y0, dr.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) return false;
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 20 || h < 12 || w > rect.width * 0.8) return false;
+  el.style.left = `${minX.toFixed(1)}px`;
+  el.style.top = `${minY.toFixed(1)}px`;
+  el.style.bottom = "auto";
+  el.style.width = `${w.toFixed(1)}px`;
+  el.style.height = `${h.toFixed(1)}px`;
+  el.style.transform = "none";
+  return true;
+}
+
 function hudDrawDash() {
   const H = HUD,
     d = H.dash;
   if (!H.cdash || !d) return;
+  const fitted3D = _syncDashTo3DBezel(H.cdash);
   const W = H.cdash.width,
     Hh = H.cdash.height;
   d.clearRect(0, 0, W, Hh);
 
-  const sx = W / (_hdC.baseW ? _hdC.baseW.value : 340),
-    sy = Hh / (_hdC.baseH ? _hdC.baseH.value : 203);
+  const baseW = _hdC.baseW ? _hdC.baseW.value : 340;
+  const dduH = _hdC.dduH ? _hdC.dduH.value : 155;
+  const dduY = fitted3D ? 12 : (_hdC.dduY ? _hdC.dduY.value : 48);
+  const totalH = fitted3D ? dduH + 12 : (_hdC.baseH ? _hdC.baseH.value : 203);
+  const sx = W / baseW,
+    sy = Hh / totalH;
   d.save();
   d.scale(sx, sy);
+  if (fitted3D) {
+    d.fillStyle = _hdC.dduBg ? _hdC.dduBg.value : "#05080f";
+    d.fillRect(0, 0, baseW, totalH);
+  }
 
   // Franja superior transparente (0..48): 16 LEDs de RPM encima de PORSCHE
   const rpm = typeof VEH !== "undefined" && VEH.rpm ? VEH.rpm : 0;
@@ -41,10 +123,7 @@ function hudDrawDash() {
     d.fill();
   }
 
-  // Desplazar el DDU negro debajo de PORSCHE (y = 48)
-  const baseW = _hdC.baseW ? _hdC.baseW.value : 340;
-  const dduY = _hdC.dduY ? _hdC.dduY.value : 48;
-  const dduH = _hdC.dduH ? _hdC.dduH.value : 155;
+  // Desplazar el DDU negro debajo de los LEDs de RPM
   d.translate(0, dduY);
   d.fillStyle = _hdC.dduBg ? _hdC.dduBg.value : "#05080f";
   d.fillRect(0, 0, baseW, dduH);

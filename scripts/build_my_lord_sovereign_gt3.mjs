@@ -1032,13 +1032,14 @@ function wheelArchCutY(x, zAbs) {
       true,
       true,
     );
+    // Cristal espejo retrovisor opaco encajado en la boca trasera de la carcasa
     bodyMirrorGlass.addBox(
-      0.422,
-      0.432,
-      0.790,
-      0.840,
-      side * 1.005,
-      side * 1.115,
+      0.428,
+      0.436,
+      0.788,
+      0.842,
+      side * 1.00,
+      side * 1.105,
     );
   }
 }
@@ -1049,9 +1050,9 @@ function wheelArchCutY(x, zAbs) {
   bodyInterior.addBox(-0.82, -0.74, 0.14, 0.82, -0.74, 0.74); // Mamparo motor
   bodyInterior.addBox(-0.74, 0.82, 0.14, 0.4, -0.13, 0.13); // Túnel central
   bodyCarbon.addBox(0.36, 0.88, 0.56, 0.75, -0.74, 0.74); // Salpicadero carbono
-  // Pantalla digital GT3 tras el volante
-  bodyCarbon.addBox(0.34, 0.39, 0.74, 0.84, -0.49, -0.27);
-  headlights.addBox(0.335, 0.342, 0.755, 0.825, -0.475, -0.285);
+  // Pantalla digital GT3 tras el volante (fondo negro mate para que #hdash encaje exacto)
+  bodyCarbon.addBox(0.34, 0.39, 0.74, 0.845, -0.492, -0.268);
+  bodyInterior.addBox(0.335, 0.342, 0.748, 0.836, -0.484, -0.276);
 
   // Dos asientos baquet FIA de carbono (piloto z=-0.38, copiloto z=+0.38)
   for (const sz of [-0.38, 0.38]) {
@@ -1079,11 +1080,34 @@ function wheelArchCutY(x, zAbs) {
     }
   }
 
-  // Volante GT3 de mariposa + columna
-  bodyMetal.addTube([0.46, 0.62, -0.38], [0.18, 0.66, -0.38], 0.022, 0.022, 10);
-  bodyCarbon.addBox(0.155, 0.185, 0.59, 0.73, -0.52, -0.24);
-  bodyGold.addBox(0.185, 0.205, 0.62, 0.71, -0.51, -0.45);
-  bodyGold.addBox(0.185, 0.205, 0.62, 0.71, -0.31, -0.25);
+  // Volante GT3 de mariposa esculpido (empuñaduras curvas, radios abiertos, buje central y levas)
+  {
+    const wx = 0.175, wy = 0.655, wz = -0.38;
+    // Columna de dirección + quick-release metálico
+    bodyMetal.addTube([0.46, 0.62, wz], [wx + 0.02, wy, wz], 0.022, 0.02, 10);
+    bodyMetal.addTube([wx + 0.03, wy, wz], [wx - 0.015, wy, wz], 0.032, 0.028, 12);
+    // Placa central compacta de carbono (deja completamente libre la vista de la pantalla DDU)
+    bodyCarbon.addBox(wx - 0.014, wx + 0.012, wy - 0.042, wy + 0.042, wz - 0.072, wz + 0.072);
+    // Empuñaduras laterales ergonómicas curvas (alcántara oscura) en 3 tramos por lado
+    for (const s of [-1, 1]) {
+      bodyInterior.addTube([wx, wy - 0.088, wz + s * 0.125], [wx, wy - 0.035, wz + s * 0.148], 0.016, 0.018, 8);
+      bodyInterior.addTube([wx, wy - 0.035, wz + s * 0.148], [wx, wy + 0.035, wz + s * 0.148], 0.018, 0.018, 8);
+      bodyInterior.addTube([wx, wy + 0.035, wz + s * 0.148], [wx, wy + 0.085, wz + s * 0.122], 0.018, 0.016, 8);
+      // Radios superior e inferior de carbono conectando las empuñaduras al buje
+      bodyCarbon.addTube([wx, wy + 0.082, wz + s * 0.122], [wx, wy + 0.032, wz + s * 0.055], 0.013, 0.013, 6);
+      bodyCarbon.addTube([wx, wy - 0.085, wz + s * 0.125], [wx, wy - 0.032, wz + s * 0.055], 0.013, 0.013, 6);
+      // Levas de cambio secuencial metálicas detrás del volante
+      bodyMetal.addBox(wx + 0.026, wx + 0.036, wy - 0.025, wy + 0.035, wz + s * 0.085, wz + s * 0.132);
+    }
+    // Puente inferior curvo (el superior queda abierto tipo GT3/F1 para no tapar el DDU)
+    bodyCarbon.addTube([wx, wy - 0.085, wz - 0.122], [wx, wy - 0.095, wz], 0.013, 0.013, 6);
+    bodyCarbon.addTube([wx, wy - 0.095, wz], [wx, wy - 0.085, wz + 0.122], 0.013, 0.013, 6);
+    // Botonera / diales rotativos GT3 en la placa central
+    bodyRedAccent.addBox(wx - 0.022, wx - 0.012, wy + 0.012, wy + 0.028, wz - 0.058, wz - 0.042);
+    bodyGold.addBox(wx - 0.022, wx - 0.012, wy + 0.012, wy + 0.028, wz + 0.042, wz + 0.058);
+    bodyGold.addBox(wx - 0.022, wx - 0.012, wy - 0.028, wy - 0.012, wz - 0.022, wz - 0.006);
+    bodyRedAccent.addBox(wx - 0.022, wx - 0.012, wy - 0.028, wy - 0.012, wz + 0.006, wz + 0.022);
+  }
 
   // Jaula antivuelco FIA + cierre interior de los 4 pasos de rueda
   for (const side of [-1, 1]) {
@@ -1464,7 +1488,7 @@ const materials = [
     },
   },
   {
-    name: "mirror_chrome_glass",
+    name: "mirror_chrome_reflect",
     pbrMetallicRoughness: {
       baseColorFactor: [0.96, 0.98, 1.0, 1.0],
       metallicFactor: 1.0,

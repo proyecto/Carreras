@@ -136,8 +136,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   // Control de tracción (TCS 0..5) + freno motor
   const tcLvl = V.tcLevel !== undefined ? V.tcLevel : 3;
   const tcMult = tcLvl === 0 ? 99 : 1.22 - tcLvl * 0.04;
-  const driveMuF = P.mu * (ZMU[V.wzone[0]] + ZMU[V.wzone[1]]) * 0.5;
-  const driveMuR = P.mu * (ZMU[V.wzone[2]] + ZMU[V.wzone[3]]) * 0.5;
+  const driveMuF = P.mu * ((ZMU[V.wzone[0]] || 1) + (ZMU[V.wzone[1]] || 1)) * 0.5;
+  const driveMuR = P.mu * ((ZMU[V.wzone[2]] || 1) + (ZMU[V.wzone[3]] || 1)) * 0.5;
   // Diferencial autoblocante: abierto => la rueda menos cargada limita la tracción; bloqueado => suma de ambas
   const diffLock = Number.isFinite(P.diffLock) ? P.diffLock : 1.0;
   const axleTraction = (fzA, fzB) =>
@@ -199,7 +199,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       zone === ZONE.ASPHALT && typeof GAME !== "undefined" && GAME.trackGrip > 0
         ? GAME.trackGrip
         : 1.0;
-    const cap = P.mu * ZMU[zone] * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * V.fz[i];
+    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * (Number.isFinite(V.fz[i]) ? V.fz[i] : 3000);
 
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + (wearBase + V.slip[i] * wearSlip) * tyreWearRate * Math.min(2.0, speed / 45) * dt);
@@ -287,6 +287,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   V.ay += (ayb - V.ay) * 0.18;
   const c = Math.cos(V.yaw),
     s = Math.sin(V.yaw);
+  const _px = V.x, _py = V.y, _pz = V.z, _pyaw = V.yaw, _ps = V.s, _pd = V.d;
   V.x += (V.vx * c - V.vy * s) * dt;
   V.z += (V.vx * s + V.vy * c) * dt;
   V.yaw += V.r * dt;
@@ -296,4 +297,18 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   if (typeof PitSystem !== "undefined") PitSystem.step(V, dt);
   stepChassisKinematics(V, P, dt, speed, aero.wake);
   stepLapAndSectors(V, dt, throttle, brake);
+  if (!Number.isFinite(V.x) || !Number.isFinite(V.y) || !Number.isFinite(V.z) || !Number.isFinite(V.yaw)) {
+    if (!V._nanLogged) {
+      V._nanLogged = true;
+      console.error("[Physics NaN guard]", { sPrev: _ps, dPrev: _pd, zone: V.zone, wz0: V.wzone[0], fz0: V.fz[0], gPitch: V.gPitch, gRoll: V.gRoll, effM, ratio, Fx, Fy, Mz });
+    }
+    V.x = Number.isFinite(_px) ? _px : 0;
+    V.y = Number.isFinite(_py) ? _py : 0;
+    V.z = Number.isFinite(_pz) ? _pz : 0;
+    V.yaw = Number.isFinite(_pyaw) ? _pyaw : 0;
+    V.s = Number.isFinite(_ps) ? _ps : 0;
+    V.d = Number.isFinite(_pd) ? _pd : 0;
+    V.gPitch = 0; V.gRoll = 0;
+    V.vx = 0; V.vy = 0; V.r = 0; V.ax = 0; V.ay = 0;
+  }
 }

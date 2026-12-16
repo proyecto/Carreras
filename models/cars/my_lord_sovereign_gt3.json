@@ -97,6 +97,13 @@
     "architecture": "v8_cross",
     "cDiv": 15
   },
+  "cockpitDash": {
+    "x": 0.334,
+    "y0": 0.748,
+    "y1": 0.836,
+    "z0": -0.484,
+    "z1": -0.276
+  },
   "model": "models/cars/models/my_lord_sovereign_gt3_part01.glb",
   "models": [
     "models/cars/models/my_lord_sovereign_gt3_part01.glb"

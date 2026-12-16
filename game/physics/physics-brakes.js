@@ -103,7 +103,7 @@ function resolveWheelLongitudinal(
 
   const dragVFactor = Math.min(1, Math.abs(vl) / 0.35);
   const plowDrag = zone === ZONE.GRAVEL ? 0.28 * Math.min(2.0, Math.abs(vl) / 12.0) : 0;
-  fxd -= (P.crr + (ZDRAG[zone] + plowDrag) * dragVFactor) * V.fz[i] * dirL;
+  fxd -= (P.crr + ((ZDRAG[zone] ?? 0.04) + plowDrag) * dragVFactor) * V.fz[i] * dirL;
 
   let fx = fxd;
   let latCap;

@@ -29,6 +29,7 @@
           <p id="sr-model-specs" class="sr-specs"></p>
         </div>
         <div class="sr-actions">
+          <button type="button" id="sr-btn-cam" class="sr-btn-garage" onclick="showroomToggleCamera()" aria-pressed="false" title="Alternar vista exterior 360° e interior del habitáculo">👁️ Interior</button>
           <button type="button" id="sr-btn-garage" class="sr-btn-garage" onclick="uiToggleGarage()" aria-expanded="false">🔧 Garaje / Setup</button>
           <button type="button" class="sr-btn-confirm" onclick="uiCloseShowroom(true)">Elegir este coche</button>
         </div>
@@ -68,6 +69,26 @@
         <div class="gr-field">
           <label for="gr-damper">Amortiguadores</label>
           <select id="gr-damper" onchange="uiGarageUpdate('damper', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-steering">Volante GT3</label>
+          <select id="gr-steering" onchange="uiGarageUpdate('steeringWheel', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-seat">Asiento Baquet FIA</label>
+          <select id="gr-seat" onchange="uiGarageUpdate('seat', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-mirror">Retrovisores Laterales</label>
+          <select id="gr-mirror" onchange="uiGarageUpdate('mirror', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-rim">Llantas GT3</label>
+          <select id="gr-rim" onchange="uiGarageUpdate('rim', this.value)"></select>
+        </div>
+        <div class="gr-field">
+          <label for="gr-brake-kit">Frenos GT3</label>
+          <select id="gr-brake-kit" onchange="uiGarageUpdate('brakeKit', this.value)"></select>
         </div>
         <div class="gr-field">
           <label>Neumáticos (compuesto)</label>

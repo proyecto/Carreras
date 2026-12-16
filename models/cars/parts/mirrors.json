@@ -1,0 +1,57 @@
+{
+  "category": "mirror",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "mirror_gt3_carbon_pod",
+      "name": "Retrovisores GT3 Carbono Estándar",
+      "brand": "OEM GT3",
+      "description": "Carcasa aerodinámica de carbono con espejo convexo gran angular homologado FIA.",
+      "physics": {
+        "massDeltaKg": 0.0,
+        "cdADelta": 0.0
+      },
+      "geometry": {
+        "widthM": 0.11,
+        "heightM": 0.056,
+        "stalkAngleDeg": 14,
+        "shellMaterial": "carbon",
+        "mirrorMaterial": "mirror_chrome_reflect"
+      }
+    },
+    {
+      "id": "mirror_gt3_low_drag_aero",
+      "name": "Retrovisores Aero Baja Resistencia",
+      "brand": "AeroSpec",
+      "description": "Perfil en lágrima estrecho con soporte en ala para reducir resistencia en rectas largas (Monza / Speedring).",
+      "physics": {
+        "massDeltaKg": -0.9,
+        "cdADelta": -0.012
+      },
+      "geometry": {
+        "widthM": 0.092,
+        "heightM": 0.046,
+        "stalkAngleDeg": 8,
+        "shellMaterial": "carbon",
+        "mirrorMaterial": "mirror_chrome_reflect"
+      }
+    },
+    {
+      "id": "mirror_gt3_endurance_wide",
+      "name": "Retrovisores Endurance Gran Visión",
+      "brand": "EndurancePro",
+      "description": "Espejo ligeramente más ancho para mejor lectura de ángulos muertos en tráfico denso.",
+      "physics": {
+        "massDeltaKg": 0.4,
+        "cdADelta": 0.008
+      },
+      "geometry": {
+        "widthM": 0.132,
+        "heightM": 0.064,
+        "stalkAngleDeg": 16,
+        "shellMaterial": "carbon",
+        "mirrorMaterial": "mirror_chrome_reflect"
+      }
+    }
+  ]
+}
