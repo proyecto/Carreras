@@ -10,7 +10,14 @@ let _photoCrewLoading = false;
 let _photoFansTex = null;
 let _photoFansLoading = false;
 
-function _loadChromaAtlas(url, cols, cellW, cellH, onReady) {
+function _loadChromaAtlas(url, cols, rows, cellW, cellH, onReady) {
+  if (typeof cellH === "function") {
+    onReady = cellH;
+    cellH = cellW;
+    cellW = rows;
+    rows = 1;
+  }
+  rows = Math.max(1, rows | 0);
   if (
     typeof fetch !== "function" ||
     typeof document === "undefined" ||
@@ -61,38 +68,42 @@ function _loadChromaAtlas(url, cols, cellW, cellH, onReady) {
       tctx.putImageData(img, 0, 0);
 
       const outW = cellW * cols,
-        outH = cellH;
+        outH = cellH * rows;
       const out = document.createElement("canvas");
       out.width = outW;
       out.height = outH;
       const octx = out.getContext("2d");
       const colW = Math.floor(srcW / cols);
-      for (let c = 0; c < cols; c++) {
-        const x0 = c * colW;
-        let minX = colW,
-          maxX = 0,
-          minY = srcH,
-          maxY = 0;
-        for (let y = 0; y < srcH; y++) {
-          const row = y * srcW;
-          for (let x = 0; x < colW; x++) {
-            if (d[(row + x0 + x) * 4 + 3] > 32) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
+      const rowH = Math.floor(srcH / rows);
+      for (let r = 0; r < rows; r++) {
+        const y0 = r * rowH;
+        for (let c = 0; c < cols; c++) {
+          const x0 = c * colW;
+          let minX = colW,
+            maxX = 0,
+            minY = rowH,
+            maxY = 0;
+          for (let y = 0; y < rowH; y++) {
+            const rowOff = (y0 + y) * srcW;
+            for (let x = 0; x < colW; x++) {
+              if (d[(rowOff + x0 + x) * 4 + 3] > 32) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
             }
           }
+          if (maxX <= minX || maxY <= minY) continue;
+          const fw = maxX - minX + 1,
+            fh = maxY - minY + 1;
+          const sc = Math.min((cellW - 10) / fw, (cellH - 10) / fh);
+          const nw = Math.max(1, Math.round(fw * sc));
+          const nh = Math.max(1, Math.round(fh * sc));
+          const dx = c * cellW + Math.floor((cellW - nw) / 2);
+          const dy = r * cellH + (cellH - nh - 2);
+          octx.drawImage(tmp, x0 + minX, y0 + minY, fw, fh, dx, dy, nw, nh);
         }
-        if (maxX <= minX || maxY <= minY) continue;
-        const fw = maxX - minX + 1,
-          fh = maxY - minY + 1;
-        const sc = Math.min((cellW - 14) / fw, (cellH - 14) / fh);
-        const nw = Math.max(1, Math.round(fw * sc));
-        const nh = Math.max(1, Math.round(fh * sc));
-        const dx = c * cellW + Math.floor((cellW - nw) / 2);
-        const dy = cellH - nh - 2;
-        octx.drawImage(tmp, x0 + minX, minY, fw, fh, dx, dy, nw, nh);
       }
 
       const finalData = octx.getImageData(0, 0, outW, outH).data;
@@ -150,17 +161,19 @@ function buildProceduralCrowd(ctx) {
   const crewUrl = (crewModel && crewModel.texture) || "models/crowd/pit_crew_atlas.jpg";
   const fansUrl = (specModel && specModel.texture) || "models/crowd/spectators_atlas.jpg";
   const crewSlots = (crewModel && crewModel.slots) || 4;
-  const fanSlots = (specModel && specModel.slots) || 6;
+  const fanCols = (specModel && specModel.cols) || 6;
+  const fanRows = (specModel && specModel.rows) || 4;
+  const fanSlots = (specModel && specModel.slots) || fanCols * fanRows;
 
   if (!_photoCrewTex && !_photoCrewLoading) {
     _photoCrewLoading = true;
-    _loadChromaAtlas(crewUrl, crewSlots, 256, 512, (t) => {
+    _loadChromaAtlas(crewUrl, crewSlots, 1, 256, 512, (t) => {
       _photoCrewTex = t;
     });
   }
   if (!_photoFansTex && !_photoFansLoading) {
     _photoFansLoading = true;
-    _loadChromaAtlas(fansUrl, fanSlots, 256, 512, (t) => {
+    _loadChromaAtlas(fansUrl, fanCols, fanRows, 256, 384, (t) => {
       _photoFansTex = t;
     });
   }
@@ -215,12 +228,19 @@ function buildProceduralCrowd(ctx) {
   };
 
   const addBillboard = (mb, x, y, z, slotIdx, totalSlots, heightM, flipX, tint, ao) => {
-    if (mb === mbFans && mbFans.nv >= 48000) {
+    const isFan = mb === mbFans;
+    if (isFan && mbFans.nv >= 48000) {
       flushFansChunk();
       mb = mbFans;
     }
-    let u0 = slotIdx / totalSlots;
-    let u1 = (slotIdx + 1) / totalSlots;
+    const rows = isFan ? fanRows : 1;
+    const cols = Math.max(1, Math.round(totalSlots / rows));
+    const col = slotIdx % cols;
+    const row = Math.floor(slotIdx / cols) % rows;
+    let u0 = col / cols;
+    let u1 = (col + 1) / cols;
+    const v0 = row / rows;
+    const v1 = (row + 1) / rows;
     if (flipX) {
       const tmp = u0;
       u0 = u1;
@@ -235,10 +255,10 @@ function buildProceduralCrowd(ctx) {
       mb.i16[n + 7] = Math.round(Math.max(-1, Math.min(1, ny)) * 32767);
       mb.i16[n + 8] = 0;
     };
-    const i0 = mb.v(x, y, z, 0, 1, 0, u0, 1);
-    const i1 = mb.v(x, y, z, 0, 1, 0, u1, 1);
-    const i2 = mb.v(x, y, z, 0, 1, 0, u1, 0);
-    const i3 = mb.v(x, y, z, 0, 1, 0, u0, 0);
+    const i0 = mb.v(x, y, z, 0, 1, 0, u0, v1);
+    const i1 = mb.v(x, y, z, 0, 1, 0, u1, v1);
+    const i2 = mb.v(x, y, z, 0, 1, 0, u1, v0);
+    const i3 = mb.v(x, y, z, 0, 1, 0, u0, v0);
     setRaw(i0, -hw, 0);
     setRaw(i1, hw, 0);
     setRaw(i2, hw, hh);

@@ -164,6 +164,7 @@ function hudUpdateTelemetry(d, rpm) {
     if (d.twColors[i] !== wearColor) {
       d.twColors[i] = wearColor;
       d.tw[i].style.background = wearColor;
+      d.tw[i].style.fill = wearColor;
     }
     const detail = d.wheelDetails[i];
     if (detail) {
@@ -216,6 +217,29 @@ function hudUpdateTelemetry(d, rpm) {
   }
   avgWear *= 0.25;
   _setHudText(d.tyrePct, `${Math.max(0, Math.round((1 - avgWear) * 100))}%`);
+
+  // Diagrama cenital de daño por zona [FL, FR, L, R, RL, RR]
+  if (d.dz && d.dz.length === 6) {
+    const zArr = (VEH.damage && VEH.damage.zones) || [
+      (VEH.damage && VEH.damage.front) || 0,
+      (VEH.damage && VEH.damage.front) || 0,
+      (VEH.damage && VEH.damage.suspL) || 0,
+      (VEH.damage && VEH.damage.suspR) || 0,
+      (VEH.damage && VEH.damage.rear) || 0,
+      (VEH.damage && VEH.damage.rear) || 0,
+    ];
+    const zNames = ["Morro Izq.", "Morro Der.", "Lateral Izq.", "Lateral Der.", "Trasera Izq.", "Trasera Der."];
+    for (let z = 0; z < 6; z++) {
+      const dmg = Math.max(0, Math.min(1, zArr[z] || 0));
+      const col = dmg < 0.01 ? "#334155" : dmg < 0.3 ? "#facc15" : dmg < 0.65 ? "#f97316" : "#ef4444";
+      if (d.dzColors[z] !== col) {
+        d.dzColors[z] = col;
+        d.dz[z].style.fill = col;
+      }
+      const pct = Math.round(dmg * 100);
+      d.dz[z].setAttribute("title", `${zNames[z]}: ${pct}% daño`);
+    }
+  }
 
   // 2. Electrónica (TC / ABS / Brake Bias) y temperatura de discos F/R
   if (d.raceStats.elec) {

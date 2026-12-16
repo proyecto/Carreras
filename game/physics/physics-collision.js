@@ -46,6 +46,13 @@ function _applyImpactDamage(V, impactSpeed, cornerIdx) {
   } else {
     V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * suspMult);
   }
+  // Daño localizado por zona [0:FL, 1:FR, 2:L, 3:R, 4:RL, 5:RR]
+  if (!V.damage.zones || V.damage.zones.length !== 6) V.damage.zones = [0, 0, 0, 0, 0, 0];
+  const zMap = [0, 1, 4, 5];
+  const zCorner = zMap[cornerIdx & 3];
+  const zSide = cornerIdx === 0 || cornerIdx === 2 ? 2 : 3;
+  V.damage.zones[zCorner] = Math.min(1, V.damage.zones[zCorner] + sev * 1.15);
+  V.damage.zones[zSide] = Math.min(1, V.damage.zones[zSide] + sev * 0.45);
 }
 
 function vehicleCollide(veh = VEH) {

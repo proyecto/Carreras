@@ -4,7 +4,9 @@
   "type": "billboard-crowd-atlas",
   "role": "spectators",
   "texture": "models/crowd/spectators_atlas.jpg",
-  "slots": 6,
+  "cols": 6,
+  "rows": 4,
+  "slots": 24,
   "allowMirrorFlip": true,
   "params": {
     "minHeightM": 1.56,
