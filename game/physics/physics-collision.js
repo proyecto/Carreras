@@ -31,7 +31,8 @@ function _applyImpactDamage(V, impactSpeed, cornerIdx) {
   const sevDiv = _colV("collision.damage.severityDivisorMs", 36.0);
   const maxHit = _colV("collision.damage.maxSingleHit", 0.45);
   const engMin = _colV("collision.damage.engineImpactMinMs", 15.0);
-  const sev = Math.min(maxHit, (impactSpeed - minSpd) / Math.max(1, sevDiv));
+  const isBot = typeof VEH !== "undefined" && V !== VEH;
+  const sev = Math.min(maxHit, (impactSpeed - minSpd) / Math.max(1, sevDiv)) * (isBot ? 0.65 : 1.0);
   if (cornerIdx < 2) {
     V.damage.front = Math.min(1, (V.damage.front || 0) + sev * _colV("collision.damage.frontMult", 1.15));
     if (impactSpeed > engMin) {

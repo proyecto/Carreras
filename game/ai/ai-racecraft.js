@@ -30,13 +30,14 @@ function aiRacecraft({
         : 0;
   const tLaunch = Math.max(0, t - startRefT);
 
-  // Autoconservación: si el coche ya tiene daño, reduce agresividad para evitar otra visita a boxes
+  // Autoconservación inteligente: si el coche ya tiene daño, baja agresividad y velocidad para llegar a boxes sin destrozarse
   const dmgObj = V && V.damage;
   const dmgMax = dmgObj
     ? Math.max(dmgObj.front || 0, dmgObj.rear || 0, dmgObj.suspL || 0, dmgObj.suspR || 0, dmgObj.engine || 0)
     : 0;
   if (dmgMax > 0.12) {
-    aggr *= Math.max(0.45, 1.0 - dmgMax * 0.7);
+    aggr *= Math.max(0.35, 1.0 - dmgMax * 0.85);
+    aiSpeedCap *= Math.max(0.76, 1.0 - dmgMax * 0.22);
   }
 
   const curEdgeL = TRK.roadL ? TRK.roadL[i0] : TRK.hw;
@@ -169,6 +170,7 @@ function aiRacecraft({
       aggr * _aiV("overtakeAggrDistBonus", 14.0) +
       (inSlipstream ? 10.0 : 0);
   const canOvertakeNow =
+    dmgMax < 0.22 &&
     tLaunch >= Math.max(1.8, _aiV("overtakeLaunchMinSec", 0.35)) &&
     (isStraightOrSweeper ||
       (isSlowObstacle && curK < _aiV("slowObstacleCurvMax", 0.028)) ||
