@@ -26,10 +26,18 @@ function aiPitGuidance(V, slot, speed, targetD, maxL, maxR) {
       V.tyreWear && V.tyreWear.length === 4
         ? (V.tyreWear[0] + V.tyreWear[1] + V.tyreWear[2] + V.tyreWear[3]) * 0.25
         : 0;
-    if ((V.laps || 0) >= targetPitLap || avgWear > wearLim) {
+    const dmg = V.damage;
+    const needRepair =
+      !!dmg &&
+      ((dmg.front || 0) > 0.35 ||
+        (dmg.rear || 0) > 0.35 ||
+        (dmg.suspL || 0) > 0.3 ||
+        (dmg.suspR || 0) > 0.3 ||
+        (dmg.engine || 0) > 0.3);
+    if ((V.laps || 0) >= targetPitLap || avgWear > wearLim || needRepair) {
       const dToEntry = PitSystem.circSignedDist(V.s, TRK.pit.entryS, TRK.L);
       if (dToEntry > entryMin && dToEntry < entryMax) {
-        V.aiPitMode = "PASS_THROUGH";
+        V.aiPitMode = needRepair ? "PIT_IN" : "PASS_THROUGH";
         V.aiStratPit = true;
       }
     }

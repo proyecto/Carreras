@@ -48,7 +48,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     speed > 8.0 && Math.abs(V.vy) > 0.35
       ? Math.max(-0.085, Math.min(0.085, Math.atan2(V.vy - V.r * P.b, Math.max(speed, 4.0)) * 0.24))
       : 0;
-  const dmg = isPlayerVeh && V.damage ? V.damage : null;
+  const dmg = V.damage ? V.damage : null;
   const dmgSteerPull = dmg
     ? Math.max(-0.028, Math.min(0.028, ((dmg.suspR || 0) - (dmg.suspL || 0)) * 0.028))
     : 0;

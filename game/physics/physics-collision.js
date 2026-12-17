@@ -23,9 +23,9 @@ function _colV(path, fb) {
     : fb;
 }
 
-// Daños mecánicos/aerodinámicos por impactos fuertes (leídos de config/game/physics-collision.json)
+// Daños mecánicos/aerodinámicos por impactos fuertes (aplicados por igual a jugador y bots)
 function _applyImpactDamage(V, impactSpeed, cornerIdx) {
-  if (!V || typeof VEH === "undefined" || V !== VEH || !V.damage) return;
+  if (!V || !V.damage) return;
   const minSpd = _colV("collision.damage.minImpactSpeedMs", 6.5);
   if (!(impactSpeed > minSpd)) return;
   const sevDiv = _colV("collision.damage.severityDivisorMs", 36.0);
@@ -397,7 +397,29 @@ function vehicleCarCollide(v1, v2) {
           v1.hits++;
           v2.hits++;
           const hitSpeed = -relVn;
-          if (v1 === VEH) _applyImpactDamage(v1, hitSpeed, i === 0 ? 0 : 2);
+          _applyImpactDamage(v1, hitSpeed, i === 0 ? 0 : 2);
+          _applyImpactDamage(v2, hitSpeed, j === 0 ? 0 : 2);
+          // Regla FIA: Colisión por alcance (golpear por detrás a otro coche)
+          if (hitSpeed > 5.0 && typeof TRK !== "undefined" && TRK && TRK.L > 0) {
+            const L = TRK.L;
+            let ds12 = (v2.s || 0) - (v1.s || 0);
+            if (ds12 > L * 0.5) ds12 -= L;
+            if (ds12 < -L * 0.5) ds12 += L;
+            const culprit = ds12 > 1.8 && i === 0 && j === 1 ? v1 : ds12 < -1.8 && j === 0 && i === 1 ? v2 : null;
+            if (culprit && (culprit.time || 0) - (culprit._lastRearHitT || -99) > 4.0) {
+              culprit._lastRearHitT = culprit.time || 0;
+              culprit.collisionWarnings = (culprit.collisionWarnings || 0) + 1;
+              if (culprit.collisionWarnings >= 2 || hitSpeed > 12.0) {
+                if (typeof PitSystem !== "undefined" && typeof PitSystem.issuePassThrough === "function") {
+                  PitSystem.issuePassThrough(culprit, "Colisión por alcance (golpear por detrás)");
+                }
+                culprit.collisionWarnings = 0;
+              } else if (typeof VEH !== "undefined" && culprit === VEH) {
+                culprit.trackLimitToast = "AVISO FIA: COLISIÓN POR ALCANCE (1/2)";
+                culprit.trackLimitToastTimer = 3.8;
+              }
+            }
+          }
           if (v2 === VEH) _applyImpactDamage(v2, hitSpeed, j === 0 ? 1 : 3);
           if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
             Patterns.EventBusSingleton.emit("collision:vehicle", {

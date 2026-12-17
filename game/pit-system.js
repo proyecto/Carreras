@@ -464,6 +464,25 @@
           });
         }
       }
+      // Regla FIA Working Lane: prohibido circular por los boxes de otros equipos (solo entrar/salir en ±22 m de tu box)
+      const pitSpd = Math.hypot(veh.vx || 0, veh.vy || 0);
+      const workingD = (pq.wallD + pq.outerLimit) * 0.5 + 0.8;
+      const inOtherBoxes =
+        veh.pitState !== "SERVICING" &&
+        pitSpd > 4.0 &&
+        veh.d * pq.side > workingD &&
+        Math.abs(pq.boxDist || 0) > 22.0;
+      if (veh.workingLaneCooldown > 0) veh.workingLaneCooldown = Math.max(0, veh.workingLaneCooldown - dt);
+      if (inOtherBoxes) {
+        veh.workingLaneTimer = (veh.workingLaneTimer || 0) + dt;
+        if (veh.workingLaneTimer >= 1.2 && !(veh.workingLaneCooldown > 0)) {
+          veh.workingLaneTimer = 0;
+          veh.workingLaneCooldown = 12.0;
+          issuePassThrough(veh, "Circular por la zona de boxes de otros equipos (Working Lane)");
+        }
+      } else {
+        veh.workingLaneTimer = Math.max(0, (veh.workingLaneTimer || 0) - dt * 2.0);
+      }
     }
 
     // Nivel 3: Parada en boxes funcional (solo jugador)
@@ -818,6 +837,9 @@
     if (veh && typeof veh.teamBoxIndex === "number") {
       return getTeamStall(veh.teamBoxIndex, trk);
     }
+    // Cada coche rival tiene su propio cajón de pit stop (box 0 reservado al jugador, 1..N a los rivales)
+    const dedicated = getTeamStall((Math.max(0, slotIdx | 0)) + 1, trk);
+    if (dedicated) return dedicated;
     const info = getPitSpec(trk);
     if (!info || info.L <= 0) return null;
     const { pit, L } = info;

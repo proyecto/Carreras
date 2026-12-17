@@ -30,10 +30,19 @@ function aiRacecraft({
         : 0;
   const tLaunch = Math.max(0, t - startRefT);
 
+  // Autoconservación: si el coche ya tiene daño, reduce agresividad para evitar otra visita a boxes
+  const dmgObj = V && V.damage;
+  const dmgMax = dmgObj
+    ? Math.max(dmgObj.front || 0, dmgObj.rear || 0, dmgObj.suspL || 0, dmgObj.suspR || 0, dmgObj.engine || 0)
+    : 0;
+  if (dmgMax > 0.12) {
+    aggr *= Math.max(0.45, 1.0 - dmgMax * 0.7);
+  }
+
   const curEdgeL = TRK.roadL ? TRK.roadL[i0] : TRK.hw;
   const curEdgeR = TRK.roadR ? TRK.roadR[i0] : TRK.hw;
-  const safeL = Math.max(1.2, curEdgeL - 1.45);
-  const safeR = Math.max(1.2, curEdgeR - 1.45);
+  const safeL = Math.max(1.2, curEdgeL - 1.65);
+  const safeR = Math.max(1.2, curEdgeR - 1.65);
   freeL = Math.max(freeL, -safeL);
   freeR = Math.min(freeR, safeR);
 
@@ -75,11 +84,11 @@ function aiRacecraft({
       }
     }
 
-    if (sDiff > -5.4 && sDiff < 5.4) {
-      if (dDiff < -0.1 && dDiff > -4.2) {
-        freeL = Math.max(freeL, o.d + 2.35);
-      } else if (dDiff > 0.1 && dDiff < 4.2) {
-        freeR = Math.min(freeR, o.d - 2.35);
+    if (sDiff > -5.6 && sDiff < 5.6) {
+      if (dDiff < -0.1 && dDiff > -4.6) {
+        freeL = Math.max(freeL, o.d + 2.65);
+      } else if (dDiff > 0.1 && dDiff < 4.6) {
+        freeR = Math.min(freeR, o.d - 2.65);
       }
     }
 
@@ -170,9 +179,9 @@ function aiRacecraft({
     const prefSide = V.aiPassSide || 0;
     const minRoom =
       isSlowObstacle || tLaunch < 6.0
-        ? _aiV("overtakeMinRoomSlowM", 2.15)
-        : _aiV("overtakeMinRoomM", 2.35);
-    const passGap = _aiV("overtakeLateralOffset", 2.55);
+        ? Math.max(2.5, _aiV("overtakeMinRoomSlowM", 2.15))
+        : Math.max(2.75, _aiV("overtakeMinRoomM", 2.35));
+    const passGap = Math.max(2.75, _aiV("overtakeLateralOffset", 2.55));
     // En rebufo limpio en recta, priorizar el lado con mayor amplitud para salir de la estela y adelantar por fuera
     const slipOutBias = inSlipstream && blockingOther.sDiff < 38 ? 0.65 : 0;
     const scoreL = roomL - crowdInAhead * 1.4;
@@ -207,8 +216,9 @@ function aiRacecraft({
         stillDirectlyBehind);
     if (needHeadwayBrake) {
       const minGap =
-        (blockingOther.inZone ? 6.0 : 4.2) +
-        speed * (blockingOther.inZone ? 0.14 : 0.08);
+        (blockingOther.inZone ? 6.8 : 4.8) +
+        (dmgMax > 0.12 ? 2.5 : 0) +
+        speed * (blockingOther.inZone ? 0.15 : 0.09);
       const gap = blockingOther.sDiff - minGap;
       const brkDecel = _aiV("headwayBrakeDecel", 9.0);
       if (gap <= 0) {
