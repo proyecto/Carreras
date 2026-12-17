@@ -182,10 +182,12 @@ function _getPitBuildingMasterTexture(surfacesUrl) {
   if (_pitMasterTex) return _pitMasterTex;
   if (typeof document === "undefined" || typeof G === "undefined" || !G || !G.dev) return null;
 
-  const W = 1024, H = 1024;
+  const W = 2048, H = 2048;
   const cvs = document.createElement("canvas");
   cvs.width = W;
   cvs.height = H;
+  const g0 = cvs.getContext("2d");
+  if (g0) g0.scale(2, 2);
   _drawPitMasterAtlas(cvs, null);
 
   const mips = typeof mipCount === "function" ? mipCount(W, H) : 1;

@@ -272,9 +272,15 @@ for (let i = 0; i < RING_SEGS; i++) {
     const rf0 = worldPt(s0, dTop - 8.0, ySkyTop), rf1 = worldPt(s1, dTop - 8.0, ySkyTop);
     const rb0 = worldPt(s0, dSkyBack + 1.5, ySkyTop + 0.8), rb1 = worldPt(s1, dSkyBack + 1.5, ySkyTop + 0.8);
     const rf0t = worldPt(s0, dTop - 8.0, ySkyTop + 1.1), rf1t = worldPt(s1, dTop - 8.0, ySkyTop + 1.1);
-    prims.gstand_roof.addQuad(rf0t, rb0, rb1, rf1t, null, [su0, 0], [su0, 2.5], [su1, 2.5], [su1, 0]);
-    prims.gstand_roof.addQuad(rf0, rf0t, rf1t, rf1, null, [su0, 1], [su0, 0], [su1, 0], [su1, 1]);
-    prims.gstand_concrete.addQuad(rf0, rf1, rb1, rb0, null, [su0, 0], [su1, 0], [su1, 2.0], [su0, 2.0]);
+    prims.gstand_roof.addQuad(rf0t, rb0, rb1, rf1t, null, [su0 * 2.0, 0], [su0 * 2.0, 4.5], [su1 * 2.0, 4.5], [su1 * 2.0, 0]);
+    prims.gstand_roof.addQuad(rf0, rf0t, rf1t, rf1, null, [su0 * 2.0, 1], [su0 * 2.0, 0], [su1 * 2.0, 0], [su1 * 2.0, 1]);
+    prims.gstand_roof.addQuad(rf0, rf1, rb1, rb0, null, [su0 * 2.0, 0], [su1 * 2.0, 0], [su1 * 2.0, 4.0], [su0 * 2.0, 4.0]);
+    if (i % 2 === 0) {
+      const bmF0 = [rf0[0], rf0[1] - 0.42, rf0[2]], bmB0 = [rb0[0], rb0[1] - 0.42, rb0[2]];
+      const bmF1 = worldPt(s0 + 0.55, dTop - 8.0, ySkyTop - 0.42), bmB1 = worldPt(s0 + 0.55, dSkyBack + 1.5, ySkyTop + 0.38);
+      prims.gantry_start.addQuad(bmF0, bmF1, bmB1, bmB0, null, [0, 0], [0.2, 0], [0.2, 4], [0, 4]);
+      prims.gantry_start.addQuad(rf0, bmF0, bmB0, rb0, null, [0, 0], [0, 0.3], [4, 0.3], [4, 0]);
+    }
     const bk0 = worldPt(s0, dSkyBack, ySkyTop), bk1 = worldPt(s1, dSkyBack, ySkyTop);
     prims.gstand_concrete.addQuad(bk0, [bk0[0], -0.5, bk0[2]], [bk1[0], -0.5, bk1[2]], bk1);
 

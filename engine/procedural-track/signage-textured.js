@@ -452,13 +452,21 @@ function buildProceduralPitLaneSigns(ctx, set) {
     const pt = (l, y, w) => [cx + tx * l + nx * w, cy + y, cz + tz * l + nz * w];
     // Ligero realce lumínico para máxima legibilidad del límite 70 a cualquier hora solar
     mbSign.mat(0, 175, 0, 0).color(1.08, 1.08, 1.10, 1);
-    // Cara mirando al piloto que entra al pit lane (-t): izquierda = -halfW (u0), derecha = +halfW (u1)
+    // Doble cara (-0.10 y +0.10) para que la señal de límite de velocidad se vea siempre nítida al entrar a boxes
     _addSignageUvQuad(
       mbSign,
       pt(-0.10, y0, -halfW),
       pt(-0.10, y0, halfW),
       pt(-0.10, y1, halfW),
       pt(-0.10, y1, -halfW),
+      [u0, v1], [u1, v1], [u1, v0], [u0, v0],
+    );
+    _addSignageUvQuad(
+      mbSign,
+      pt(0.10, y0, halfW),
+      pt(0.10, y0, -halfW),
+      pt(0.10, y1, -halfW),
+      pt(0.10, y1, halfW),
       [u0, v1], [u1, v1], [u1, v0], [u0, v0],
     );
   };
