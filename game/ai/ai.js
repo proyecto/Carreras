@@ -175,10 +175,13 @@ function aiKeys(t, veh = VEH, vin = null) {
   for (let q = 1; q <= brkLook; q++) {
     rawVt = Math.min(rawVt, AI.vt[(i0 + q) % N]);
   }
-  // paceMul modula el paso por curva (incluyendo curvas rápidas peraltadas para diferenciar Tier S vs C)
+  // paceMul diferencia claramente Tiers S/A/B/C/D tanto en recta (40%) como en curva (100%),
+  // acotado a <= 1.015 para que los Tier S/A vayan al límite óptimo sin pasarse contra el muro
   const inFastTurn = Math.abs(AI.kline[i0]) > 0.002;
   const cornerW = clamp((76 - rawVt) / 26, inFastTurn ? 0.35 : 0, 1);
-  const effPace = 1.0 - cornerW * (1.0 - paceMul);
+  const safePace = Math.min(1.04, paceMul);
+  const wPace = 0.4 + 0.6 * cornerW;
+  const effPace = 1.0 - wPace * (1.0 - safePace);
   const paceTarget = rawVt * effPace;
   const capped = aiSpeedCap < paceTarget;
   const vT = Math.min(aiSpeedCap, paceTarget);

@@ -257,14 +257,14 @@ struct LOut { @location(0) col: vec4f }
   }
   // Iluminación ambiental
   var hv = halfSample(in.uv, dist * dot(-V, F.camFwd.xyz)); hv.g = mix(1.0, hv.g, 0.7);
-  let aoS = pow(sat(hv.r), 1.35);
+  let aoS = pow(sat(hv.r), 1.55);
   let ao = min(a.a, aoS) * cao;
   // Luz ambiental en sombras: contraste cálido/frío estilo ACC (cielo azulado en sombra, sol cálido directo)
   var irr = shIrr(N);
   let sLum = max(lum(F.sunCol.rgb), 1e-4);
   let sNrm = F.sunCol.rgb / sLum;
   irr = mix(vec3f(lum(irr)), irr, 0.56) * (AMB_BOOST * 0.84) * pow(sNrm, vec3f(0.30));
-  // Iluminación real descendente desde las 8 farolas más cercanas del circuito (conos de luz sobre asfalto, muros y coche)
+  // Iluminación real descendente desde las 8 farolas/torres de focos más cercanas (alcance ampliado 53m + especular)
   if (isNight) {
     let lamps = array<vec4f, 8>(F.lamp0, F.lamp1, F.lamp2, F.lamp3, F.lamp4, F.lamp5, F.lamp6, F.lamp7);
     for (var li = 0; li < 8; li++) {
@@ -272,15 +272,17 @@ struct LOut { @location(0) col: vec4f }
       if (lp.w <= 0.0) { continue; }
       let toL = lp.xyz - wp;
       let d2 = dot(toL, toL);
-      if (d2 > 784.0) { continue; }
+      if (d2 > 2800.0) { continue; }
       let dL = sqrt(max(d2, 0.25));
       let lDir = toL / dL;
-      // Cono descendente real: la farola ilumina hacia el suelo (lDir.y > 0.16)
-      let cone = smoothstep(0.14, 0.65, lDir.y);
-      let att = cone / (1.0 + d2 * 0.022);
+      // Cono descendente real: la torre/farola ilumina hacia el suelo (lDir.y > 0.14)
+      let cone = smoothstep(0.12, 0.62, lDir.y);
+      let att = cone / (1.0 + d2 * 0.011);
       let ndlL = sat(dot(N, lDir));
-      let lCol = vec3f(3.6, 2.85, 1.85) * att * lp.w;
-      col += (diffC * ndlL + spec * 0.4 * ndlL) * lCol * coatAtt;
+      let hL = normalize(lDir + V);
+      let specL = pow(sat(dot(N, hL)), mix(16.0, 96.0, 1.0 - rough)) * (0.25 + 0.75 * wet);
+      let lCol = vec3f(3.8, 3.05, 2.05) * att * lp.w;
+      col += (diffC * ndlL + vec3f(specL) * ndlL) * lCol * coatAtt;
     }
   }
   // Suelo mínimo de iluminación ambiental nocturna calibrado para no colapsar a negro absoluto
@@ -300,6 +302,10 @@ struct LOut { @location(0) col: vec4f }
 #endif
   let envAtt = (1.0 - sat(sss * FOLIAGE_ENV_ATT)) * mix(1.0, 0.42, smoothstep(0.84, 0.96, rough) * (1.0 - metal));
   col += env * envBRDF(f0, rough, nv) * specOcc * coatAtt * mix(1.0, cao, 0.85) * envAtt;
+  // Reflejo Fresnel rasante en asfalto mojado / lluvia (visible incluso más allá del rango SSR)
+  if (wet > 0.03) {
+    col += envC * fSchlick1(0.05, nv) * wet * 0.42 * specOcc;
+  }
   // Barniz (Clearcoat) automotriz nítido con reflejo Fresnel real del cielo y entorno
   if (coat > 0.0) { envC = mix(vec3f(lum(envC)), envC, 0.90); col += envC * min(fSchlick1(0.06, nv), 0.56) * coat * mix(specOcc, 1.0, 0.6) * 1.85; }
   // Emisivo

@@ -469,6 +469,7 @@ class MeshSet {
       if (ctx.isMirror) {
         if (!(it.flags & 1)) continue;
         if (R.isPlayerSlot && R.isPlayerSlot(it.slot)) continue;
+        if (it.r < 0.75 && it.maxDist < 1e8) continue;
       } else {
         if (!(it.flags & bit)) continue;
       }

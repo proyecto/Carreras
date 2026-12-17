@@ -108,10 +108,10 @@ function aiBuildPath() {
       l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
-  // Perfil de velocidad GT3 leído desde config/game/ai.json (con física de peralte real)
-  const aLat = _aiV("maxLatAccel", 16.2);
-  const aBrk = _aiV("maxBrakeAccel", 15.0);
-  const vMax = _aiV("maxSpeed", 98.0);
+  // Perfil de velocidad GT3 competitivo (con física de carga aero y peralte real)
+  const aLat = Math.max(19.5, _aiV("maxLatAccel", 19.5));
+  const aBrk = Math.max(17.5, _aiV("maxBrakeAccel", 17.5));
+  const vMax = Math.max(102.0, _aiV("maxSpeed", 102.0));
   for (let i = 0; i < N; i++) {
     let k = 0;
     let kSigned = kl[i];
@@ -125,10 +125,10 @@ function aiBuildPath() {
     const bankHere = TRK.bank ? TRK.bank[i] : 0;
     let effALat = aLat;
     if (Math.abs(bankHere) > 1e-4 && k > 1e-5) {
-      // Peralte favorable cuando signo(kl) === signo(bank) (exterior más alto: gravedad + carga normal extra)
+      // Peralte favorable: gravedad (9.81 * tanB) + incremento de carga normal sobre neumáticos
       const bSign = kSigned * bankHere >= 0 ? 1 : -1;
       const tanB = Math.min(0.75, Math.abs(bankHere)) * bSign;
-      effALat = Math.max(4.0, aLat + 6.5 * tanB);
+      effALat = Math.max(4.0, aLat + 10.5 * tanB);
     }
     vt[i] = Math.min(vMax, Math.sqrt(effALat / Math.max(k, 1e-4)));
   }
