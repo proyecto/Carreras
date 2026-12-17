@@ -62,6 +62,11 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   V.steer += Math.min(sRate, Math.max(-sRate, sTgt - V.steer));
 
   // --- Transmisión, motor, combustible y control de tracción (TC)
+  if (V.retired) {
+    throttle = 0;
+    brake = Math.max(brake, 0.35);
+    V.rpm = 0;
+  }
   let reverse = false,
     throttle = thr,
     brake = brk;

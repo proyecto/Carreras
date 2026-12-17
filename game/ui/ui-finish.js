@@ -145,6 +145,7 @@ function rfBuildResults(payload) {
             (r.model && (r.model.name || r.model.id)) ||
             "GT3",
           finished,
+          dnf: !!(r.veh.beached || r.veh.retired),
           totalTime,
           bestLap: r.bestLapTime > 0 ? r.bestLapTime : -1,
           prog,
@@ -263,13 +264,13 @@ function uiShowRaceFinish(payload) {
       const tr = document.createElement("tr");
       if (r.isPlayer) tr.className = "is-player";
 
-      const gapStr = idx > 0 ? rfFmtGap(r.totalTime - leaderTime) : "";
-      const timeStr = (r.estimated ? "~" : "") + rfFmtTime(r.totalTime);
+      const gapStr = r.dnf ? "" : idx > 0 ? rfFmtGap(r.totalTime - leaderTime) : "";
+      const timeStr = r.dnf ? "DNF" : (r.estimated ? "~" : "") + rfFmtTime(r.totalTime);
       const isFastest =
         r.bestLap > 0 && Math.abs(r.bestLap - fastestLap) < 0.005;
 
       tr.innerHTML = `
-        <td class="rf-col-pos ${idx === 0 ? "p1" : idx === 1 ? "p2" : idx === 2 ? "p3" : ""}">P${idx + 1}</td>
+        <td class="rf-col-pos ${r.dnf ? "" : idx === 0 ? "p1" : idx === 1 ? "p2" : idx === 2 ? "p3" : ""}"${r.dnf ? ' style="color:#ef4444"' : ""}>${r.dnf ? "DNF" : "P" + (idx + 1)}</td>
         <td class="rf-col-driver">
           <span class="rf-dot" style="background:${r.col}"></span>
           <div class="rf-driver-stack">

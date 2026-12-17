@@ -53,6 +53,13 @@ function _applyImpactDamage(V, impactSpeed, cornerIdx) {
   const zSide = cornerIdx === 0 || cornerIdx === 2 ? 2 : 3;
   V.damage.zones[zCorner] = Math.min(1, V.damage.zones[zCorner] + sev * 1.15);
   V.damage.zones[zSide] = Math.min(1, V.damage.zones[zSide] + sev * 0.45);
+
+  // Punto de no retorno (siniestro total / DNF): motor destruido o daño estructural extremo
+  const avgZone =
+    (V.damage.zones[0] + V.damage.zones[1] + V.damage.zones[2] + V.damage.zones[3] + V.damage.zones[4] + V.damage.zones[5]) / 6;
+  if ((V.damage.engine || 0) >= 0.92 || avgZone >= 0.82) {
+    V.retired = true;
+  }
 }
 
 function vehicleCollide(veh = VEH) {

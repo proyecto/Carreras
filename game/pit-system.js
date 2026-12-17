@@ -515,6 +515,7 @@
           veh.damage.suspL = 0;
           veh.damage.suspR = 0;
           veh.damage.engine = 0;
+          veh.damage.zones = [0, 0, 0, 0, 0, 0];
         }
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("pit:service_done", {

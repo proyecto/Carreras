@@ -65,6 +65,7 @@ function hudDrawLeaderboard() {
       lastLap: pLastLap,
       curSector: typeof VEH !== "undefined" ? VEH.curSector | 0 : 0,
       startedLine: typeof VEH !== "undefined" ? !!VEH.startedLine : false,
+      dnf: typeof VEH !== "undefined" ? !!(VEH.beached || VEH.retired) : false,
       sectorStatus: pSectorStatus,
       col: "#ff5a36",
     },
@@ -92,6 +93,7 @@ function hudDrawLeaderboard() {
             lastLap: rCar.lastLapTime > 0 ? rCar.lastLapTime : -1,
             curSector: rCar.veh.curSector | 0,
             startedLine: !!rCar.veh.startedLine,
+            dnf: !!(rCar.veh.beached || rCar.veh.retired),
             sectorStatus: _resolveSectorStatus(rCar.veh, bestSectors),
             col: rCar.col || "#facc15",
           });

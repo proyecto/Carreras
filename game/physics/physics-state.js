@@ -138,7 +138,8 @@ function createVehicleState() {
     trackLimitToast: "",
     trackLimitToastTimer: 0,
     activeFlag: 0,
-    damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
+    retired: false,
+    damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0, zones: [0, 0, 0, 0, 0, 0] },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
     px: 0,
@@ -345,12 +346,14 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
     V.lapInvalid = false;
     V.trackLimitToast = "";
     V.trackLimitToastTimer = 0;
+    V.retired = false;
     if (V.damage) {
       V.damage.front = 0;
       V.damage.rear = 0;
       V.damage.suspL = 0;
       V.damage.suspR = 0;
       V.damage.engine = 0;
+      V.damage.zones = [0, 0, 0, 0, 0, 0];
     }
   }
   V.offTrackCooldown = 0;

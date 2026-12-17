@@ -219,6 +219,13 @@ function hudUpdateTelemetry(d, rpm) {
   _setHudText(d.tyrePct, `${Math.max(0, Math.round((1 - avgWear) * 100))}%`);
 
   // Diagrama cenital de daño por zona [FL, FR, L, R, RL, RR]
+  if (VEH.retired && d.fiaBanner) {
+    if (d.lastFiaKey !== "DNF") {
+      d.lastFiaKey = "DNF";
+      d.fiaBanner.dataset.state = "penalty";
+      _setHudText(d.fiaBanner, "⛔ ELIMINADO (DNF) — DAÑO IRREPARABLE · PULSA R PARA REINICIAR");
+    }
+  }
   if (d.dz && d.dz.length === 6) {
     const zArr = (VEH.damage && VEH.damage.zones) || [
       (VEH.damage && VEH.damage.front) || 0,

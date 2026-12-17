@@ -287,8 +287,8 @@ const HudLeaderboardTower = {
         }
         driverName += "…";
       }
-      p.fillStyle = c.isPlayer ? "#ff5a36" : "#ffffff";
-      p.fillText(driverName, xLeftStart + posW, line1Y);
+      p.fillStyle = c.dnf ? "#ef4444" : c.isPlayer ? "#ff5a36" : "#ffffff";
+      p.fillText((c.dnf ? "[DNF] " : "") + driverName, xLeftStart + posW, line1Y);
 
       if (hasRowSectors) {
         const pillsStartX = xRightEnd - (pillW * 3 + pillGap * 2);
