@@ -105,6 +105,7 @@
     "game/physics/physics-brakes.js",
     "game/physics/physics-laps.js",
     "game/physics/physics.js",
+    "game/pit/pit-geometry.js",
     "game/pit-system.js",
     "game/physics/physics-collision.js",
     "game/ai/ai-path.js",

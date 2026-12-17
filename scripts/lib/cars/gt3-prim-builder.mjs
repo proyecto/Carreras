@@ -5,6 +5,12 @@
 import { PrimBuilder } from "../glb/prim-builder.mjs";
 
 export class GT3PrimBuilder extends PrimBuilder {
+  addSphere(cx, cy, cz, r, latSegs = 10, lonSegs = 14) {
+    return super.addSphere(cx, cy, cz, r, r, r, latSegs, lonSegs);
+  }
+  addTube(pA, pB, r, segs = 10) {
+    return super.addTube(pA, pB, r, r, segs);
+  }
   addCurvedPipe(ctrlPts, r, radialSegs = 10, subSteps = 3) {
     // Subdivisión suave tipo Chaikin/Catmull para curvas limpias sin aristas
     let pts = ctrlPts;

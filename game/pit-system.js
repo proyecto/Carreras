@@ -25,32 +25,33 @@
   const _clv = (k, def) =>
     _clC[k] && _clC[k].value !== undefined ? _clC[k].value : def;
 
-  function normS(s, L) {
-    if (!L || L <= 0) return 0;
-    const r = s % L;
-    return r < 0 ? r + L : r;
-  }
-
-  function circSpan(s0, s1, L) {
-    let d = normS(s1, L) - normS(s0, L);
-    if (d < 0) d += L;
-    return d;
-  }
-
-  function circProgress(s, s0, s1, L) {
-    const span = circSpan(s0, s1, L);
-    if (span <= 1e-3) return -1;
-    let off = normS(s, L) - normS(s0, L);
-    if (off < 0) off += L;
-    return off <= span ? off / span : -1;
-  }
-
-  function circSignedDist(fromS, toS, L) {
-    let d = normS(toS, L) - normS(fromS, L);
-    if (d > L * 0.5) d -= L;
-    if (d < -L * 0.5) d += L;
-    return d;
-  }
+  const _PG = typeof PitGeometry !== "undefined" ? PitGeometry : null;
+  const normS = _PG
+    ? _PG.normS
+    : (s, L) => (!L || L <= 0 ? 0 : ((s % L) + L) % L);
+  const circSpan = _PG
+    ? _PG.circSpan
+    : (s0, s1, L) => {
+        let d = normS(s1, L) - normS(s0, L);
+        return d < 0 ? d + L : d;
+      };
+  const circProgress = _PG
+    ? _PG.circProgress
+    : (s, s0, s1, L) => {
+        const span = circSpan(s0, s1, L);
+        if (span <= 1e-3) return -1;
+        let off = normS(s, L) - normS(s0, L);
+        if (off < 0) off += L;
+        return off <= span ? off / span : -1;
+      };
+  const circSignedDist = _PG
+    ? _PG.circSignedDist
+    : (fromS, toS, L) => {
+        let d = normS(toS, L) - normS(fromS, L);
+        if (d > L * 0.5) d -= L;
+        if (d < -L * 0.5) d += L;
+        return d;
+      };
 
   const _EMPTY = {
     active: false,
@@ -66,11 +67,13 @@
     speedLimitKmh: 80,
   };
 
-  function getPitSpec(trk) {
-    const t = trk || (typeof TRK !== "undefined" ? TRK : null);
-    if (!t || !t.pit || typeof t.pit.entryS !== "number") return null;
-    return { trk: t, pit: t.pit, L: t.L || (t.N && t.ds ? t.N * t.ds : 0) };
-  }
+  const getPitSpec = _PG
+    ? _PG.getPitSpec
+    : (trk) => {
+        const t = trk || (typeof TRK !== "undefined" ? TRK : null);
+        if (!t || !t.pit || typeof t.pit.entryS !== "number") return null;
+        return { trk: t, pit: t.pit, L: t.L || (t.N && t.ds ? t.N * t.ds : 0) };
+      };
 
   function query(s, d, trk) {
     const info = getPitSpec(trk);
@@ -472,16 +475,23 @@
         pitSpd > 4.0 &&
         veh.d * pq.side > workingD &&
         Math.abs(pq.boxDist || 0) > 22.0;
-      if (veh.workingLaneCooldown > 0) veh.workingLaneCooldown = Math.max(0, veh.workingLaneCooldown - dt);
+      if (veh.workingLaneCooldown > 0)
+        veh.workingLaneCooldown = Math.max(0, veh.workingLaneCooldown - dt);
       if (inOtherBoxes) {
         veh.workingLaneTimer = (veh.workingLaneTimer || 0) + dt;
         if (veh.workingLaneTimer >= 1.2 && !(veh.workingLaneCooldown > 0)) {
           veh.workingLaneTimer = 0;
           veh.workingLaneCooldown = 12.0;
-          issuePassThrough(veh, "Circular por la zona de boxes de otros equipos (Working Lane)");
+          issuePassThrough(
+            veh,
+            "Circular por la zona de boxes de otros equipos (Working Lane)",
+          );
         }
       } else {
-        veh.workingLaneTimer = Math.max(0, (veh.workingLaneTimer || 0) - dt * 2.0);
+        veh.workingLaneTimer = Math.max(
+          0,
+          (veh.workingLaneTimer || 0) - dt * 2.0,
+        );
       }
     }
 
@@ -504,8 +514,7 @@
       if (veh.pitTimer <= 0) {
         veh.pitState = "DONE";
         veh.pitStops = (veh.pitStops || 0) + 1;
-        const compound =
-          veh.pitTargetCompound || veh.tyreCompound || "medium";
+        const compound = veh.pitTargetCompound || veh.tyreCompound || "medium";
         veh.hits = 0;
         veh.beached = false;
         veh.gravelTime = 0;
@@ -562,9 +571,15 @@
         const fuelMax = veh.fuelMax || 100;
         const desiredFuel =
           typeof veh.pitTargetFuelAdd === "number"
-            ? Math.min(fuelMax, (veh.fuel || 0) + Math.max(0, veh.pitTargetFuelAdd))
+            ? Math.min(
+                fuelMax,
+                (veh.fuel || 0) + Math.max(0, veh.pitTargetFuelAdd),
+              )
             : veh.setup && typeof veh.setup.fuelL === "number"
-              ? Math.max(veh.setup.fuelL, Math.min(fuelMax, (veh.fuel || 0) + 25))
+              ? Math.max(
+                  veh.setup.fuelL,
+                  Math.min(fuelMax, (veh.fuel || 0) + 25),
+                )
               : fuelMax;
         const targetFuel = Math.min(
           fuelMax,
@@ -808,7 +823,11 @@
     const wallD = pit.wallD || 8.0;
     const outerD = pit.outerD || wallD + 12.0;
     const innerD = pit.laneInnerD || wallD;
-    const dStall = side * (typeof pit.boxD === "number" ? pit.boxD : Math.max(innerD + 2.8, outerD - 3.0));
+    const dStall =
+      side *
+      (typeof pit.boxD === "number"
+        ? pit.boxD
+        : Math.max(innerD + 2.8, outerD - 3.0));
     const laneD = side * ((innerD + outerD) * 0.5);
     const boxIdx = Math.max(0, teamBoxIndex | 0);
     let sStall;
@@ -818,7 +837,10 @@
       typeof pit.boxStartS === "number" &&
       typeof pit.boxSpacing === "number"
     ) {
-      sStall = normS(pit.boxStartS + (boxIdx % pit.boxCount) * pit.boxSpacing, L);
+      sStall = normS(
+        pit.boxStartS + (boxIdx % pit.boxCount) * pit.boxSpacing,
+        L,
+      );
     } else {
       const span = Math.max(24, circSpan(pit.laneS0, pit.laneS1, L) - 24);
       const step = span / 15;
@@ -838,7 +860,7 @@
       return getTeamStall(veh.teamBoxIndex, trk);
     }
     // Cada coche rival tiene su propio cajón de pit stop (box 0 reservado al jugador, 1..N a los rivales)
-    const dedicated = getTeamStall((Math.max(0, slotIdx | 0)) + 1, trk);
+    const dedicated = getTeamStall(Math.max(0, slotIdx | 0) + 1, trk);
     if (dedicated) return dedicated;
     const info = getPitSpec(trk);
     if (!info || info.L <= 0) return null;
