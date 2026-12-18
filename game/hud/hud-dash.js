@@ -319,6 +319,135 @@ function _syncLeftMirrorTo3D(isCockpit) {
   return true;
 }
 
+function _syncChronoDeltaTo3D(isCockpit) {
+  if (typeof document === "undefined") return false;
+  let el = HUD.cchrono;
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const cd = isCockpit && HUD.vis && activeCar && activeCar.chronoDelta3d ? activeCar.chronoDelta3d : null;
+  if (
+    !cd ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp
+  ) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const cvs = document.getElementById("c");
+  if (!cvs) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y1, cd.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y1, cd.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y0, cd.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y0, cd.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 14 || h < 14 || w > rect.width * 0.25) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  if (!el) {
+    el = document.createElement("canvas");
+    el.id = "hchrono-delta";
+    el.width = 140;
+    el.height = 140;
+    el.style.cssText =
+      "position:fixed;z-index:12;pointer-events:none;border-radius:50%;" +
+      "box-shadow:inset 0 0 8px rgba(0,0,0,0.85);";
+    document.body.appendChild(el);
+    HUD.cchrono = el;
+    HUD.cchronoCtx = el.getContext("2d");
+  }
+  const sz = Math.max(w, h);
+  const cxCss = (minX + maxX) * 0.5 - sz * 0.5;
+  const cyCss = (minY + maxY) * 0.5 - sz * 0.5;
+  el.style.display = "block";
+  el.style.left = `${cxCss.toFixed(1)}px`;
+  el.style.top = `${cyCss.toFixed(1)}px`;
+  el.style.width = `${sz.toFixed(1)}px`;
+  el.style.height = `${sz.toFixed(1)}px`;
+
+  const g = HUD.cchronoCtx;
+  if (!g) return true;
+  const S = el.width, C = S * 0.5, rad = S * 0.46;
+  g.clearRect(0, 0, S, S);
+  // Esfera negra mate del Sport Chrono
+  g.beginPath();
+  g.arc(C, C, rad + 3, 0, Math.PI * 2);
+  g.fillStyle = "#090d14";
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = "#475569";
+  g.stroke();
+
+  // Marcas radiales de cronógrafo (12 ticks)
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI * 0.5;
+    const r0 = i % 3 === 0 ? rad - 11 : rad - 7;
+    g.beginPath();
+    g.moveTo(C + Math.cos(a) * r0, C + Math.sin(a) * r0);
+    g.lineTo(C + Math.cos(a) * (rad - 2), C + Math.sin(a) * (rad - 2));
+    g.strokeStyle = i === 0 ? "#f8fafc" : "rgba(148,163,184,0.55)";
+    g.lineWidth = i % 3 === 0 ? 2.5 : 1.5;
+    g.stroke();
+  }
+
+  const dVal = typeof HUD !== "undefined" ? HUD.liveDelta : null;
+  const hasD = dVal !== null && Number.isFinite(dVal);
+  const topA = -Math.PI * 0.5;
+  if (hasD) {
+    const ratio = Math.min(1, Math.abs(dVal) / 2.0);
+    const sweep = ratio * Math.PI * 0.85;
+    const endA = dVal <= 0 ? topA - sweep : topA + sweep;
+    // Arco de progreso verde (izq) / rojo (der)
+    g.beginPath();
+    g.arc(C, C, rad - 14, topA, endA, dVal <= 0);
+    g.strokeStyle = dVal <= 0 ? "#22c55e" : "#ef4444";
+    g.lineWidth = 7;
+    g.lineCap = "round";
+    g.stroke();
+    // Aguja del cronógrafo
+    g.beginPath();
+    g.moveTo(C, C);
+    g.lineTo(C + Math.cos(endA) * (rad - 18), C + Math.sin(endA) * (rad - 18));
+    g.strokeStyle = "#facc15";
+    g.lineWidth = 2.5;
+    g.stroke();
+  }
+  // Etiqueta DELTA y valor numérico en negrita
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = '800 13px "Helvetica Neue", Arial, sans-serif';
+  g.fillStyle = "#94a3b8";
+  g.fillText("DELTA", C, C - 16);
+  g.font = '900 26px "Helvetica Neue", Arial, sans-serif';
+  g.fillStyle = !hasD ? "#e2e8f0" : dVal <= 0 ? "#4ade80" : "#f87171";
+  const txtD = hasD
+    ? `${dVal <= 0 ? "-" : "+"}${Math.abs(dVal) < 10 ? Math.abs(dVal).toFixed(2) : Math.abs(dVal).toFixed(1)}`
+    : "0.00";
+  g.fillText(txtD, C, C + 10);
+  return true;
+}
+
 function hudDrawDash() {
   const H = HUD,
     d = H.dash;

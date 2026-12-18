@@ -99,6 +99,7 @@ const CarFactoryIO = {
       mirror3d: spec.mirror3d || null,
       leftMirror3d: spec.leftMirror3d || null,
       centerScreen3d: spec.centerScreen3d || null,
+      chronoDelta3d: spec.chronoDelta3d || null,
       steerPivot: spec.steerPivot || null,
       hubs,
       shaderSrc: spec.shaderSrc || "mat_car_default",

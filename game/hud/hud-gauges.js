@@ -59,6 +59,7 @@ function hudDraw() {
     if (!fittedCenter) HUD.cm.style.display = "block";
   }
   if (typeof _syncLeftMirrorTo3D === "function") _syncLeftMirrorTo3D(isCockpit);
+  if (typeof _syncChronoDeltaTo3D === "function") _syncChronoDeltaTo3D(isCockpit);
   if (HUD.cdash) {
     HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";
     if (HUD.vis && isCockpit) hudDrawDash();
@@ -142,6 +143,7 @@ function hudShow(on) {
     HUD.cmirror.style.display = on ? "block" : "none";
     if (HUD.cdash) HUD.cdash.style.display = on && isCockpit ? "block" : "none";
     if (HUD.cmirrorLeft && !on) HUD.cmirrorLeft.style.display = "none";
+    if (HUD.cchrono && !on) HUD.cchrono.style.display = "none";
   }
   HUD.K.fill(-9);
 }
