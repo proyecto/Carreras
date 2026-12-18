@@ -245,6 +245,80 @@ function _syncCenterScreenTo3D(el, isCockpit) {
   return true;
 }
 
+function _syncLeftMirrorTo3D(isCockpit) {
+  if (typeof document === "undefined") return false;
+  let el = HUD.cmirrorLeft;
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const lm = isCockpit && HUD.vis && activeCar && activeCar.leftMirror3d ? activeCar.leftMirror3d : null;
+  if (
+    !lm ||
+    !HUD.cmirror ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp
+  ) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const cvs = document.getElementById("c");
+  if (!cvs) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y1, lm.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y1, lm.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y0, lm.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y0, lm.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 16 || h < 8 || w > rect.width * 0.4) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  if (!el) {
+    el = document.createElement("canvas");
+    el.id = "hmirror-left";
+    el.width = 180;
+    el.height = 90;
+    el.style.cssText =
+      "position:fixed;z-index:11;pointer-events:none;" +
+      "border-radius:42% 30% 30% 42% / 48% 36% 36% 48%;" +
+      "border:2px solid rgba(14,16,20,0.92);" +
+      "box-shadow:inset 0 0 6px rgba(0,0,0,0.55);";
+    document.body.appendChild(el);
+    HUD.cmirrorLeft = el;
+    HUD.cmirrorLeftCtx = el.getContext("2d");
+  }
+  el.style.display = "block";
+  el.style.left = `${minX.toFixed(1)}px`;
+  el.style.top = `${minY.toFixed(1)}px`;
+  el.style.width = `${w.toFixed(1)}px`;
+  el.style.height = `${h.toFixed(1)}px`;
+  if (HUD.cmirrorLeftCtx && HUD.cmirror.width > 0 && HUD.cmirror.height > 0) {
+    // Recorta el sector izquierdo de la cámara trasera panorámica (coste GPU = 0)
+    const srcW = Math.round(HUD.cmirror.width * 0.42);
+    HUD.cmirrorLeftCtx.drawImage(HUD.cmirror, 0, 0, srcW, HUD.cmirror.height, 0, 0, el.width, el.height);
+  }
+  return true;
+}
+
 function hudDrawDash() {
   const H = HUD,
     d = H.dash;

@@ -97,6 +97,7 @@ const CarFactoryIO = {
       cockpitCam: spec.cockpitCam || null,
       dash3d: spec.dash3d || null,
       mirror3d: spec.mirror3d || null,
+      leftMirror3d: spec.leftMirror3d || null,
       centerScreen3d: spec.centerScreen3d || null,
       steerPivot: spec.steerPivot || null,
       hubs,
