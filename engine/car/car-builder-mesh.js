@@ -3,7 +3,7 @@
 async function buildStandardCar(ctx) {
   let {
     CAR, target, id, name, shaderSrc, glbParts, glbUrl, atlasB64, textureUrl, onCustomBuild,
-    bodyV, bodyC, bodyM, bodyI, glassV, glassC, glassI, wheelV, wheelC, wheelM, wheelI,
+    bodyV, bodyC, bodyM, bodyI, glassV, glassC, glassI, wheelV, wheelC, wheelM, wheelI, steerV, steerC, steerM, steerI,
   } = ctx;
       if ((!bodyV || !bodyI) && (glbParts || glbUrl)) {
         try {
@@ -23,6 +23,10 @@ async function buildStandardCar(ctx) {
             wheelC = glbData.wheelC || null;
             wheelM = glbData.wheelM || null;
             wheelI = glbData.wheelI;
+            steerV = glbData.steerV || null;
+            steerC = glbData.steerC || null;
+            steerM = glbData.steerM || null;
+            steerI = glbData.steerI || null;
           }
         } catch (err) {
           globalThis.Logger?.warn(
@@ -201,6 +205,52 @@ async function buildStandardCar(ctx) {
         R.transparents.push(glass);
       }
 
+      if (steerV && steerI) {
+        const sV = typeof steerV === "string" ? CarFactory.b64ToF32(steerV) : steerV;
+        const sC = steerC;
+        const sM = steerM;
+        const sI = typeof steerI === "string" ? CarFactory.b64ToU32(steerI) : steerI;
+        const nsV = (sV.length / 9) | 0;
+        const hasSC = sC && sC.length >= nsV * 4;
+        const hasSM = sM && sM.length >= nsV * 3;
+        CAR.slotSteer = objSlot();
+        const MAX_BATCH_V = 60000;
+        let sm = new MeshBuilder(Math.min(MAX_BATCH_V + 16, Math.max(256, nsV)));
+        let remap = new Int32Array(nsV).fill(-1);
+        const flushSteer = () => {
+          if (sm.ni > 0) {
+            CAR.tris += sm.ni / 3;
+            const it = set.add(sm.upload(), CAR.slotSteer, 3);
+            if (it) it.isSteeringWheel = true;
+          }
+          sm = new MeshBuilder(Math.min(MAX_BATCH_V + 16, Math.max(256, nsV)));
+          remap.fill(-1);
+        };
+        const emitVert = (vi) => {
+          let ni = remap[vi];
+          if (ni >= 0) return ni;
+          const i9 = vi * 9;
+          if (hasSM) {
+            const i3 = vi * 3;
+            sm.mat(sV[i9 + 8], sM[i3], sM[i3 + 1], sM[i3 + 2]);
+          } else {
+            sm.mat(sV[i9 + 8]);
+          }
+          if (hasSC) {
+            const i4 = vi * 4;
+            sm.color(sC[i4], sC[i4 + 1], sC[i4 + 2], sC[i4 + 3]);
+          }
+          ni = sm.v(sV[i9], sV[i9 + 1], sV[i9 + 2], sV[i9 + 3], sV[i9 + 4], sV[i9 + 5], sV[i9 + 6], sV[i9 + 7]);
+          remap[vi] = ni;
+          return ni;
+        };
+        for (let i = 0; i + 2 < sI.length; i += 3) {
+          if (sm.nv + 3 >= MAX_BATCH_V) flushSteer();
+          sm.tri(emitVert(sI[i]), emitVert(sI[i + 1]), emitVert(sI[i + 2]));
+        }
+        flushSteer();
+      }
+
       if (w.ni > 0) {
         const wm = w.upload();
         CAR.tris += 4 * (w.ni / 3);
@@ -249,6 +299,7 @@ async function buildStandardCar(ctx) {
         target.fam = CAR.fam;
         target.slotBody = CAR.slotBody;
         target.slotWheel = CAR.slotWheel;
+        target.slotSteer = CAR.slotSteer;
         target.set = CAR.set;
         target.glass = CAR.glass;
         target.atlasBG = CAR.atlasBG;

@@ -169,15 +169,14 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                     }
                   } else {
                     const isSteer = /steer|volante/i.test(nodeName || "");
-                    const isRim = info.role === "wheel" && /rim|llanta/i.test(nodeName || "");
-                    const bMap =
-                      isRim
+                    const isRim = !isSteer && info.role === "wheel" && /rim|llanta/i.test(nodeName || "");
+                    const bMap = isSteer
+                      ? (CAR._steerBuckets || (CAR._steerBuckets = new Map()))
+                      : isRim
                         ? (CAR._rimBuckets || (CAR._rimBuckets = new Map()))
                         : info.role === "wheel"
                           ? wheelBuckets
-                          : isSteer
-                            ? (CAR._steerBuckets || (CAR._steerBuckets = new Map()))
-                            : bodyBuckets;
+                          : bodyBuckets;
                     const key = texUrl || "__notex__";
                     let mb = bMap.get(key);
                     if (!mb) {
@@ -225,11 +224,14 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               }
             }
             if (CAR._steerBuckets) {
+              if (!CAR.slotSteer || CAR.slotSteer === CAR.slotBody) {
+                CAR.slotSteer = objSlot();
+              }
               for (const [key, mb] of CAR._steerBuckets.entries()) {
                 if (mb.ni > 0) {
                   totalTris += mb.ni / 3;
                   const tUrl = key === "__notex__" ? "" : key;
-                  const it = set.add(mb.upload(), CAR.slotBody, 3, 1e9, getBG(tUrl), tUrl);
+                  const it = set.add(mb.upload(), CAR.slotSteer, 3, 1e9, getBG(tUrl), tUrl);
                   if (it) it.isSteeringWheel = true;
                 }
               }
@@ -305,6 +307,7 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               target.atlasBG = CAR.atlasBG;
               target.tris = CAR.tris;
               if (CAR.steeringWheelPos) target.steeringWheelPos = CAR.steeringWheelPos;
+              if (CAR.slotSteer) target.slotSteer = CAR.slotSteer;
             }
             globalThis.Logger?.log(
               `[${name}] Modelo texturizado inicializado (${uniqueUrls.size} texturas). Triángulos: ${CAR.tris}`,

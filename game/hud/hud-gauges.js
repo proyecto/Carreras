@@ -49,7 +49,14 @@ function hudDraw() {
     typeof GS !== "undefined" &&
     GS.cam === (hdCfg.cockpitCamId ? hdCfg.cockpitCamId.value : 3);
   if (HUD.cmirror && HUD.vis) {
-    HUD.cmirror.style.display = "block";
+    const fittedMirror =
+      typeof _syncMirrorTo3D === "function" && _syncMirrorTo3D(HUD.cmirror, isCockpit);
+    if (!fittedMirror) HUD.cmirror.style.display = "block";
+  }
+  if (HUD.cm && HUD.vis) {
+    const fittedCenter =
+      typeof _syncCenterScreenTo3D === "function" && _syncCenterScreenTo3D(HUD.cm, isCockpit);
+    if (!fittedCenter) HUD.cm.style.display = "block";
   }
   if (HUD.cdash) {
     HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";

@@ -361,131 +361,26 @@ for (const side of [-1, 1]) {
 
   // 7.5) VOLANTE MARIPOSA PORSCHE 992 GT3 R (2023) CON EMPUÑADURAS BEIGE/MOCHA, 10 BOTONES, ENCODERS Y 4 LEVAS
   {
-    const swX = 0.225;
-    const swY = 0.695;
+    const swX = 0.205;
+    const swY = 0.785;
     const swZ = STEER_Z;
 
-    // Caña de dirección telescópica en carbono/aluminio + buje quick-release dorado champán
-    bodyCarbon.addTube([0.44, 0.725, swZ], [swX + 0.045, swY + 0.005, swZ], 0.034, 0.030, 14);
-    bodyGold.addTube([swX + 0.048, swY + 0.005, swZ], [swX + 0.016, swY, swZ], 0.028, 0.028, 14);
+    // Caña de dirección telescópica fija en carbono/aluminio + soporte CNC + quick-release
+    bodyCarbon.addTube([0.44, 0.795, swZ], [swX + 0.052, swY + 0.004, swZ], 0.034, 0.030, 14);
+    bodyMetal.addBox(swX + 0.048, swX + 0.095, swY - 0.042, swY + 0.042, swZ - 0.048, swZ + 0.048);
+    bodyGold.addTube([swX + 0.050, swY + 0.002, swZ], [swX + 0.018, swY, swZ], 0.028, 0.028, 14);
 
-    // Placa central esculpida en fibra de carbono del volante mariposa 992 GT3 R (300 mm ancho)
-    bodyCarbon.addBox(swX - 0.006, swX + 0.016, swY - 0.062, swY + 0.062, swZ - 0.118, swZ + 0.118);
-    // Puente superior fino en carbono con marca central de las 12 en punto en Cream Beige
-    bodyCarbon.addTube(
-      [swX, swY + 0.088, swZ - 0.095],
-      [swX, swY + 0.088, swZ + 0.095],
-      0.011,
-      0.011,
-      10,
-    );
-    interiorCream.addTube(
-      [swX, swY + 0.088, swZ - 0.011],
-      [swX, swY + 0.088, swZ + 0.011],
-      0.0125,
-      0.0125,
-      10,
-    );
-    // Puente inferior achatado GT3 R
-    bodyCarbon.addTube(
-      [swX, swY - 0.082, swZ - 0.088],
-      [swX, swY - 0.082, swZ + 0.088],
-      0.011,
-      0.011,
-      10,
-    );
-
-    // Dos empuñaduras ergonómicas laterales esculpidas en Cuero Beige/Mocha
-    for (const side of [-1, 1]) {
-      const gripPts = [
-        [swX, swY + 0.088, swZ + side * 0.095],
-        [swX - 0.004, swY + 0.055, swZ + side * 0.142],
-        [swX - 0.006, swY + 0.002, swZ + side * 0.148],
-        [swX - 0.004, swY - 0.052, swZ + side * 0.138],
-        [swX, swY - 0.082, swZ + side * 0.088],
-      ];
-      interiorBeige.addCurvedPipe(gripPts, 0.0185, 0.0185, 12, 2);
-
-      // Ruedas codificadoras de pulgar (thumb rotary encoders) en oro champán
-      bodyGold.addTube(
-        [swX - 0.010, swY + 0.025, swZ + side * 0.096],
-        [swX + 0.004, swY + 0.025, swZ + side * 0.096],
-        0.011,
-        0.011,
-        10,
-      );
-
-      // Levas magnéticas traseras superiores (cambio secuencial) + inferiores (doble embrague) en carbono/aluminio
-      bodyCarbon.addBox(
-        swX + 0.024,
-        swX + 0.032,
-        swY + 0.010,
-        swY + 0.068,
-        swZ + side * 0.085,
-        swZ + side * 0.132,
-      );
-      bodyMetal.addBox(
-        swX + 0.026,
-        swX + 0.034,
-        swY - 0.058,
-        swY - 0.012,
-        swZ + side * 0.075,
-        swZ + side * 0.116,
-      );
-    }
-
-    // 3 selectores rotativos centrales (ABS, TC, Map) en el frente del volante
-    for (const [dy, dz] of [
-      [-0.022, -0.044],
-      [-0.032, 0.0],
-      [-0.022, 0.044],
-    ]) {
-      bodyMetal.addTube(
-        [swX - 0.006, swY + dy, swZ + dz],
-        [swX - 0.016, swY + dy, swZ + dz],
-        0.013,
-        0.011,
-        12,
-      );
-      bodyGold.addTube(
-        [swX - 0.014, swY + dy, swZ + dz],
-        [swX - 0.020, swY + dy, swZ + dz],
-        0.007,
-        0.006,
-        10,
-      );
-    }
-
-    // 8 botones táctiles retroiluminados con guardas protectoras
-    for (const [dy, dz, btnMat] of [
-      [0.042, -0.078, cockpitLeds],
-      [0.022, -0.068, bodyGold],
-      [-0.002, -0.074, taillights],
-      [-0.038, -0.076, interiorCream],
-      [0.042, 0.078, cockpitLeds],
-      [0.022, 0.068, bodyGold],
-      [-0.002, 0.074, taillights],
-      [-0.038, 0.076, interiorCream],
-    ]) {
-      bodyMetal.addTube(
-        [swX - 0.005, swY + dy, swZ + dz],
-        [swX - 0.011, swY + dy, swZ + dz],
-        0.0085,
-        0.0085,
-        10,
-      );
-      btnMat.addTube(
-        [swX - 0.009, swY + dy, swZ + dz],
-        [swX - 0.014, swY + dy, swZ + dz],
-        0.0058,
-        0.0058,
-        10,
-      );
-    }
+    // El aro del volante GT3 RSR se carga desde models/cars/parts/steering_wheel_gt3_rsr_fitted.glb
+    ctx.steeringWheelParts = [];
   }
 
   // 7.6) CONSOLA CENTRAL INCLINADA GT3 R EN CARBONO + FLANCOS EN CUERO BEIGE + CAMBIO SECUENCIAL + FRENO DE MANO
   {
+    // Pantalla central panorámica 10.9" integrada en el salpicadero a la derecha del volante (ref. 992 GT3)
+    bodyTrimDark.addBox(0.386, 0.416, 0.676, 0.778, -0.106, 0.156);
+    bodyCarbon.addBox(0.384, 0.388, 0.680, 0.774, -0.102, 0.152);
+    bodyMetal.addBox(0.383, 0.386, 0.674, 0.678, -0.104, 0.154);
+
     // Puente inclinado con flancos tapizados en Cuero Luxor Beige y frontal técnico en fibra de carbono
     const consoleLeather = [
       [
@@ -705,16 +600,46 @@ for (const side of [-1, 1]) {
     bodyGold.addTube([-0.085, 0.272, sz], [-0.068, 0.286, sz], 0.024, 0.024, 14);
   }
 
-  // Espejo retrovisor interior panorámico GT3 en el borde superior del parabrisas
-  bodyTrimDark.addTube([0.38, 1.205, 0.0], [0.40, 1.155, 0.0], 0.0065, 0.0065, 6);
-  bodyTrimDark.addBox(0.385, 0.408, 1.125, 1.164, -0.095, 0.095);
-  bodyMirrorGlass.addQuad(
-    [0.383, 1.129, -0.088],
-    [0.383, 1.129, 0.088],
-    [0.383, 1.160, 0.088],
-    [0.383, 1.160, -0.088],
-    [-1, 0, 0],
-  );
+  // Espejo retrovisor interior tipo 992 GT3 RS (carcasa trapezoidal-ovalada redondeada + brazo articulado con rótula)
+  {
+    // Base pegada al parabrisas + brazo inclinado + rótula trasera
+    bodyTrimDark.addBox(0.395, 0.422, 1.192, 1.210, -0.022, 0.022);
+    bodyTrimDark.addTube([0.408, 1.196, 0.0], [0.402, 1.152, 0.0], 0.0085, 0.0075, 10);
+    bodyTrimDark.addSphere(0.402, 1.148, 0.0, 0.014, 0.012, 0.014, 10, 12);
+
+    // Perfil redondeado trapezoidal (más estrecho arriba, esquinas suaves tipo frameless 911 RS)
+    const mirrorPts = (x, sY, sZ) => {
+      const cy = 1.145;
+      const pts = [];
+      const N = 20;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        // Superelipse suave (n=3.2) + ligero estrechamiento superior trapezoidal
+        const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.62);
+        const sy = Math.sign(sa) * Math.pow(Math.abs(sa), 0.62);
+        const taper = 1.0 - Math.max(0, sy) * 0.09;
+        pts.push([x, cy + sy * sY, sx * sZ * taper]);
+      }
+      return pts;
+    };
+    const frontRim = mirrorPts(0.384, 0.024, 0.096);
+    const midRim = mirrorPts(0.395, 0.022, 0.092);
+    const backRim = mirrorPts(0.408, 0.015, 0.072);
+    const N = frontRim.length;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      bodyTrimDark.addQuad(frontRim[i], frontRim[j], midRim[j], midRim[i]);
+      bodyTrimDark.addQuad(midRim[i], midRim[j], backRim[j], backRim[i]);
+      bodyTrimDark.addQuad([0.410, 1.145, 0.0], [0.410, 1.145, 0.0], backRim[i], backRim[j]);
+    }
+    // Cristal interior redondeado orientado hacia el piloto (-X)
+    const glassRim = mirrorPts(0.383, 0.021, 0.091);
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      bodyMirrorGlass.addQuad([0.383, 1.145, 0.0], [0.383, 1.145, 0.0], glassRim[j], glassRim[i], [-1, 0, 0]);
+    }
+  }
 
   // 7.9) JAULA ANTIVUELCO FIA GT3 COMPLETA EN ACERO CROMO-MOLIBDENO NEGRO SATINADO (pegada al pilar A, 0 obstrucción de vista)
   {

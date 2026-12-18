@@ -417,7 +417,7 @@
     "specs": "1250kg · 550 CV · V8 Biturbo · 296 km/h · RWD",
     "accent": "#ea3d14",
     "json": "models/cars/munich_sports_model_1_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "munich_sports_nachtfalke_gt3_r",
@@ -437,7 +437,7 @@
     "specs": "1260kg · 560 CV · V10 Atmosférico · 310 km/h · RWD",
     "accent": "#1138a8",
     "json": "models/cars/my_lord_the_special_one.json",
-    "active": true
+    "active": false
   },
   {
     "id": "my_lord_sovereign_gt3",
@@ -447,7 +447,7 @@
     "specs": "1235kg · 565 CV · V8 5.0L Central · 314 km/h · RWD",
     "accent": "#f23814",
     "json": "models/cars/my_lord_sovereign_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "il_cavallo_italiano_il_commendatore",
@@ -457,7 +457,7 @@
     "specs": "1255kg · 660 CV · V12 6.0L Central · 350 km/h · RWD",
     "accent": "#d41212",
     "json": "models/cars/il_cavallo_italiano_il_commendatore.json",
-    "active": true
+    "active": false
   },
   {
     "id": "ninja_motors_katana_gt3",
@@ -467,7 +467,7 @@
     "specs": "1285kg · 575 CV · V6 3.8L Biturbo · 312 km/h · RWD",
     "accent": "#e6192e",
     "json": "models/cars/ninja_motors_katana_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "woking_dynamics_vortex_gt3",
@@ -477,7 +477,7 @@
     "specs": "1240kg · 540 CV · V8 3.8L Biturbo · 304 km/h · RWD",
     "accent": "#f26b0a",
     "json": "models/cars/woking_dynamics_vortex_gt3.json",
-    "active": true
+    "active": false
   },
   {
     "id": "woking_dynamics_aether_gt3",
@@ -487,6 +487,6 @@
     "specs": "1240kg · 560 CV · V8 4.0L Biturbo · 310 km/h · RWD",
     "accent": "#0c68e8",
     "json": "models/cars/woking_dynamics_aether_gt3.json",
-    "active": true
+    "active": false
   }
 ]

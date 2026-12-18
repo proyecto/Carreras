@@ -17,19 +17,39 @@
   "accent": "#18181c",
   "skin": "Jet Black Metallic & Luxor Beige",
   "hubs": [
-    [1.301, 0.345, -0.841],
-    [1.301, 0.345, 0.841],
-    [-1.215, 0.345, -0.835],
-    [-1.215, 0.345, 0.835]
+    [
+      1.301,
+      0.345,
+      -0.841
+    ],
+    [
+      1.301,
+      0.345,
+      0.841
+    ],
+    [
+      -1.215,
+      0.345,
+      -0.835
+    ],
+    [
+      -1.215,
+      0.345,
+      0.835
+    ]
   ],
   "wheelR": 0.345,
   "wheelbase": 2.516,
   "trackF": 1.682,
   "trackR": 1.67,
-  "cockpitCam": [-0.18, 0.955, -0.34],
+  "cockpitCam": [
+    -0.22,
+    0.905,
+    -0.34
+  ],
   "physics": {
     "m": 1305,
-    "Izz": 2215.0,
+    "Izz": 2215,
     "L": 2.516,
     "a": 1.446,
     "b": 1.07,
@@ -40,7 +60,14 @@
     "B": 11.4,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.154, 2.353, 1.895, 1.526, 1.25, 1.029],
+    "gears": [
+      3.154,
+      2.353,
+      1.895,
+      1.526,
+      1.25,
+      1.029
+    ],
     "final": 4.02,
     "rev": 3.154,
     "eff": 0.91,
@@ -53,7 +80,7 @@
     "front": 2.38,
     "rear": 2.38,
     "torqueBase": 225,
-    "torquePeak": 292.0,
+    "torquePeak": 292,
     "torqueDrop": 148,
     "torquePeakStart": 1.1,
     "torquePeakSpan": 9.66,
@@ -77,14 +104,14 @@
     "dragAt250KmhN": 2127,
     "vmaxGearLimitedKmh": 298,
     "vmaxAeroLimitedKmh": 312,
-    "peakPowerCv": 565.0,
-    "peakTorqueNm": 509.0,
+    "peakPowerCv": 565,
+    "peakTorqueNm": 509,
     "dryWeightKg": 1250,
     "raceWeightKg": 1305
   },
   "hud": {
     "maxKmh": 320,
-    "maxRpm": 10.0,
+    "maxRpm": 10,
     "redlineRpm": 9.4
   },
   "sound": {
@@ -99,10 +126,37 @@
   },
   "model": "models/cars/models/munich_sports_nachtfalke_gt3_r_part01.glb",
   "models": [
-    "models/cars/models/munich_sports_nachtfalke_gt3_r_part01.glb"
+    "models/cars/models/munich_sports_nachtfalke_gt3_r_part01.glb",
+    "models/cars/parts/steering_wheel_gt3_rsr_fitted.glb"
   ],
   "textureDir": "",
   "textureCount": 0,
   "meshCount": 17,
-  "active": true
+  "active": true,
+  "dash3d": {
+    "x": 0.170,
+    "y": 0.793,
+    "z": -0.34,
+    "w": 0.098,
+    "h": 0.056
+  },
+  "mirror3d": {
+    "x": 0.383,
+    "y0": 1.100,
+    "y1": 1.142,
+    "z0": -0.091,
+    "z1": 0.091
+  },
+  "centerScreen3d": {
+    "x": 0.384,
+    "y0": 0.658,
+    "y1": 0.748,
+    "z0": -0.098,
+    "z1": 0.148
+  },
+  "steerPivot": [
+    0.205,
+    0.761,
+    -0.34
+  ]
 }
