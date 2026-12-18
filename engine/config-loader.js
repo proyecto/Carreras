@@ -6,6 +6,8 @@
  */
 (() => {
   const _targets = new Map();
+  const _valCache = new WeakMap();
+  const _MISS = Symbol("cfg_miss");
   let _loadPromise = null;
   let _loaded = false;
 
@@ -22,10 +24,12 @@
         window[globalKey] = {};
       }
       Object.assign(window[globalKey], data);
+      _valCache.delete(window[globalKey]);
     }
     const t = _targets.get(globalKey);
     if (t && t !== (typeof window !== "undefined" ? window[globalKey] : null)) {
       Object.assign(t, data);
+      _valCache.delete(t);
     }
   }
 
@@ -62,15 +66,32 @@
    */
   function val(cfgObj, dotPath, fallback) {
     if (!cfgObj || typeof cfgObj !== "object") return fallback;
-    const parts = String(dotPath).split(".");
+    let map = _valCache.get(cfgObj);
+    if (!map) {
+      map = new Map();
+      _valCache.set(cfgObj, map);
+    }
+    const key = typeof dotPath === "string" ? dotPath : String(dotPath);
+    if (map.has(key)) {
+      const cached = map.get(key);
+      return cached === _MISS ? fallback : cached;
+    }
+    const parts = key.split(".");
     let cur = cfgObj;
     for (let i = 0; i < parts.length; i++) {
-      if (cur == null || typeof cur !== "object") return fallback;
+      if (cur == null || typeof cur !== "object") {
+        map.set(key, _MISS);
+        return fallback;
+      }
       cur = cur[parts[i]];
     }
-    if (cur == null) return fallback;
-    if (typeof cur === "object" && "value" in cur) return cur.value;
-    return cur;
+    if (cur == null) {
+      map.set(key, _MISS);
+      return fallback;
+    }
+    const resolved = typeof cur === "object" && "value" in cur ? cur.value : cur;
+    map.set(key, resolved);
+    return resolved;
   }
 
   /**

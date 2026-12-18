@@ -105,7 +105,8 @@ const NetSyncMethods = {
     const r = this.remoteState;
     const now =
       typeof performance !== "undefined" ? performance.now() : Date.now();
-    const age = Math.max(0, (now - r.receivedAt) / 1000);
+    // Acotar extrapolación máxima a 250 ms para evitar saltos largos ante pérdida de paquetes
+    const age = Math.min(0.25, Math.max(0, (now - r.receivedAt) / 1000));
 
     // Guardar estado previo para interpolación gráfica
     vehRival.px = vehRival.x;
@@ -131,7 +132,11 @@ const NetSyncMethods = {
     vehRival.x += (targetX - vehRival.x) * smoothK;
     vehRival.z += (targetZ - vehRival.z) * smoothK;
     vehRival.y = r.y;
-    vehRival.yaw = r.yaw;
+    // Interpolación angular por el arco más corto (sin saltos en +/-PI)
+    let dYaw = r.yaw - vehRival.yaw;
+    while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+    while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+    vehRival.yaw += dYaw * smoothK;
     vehRival.vx = r.vx;
     vehRival.vy = r.vy;
     vehRival.steer = r.steer;
@@ -201,7 +206,8 @@ const NetSyncMethods = {
   },
 
   _startPingInterval() {
-    setInterval(() => {
+    if (this._pingTimer) clearInterval(this._pingTimer);
+    this._pingTimer = setInterval(() => {
       if (this.connected) {
         const now =
           typeof performance !== "undefined" ? performance.now() : Date.now();

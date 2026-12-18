@@ -44,15 +44,29 @@ const rooms = new Map();
 
 // --- Servidor HTTP ---
 const server = http.createServer((req, res) => {
-  // CORS y cabeceras de aislamiento para WebGPU
+  // CORS, aislamiento WebGPU y cabeceras básicas de seguridad
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
   res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+  res.setHeader("X-Content-Type-Options", "nosniff");
 
-  let reqPath = decodeURI(req.url.split("?")[0]);
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("400 Solicitud Inválida");
+    return;
+  }
   if (reqPath === "/" || reqPath === "") reqPath = "/index.html";
 
-  const filePath = path.join(__dirname, reqPath);
+  const rootDir = path.resolve(__dirname);
+  const filePath = path.resolve(rootDir, "." + (reqPath.startsWith("/") ? reqPath : "/" + reqPath));
+  if (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) {
+    res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("403 Prohibido");
+    return;
+  }
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || "application/octet-stream";
 
@@ -68,7 +82,9 @@ const server = http.createServer((req, res) => {
       "Content-Length": stats.size,
       "Cache-Control": "no-cache",
     });
-    fs.createReadStream(filePath).pipe(res);
+    const stream = fs.createReadStream(filePath);
+    stream.on("error", () => res.destroy());
+    stream.pipe(res);
   });
 });
 
@@ -123,10 +139,16 @@ server.on("upgrade", (req, socket, head) => {
 
   socket.write(responseHeaders.join("\r\n"));
 
+  const MAX_WS_PAYLOAD = 64 * 1024;
+  const MAX_WS_BUFFER = 128 * 1024;
   let currentRoom = null;
   let buffer = Buffer.alloc(0);
 
   socket.on("data", (chunk) => {
+    if (buffer.length + chunk.length > MAX_WS_BUFFER) {
+      socket.destroy();
+      return;
+    }
     buffer = Buffer.concat([buffer, chunk]);
 
     while (buffer.length >= 2) {
@@ -134,6 +156,10 @@ server.on("upgrade", (req, socket, head) => {
       const b1 = buffer[1];
       const opcode = b0 & 0x0f;
       const isMasked = (b1 & 0x80) !== 0;
+      if (!isMasked) {
+        socket.destroy();
+        return;
+      }
       let len = b1 & 0x7f;
       let offset = 2;
 
@@ -143,8 +169,17 @@ server.on("upgrade", (req, socket, head) => {
         offset = 4;
       } else if (len === 127) {
         if (buffer.length < 10) break;
-        len = Number(buffer.readBigUInt64BE(2));
+        const bigLen = buffer.readBigUInt64BE(2);
+        if (bigLen > BigInt(MAX_WS_PAYLOAD)) {
+          socket.destroy();
+          return;
+        }
+        len = Number(bigLen);
         offset = 10;
+      }
+      if (len > MAX_WS_PAYLOAD) {
+        socket.destroy();
+        return;
       }
 
       const maskLength = isMasked ? 4 : 0;
@@ -183,12 +218,17 @@ server.on("upgrade", (req, socket, head) => {
   });
 
   function handleSignalMessage(client, msg) {
+    if (!msg || typeof msg !== "object" || typeof msg.type !== "string") return;
     if (msg.type === "join") {
-      const room = String(msg.room || "default");
-      currentRoom = room;
+      const room = String(msg.room || "default").slice(0, 64);
+      if (currentRoom && currentRoom !== room) cleanup();
       if (!rooms.has(room)) rooms.set(room, new Set());
       const peers = rooms.get(room);
-
+      if (!peers.has(client) && peers.size >= 2) {
+        sendWsFrame(client, JSON.stringify({ type: "error", message: "Sala llena" }));
+        return;
+      }
+      currentRoom = room;
       peers.add(client);
       const isInitiator = peers.size === 1;
 

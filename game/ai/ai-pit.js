@@ -215,7 +215,7 @@ function aiPitGuidance(V, slot, speed, targetD, maxL, maxR) {
             targetD = stall.laneD;
           }
         }
-        if (stopTargetS <= 3.5 && stopTargetS >= -4.5 && speed < 2.2) {
+        if (!V.aiRepairStop && stopTargetS <= 3.5 && stopTargetS >= -4.5 && speed < 2.2) {
           if (!teammateInBox) {
             V.aiPitMode = "PARKED";
             return { targetD, aiSpeedCap, inPitGuidance, parked: true };

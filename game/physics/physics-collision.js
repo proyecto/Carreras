@@ -360,17 +360,26 @@ function vehicleCarCollide(v1, v2) {
         v2.x += nx * pen * (invM2 / invMSum);
         v2.z += nz * pen * (invM2 / invMSum);
 
-        // Velocidades en el mundo de cada punto de impacto
-        const wvx1 = v1.vx * c1 - v1.vy * s1 - v1.r * (s1 * o1);
-        const wvz1 = v1.vx * s1 + v1.vy * c1 + v1.r * (c1 * o1);
-        const wvx2 = v2.vx * c2 - v2.vy * s2 - v2.r * (s2 * o2);
-        const wvz2 = v2.vx * s2 + v2.vy * c2 + v2.r * (c2 * o2);
+        // Velocidades del centro de masa y del punto de impacto excéntrico
+        const cmVx1 = v1.vx * c1 - v1.vy * s1;
+        const cmVz1 = v1.vx * s1 + v1.vy * c1;
+        const cmVx2 = v2.vx * c2 - v2.vy * s2;
+        const cmVz2 = v2.vx * s2 + v2.vy * c2;
+        const wvx1 = cmVx1 - v1.r * (s1 * o1);
+        const wvz1 = cmVz1 + v1.r * (c1 * o1);
+        const wvx2 = cmVx2 - v2.r * (s2 * o2);
+        const wvz2 = cmVz2 + v2.r * (c2 * o2);
 
         // Velocidad relativa normal
         const relVn = (wvx2 - wvx1) * nx + (wvz2 - wvz1) * nz;
         if (relVn < 0) {
-          // Se están acercando
-          const impulse = (-(1 + rest) * relVn) / invMSum;
+          // Denominador con inercia rotacional (r x n)^2 / Izz
+          const rn1 = c1 * o1 * nz - s1 * o1 * nx;
+          const rn2 = c2 * o2 * nz - s2 * o2 * nx;
+          const invI1 = 1 / ((v1.vp && v1.vp.Izz) || 1900);
+          const invI2 = 1 / ((v2.vp && v2.vp.Izz) || 1900);
+          const denom = invMSum + rn1 * rn1 * invI1 + rn2 * rn2 * invI2;
+          const impulse = (-(1 + rest) * relVn) / Math.max(1e-6, denom);
           const deltaV1 = impulse * invM1,
             deltaV2 = impulse * invM2;
 
@@ -378,22 +387,22 @@ function vehicleCarCollide(v1, v2) {
             impZ1 = nz * deltaV1,
             impX2 = nx * deltaV2,
             impZ2 = nz * deltaV2;
-          // Impulso lineal
-          const v1x = wvx1 - impX1,
-            v1z = wvz1 - impZ1;
-          const v2x = wvx2 + impX2,
-            v2z = wvz2 + impZ2;
+          // Impulso lineal aplicado exclusivamente al centro de masa (sin convertir giro en traslación fantasma)
+          const v1x = cmVx1 - impX1,
+            v1z = cmVz1 - impZ1;
+          const v2x = cmVx2 + impX2,
+            v2z = cmVz2 + impZ2;
 
           v1.vx = v1x * c1 + v1z * s1;
           v1.vy = -v1x * s1 + v1z * c1;
           v2.vx = v2x * c2 + v2z * s2;
           v2.vy = -v2x * s2 + v2z * c2;
 
-          // Par de guiñada por el punto excéntrico de colisión
-          const torq1 = (c1 * o1 * nz - s1 * o1 * nx) * deltaV1;
-          const torq2 = (c2 * o2 * nz - s2 * o2 * nx) * deltaV2;
-          v1.r -= torq1 * yawTF;
-          v2.r += torq2 * yawTF;
+          // Par de guiñada acotado por el punto excéntrico de colisión
+          const torq1 = rn1 * deltaV1;
+          const torq2 = rn2 * deltaV2;
+          v1.r = Math.max(-6, Math.min(6, v1.r - torq1 * yawTF));
+          v2.r = Math.max(-6, Math.min(6, v2.r + torq2 * yawTF));
 
           v1.hits++;
           v2.hits++;
@@ -421,7 +430,6 @@ function vehicleCarCollide(v1, v2) {
               }
             }
           }
-          if (v2 === VEH) _applyImpactDamage(v2, hitSpeed, j === 0 ? 1 : 3);
           if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
             Patterns.EventBusSingleton.emit("collision:vehicle", {
               impulse: (deltaV1 + deltaV2) * 0.5,

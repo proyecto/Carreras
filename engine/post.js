@@ -42,11 +42,11 @@ function postInit() {
   P.blurV = mkPost("bilat", { DIR: "0,1" }, [HDR]);
   P.blurHBG = bgOf(P.blurH, 0, [V.half[0]]);
   P.blurVBG = bgOf(P.blurV, 0, [V.half[1]]);
-  D.half = mkPassDesc(1, null, false, "half");
+  D.half = mkPassDesc(1, null, true, "half");
   D.half.colorAttachments[0].view = V.half[0];
-  D.blurH = mkPassDesc(1, null, false, "blurH");
+  D.blurH = mkPassDesc(1, null, true, "blurH");
   D.blurH.colorAttachments[0].view = V.half[1];
-  D.blurV = mkPassDesc(1, null, false, "blurV");
+  D.blurV = mkPassDesc(1, null, true, "blurV");
   D.blurV.colorAttachments[0].view = V.half[2];
   P.light = mkPost("light", { SSR: "" }, [HDR]);
   P.lightBG = [0, 1].map((i) =>
@@ -72,7 +72,7 @@ function postInit() {
     bgOf(P.taa, 0, [R.frameBuf, V.hdr, V.hist[i], V.gV, V.depth, R.sClamp]),
   );
   D.taa = [0, 1].map((i) => {
-    const d = mkPassDesc(2, null, false, "taa");
+    const d = mkPassDesc(2, null, true, "taa");
     d.colorAttachments[0].view = V.hist[i];
     d.colorAttachments[1].view = V.vel;
     return d;
@@ -86,9 +86,9 @@ function postInit() {
   P.mbNeigh = mkPost("mbtile", { NEIGH: "", TILE: MB_TILE }, ["rg16float"]);
   P.mbTileBG = bgOf(P.mbTile, 0, [V.vel]);
   P.mbNeighBG = bgOf(P.mbNeigh, 0, [V.tile[0]]);
-  D.mbTile = mkPassDesc(1, null, false, "mbTile");
+  D.mbTile = mkPassDesc(1, null, true, "mbTile");
   D.mbTile.colorAttachments[0].view = V.tile[0];
-  D.mbNeigh = mkPassDesc(1, null, false, "mbNeigh");
+  D.mbNeigh = mkPassDesc(1, null, true, "mbNeigh");
   D.mbNeigh.colorAttachments[0].view = V.tile[1];
   P.mb = mkPost(
     "mblur",
@@ -101,7 +101,7 @@ function postInit() {
   P.mbBG = [0, 1].map((i) =>
     bgOf(P.mb, 0, [R.frameBuf, V.hist[i], V.vel, V.tile[1], V.depth, R.sClamp]),
   );
-  D.mb = mkPassDesc(1, null, false, "mblur");
+  D.mb = mkPassDesc(1, null, true, "mblur");
   D.mb.colorAttachments[0].view = V.mb;
   // Resplandor (Bloom)
   T.bl = [];
@@ -126,7 +126,7 @@ function postInit() {
     },
   ]);
   for (let i = 0; i < BLOOM_N; i++) {
-    const d = mkPassDesc(1, null, false, "blDown" + i);
+    const d = mkPassDesc(1, null, true, "blDown" + i);
     d.colorAttachments[0].view = V.bl[i];
     D.blDown.push(d);
     P.blDownBG.push(
@@ -148,7 +148,7 @@ function postInit() {
     bgOf(P.expo, 0, [R.frameBuf, V.bl[BLOOM_N - 1], V.ex[i], R.sClamp]),
   );
   D.expo = [0, 1].map((i) => {
-    const d = mkPassDesc(1, null, false, "expo");
+    const d = mkPassDesc(1, null, true, "expo");
     d.colorAttachments[0].view = V.ex[i];
     return d;
   });
@@ -156,7 +156,7 @@ function postInit() {
   P.finalBG = [0, 1].map((i) =>
     bgOf(P.final, 0, [R.frameBuf, V.mb, V.bl[0], V.ex[i], R.sClamp, V.depth]),
   );
-  D.final = mkPassDesc(1, null, false, "final");
+  D.final = mkPassDesc(1, null, true, "final");
   // Cubemap: cielo + prefiltrado de entorno
   P.cubeSky = mkPost("cubesky", {}, [HDR], {
     depthStencil: {

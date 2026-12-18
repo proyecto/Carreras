@@ -276,8 +276,11 @@ function gameStep() {
   GS.sub++;
 
   // Control de salida en parrilla con semáforo FIA (delegado en RaceDirector si está disponible)
+  if (!gameStep._raceVehs) gameStep._raceVehs = [];
+  const raceVehs = gameStep._raceVehs;
   if (typeof raceDirectorInstance !== "undefined") {
-    const raceVehs = [VEH];
+    raceVehs.length = 0;
+    raceVehs.push(VEH);
     if (GAME.rivalEnabled !== false) {
       if (
         typeof gridManagerInstance !== "undefined" &&
@@ -294,7 +297,8 @@ function gameStep() {
     }
     raceDirectorInstance.step(1 / 120, raceVehs);
   } else if (RACE_START.active) {
-    const raceVehs = [VEH];
+    raceVehs.length = 0;
+    raceVehs.push(VEH);
     if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {
       raceVehs.push(VEH_RIVAL);
     }

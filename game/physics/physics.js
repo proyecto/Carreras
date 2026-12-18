@@ -145,14 +145,13 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const driveMuR = P.mu * ((ZMU[V.wzone[2]] || 1) + (ZMU[V.wzone[3]] || 1)) * 0.5;
   // Diferencial autoblocante: abierto => la rueda menos cargada limita la tracción; bloqueado => suma de ambas
   const diffLock = Number.isFinite(P.diffLock) ? P.diffLock : 1.0;
-  const axleTraction = (fzA, fzB) =>
-    2 * Math.min(fzA, fzB) * (1 - diffLock) + (fzA + fzB) * diffLock;
   const maxDriveGrip =
     (P.driveF === 1.0
-      ? axleTraction(V.fz[0], V.fz[1]) * driveMuF
+      ? (2 * Math.min(V.fz[0], V.fz[1]) * (1 - diffLock) + (V.fz[0] + V.fz[1]) * diffLock) * driveMuF
       : P.driveF === 0.0
-        ? axleTraction(V.fz[2], V.fz[3]) * driveMuR
-        : (axleTraction(V.fz[0], V.fz[1]) * driveMuF + axleTraction(V.fz[2], V.fz[3]) * driveMuR) * 0.5) * tcMult;
+        ? (2 * Math.min(V.fz[2], V.fz[3]) * (1 - diffLock) + (V.fz[2] + V.fz[3]) * diffLock) * driveMuR
+        : ((2 * Math.min(V.fz[0], V.fz[1]) * (1 - diffLock) + (V.fz[0] + V.fz[1]) * diffLock) * driveMuF +
+            (2 * Math.min(V.fz[2], V.fz[3]) * (1 - diffLock) + (V.fz[2] + V.fz[3]) * diffLock) * driveMuR) * 0.5) * tcMult;
   if (Tdrive > maxDriveGrip * P.R) Tdrive = maxDriveGrip * P.R;
   Tdrive -= (1 - throttle) * 0.012 * rpmE * Math.sign(wheelSpd) * Math.abs(ratio) * 0.1;
 
@@ -190,7 +189,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   for (let i = 0; i < 4; i++) {
     const front = i < 2,
       zone = V.wzone[i];
-    const loadSens = 1 - 0.13 * Math.max(-0.25, Math.min(1.0, (V.fz[i] - 3500) / 7000));
+    const fzSafe = Number.isFinite(V.fz[i]) ? V.fz[i] : 3000;
+    const loadSens = 1 - 0.13 * Math.max(-0.25, Math.min(1.0, (fzSafe - 3500) / 7000));
     const axleMu = front ? 0.96 : 1.08;
     const wear = isPlayerVeh && V.tyreWear ? V.tyreWear[i] : 0;
     const wearMult = 1.0 - Math.min(maxWearLoss, wear * maxWearLoss);
@@ -204,7 +204,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       zone === ZONE.ASPHALT && typeof GAME !== "undefined" && GAME.trackGrip > 0
         ? GAME.trackGrip
         : 1.0;
-    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * (Number.isFinite(V.fz[i]) ? V.fz[i] : 3000);
+    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * fzSafe;
 
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + (wearBase + V.slip[i] * wearSlip) * tyreWearRate * Math.min(2.0, speed / 45) * dt);
@@ -252,7 +252,7 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         : sl * 0.6 + Math.min(1, Math.max(0, speed / 10)) * 0.5) - V.slip[i]) * 0.3;
 
     let wT = vl / P.R;
-    if (lon.spinning) wT = Math.max(wT, Math.min(rpmE / 9.5493 / Math.abs(ratio), wT + 34)) * Math.sign(ratio);
+    if (lon.spinning) wT = Math.max(Math.abs(wT), Math.min(rpmE / 9.5493 / Math.max(0.1, Math.abs(ratio)), Math.abs(wT) + 34)) * Math.sign(ratio || 1);
     if (lon.locked) wT = 0;
     V.omega[i] += (wT - V.omega[i]) * (lon.locked ? 0.5 : 0.35);
     V.spin[i] += V.omega[i] * dt;
