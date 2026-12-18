@@ -63,7 +63,7 @@ function _ensureDigitalCluster() {
     `</div>` +
     `<div class="hd-race-stats" aria-label="Datos de carrera">` +
     `<div class="hd-race-stat"><span class="hd-race-label">POSICIÓN</span><strong data-stat="position">P1 / 1</strong></div>` +
-    `<div class="hd-race-stat"><span class="hd-race-label">VUELTA</span><strong data-stat="lap">1 / --</strong></div>` +
+    `<div class="hd-race-stat hd-stat-lap"><span class="hd-race-label">VUELTA</span><strong data-stat="lap">1 / --</strong></div>` +
     `<div class="hd-race-stat"><span class="hd-race-label">MEJOR VUELTA</span><strong data-stat="best">--:--.---</strong></div>` +
     `<div class="hd-race-stat"><span class="hd-race-label">TIEMPO TOTAL</span><strong data-stat="elapsed">--:--.---</strong></div>` +
     `<div class="hd-race-stat"><span class="hd-race-label">VUELTA ACTUAL</span><strong data-stat="current">--:--.---</strong></div>` +

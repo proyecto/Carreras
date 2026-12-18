@@ -324,6 +324,10 @@ function hudDrawDash() {
     d = H.dash;
   if (!H.cdash || !d) return;
   const fitted3D = _syncDashTo3DBezel(H.cdash);
+  if (fitted3D && H.cdash.width < 680) {
+    H.cdash.width = 680;
+    H.cdash.height = 334;
+  }
   const W = H.cdash.width,
     Hh = H.cdash.height;
   d.clearRect(0, 0, W, Hh);
@@ -381,25 +385,30 @@ function hudDrawDash() {
     d.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   };
   const txt = (str, x, y, font, col, align = "left") => {
-    d.font = font;
+    d.font = font.replace(/monospace/g, '"Helvetica Neue", Arial, sans-serif');
     d.fillStyle = col;
     d.textAlign = align;
     d.textBaseline = "middle";
     d.fillText(str, x, y);
   };
 
-  // Cabecera: RACE 1 + Velocidad + Lap + DRY
-  txt("RACE 1", 12, 13, "700 10px monospace", "#ef4444", "left");
+  // Cabecera: RACE 1 + Velocidad + Lap + DRY (tipografía bold sans-serif de alta legibilidad)
+  txt("RACE 1", 12, 13, '800 10px "Helvetica Neue", Arial, sans-serif', "#ef4444", "left");
   box(134, 4, 72, 20, "#38bdf8", "#0a1220");
   const kmh = typeof GS !== "undefined" ? Math.round(GS.speed * 3.6) : 0;
-  txt(String(kmh), 170, 14, "700 15px monospace", "#ffffff", "center");
+  txt(String(kmh), 170, 14, '900 16px "Helvetica Neue", Arial, sans-serif', "#ffffff", "center");
 
-  box(212, 5, 58, 16, "#38bdf8", "#0a1220");
+  box(210, 5, 66, 16, "#38bdf8", "#0a1220");
   const lapN =
     typeof VEH !== "undefined" && VEH.laps !== undefined ? VEH.laps + 1 : 1;
-  txt(`Lap  ${lapN}`, 241, 13, "700 10px monospace", "#ffffff", "center");
+  const totalLaps =
+    typeof GAME !== "undefined" && GAME.sessionMode === "race" && GAME.totalLaps > 0
+      ? GAME.totalLaps
+      : 0;
+  const lapTxt = totalLaps > 0 ? `Lap ${Math.min(lapN, totalLaps)}/${totalLaps}` : `Lap ${lapN}`;
+  txt(lapTxt, 243, 13, '800 11px "Helvetica Neue", Arial, sans-serif', "#ffffff", "center");
   box(286, 5, 42, 16, "#64748b", "#0a1220");
-  txt("DRY", 307, 13, "700 10px monospace", "#e2e8f0", "center");
+  txt("DRY", 307, 13, '800 10px "Helvetica Neue", Arial, sans-serif', "#e2e8f0", "center");
 
   // Columna izquierda: MAP / AC / THR / FC1
   const leftItems = [

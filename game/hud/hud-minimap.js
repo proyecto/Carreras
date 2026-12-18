@@ -57,7 +57,97 @@ function hudDrawMinimap() {
   // Modo horizontal compacto (pegado debajo del retrovisor: 3 columnas)
   // Modo horizontal compacto (pegado debajo del retrovisor: 3 columnas)
   if (W > Hh * 2 && typeof hudDrawWideMinimap === "function") {
-    hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals);
+    const isPov = typeof GS !== "undefined" && GS.cam === 3;
+    const barH = isPov ? Math.max(28, Math.round(Hh * 0.30)) : 0;
+    if (isPov) {
+      m.save();
+      const topH = Hh - barH;
+      m.clearRect(0, 0, W, Hh);
+      m.fillStyle = "#080c14";
+      m.fillRect(0, 0, W, Hh);
+      m.beginPath();
+      m.rect(0, 0, W, topH);
+      m.clip();
+      m.scale(1, topH / Hh);
+      if (H.bgMap) m.drawImage(H.bgMap, 0, 0, W, Hh);
+      hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals);
+      m.restore();
+    } else {
+      hudDrawWideMinimap(m, W, Hh, trk, curM, curTrackS, rivals);
+    }
+    // En vista POV (pantalla central del salpicadero): franja inferior integrada de DELTA + Telemetría de carrera
+    if (isPov) {
+      const rowH = Math.round(barH * 0.5);
+      const by = Hh - barH;
+      m.save();
+      m.fillStyle = "rgba(6, 10, 18, 0.94)";
+      m.fillRect(0, by, W, barH);
+      m.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      m.lineWidth = 1;
+      m.beginPath();
+      m.moveTo(0, by + 0.5);
+      m.lineTo(W, by + 0.5);
+      m.moveTo(0, by + rowH + 0.5);
+      m.lineTo(W, by + rowH + 0.5);
+      m.stroke();
+
+      // Compensación de aspect ratio para que el texto de la pantalla 3D salga 100% proporcionado y nítido
+      const cssW = H.cm.clientWidth || W;
+      const cssH = H.cm.clientHeight || Hh;
+      const stretchX = Math.max(1.0, Math.min(2.6, (W / Hh) / Math.max(0.5, cssW / cssH)));
+      const drawTxt = (text, x, y, sizePx, color, align) => {
+        m.save();
+        m.translate(x, y);
+        m.scale(stretchX, 1);
+        m.font = `800 ${sizePx}px "Helvetica Neue", Arial, sans-serif`;
+        m.textBaseline = "middle";
+        m.textAlign = align;
+        m.fillStyle = color;
+        m.fillText(text, 0, 0);
+        m.restore();
+      };
+
+      // Fila 1: DELTA
+      const dVal = typeof HUD !== "undefined" ? HUD.liveDelta : null;
+      const hasD = dVal !== null && Number.isFinite(dVal);
+      const fontSz = Math.max(10, Math.round(rowH * 0.64));
+      const cy1 = by + rowH * 0.52;
+      drawTxt("DELTA", Math.round(W * 0.025), cy1, fontSz, "#cbd5e1", "left");
+      const tx = Math.round(W * 0.22);
+      const tw = Math.round(W * 0.52);
+      const th = Math.max(5, Math.round(rowH * 0.42));
+      const ty = Math.round(cy1 - th * 0.5);
+      m.fillStyle = "rgba(30, 41, 59, 0.9)";
+      m.fillRect(tx, ty, tw, th);
+      m.fillStyle = "rgba(226, 232, 240, 0.55)";
+      m.fillRect(tx + Math.round(tw * 0.5) - 1, ty - 1, 2, th + 2);
+      if (hasD) {
+        const ratio = Math.min(1, Math.abs(dVal) / 2.0);
+        const fw = Math.round(ratio * tw * 0.5);
+        m.fillStyle = dVal <= 0 ? "#22c55e" : "#ef4444";
+        m.fillRect(dVal <= 0 ? tx + Math.round(tw * 0.5) - fw : tx + Math.round(tw * 0.5), ty, fw, th);
+      }
+      const dCol = !hasD ? "#94a3b8" : dVal <= 0 ? "#4ade80" : "#f87171";
+      const dTxt = hasD ? `${dVal <= 0 ? "-" : "+"}${Math.abs(dVal).toFixed(3)}` : "+0.000";
+      drawTxt(dTxt, Math.round(W * 0.975), cy1, fontSz, dCol, "right");
+
+      // Fila 2: POS · FUEL · BEST · FRENOS
+      const cy2 = by + rowH + rowH * 0.52;
+      const v = typeof VEH !== "undefined" ? VEH : null;
+      const posN = (typeof HUD !== "undefined" && HUD.playerPos) || 1;
+      const totN = (typeof HUD !== "undefined" && HUD.totalCars) || 1;
+      const fuel = v && Number.isFinite(v.fuel) ? v.fuel.toFixed(1) : "35.0";
+      const bestS = typeof LAP !== "undefined" && LAP[2] > 0 ? LAP[2] : 0;
+      const bestTxt = bestS > 0 ? `${Math.floor(bestS / 60)}:${(bestS % 60).toFixed(1).padStart(4, "0")}` : "--:--.-";
+      const bf = v && v.brakeTemp ? Math.round((v.brakeTemp[0] + v.brakeTemp[1]) * 0.5) : 120;
+      const br = v && v.brakeTemp ? Math.round((v.brakeTemp[2] + v.brakeTemp[3]) * 0.5) : 120;
+      const f2 = Math.max(9, Math.round(rowH * 0.60));
+      drawTxt(`P${posN}/${totN}`, Math.round(W * 0.025), cy2, f2, "#ffffff", "left");
+      drawTxt(`FUEL ${fuel}L`, Math.round(W * 0.21), cy2, f2, "#38bdf8", "left");
+      drawTxt(`BEST ${bestTxt}`, Math.round(W * 0.50), cy2, f2, "#c4b5fd", "left");
+      drawTxt(`BRK ${bf}°/${br}°`, Math.round(W * 0.975), cy2, f2, bf > 650 || br > 650 ? "#f87171" : "#cbd5e1", "right");
+      m.restore();
+    }
     return;
   }
 
@@ -95,6 +185,80 @@ function hudDrawMinimap() {
       trackName,
       distText,
     );
+    // En vista POV (pantalla central del salpicadero): franja inferior integrada de DELTA + Telemetría de carrera
+    if (typeof GS !== "undefined" && GS.cam === 3) {
+      const barH = Math.max(30, Math.round(Hh * 0.34));
+      const rowH = Math.round(barH * 0.5);
+      const by = Hh - barH;
+      m.save();
+      m.fillStyle = "rgba(6, 10, 18, 0.94)";
+      m.fillRect(0, by, W, barH);
+      m.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      m.lineWidth = 1;
+      m.beginPath();
+      m.moveTo(0, by + 0.5);
+      m.lineTo(W, by + 0.5);
+      m.moveTo(0, by + rowH + 0.5);
+      m.lineTo(W, by + rowH + 0.5);
+      m.stroke();
+
+      // Compensación de aspect ratio para que el texto de la pantalla 3D salga 100% proporcionado y nítido
+      const cssW = H.cm.clientWidth || W;
+      const cssH = H.cm.clientHeight || Hh;
+      const stretchX = Math.max(1.0, Math.min(2.6, (W / Hh) / Math.max(0.5, cssW / cssH)));
+      const drawTxt = (text, x, y, sizePx, color, align) => {
+        m.save();
+        m.translate(x, y);
+        m.scale(stretchX, 1);
+        m.font = `800 ${sizePx}px "Helvetica Neue", Arial, sans-serif`;
+        m.textBaseline = "middle";
+        m.textAlign = align;
+        m.fillStyle = color;
+        m.fillText(text, 0, 0);
+        m.restore();
+      };
+
+      // Fila 1: DELTA
+      const dVal = typeof HUD !== "undefined" ? HUD.liveDelta : null;
+      const hasD = dVal !== null && Number.isFinite(dVal);
+      const fontSz = Math.max(10, Math.round(rowH * 0.64));
+      const cy1 = by + rowH * 0.52;
+      drawTxt("DELTA", Math.round(W * 0.025), cy1, fontSz, "#cbd5e1", "left");
+      const tx = Math.round(W * 0.22);
+      const tw = Math.round(W * 0.52);
+      const th = Math.max(5, Math.round(rowH * 0.42));
+      const ty = Math.round(cy1 - th * 0.5);
+      m.fillStyle = "rgba(30, 41, 59, 0.9)";
+      m.fillRect(tx, ty, tw, th);
+      m.fillStyle = "rgba(226, 232, 240, 0.55)";
+      m.fillRect(tx + Math.round(tw * 0.5) - 1, ty - 1, 2, th + 2);
+      if (hasD) {
+        const ratio = Math.min(1, Math.abs(dVal) / 2.0);
+        const fw = Math.round(ratio * tw * 0.5);
+        m.fillStyle = dVal <= 0 ? "#22c55e" : "#ef4444";
+        m.fillRect(dVal <= 0 ? tx + Math.round(tw * 0.5) - fw : tx + Math.round(tw * 0.5), ty, fw, th);
+      }
+      const dCol = !hasD ? "#94a3b8" : dVal <= 0 ? "#4ade80" : "#f87171";
+      const dTxt = hasD ? `${dVal <= 0 ? "-" : "+"}${Math.abs(dVal).toFixed(3)}` : "+0.000";
+      drawTxt(dTxt, Math.round(W * 0.975), cy1, fontSz, dCol, "right");
+
+      // Fila 2: POS · FUEL · BEST · FRENOS
+      const cy2 = by + rowH + rowH * 0.52;
+      const v = typeof VEH !== "undefined" ? VEH : null;
+      const posN = (typeof HUD !== "undefined" && HUD.playerPos) || 1;
+      const totN = (typeof HUD !== "undefined" && HUD.totalCars) || 1;
+      const fuel = v && Number.isFinite(v.fuel) ? v.fuel.toFixed(1) : "35.0";
+      const bestS = typeof LAP !== "undefined" && LAP[2] > 0 ? LAP[2] : 0;
+      const bestTxt = bestS > 0 ? `${Math.floor(bestS / 60)}:${(bestS % 60).toFixed(1).padStart(4, "0")}` : "--:--.-";
+      const bf = v && v.brakeTemp ? Math.round((v.brakeTemp[0] + v.brakeTemp[1]) * 0.5) : 120;
+      const br = v && v.brakeTemp ? Math.round((v.brakeTemp[2] + v.brakeTemp[3]) * 0.5) : 120;
+      const f2 = Math.max(9, Math.round(rowH * 0.60));
+      drawTxt(`P${posN}/${totN}`, Math.round(W * 0.025), cy2, f2, "#ffffff", "left");
+      drawTxt(`FUEL ${fuel}L`, Math.round(W * 0.21), cy2, f2, "#38bdf8", "left");
+      drawTxt(`BEST ${bestTxt}`, Math.round(W * 0.50), cy2, f2, "#c4b5fd", "left");
+      drawTxt(`BRK ${bf}°/${br}°`, Math.round(W * 0.975), cy2, f2, bf > 650 || br > 650 ? "#f87171" : "#cbd5e1", "right");
+      m.restore();
+    }
     return;
   }
 

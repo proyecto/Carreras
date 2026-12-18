@@ -112,10 +112,47 @@
 
 #hdigital.cam-cockpit {
   left: auto;
-  right: 22px;
-  bottom: 18px;
-  transform: scale(0.88);
+  right: 18px;
+  bottom: 14px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  transform: scale(0.86);
   transform-origin: bottom right;
+}
+
+#hdigital.cam-cockpit .hd-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+}
+
+#hdigital.cam-cockpit .hd-tyres {
+  padding-right: 6px;
+  border-right: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+#hdigital.cam-cockpit .hd-center {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 6px 0 0;
+  border-right: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+#hdigital.cam-cockpit .hd-delta-row,
+#hdigital.cam-cockpit .hd-rpm-row,
+#hdigital.cam-cockpit .hd-gear,
+#hdigital.cam-cockpit .hd-spd,
+#hdigital.cam-cockpit .hd-spd-box,
+#hdigital.cam-cockpit .hd-unit,
+#hdigital.cam-cockpit .hd-fuel,
+#hdigital.cam-cockpit .hd-race-stats {
+  display: none;
 }
 
 .hd-rpm-row {
