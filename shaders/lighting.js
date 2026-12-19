@@ -293,7 +293,10 @@ struct LOut { @location(0) col: vec4f }
   // Horizonte: atenuación de reflejos bajo el plano de tierra
   var env = textureSampleLevel(tEnv, sClamp, R, envMip(rough)).rgb;
   env = mix(env, vec3f(lum(env)), sat(rough * 1.2 - 0.25) * 0.7);   // Superficies rugosas atenúan saturación de reflejo
-  var envC = textureSampleLevel(tEnv, sClamp, R, 0.28).rgb;
+  var envC = env;
+  if (wet > 0.03 || coat > 0.0) {
+    envC = textureSampleLevel(tEnv, sClamp, R, 0.28).rgb;
+  }
 #ifdef SSR
   if (wet > 0.03 && dist < 160.0) {
     let r = ssr(wp, R, in.pos.xy, dist);

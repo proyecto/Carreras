@@ -76,7 +76,7 @@ interface VehicleState {
   tyreWear?: Float32Array | number[];
   tireTemp?: number[];
   tyreTemp?: number[];
-  damage?: { front: number; rear: number; suspL: number; suspR: number; engine: number };
+  damage?: { front: number; rear: number; suspL: number; suspR: number; engine: number; zones?: number[] };
   setup?: Record<string, unknown>;
   beached?: boolean;
   gravelTime?: number;
@@ -142,7 +142,13 @@ declare function createGsRival(): any;
 declare function cloneCarModelForGrid(baseModel: any, instanceIndex: number): any;
 declare var Patterns: {
   EventBus?: any;
-  EventBusSingleton?: { emit: (ev: string, data?: any) => void; on: (ev: string, fn: any) => void };
+  EventBusSingleton?: {
+    emit: (ev: string, data?: any) => void;
+    on: (ev: string, fn: any) => () => void;
+    once?: (ev: string, fn: any) => () => void;
+    off?: (ev: string, fn: any) => void;
+    clear?: () => void;
+  };
   StorageAdapter?: any;
   StorageAdapterSingleton?: {
     getItem: (k: string) => string | null;

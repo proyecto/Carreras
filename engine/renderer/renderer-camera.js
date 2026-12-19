@@ -127,16 +127,27 @@ function frameUniforms() {
     (trk &&
       (trk.night || trk.id === "las-vegas-strip" || (trk.sun && trk.sun.night)))
   );
-  // Actualizar las 8 farolas reales más cercanas en modo noche (iluminación descendente PBR)
+  // Actualizar las 8 farolas reales más cercanas en modo noche (iluminación descendente PBR, zero-alloc)
   const lamps =
     isNight && typeof TRK !== "undefined" && TRK && TRK.nightLamps
       ? TRK.nightLamps
       : null;
+  if (!frameUniforms._bestD) {
+    frameUniforms._bestD = new Float32Array(8);
+    frameUniforms._bestI = new Int32Array(8);
+    frameUniforms._lampOffs = new Int32Array([
+      o.lamp0, o.lamp1, o.lamp2, o.lamp3,
+      o.lamp4, o.lamp5, o.lamp6, o.lamp7,
+    ]);
+  }
+  const lampOffs = frameUniforms._lampOffs;
   if (lamps && lamps.length >= 3) {
     const qx = c.pos[0] + c.fwd[0] * 18;
     const qz = c.pos[2] + c.fwd[2] * 18;
-    const bestD = [1e12, 1e12, 1e12, 1e12, 1e12, 1e12, 1e12, 1e12];
-    const bestI = [-1, -1, -1, -1, -1, -1, -1, -1];
+    const bestD = frameUniforms._bestD;
+    const bestI = frameUniforms._bestI;
+    bestD.fill(1e12);
+    bestI.fill(-1);
     for (let i = 0; i < lamps.length; i += 3) {
       const dx = lamps[i] - qx;
       const dz = lamps[i + 2] - qz;
@@ -152,7 +163,7 @@ function frameUniforms() {
       bestI[slot] = i;
     }
     for (let j = 0; j < 8; j++) {
-      const lk = o["lamp" + j];
+      const lk = lampOffs[j];
       const idx = bestI[j];
       if (idx >= 0 && bestD[j] < 3600) {
         f[lk] = lamps[idx];
@@ -168,8 +179,7 @@ function frameUniforms() {
     }
   } else {
     for (let j = 0; j < 8; j++) {
-      const lk = o["lamp" + j];
-      f[lk + 3] = 0;
+      f[lampOffs[j] + 3] = 0;
     }
   }
   k = o.sunDir;

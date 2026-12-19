@@ -54,8 +54,9 @@ const TyreModel = (() => {
       GarageSetup.parts &&
       GarageSetup.parts.tyre;
     if (Array.isArray(parts)) {
-      const part = parts.find((item) => item.id === id);
-      if (part) return part;
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i] && parts[i].id === id) return parts[i];
+      }
     }
     return COMPOUNDS[id] || COMPOUNDS.medium;
   }

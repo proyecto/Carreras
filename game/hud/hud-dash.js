@@ -245,11 +245,218 @@ function _syncCenterScreenTo3D(el, isCockpit) {
   return true;
 }
 
+function _syncLeftMirrorTo3D(isCockpit) {
+  if (typeof document === "undefined") return false;
+  let el = HUD.cmirrorLeft;
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const lm = isCockpit && HUD.vis && activeCar && activeCar.leftMirror3d ? activeCar.leftMirror3d : null;
+  if (
+    !lm ||
+    !HUD.cmirror ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp
+  ) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const cvs = document.getElementById("c");
+  if (!cvs) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y1, lm.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y1, lm.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y0, lm.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, lm.x, lm.y0, lm.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 16 || h < 8 || w > rect.width * 0.4) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  if (!el) {
+    el = document.createElement("canvas");
+    el.id = "hmirror-left";
+    el.width = 180;
+    el.height = 90;
+    el.style.cssText =
+      "position:fixed;z-index:11;pointer-events:none;" +
+      "border-radius:42% 30% 30% 42% / 48% 36% 36% 48%;" +
+      "border:2px solid rgba(14,16,20,0.92);" +
+      "box-shadow:inset 0 0 6px rgba(0,0,0,0.55);";
+    document.body.appendChild(el);
+    HUD.cmirrorLeft = el;
+    HUD.cmirrorLeftCtx = el.getContext("2d");
+  }
+  el.style.display = "block";
+  el.style.left = `${minX.toFixed(1)}px`;
+  el.style.top = `${minY.toFixed(1)}px`;
+  el.style.width = `${w.toFixed(1)}px`;
+  el.style.height = `${h.toFixed(1)}px`;
+  if (HUD.cmirrorLeftCtx && HUD.cmirror.width > 0 && HUD.cmirror.height > 0) {
+    // Recorta el sector izquierdo de la cámara trasera panorámica (coste GPU = 0)
+    const srcW = Math.round(HUD.cmirror.width * 0.42);
+    HUD.cmirrorLeftCtx.drawImage(HUD.cmirror, 0, 0, srcW, HUD.cmirror.height, 0, 0, el.width, el.height);
+  }
+  return true;
+}
+
+function _syncChronoDeltaTo3D(isCockpit) {
+  if (typeof document === "undefined") return false;
+  let el = HUD.cchrono;
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const cd = isCockpit && HUD.vis && activeCar && activeCar.chronoDelta3d ? activeCar.chronoDelta3d : null;
+  if (
+    !cd ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp
+  ) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const cvs = document.getElementById("c");
+  if (!cvs) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y1, cd.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y1, cd.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y0, cd.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, cd.x, cd.y0, cd.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 14 || h < 14 || w > rect.width * 0.25) {
+    if (el) el.style.display = "none";
+    return false;
+  }
+  if (!el) {
+    el = document.createElement("canvas");
+    el.id = "hchrono-delta";
+    el.width = 140;
+    el.height = 140;
+    el.style.cssText =
+      "position:fixed;z-index:12;pointer-events:none;border-radius:50%;" +
+      "box-shadow:inset 0 0 8px rgba(0,0,0,0.85);";
+    document.body.appendChild(el);
+    HUD.cchrono = el;
+    HUD.cchronoCtx = el.getContext("2d");
+  }
+  const sz = Math.max(w, h);
+  const cxCss = (minX + maxX) * 0.5 - sz * 0.5;
+  const cyCss = (minY + maxY) * 0.5 - sz * 0.5;
+  el.style.display = "block";
+  el.style.left = `${cxCss.toFixed(1)}px`;
+  el.style.top = `${cyCss.toFixed(1)}px`;
+  el.style.width = `${sz.toFixed(1)}px`;
+  el.style.height = `${sz.toFixed(1)}px`;
+
+  const g = HUD.cchronoCtx;
+  if (!g) return true;
+  const S = el.width, C = S * 0.5, rad = S * 0.46;
+  g.clearRect(0, 0, S, S);
+  // Esfera negra mate del Sport Chrono
+  g.beginPath();
+  g.arc(C, C, rad + 3, 0, Math.PI * 2);
+  g.fillStyle = "#090d14";
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = "#475569";
+  g.stroke();
+
+  // Marcas radiales de cronógrafo (12 ticks)
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI * 0.5;
+    const r0 = i % 3 === 0 ? rad - 11 : rad - 7;
+    g.beginPath();
+    g.moveTo(C + Math.cos(a) * r0, C + Math.sin(a) * r0);
+    g.lineTo(C + Math.cos(a) * (rad - 2), C + Math.sin(a) * (rad - 2));
+    g.strokeStyle = i === 0 ? "#f8fafc" : "rgba(148,163,184,0.55)";
+    g.lineWidth = i % 3 === 0 ? 2.5 : 1.5;
+    g.stroke();
+  }
+
+  const dVal = typeof HUD !== "undefined" ? HUD.liveDelta : null;
+  const hasD = dVal !== null && Number.isFinite(dVal);
+  const topA = -Math.PI * 0.5;
+  if (hasD) {
+    const ratio = Math.min(1, Math.abs(dVal) / 2.0);
+    const sweep = ratio * Math.PI * 0.85;
+    const endA = dVal <= 0 ? topA - sweep : topA + sweep;
+    // Arco de progreso verde (izq) / rojo (der)
+    g.beginPath();
+    g.arc(C, C, rad - 14, topA, endA, dVal <= 0);
+    g.strokeStyle = dVal <= 0 ? "#22c55e" : "#ef4444";
+    g.lineWidth = 7;
+    g.lineCap = "round";
+    g.stroke();
+    // Aguja del cronógrafo
+    g.beginPath();
+    g.moveTo(C, C);
+    g.lineTo(C + Math.cos(endA) * (rad - 18), C + Math.sin(endA) * (rad - 18));
+    g.strokeStyle = "#facc15";
+    g.lineWidth = 2.5;
+    g.stroke();
+  }
+  // Etiqueta DELTA y valor numérico en negrita
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = '800 13px "Helvetica Neue", Arial, sans-serif';
+  g.fillStyle = "#94a3b8";
+  g.fillText("DELTA", C, C - 16);
+  g.font = '900 26px "Helvetica Neue", Arial, sans-serif';
+  g.fillStyle = !hasD ? "#e2e8f0" : dVal <= 0 ? "#4ade80" : "#f87171";
+  const txtD = hasD
+    ? `${dVal <= 0 ? "-" : "+"}${Math.abs(dVal) < 10 ? Math.abs(dVal).toFixed(2) : Math.abs(dVal).toFixed(1)}`
+    : "0.00";
+  g.fillText(txtD, C, C + 10);
+  return true;
+}
+
 function hudDrawDash() {
   const H = HUD,
     d = H.dash;
   if (!H.cdash || !d) return;
   const fitted3D = _syncDashTo3DBezel(H.cdash);
+  if (fitted3D && H.cdash.width < 680) {
+    H.cdash.width = 680;
+    H.cdash.height = 334;
+  }
   const W = H.cdash.width,
     Hh = H.cdash.height;
   d.clearRect(0, 0, W, Hh);
@@ -307,25 +514,30 @@ function hudDrawDash() {
     d.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   };
   const txt = (str, x, y, font, col, align = "left") => {
-    d.font = font;
+    d.font = font.replace(/monospace/g, '"Helvetica Neue", Arial, sans-serif');
     d.fillStyle = col;
     d.textAlign = align;
     d.textBaseline = "middle";
     d.fillText(str, x, y);
   };
 
-  // Cabecera: RACE 1 + Velocidad + Lap + DRY
-  txt("RACE 1", 12, 13, "700 10px monospace", "#ef4444", "left");
+  // Cabecera: RACE 1 + Velocidad + Lap + DRY (tipografía bold sans-serif de alta legibilidad)
+  txt("RACE 1", 12, 13, '800 10px "Helvetica Neue", Arial, sans-serif', "#ef4444", "left");
   box(134, 4, 72, 20, "#38bdf8", "#0a1220");
   const kmh = typeof GS !== "undefined" ? Math.round(GS.speed * 3.6) : 0;
-  txt(String(kmh), 170, 14, "700 15px monospace", "#ffffff", "center");
+  txt(String(kmh), 170, 14, '900 16px "Helvetica Neue", Arial, sans-serif', "#ffffff", "center");
 
-  box(212, 5, 58, 16, "#38bdf8", "#0a1220");
+  box(210, 5, 66, 16, "#38bdf8", "#0a1220");
   const lapN =
     typeof VEH !== "undefined" && VEH.laps !== undefined ? VEH.laps + 1 : 1;
-  txt(`Lap  ${lapN}`, 241, 13, "700 10px monospace", "#ffffff", "center");
+  const totalLaps =
+    typeof GAME !== "undefined" && GAME.sessionMode === "race" && GAME.totalLaps > 0
+      ? GAME.totalLaps
+      : 0;
+  const lapTxt = totalLaps > 0 ? `Lap ${Math.min(lapN, totalLaps)}/${totalLaps}` : `Lap ${lapN}`;
+  txt(lapTxt, 243, 13, '800 11px "Helvetica Neue", Arial, sans-serif', "#ffffff", "center");
   box(286, 5, 42, 16, "#64748b", "#0a1220");
-  txt("DRY", 307, 13, "700 10px monospace", "#e2e8f0", "center");
+  txt("DRY", 307, 13, '800 10px "Helvetica Neue", Arial, sans-serif', "#e2e8f0", "center");
 
   // Columna izquierda: MAP / AC / THR / FC1
   const leftItems = [
@@ -341,19 +553,25 @@ function hudDrawDash() {
     txt(val, 51, y + 9.5, "700 10px monospace", "#ffffff", "right");
   });
 
-  // Temperaturas y presiones
-  const temps = _hdC.defaultTemps ? _hdC.defaultTemps.value : [
-    ["Oil temp", "25.0"],
-    ["Oil press", "0.00"],
-    ["Water temp", "23.00"],
-    ["Water press", "0.4"],
+  // Temperaturas y presiones reales de motor (agua y aceite)
+  const vEng = typeof VEH !== "undefined" ? VEH : null;
+  const oilT = vEng && Number.isFinite(vEng.oilTemp) ? vEng.oilTemp : 82.0;
+  const oilP = vEng && Number.isFinite(vEng.oilPress) ? vEng.oilPress : 4.2;
+  const watT = vEng && Number.isFinite(vEng.waterTemp) ? vEng.waterTemp : 78.0;
+  const watP = vEng && Number.isFinite(vEng.waterPress) ? vEng.waterPress : 1.1;
+  const temps = [
+    ["Oil temp", oilT.toFixed(1), oilT > 128 ? "#ef4444" : oilT > 115 ? "#fbbf24" : "#ffffff"],
+    ["Oil press", oilP.toFixed(2), oilP < 1.2 ? "#ef4444" : "#ffffff"],
+    ["Water temp", watT.toFixed(1), watT > 118 ? "#ef4444" : watT > 106 ? "#fbbf24" : "#ffffff"],
+    ["Water press", watP.toFixed(1), watP > 2.0 ? "#fbbf24" : "#ffffff"],
   ];
   box(58, 28, 74, 86, "#38bdf8", "#0c192c");
-  temps.forEach(([lbl, val], idx) => {
+  for (let idx = 0; idx < 4; idx++) {
+    const [lbl, val, col] = temps[idx];
     const y = 38 + idx * 21;
-    txt(lbl, 60, y, "600 7px sans-serif", "#bae6fd", "left");
-    txt(val, 130, y, "700 9px monospace", "#ffffff", "right");
-  });
+    txt(lbl, 60, y, "700 7px sans-serif", "#bae6fd", "left");
+    txt(val, 130, y, "800 9.5px monospace", col, "right");
+  }
 
   // Centro: Marcha gigante
   box(134, 28, 72, 80, "#38bdf8", "#060c16");

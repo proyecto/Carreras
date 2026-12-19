@@ -119,8 +119,10 @@ function hudUpdateTelemetry(d, rpm) {
         ? GhostSystem.getDelta(VEH.lapS || 0, curLapT)
         : null;
     if (delta === null || !Number.isFinite(delta)) {
+      if (typeof HUD !== "undefined") HUD.liveDelta = null;
       if (d.deltaRow.dataset.state !== "idle") d.deltaRow.dataset.state = "idle";
     } else {
+      if (typeof HUD !== "undefined") HUD.liveDelta = delta;
       const state = delta <= 0 ? "faster" : "slower";
       if (d.deltaRow.dataset.state !== state) d.deltaRow.dataset.state = state;
       const sign = delta <= 0 ? "-" : "+";

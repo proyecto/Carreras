@@ -361,6 +361,10 @@ const NET = {
     this.isGuest = false;
     this.ping = 0;
     this.remoteState.hasNewData = false;
+    if (this._pingTimer) {
+      clearInterval(this._pingTimer);
+      this._pingTimer = null;
+    }
 
     if (this.dcData) {
       try {

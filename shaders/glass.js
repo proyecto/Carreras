@@ -29,7 +29,6 @@ fn shade(in: V2F, ff: bool) -> vec4f {
     return vec4f(0.0);
 #endif
   }
-  var milk = 0.0;
   var flute = 1.0;
   if (id == 1u) {
     // Lente de faro: cristal claro con estrías verticales sutiles para desviar reflejos
@@ -48,7 +47,7 @@ fn shade(in: V2F, ff: bool) -> vec4f {
   // Transmitancia de cristal: tinte neutro con leve degradado superior en parabrisas
   var base = select(mix(vec3f(0.84, 0.875, 0.86), vec3f(0.75, 0.805, 0.78), ws), in.col.rgb, id == 1u);
   if (id != 1u && nO.x > 0.3) { base *= mix(vec3f(1.0), vec3f(0.5, 0.66, 0.62), smoothstep(1.3, 1.4, in.ext.y)); }
-  let tint = base * (1.0 - fr) * (1.0 - milk) * flute;
+  let tint = base * (1.0 - fr) * flute;
   return vec4f(tint, 1.0);
 #else
   let R = reflect(-V, N);
@@ -60,7 +59,6 @@ fn shade(in: V2F, ff: bool) -> vec4f {
   let sh = sunShadow(in.wpos, N, in.pos.xy, nl);
   let spec = F.sunCol.rgb * nl * sh * fr * min(dGGX(sat(dot(N, H)), 0.003) * vSmith(nv, nl, 0.003), 14.0);
   var c = env * fr + spec;
-  c += (shIrr(N) + F.sunCol.rgb * nl * sh / PI) * milk;
   if (!ff) { c *= 0.35; }
   return vec4f(c, 0.0);
 #endif
