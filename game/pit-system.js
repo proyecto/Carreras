@@ -1,31 +1,15 @@
 "use strict";
 /**
- * pit-system.js - Sistema de Boxes (Nivel 1: carril transitable, Nivel 2: limitador de velocidad, Nivel 3: parada en boxes).
+ * pit-system.js - Facade del Sistema de Boxes (carril transitable, limitador de velocidad y parada en boxes).
+ * Responsabilidad Única (SRP):
+ * - Consultar la geometría del corredor de boxes y asignar cajones de equipo/rival.
+ * - Ejecutar la máquina de estados de la parada en boxes (limitador, repostaje, cambio de neumáticos y reparación).
+ * - Coordinar penalizaciones (PitPenalties) e interfaz de boxes (PitHud) preservando la API pública PitSystem.
  */
 (() => {
-  const PIT_CFG =
-    (typeof window !== "undefined" &&
-      /** @type {any} */ (window).__CFG_GAME_PIT_SYSTEM) ||
-    (typeof require === "function"
-      ? (() => {
-          try {
-            return require("../config/game/pit-system.json");
-          } catch {
-            return {};
-          }
-        })()
-      : {});
-  const _pC = (PIT_CFG && PIT_CFG.pitSystem) || {};
-  const _pv = (k, def) =>
-    _pC[k] && _pC[k].value !== undefined ? _pC[k].value : def;
-  const _ypC = (_pC && _pC.yellowLinePenalty) || {};
-  const _ypv = (k, def) =>
-    _ypC[k] && _ypC[k].value !== undefined ? _ypC[k].value : def;
-  const _clC = (_pC && _pC.commitmentLine) || {};
-  const _clv = (k, def) =>
-    _clC[k] && _clC[k].value !== undefined ? _clC[k].value : def;
-
   const _PG = typeof PitGeometry !== "undefined" ? PitGeometry : null;
+  const _PP = typeof PitPenalties !== "undefined" ? PitPenalties : null;
+  const _PH = typeof PitHud !== "undefined" ? PitHud : null;
   const normS = _PG
     ? _PG.normS
     : (s, L) => (!L || L <= 0 ? 0 : ((s % L) + L) % L);
@@ -164,271 +148,12 @@
     return sd > 0 && sd <= q.outerLimit + 0.5;
   }
 
-  function findForcingCarBelowYellowLine(veh, L) {
-    const sideTol = _ypv("avoidCrashSideDistM", 2.9);
-    const longTol = _ypv("avoidCrashLongDistM", 6.5);
-    let closest = null;
-    let bestDd = 1e9;
-    const checkOther = (o) => {
-      if (!o || o === veh || o.aiPitMode === "PARKED") return;
-      const sd = Math.abs(circSignedDist(veh.s, o.s, L));
-      if (sd > longTol) return;
-      // Coche exterior (a la derecha de veh, empujando hacia el interior -d)
-      const dd = o.d - veh.d;
-      if (dd > 0.2 && dd < sideTol && dd < bestDd) {
-        bestDd = dd;
-        closest = o;
-      }
-    };
-    if (typeof VEH !== "undefined") checkOther(VEH);
-    const gm = /** @type {any} */ (globalThis).gridManagerInstance;
-    if (gm && Array.isArray(gm.rivals)) {
-      for (let i = 0; i < gm.rivals.length; i++) {
-        const r = gm.rivals[i];
-        if (r && r.veh) checkOther(r.veh);
-      }
-    } else if (typeof VEH_RIVAL !== "undefined") {
-      checkOther(VEH_RIVAL);
-    }
-    return closest;
-  }
-
-  function issuePassThrough(target, reason) {
-    if (!target || target.passThroughPending) return;
-    const beep = /** @type {any} */ (globalThis).sndBeep;
-    target.yellowLineTimer = 0;
-    target.pushOffTimer = 0;
-    target.passThroughPending = true;
-    target.passThroughReason = reason || "yellow_line";
-    target.passThroughPitTime = 0;
-    target.passThroughDeadlineLap =
-      (target.laps || 0) + _ypv("serveLapsWindow", 3);
-    const isPlayer = typeof VEH !== "undefined" && target === VEH;
-    if (!isPlayer) {
-      target.aiPitMode = "PASS_THROUGH";
-    } else if (typeof beep === "function") {
-      beep(520, 0.25, 0.32);
-    }
-    if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
-      Patterns.EventBusSingleton.emit("penalty:pass_through", {
-        veh: target,
-        isPlayer,
-        reason: target.passThroughReason,
-        deadlineLap: target.passThroughDeadlineLap,
-      });
-    }
-  }
-
-  function stepYellowLinePenalty(veh, dt, pq) {
-    if (veh.passThroughClearFlash > 0) {
-      veh.passThroughClearFlash = Math.max(0, veh.passThroughClearFlash - dt);
-    }
-    if (veh.pushOffTimer > 0) {
-      veh.pushOffTimer = Math.max(0, veh.pushOffTimer - dt * 0.6);
-    }
-    if (
-      !TRK ||
-      !(/** @type {any} */ (TRK).yellowLineRule) ||
-      !_ypv("enabled", true)
-    )
-      return;
-    const L = TRK.L || 0;
-    if (L <= 0) return;
-    const beep = /** @type {any} */ (globalThis).sndBeep;
-
-    // 1) Cumplimiento de Pass-Through pendiente al atravesar el carril limitado de boxes
-    if (veh.passThroughPending) {
-      const minPitSec = _ypv("minPitZoneSec", 3.0);
-      if (pq.inPitZone) {
-        veh.passThroughPitTime = (veh.passThroughPitTime || 0) + dt;
-        // Para el jugador, avisar en cuanto completa el tramo limitado cerca de la salida
-        if (
-          typeof VEH !== "undefined" &&
-          veh === VEH &&
-          veh.passThroughPitTime >= minPitSec &&
-          TRK.pit &&
-          circSignedDist(veh.s, TRK.pit.laneS1, L) < 35
-        ) {
-          veh.passThroughPending = false;
-          veh.passThroughPitTime = 0;
-          veh.passThroughClearFlash = _ypv("clearFlashSec", 3.5);
-          if (typeof beep === "function") beep(980, 0.22, 0.28);
-        }
-      } else if (!pq.inCorridor && (veh.passThroughPitTime || 0) >= minPitSec) {
-        // Al salir completamente del corredor de boxes (pasado exitS), dar por cumplido y devolver la IA a RACE
-        veh.passThroughPending = false;
-        veh.passThroughPitTime = 0;
-        veh.passThroughClearFlash = _ypv("clearFlashSec", 3.5);
-        if (veh.aiPitMode === "PASS_THROUGH") veh.aiPitMode = "RACE";
-        if (
-          typeof VEH !== "undefined" &&
-          veh === VEH &&
-          typeof beep === "function"
-        ) {
-          beep(980, 0.22, 0.28);
-        }
-      }
-      return;
-    }
-
-    // 2) Detección de infracción no justificada bajo la doble línea amarilla (d < -(roadL + margin))
-    if (
-      pq.inCorridor ||
-      veh.aiPitMode === "COOLDOWN" ||
-      veh.aiPitMode === "PIT_IN" ||
-      veh.aiPitMode === "PARKED"
-    ) {
-      veh.yellowLineTimer = 0;
-      return;
-    }
-    const spd = Math.hypot(veh.vx || 0, veh.vy || 0);
-    if (spd < _ypv("minSpeedMs", 18.0)) {
-      veh.yellowLineTimer = Math.max(0, (veh.yellowLineTimer || 0) - dt * 2.0);
-      return;
-    }
-
-    // Excepciones justificadas: aproximación a entrada de boxes, reincorporación tras salida, o esquiva forzada
-    const pit = TRK.pit;
-    if (
-      pit &&
-      typeof pit.entryS === "number" &&
-      typeof pit.exitS === "number"
-    ) {
-      const toEntry = circSignedDist(veh.s, pit.entryS, L);
-      if (toEntry >= 0 && toEntry <= _ypv("pitEntrySafeBeforeM", 120.0)) {
-        veh.yellowLineTimer = 0;
-        return;
-      }
-      const fromExit = circSignedDist(pit.exitS, veh.s, L);
-      if (fromExit >= 0 && fromExit <= _ypv("pitExitSafeAfterM", 75.0)) {
-        veh.yellowLineTimer = 0;
-        return;
-      }
-    }
-
-    const idx =
-      TRK.N > 0
-        ? ((Math.floor(veh.s / (TRK.ds || 3.0)) % TRK.N) + TRK.N) % TRK.N
-        : 0;
-    const roadLHere = TRK.roadL ? TRK.roadL[idx] : TRK.hw || 10.2;
-    const margin = _ypv("marginPastRoadM", 0.35);
-
-    if (veh.d < -(roadLHere + margin)) {
-      const forcer = findForcingCarBelowYellowLine(veh, L);
-      if (forcer) {
-        // Víctima exonerada: el que empuja y obliga a salirse recibe el Pass-Through
-        veh.yellowLineTimer = Math.max(
-          0,
-          (veh.yellowLineTimer || 0) - dt * 2.0,
-        );
-        if (
-          !forcer.passThroughPending &&
-          forcer.aiPitMode !== "COOLDOWN" &&
-          forcer.aiPitMode !== "PIT_IN" &&
-          forcer.aiPitMode !== "PARKED"
-        ) {
-          forcer.pushOffTimer = (forcer.pushOffTimer || 0) + dt * 1.6;
-          if (forcer.pushOffTimer >= _ypv("pushOffGraceSec", 0.35)) {
-            issuePassThrough(forcer, "forcing_off_track");
-          }
-        }
-        return;
-      }
-      veh.yellowLineTimer = (veh.yellowLineTimer || 0) + dt;
-      if (veh.yellowLineTimer >= _ypv("graceSec", 0.45)) {
-        issuePassThrough(veh, "yellow_line");
-      }
-    } else {
-      veh.yellowLineTimer = Math.max(0, (veh.yellowLineTimer || 0) - dt * 2.0);
-    }
-  }
-
-  function stepCommitmentLine(veh, pq) {
-    const pit = TRK ? /** @type {any} */ (TRK.pit) : null;
-    if (!TRK || !pit || typeof pit.commitS !== "number") return;
-    if (!_clv("enabled", true)) return;
-    const L = TRK.L || 0;
-    if (L <= 0) return;
-
-    const side = pit.side < 0 ? -1 : 1;
-    const commitS = pit.commitS;
-    const commitD =
-      typeof pit.commitD === "number"
-        ? Math.abs(pit.commitD)
-        : (TRK.hw || 11.0) - 0.8;
-    const halfW = _clv("halfCarWidthM", 0.9);
-    const abortMargin = _clv("abortTrackMarginM", 1.0);
-    const minSpd = _clv("minSpeedMs", 10.0);
-
-    const prevS =
-      typeof veh.pitCommitPrevS === "number" && veh.pitCommitPrevS >= 0
-        ? veh.pitCommitPrevS
-        : veh.s;
-    const curS = veh.s;
-    veh.pitCommitPrevS = curS;
-
-    if (
-      veh.aiPitMode === "COOLDOWN" ||
-      veh.aiPitMode === "PIT_IN" ||
-      veh.aiPitMode === "PARKED"
-    ) {
-      veh.pitCommitState = "NONE";
-      return;
-    }
-
-    const spd = Math.hypot(veh.vx || 0, veh.vy || 0);
-    const prevToCommit = circSignedDist(prevS, commitS, L);
-    const curToCommit = circSignedDist(curS, commitS, L);
-
-    // 1) Cruce frontal de la línea/caja naranja de compromiso (prevS <= commitS < curS)
-    if (
-      prevToCommit >= 0 &&
-      prevToCommit < 25 &&
-      curToCommit < 0 &&
-      curToCommit > -25 &&
-      spd >= minSpd
-    ) {
-      // Las 4 ruedas deben estar por debajo de commitD (en el lado side de boxes)
-      const sd = veh.d * side;
-      const allFourBelow = sd >= commitD + halfW;
-      veh.pitCommitState = allFourBelow ? "COMMITTED" : "STAYED_OUT";
-      return;
-    }
-
-    const st = veh.pitCommitState || "NONE";
-    if (st === "NONE") return;
-
-    const pastLane0 = circSignedDist(pit.laneS0, curS, L);
-    // 2) Entró en la calle de boxes (pq.inPitZone)
-    if (pq.inPitZone) {
-      if (st === "STAYED_OUT") {
-        // Entró a boxes SIN haber cruzado la línea naranja con las 4 ruedas por debajo -> PASS-THROUGH!
-        issuePassThrough(veh, "commitment_missed");
-      }
-      veh.pitCommitState = "NONE";
-      return;
-    }
-
-    // 3) Si se comprometió a entrar (COMMITTED) pero volvió a pista y superó el inicio del muro de boxes
-    if (st === "COMMITTED") {
-      const sd = veh.d * side;
-      if (pastLane0 >= 0 && pastLane0 < 80) {
-        // Cruzó la línea de compromiso y se arrepintió volviendo a pista -> PASS-THROUGH!
-        issuePassThrough(veh, "commitment_abort");
-        veh.pitCommitState = "NONE";
-      } else if (sd < commitD - abortMargin && pastLane0 > -25) {
-        issuePassThrough(veh, "commitment_abort");
-        veh.pitCommitState = "NONE";
-      }
-      return;
-    }
-
-    // 4) Siguió en pista limpiamente más allá de la entrada de boxes
-    if (st === "STAYED_OUT" && pastLane0 >= 25 && pastLane0 < 120) {
-      veh.pitCommitState = "NONE";
-    }
-  }
-
+  /**
+   * Actualiza el estado de boxes de un vehículo en el paso físico actual.
+   * @param {any} veh - Vehículo a actualizar.
+   * @param {number} dt - Paso temporal en segundos.
+   * @returns {void}
+   */
   function step(veh, dt) {
     if (!veh || typeof TRK === "undefined" || !TRK) return;
     const pq = query(veh.s, veh.d, TRK);
@@ -438,8 +163,10 @@
     if (veh.pitDoneFlash > 0)
       veh.pitDoneFlash = Math.max(0, veh.pitDoneFlash - dt);
 
-    stepCommitmentLine(veh, pq);
-    stepYellowLinePenalty(veh, dt, pq);
+    if (_PP) {
+      _PP.stepCommitmentLine(veh, pq);
+      _PP.stepYellowLinePenalty(veh, dt, pq);
+    }
 
     if (!pq.inCorridor) {
       if (veh.pitState && veh.pitState !== "OUT") {
@@ -482,7 +209,7 @@
         if (veh.workingLaneTimer >= 1.2 && !(veh.workingLaneCooldown > 0)) {
           veh.workingLaneTimer = 0;
           veh.workingLaneCooldown = 12.0;
-          issuePassThrough(
+          if (_PP) _PP.issuePassThrough(
             veh,
             "Circular por la zona de boxes de otros equipos (Working Lane)",
           );
@@ -597,14 +324,12 @@
     }
   }
 
-  let _hudEl = null;
-  let _hudBar = null;
-  let _hudTitle = null;
-  let _hudSub = null;
-  let _compoundOptions = null;
-  let _compoundButtons = [];
-  let _lastKey = "";
-
+  /**
+   * Selecciona el compuesto objetivo para la parada en boxes en curso.
+   * @param {any} veh - Vehículo en servicio.
+   * @param {string} compound - Identificador de compuesto ("soft", "medium", "hard", "wet").
+   * @returns {boolean} True si se aplicó la selección.
+   */
   function selectCompound(veh, compound) {
     const tyreModel = /** @type {any} */ (globalThis).TyreModel;
     if (!tyreModel || !tyreModel.isValidCompound(compound)) {
@@ -615,200 +340,13 @@
     return true;
   }
 
-  function createCompoundOptions() {
-    const el = document.createElement("div");
-    el.setAttribute("aria-label", "Elegir compuesto para la siguiente salida");
-    el.style.cssText =
-      "display:none;align-items:center;justify-content:center;gap:8px;margin-top:10px;" +
-      "pointer-events:auto;";
-    const parts =
-      typeof GarageSetup !== "undefined" &&
-      GarageSetup.parts &&
-      Array.isArray(GarageSetup.parts.tyre)
-        ? GarageSetup.parts.tyre
-        : [
-            { id: "soft", short: "SOFT" },
-            { id: "medium", short: "MED" },
-            { id: "hard", short: "HARD" },
-          ];
-    _compoundButtons = parts.map((part) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = part.short || part.name || part.id;
-      button.setAttribute(
-        "aria-label",
-        `Elegir compuesto ${part.name || part.short || part.id}`,
-      );
-      button.setAttribute("aria-pressed", "false");
-      button.style.cssText =
-        "pointer-events:auto;padding:6px 12px;border:1px solid rgba(255,255,255,.25);" +
-        "border-radius:6px;background:rgba(255,255,255,.08);color:#fff;" +
-        "font:700 12px/1.2 'Helvetica Neue',Arial,sans-serif;cursor:pointer;";
-      button.addEventListener("click", () => {
-        const vehicle = typeof VEH !== "undefined" ? VEH : null;
-        if (selectCompound(vehicle, part.id)) {
-          _lastKey = "";
-          updateHud(true);
-        }
-      });
-      el.appendChild(button);
-      return { button, id: part.id };
-    });
-    return el;
-  }
-
-  function updateCompoundOptions(veh) {
-    const selected = veh.pitTargetCompound || veh.tyreCompound || "medium";
-    for (const { button, id } of _compoundButtons) {
-      const isSelected = id === selected;
-      button.setAttribute("aria-pressed", String(isSelected));
-      button.style.background = isSelected
-        ? "rgba(56,189,248,.28)"
-        : "rgba(255,255,255,.08)";
-      button.style.borderColor = isSelected
-        ? "rgba(56,189,248,.95)"
-        : "rgba(255,255,255,.25)";
-    }
-  }
-
+  /**
+   * Actualiza el HUD de boxes delegando en PitHud.
+   * @param {boolean} visible - Visibilidad actual del HUD.
+   * @returns {void}
+   */
   function updateHud(visible) {
-    if (
-      typeof document === "undefined" ||
-      !document.body ||
-      typeof VEH === "undefined"
-    )
-      return;
-    const v = /** @type {any} */ (VEH);
-    const active = !!(
-      visible &&
-      (v.pitLimiter ||
-        v.pitState === "SERVICING" ||
-        v.pitState === "BOX" ||
-        (v.pitDoneFlash || 0) > 0 ||
-        v.passThroughPending ||
-        (v.passThroughClearFlash || 0) > 0)
-    );
-    if (!active) {
-      if (_hudEl && _lastKey !== "OFF") {
-        _hudEl.style.display = "none";
-        _lastKey = "OFF";
-      }
-      return;
-    }
-    if (!_hudEl) {
-      const el = document.createElement("div");
-      el.id = "hpit";
-      el.style.cssText =
-        "position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:16;" +
-        "min-width:290px;padding:10px 20px;border-radius:8px;background:rgba(14,16,22,0.92);" +
-        "border:1.5px solid rgba(255,190,40,0.9);color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;" +
-        "box-shadow:0 8px 28px rgba(0,0,0,0.6);pointer-events:none;text-align:center;";
-      const t = document.createElement("div");
-      t.style.cssText =
-        "font:800 15px/1.25 'Helvetica Neue',Arial,sans-serif;letter-spacing:0.08em;text-transform:uppercase;";
-      const s = document.createElement("div");
-      s.style.cssText =
-        "font:600 12px/1.3 'Helvetica Neue',Arial,sans-serif;color:#d6dce6;margin-top:3px;";
-      const track = document.createElement("div");
-      track.style.cssText =
-        "height:6px;margin-top:8px;border-radius:4px;background:rgba(255,255,255,0.16);overflow:hidden;display:none;";
-      const bar = document.createElement("div");
-      bar.style.cssText =
-        "height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width 0.08s linear;";
-      track.appendChild(bar);
-      _compoundOptions = createCompoundOptions();
-      el.appendChild(t);
-      el.appendChild(s);
-      el.appendChild(track);
-      el.appendChild(_compoundOptions);
-      document.body.appendChild(el);
-      _hudEl = el;
-      _hudTitle = t;
-      _hudSub = s;
-      _hudBar = bar;
-      _hudEl._track = track;
-    }
-
-    let title = "";
-    let sub = "";
-    let border = "rgba(255,190,40,0.9)";
-    let pct = -1;
-    if (v.pitState === "SERVICING") {
-      const dur = v.pitDuration || 3.5;
-      const rem = Math.max(0, v.pitTimer || 0);
-      pct = Math.min(100, Math.max(0, ((dur - rem) / dur) * 100));
-      title = "PARADA EN BOXES";
-      const fTxt =
-        typeof v.fuel === "number" ? ` · ⛽ ${v.fuel.toFixed(0)} L` : "";
-      sub = `Repostando y reparando… ${rem.toFixed(1)} s${fTxt} · Elige compuesto`;
-      border = "rgba(56,189,248,0.95)";
-    } else if (v.passThroughPending && v.pitLimiter) {
-      const minSec = _ypv("minPitZoneSec", 3.0);
-      pct = Math.min(
-        100,
-        Math.max(0, ((v.passThroughPitTime || 0) / minSec) * 100),
-      );
-      title = `CUMPLIENDO PASS-THROUGH — ${v.pitSpeedLimit || 80} KM/H`;
-      sub = "Atraviesa la calle de boxes sin parar hasta la salida";
-      border = "rgba(249,115,22,0.95)";
-    } else if ((v.passThroughClearFlash || 0) > 0) {
-      title = "PASS-THROUGH CUMPLIDO";
-      sub = "Sanción saldada — incorpórate a pista con seguridad";
-      border = "rgba(34,197,94,0.95)";
-    } else if (v.passThroughPending) {
-      const limLap = v.passThroughDeadlineLap || (v.laps || 0) + 3;
-      const reasonTxt =
-        v.passThroughReason === "forcing_off_track"
-          ? "Empujaste a un rival fuera de pista"
-          : v.passThroughReason === "commitment_abort"
-            ? "Cruzaste la línea de compromiso y volviste a pista"
-            : v.passThroughReason === "commitment_missed"
-              ? "Entraste a boxes sin cruzar la línea de compromiso"
-              : "Línea amarilla rebasada sin justificación";
-      title = "PENALIZACIÓN: PASS-THROUGH";
-      sub = `${reasonTxt} · Pasa por boxes sin parar (antes V.${limLap})`;
-      border = "rgba(239,68,68,0.95)";
-    } else if ((v.pitDoneFlash || 0) > 0) {
-      title = "¡BOX COMPLETADO — SAL A PISTA!";
-      sub = `Parada #${v.pitStops || 1} · Repostado y neumáticos frescos · Límite ${v.pitSpeedLimit || 80} km/h`;
-      border = "rgba(34,197,94,0.95)";
-    } else if (v.pitState === "BOX") {
-      title = "EN TU CAJÓN DE BOX";
-      sub = "Frena para iniciar la parada en boxes";
-      border = "rgba(34,197,94,0.95)";
-    } else {
-      const lim = v.pitSpeedLimit || 80;
-      const dist = Math.round(v.pitBoxDist || 0);
-      title = `PIT LIMITER — ${lim} KM/H`;
-      sub =
-        v.pitState === "DONE"
-          ? "Sal por la línea verde de salida de boxes"
-          : dist > 4
-            ? `Tu box a ${dist} m (señal verde a la derecha)`
-            : dist < -4
-              ? `Has pasado tu box (${Math.abs(dist)} m atrás)`
-              : "Frena dentro del cajón amarillo";
-    }
-
-    const key = `${title}|${sub}|${Math.round(pct)}`;
-    if (key !== _lastKey) {
-      _lastKey = key;
-      _hudEl.style.display = "block";
-      _hudEl.style.borderColor = border;
-      _hudTitle.textContent = title;
-      _hudSub.textContent = sub;
-      if (pct >= 0) {
-        _hudEl._track.style.display = "block";
-        _hudBar.style.width = `${pct.toFixed(1)}%`;
-      } else {
-        _hudEl._track.style.display = "none";
-      }
-    }
-    if (_compoundOptions) {
-      _compoundOptions.style.display =
-        v.pitState === "SERVICING" ? "flex" : "none";
-      updateCompoundOptions(v);
-    }
+    if (_PH) _PH.updateHud(visible, selectCompound);
   }
 
   /**
@@ -886,8 +424,12 @@
     };
   }
 
+  /**
+   * Devuelve los segundos de sanción por pass-through no cumplido.
+   * @returns {number} Segundos de penalización.
+   */
   function getUnservedPenaltySec() {
-    return _ypv("unservedTimePenaltySec", 30.0);
+    return _PP ? _PP.getUnservedPenaltySec() : 30.0;
   }
 
   if (typeof globalThis !== "undefined") {

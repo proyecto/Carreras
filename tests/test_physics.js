@@ -131,6 +131,18 @@ function runPhysicsTestSuite() {
 
   vm.runInContext(physCode, ctx);
   vm.runInContext(
+    fs.readFileSync(path.join(root, "game/pit/pit-geometry.js"), "utf8"),
+    ctx,
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/pit/pit-penalties.js"), "utf8"),
+    ctx,
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/pit/pit-hud.js"), "utf8"),
+    ctx,
+  );
+  vm.runInContext(
     fs.readFileSync(path.join(root, "game/pit-system.js"), "utf8"),
     ctx,
   );

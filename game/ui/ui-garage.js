@@ -392,11 +392,11 @@
     setSlider("gr-camber", "gr-camber-val", s.camberDeg, `${Number(s.camberDeg).toFixed(1)}°`);
     setSlider("gr-brake", "gr-brake-val", s.brakeBiasF, `${s.brakeBiasF}% Del`);
     setSlider("gr-psi-f", "gr-psi-val", s.psiFront || 20.3, `${Number(s.psiFront || 20.3).toFixed(1)} / ${Number(s.psiRear || 20.3).toFixed(1)} PSI`);
-    const psiR = document.getElementById("gr-psi-r");
+    const psiR = /** @type {HTMLInputElement | null} */ (document.getElementById("gr-psi-r"));
     if (psiR) psiR.value = String(s.psiRear || 20.3);
     setSlider("gr-diff", "gr-diff-val", s.diffPower || 55, `${s.diffPower || 55}%`);
     setSlider("gr-arb-f", "gr-arb-val", s.arbFront || 5, `${s.arbFront || 5} / ${s.arbRear || 5}`);
-    const arbR = document.getElementById("gr-arb-r");
+    const arbR = /** @type {HTMLInputElement | null} */ (document.getElementById("gr-arb-r"));
     if (arbR) arbR.value = String(s.arbRear || 5);
     setSlider("gr-toe", "gr-toe-val", s.toeDeg || 0, `${Number(s.toeDeg || 0).toFixed(2)}°`);
 

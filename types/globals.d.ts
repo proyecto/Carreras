@@ -103,12 +103,13 @@ interface AppLoggerApi {
 declare class MeshBuilder {
   ni: number;
   constructor(cap?: number);
-  push(M: Float32Array): void;
-  pop(): void;
-  mat(id: number, rough: number, met: number, emit: number): void;
-  color(r: number, g: number, b: number, a?: number): void;
+  push(M: Float32Array): this;
+  pop(): this;
+  mat(id: number, rough?: number, met?: number, emit?: number): this;
+  color(r: number, g: number, b: number, a?: number): this;
   /** Añade una caja centrada en (cx, cy, cz) con dimensiones (sx, sy, sz). */
-  box(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number): void;
+  box(cx: number, cy: number, cz: number, sx: number, sy: number, sz: number): this;
+  tube(path: Array<number[]>, r: number, segs?: number, opts?: Record<string, unknown>): this;
   upload(): unknown;
 }
 
@@ -122,7 +123,19 @@ declare const VEH: VehicleState;
 declare const VP: Record<string, any>;
 declare const WLX: number[];
 declare const CARS: { active?: any; byId?: Record<string, any>; get?: (id: string) => any };
-declare const SHOWROOM: { active?: boolean; brands?: any[]; brandIdx?: number; carIdx?: number };
+declare const SHOWROOM: {
+  active?: boolean;
+  brands?: any[];
+  brandIdx?: number;
+  carIdx?: number;
+  carModel?: any;
+  autoRotate?: boolean;
+  yaw?: number;
+};
+declare function showroomSetCameraMode(mode: string): void;
+declare var PitGeometry: any;
+declare var PitPenalties: any;
+declare var PitHud: any;
 declare var GarageSetup: any;
 declare var DriverRoster: any;
 declare var DriverFactory: any;
@@ -188,6 +201,7 @@ interface Window {
   CACHE_VERSION?: string;
   AssetWorkerPool?: unknown;
   ASSET_POOL?: unknown;
+  __CFG_GAME_PARTS?: Record<string, any>;
 }
 
 declare function m4(): Float32Array;
