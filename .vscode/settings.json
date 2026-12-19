@@ -16,5 +16,6 @@
     "**/.DS_Store": true
   },
   "git.autorefresh": true,
-  "git.enableSmartCommit": true
+  "git.enableSmartCommit": true,
+  "chat.agent.enabled": true
 }
