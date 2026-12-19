@@ -160,6 +160,27 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   stepWheelSuspension(V, P, effM, g, dt, speed, aero.downF, aero.downR);
   if (isPlayerVeh && typeof TyreModel !== "undefined") TyreModel.step(V, dt, speed, brake);
 
+  // --- Termodinámica de motor (agua y aceite estilo ACC GT3, zero-alloc)
+  if (!Number.isFinite(V.waterTemp)) V.waterTemp = 78.0;
+  if (!Number.isFinite(V.oilTemp)) V.oilTemp = 82.0;
+  const maxRpmT = P.maxRpm || 9000;
+  const rpmNorm = Math.max(0.1, Math.min(1.15, (V.rpm || 1800) / maxRpmT));
+  const radDmg = V.damage ? Math.min(0.85, (V.damage.front || 0) * 0.75) : 0;
+  const airFlow = (0.18 + Math.min(1.0, speed / 55) * 0.82) * (1 - aero.wake * 0.28) * (1 - radDmg);
+  const heatLoad = (0.18 + throttle * 0.82) * (0.45 + rpmNorm * 0.95) + (rpmNorm > 0.96 ? 0.35 : 0);
+  const targetWater = 76 + (heatLoad / Math.max(0.18, airFlow)) * 22;
+  V.waterTemp = Math.max(25, Math.min(140, V.waterTemp + (targetWater - V.waterTemp) * Math.min(1, dt * 0.085)));
+  const targetOil = V.waterTemp + 6 + heatLoad * 14;
+  V.oilTemp = Math.max(25, Math.min(150, V.oilTemp + (targetOil - V.oilTemp) * Math.min(1, dt * 0.045)));
+  const engDmg = V.damage ? V.damage.engine || 0 : 0;
+  const viscDrop = Math.max(0, (V.oilTemp - 110) * 0.025);
+  V.oilPress = Math.max(0.4, (1.4 + rpmNorm * 4.4 - viscDrop) * (1 - engDmg * 0.45));
+  V.waterPress = Math.max(0.4, 0.4 + Math.max(0, (V.waterTemp - 25) / 85) * 1.35);
+  if (isPlayerVeh && V.damage && (V.waterTemp > 118 || V.oilTemp > 128)) {
+    const overH = Math.max(0, (V.waterTemp - 118) / 22, (V.oilTemp - 128) / 22);
+    V.damage.engine = Math.min(1.0, (V.damage.engine || 0) + overH * 0.012 * dt);
+  }
+
   // --- Fuerzas de neumáticos (longitudinal + Pacejka lateral + scrubbing)
   let Fx = 0,
     Fy = 0,

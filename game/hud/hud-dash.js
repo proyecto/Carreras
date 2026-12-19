@@ -553,19 +553,25 @@ function hudDrawDash() {
     txt(val, 51, y + 9.5, "700 10px monospace", "#ffffff", "right");
   });
 
-  // Temperaturas y presiones
-  const temps = _hdC.defaultTemps ? _hdC.defaultTemps.value : [
-    ["Oil temp", "25.0"],
-    ["Oil press", "0.00"],
-    ["Water temp", "23.00"],
-    ["Water press", "0.4"],
+  // Temperaturas y presiones reales de motor (agua y aceite)
+  const vEng = typeof VEH !== "undefined" ? VEH : null;
+  const oilT = vEng && Number.isFinite(vEng.oilTemp) ? vEng.oilTemp : 82.0;
+  const oilP = vEng && Number.isFinite(vEng.oilPress) ? vEng.oilPress : 4.2;
+  const watT = vEng && Number.isFinite(vEng.waterTemp) ? vEng.waterTemp : 78.0;
+  const watP = vEng && Number.isFinite(vEng.waterPress) ? vEng.waterPress : 1.1;
+  const temps = [
+    ["Oil temp", oilT.toFixed(1), oilT > 128 ? "#ef4444" : oilT > 115 ? "#fbbf24" : "#ffffff"],
+    ["Oil press", oilP.toFixed(2), oilP < 1.2 ? "#ef4444" : "#ffffff"],
+    ["Water temp", watT.toFixed(1), watT > 118 ? "#ef4444" : watT > 106 ? "#fbbf24" : "#ffffff"],
+    ["Water press", watP.toFixed(1), watP > 2.0 ? "#fbbf24" : "#ffffff"],
   ];
   box(58, 28, 74, 86, "#38bdf8", "#0c192c");
-  temps.forEach(([lbl, val], idx) => {
+  for (let idx = 0; idx < 4; idx++) {
+    const [lbl, val, col] = temps[idx];
     const y = 38 + idx * 21;
-    txt(lbl, 60, y, "600 7px sans-serif", "#bae6fd", "left");
-    txt(val, 130, y, "700 9px monospace", "#ffffff", "right");
-  });
+    txt(lbl, 60, y, "700 7px sans-serif", "#bae6fd", "left");
+    txt(val, 130, y, "800 9.5px monospace", col, "right");
+  }
 
   // Centro: Marcha gigante
   box(134, 28, 72, 80, "#38bdf8", "#060c16");
