@@ -3,7 +3,7 @@
 async function buildStandardCar(ctx) {
   let {
     CAR, target, id, name, shaderSrc, glbParts, glbUrl, atlasB64, textureUrl, onCustomBuild,
-    bodyV, bodyC, bodyM, bodyI, glassV, glassC, glassI, wheelV, wheelC, wheelM, wheelI,
+    bodyV, bodyC, bodyM, bodyI, glassV, glassC, glassI, wheelV, wheelC, wheelM, wheelI, steerV, steerC, steerM, steerI,
   } = ctx;
       if ((!bodyV || !bodyI) && (glbParts || glbUrl)) {
         try {
@@ -23,6 +23,10 @@ async function buildStandardCar(ctx) {
             wheelC = glbData.wheelC || null;
             wheelM = glbData.wheelM || null;
             wheelI = glbData.wheelI;
+            steerV = glbData.steerV || null;
+            steerC = glbData.steerC || null;
+            steerM = glbData.steerM || null;
+            steerI = glbData.steerI || null;
           }
         } catch (err) {
           globalThis.Logger?.warn(
@@ -134,7 +138,22 @@ async function buildStandardCar(ctx) {
           gl.tri(gI[i], gI[i + 1], gI[i + 2]);
       }
 
-      // Subida de rueda estándar
+      // Sombra de contacto bajo el coche (id = 2 en shaders/glass.js, 0 draw calls extra)
+      {
+        const b = gl.nv;
+        gl.mat(2);
+        gl.color(1, 1, 1, 1);
+        gl.v(-2.42, 0.032, -1.24, 0, 1, 0, -1, -1);
+        gl.v(2.52, 0.032, -1.24, 0, 1, 0, 1, -1);
+        gl.v(2.52, 0.032, 1.24, 0, 1, 0, 1, 1);
+        gl.v(-2.42, 0.032, 1.24, 0, 1, 0, -1, 1);
+        gl.tri(b, b + 1, b + 2);
+        gl.tri(b, b + 2, b + 3);
+      }
+
+      // Subida de rueda estándar (separando neumático, llanta [matId=2] y freno [matId=0/1])
+      const wRim = new MeshBuilder(Math.max(512, Math.ceil(estWheelV * 0.4)));
+      const wBrake = new MeshBuilder(Math.max(256, Math.ceil(estWheelV * 0.2)));
       if (wheelV && wheelI) {
         const wV =
           typeof wheelV === "string" ? CarFactory.b64ToF32(wheelV) : wheelV;
@@ -143,31 +162,32 @@ async function buildStandardCar(ctx) {
         const nwV = wV.length / 9;
         const hasWC = wheelC && wheelC.length >= nwV * 4;
         const hasWM = wheelM && wheelM.length >= nwV * 3;
-        for (let i = 0; i < nwV; i++) {
-          const i9 = i * 9;
-          if (hasWM) {
-            const i3 = i * 3;
-            w.mat(wV[i9 + 8], wheelM[i3], wheelM[i3 + 1], wheelM[i3 + 2]);
-          } else {
-            w.mat(wV[i9 + 8]);
+        const emitTri = (dst, i0, i1, i2) => {
+          const base = dst.nv;
+          const idxs = [i0, i1, i2];
+          for (let k = 0; k < 3; k++) {
+            const vi = idxs[k], i9 = vi * 9;
+            if (hasWM) {
+              const i3 = vi * 3;
+              dst.mat(wV[i9 + 8], wheelM[i3], wheelM[i3 + 1], wheelM[i3 + 2]);
+            } else {
+              dst.mat(wV[i9 + 8]);
+            }
+            if (hasWC) {
+              const i4 = vi * 4;
+              dst.color(wheelC[i4], wheelC[i4 + 1], wheelC[i4 + 2], wheelC[i4 + 3]);
+            }
+            dst.v(wV[i9], wV[i9 + 1], wV[i9 + 2], wV[i9 + 3], wV[i9 + 4], wV[i9 + 5], wV[i9 + 6], wV[i9 + 7]);
           }
-          if (hasWC) {
-            const i4 = i * 4;
-            w.color(wheelC[i4], wheelC[i4 + 1], wheelC[i4 + 2], wheelC[i4 + 3]);
-          }
-          w.v(
-            wV[i9],
-            wV[i9 + 1],
-            wV[i9 + 2],
-            wV[i9 + 3],
-            wV[i9 + 4],
-            wV[i9 + 5],
-            wV[i9 + 6],
-            wV[i9 + 7],
-          );
+          dst.tri(base, base + 1, base + 2);
+        };
+        for (let i = 0; i + 2 < wI.length; i += 3) {
+          const a = wI[i], b = wI[i + 1], c = wI[i + 2];
+          const mid = Math.round(wV[a * 9 + 8]);
+          if (mid === 2) emitTri(wRim, a, b, c);
+          else if (mid === 0 || mid === 1) emitTri(wBrake, a, b, c);
+          else emitTri(w, a, b, c);
         }
-        for (let i = 0; i < wI.length; i += 3)
-          w.tri(wI[i], wI[i + 1], wI[i + 2]);
       }
 
       // Hook para personalizaciones adicionales del modelo
@@ -185,10 +205,72 @@ async function buildStandardCar(ctx) {
         R.transparents.push(glass);
       }
 
+      if (steerV && steerI) {
+        const sV = typeof steerV === "string" ? CarFactory.b64ToF32(steerV) : steerV;
+        const sC = steerC;
+        const sM = steerM;
+        const sI = typeof steerI === "string" ? CarFactory.b64ToU32(steerI) : steerI;
+        const nsV = (sV.length / 9) | 0;
+        const hasSC = sC && sC.length >= nsV * 4;
+        const hasSM = sM && sM.length >= nsV * 3;
+        CAR.slotSteer = objSlot();
+        const MAX_BATCH_V = 60000;
+        let sm = new MeshBuilder(Math.min(MAX_BATCH_V + 16, Math.max(256, nsV)));
+        let remap = new Int32Array(nsV).fill(-1);
+        const flushSteer = () => {
+          if (sm.ni > 0) {
+            CAR.tris += sm.ni / 3;
+            const it = set.add(sm.upload(), CAR.slotSteer, 3);
+            if (it) it.isSteeringWheel = true;
+          }
+          sm = new MeshBuilder(Math.min(MAX_BATCH_V + 16, Math.max(256, nsV)));
+          remap.fill(-1);
+        };
+        const emitVert = (vi) => {
+          let ni = remap[vi];
+          if (ni >= 0) return ni;
+          const i9 = vi * 9;
+          if (hasSM) {
+            const i3 = vi * 3;
+            sm.mat(sV[i9 + 8], sM[i3], sM[i3 + 1], sM[i3 + 2]);
+          } else {
+            sm.mat(sV[i9 + 8]);
+          }
+          if (hasSC) {
+            const i4 = vi * 4;
+            sm.color(sC[i4], sC[i4 + 1], sC[i4 + 2], sC[i4 + 3]);
+          }
+          ni = sm.v(sV[i9], sV[i9 + 1], sV[i9 + 2], sV[i9 + 3], sV[i9 + 4], sV[i9 + 5], sV[i9 + 6], sV[i9 + 7]);
+          remap[vi] = ni;
+          return ni;
+        };
+        for (let i = 0; i + 2 < sI.length; i += 3) {
+          if (sm.nv + 3 >= MAX_BATCH_V) flushSteer();
+          sm.tri(emitVert(sI[i]), emitVert(sI[i + 1]), emitVert(sI[i + 2]));
+        }
+        flushSteer();
+      }
+
       if (w.ni > 0) {
         const wm = w.upload();
         CAR.tris += 4 * (w.ni / 3);
         for (let i = 0; i < 4; i++) set.add(wm, CAR.slotWheel[i], 3);
+      }
+      if (wRim.ni > 0) {
+        const rm = wRim.upload();
+        CAR.tris += 4 * (wRim.ni / 3);
+        for (let i = 0; i < 4; i++) {
+          const it = set.add(rm, CAR.slotWheel[i], 3);
+          if (it) it.isRim = true;
+        }
+      }
+      if (wBrake.ni > 0) {
+        const bm = wBrake.upload();
+        CAR.tris += 4 * (wBrake.ni / 3);
+        for (let i = 0; i < 4; i++) {
+          const it = set.add(bm, CAR.slotWheel[i], 3);
+          if (it) it.isBrake = true;
+        }
       }
 
       const hasExtAtlas = !!(atlasB64 || textureUrl);
@@ -217,6 +299,7 @@ async function buildStandardCar(ctx) {
         target.fam = CAR.fam;
         target.slotBody = CAR.slotBody;
         target.slotWheel = CAR.slotWheel;
+        target.slotSteer = CAR.slotSteer;
         target.set = CAR.set;
         target.glass = CAR.glass;
         target.atlasBG = CAR.atlasBG;

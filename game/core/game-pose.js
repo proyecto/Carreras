@@ -125,6 +125,27 @@ function gamePose() {
     for (let i = 0; i < 4; i++)
       m4mul(objPrev(C.slotWheel[i]), D2, objModel(C.slotWheel[i]));
   }
+  // Giro realista del volante 3D alrededor de su pivote local (eje X)
+  if (C.slotSteer > 0 && C.slotSteer !== C.slotBody) {
+    const pv = C.steerPivot || C.steeringWheelPos || [0.205, 0.761, -0.34];
+    const ang = (GS.steer || 0) * 3.2;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const px = pv[0], py = pv[1], pz = pv[2];
+    const M = C.steerMat;
+    M[0] = 1; M[1] = 0;   M[2] = 0;  M[3] = 0;
+    M[4] = 0; M[5] = ca;  M[6] = sa; M[7] = 0;
+    M[8] = 0; M[9] = -sa; M[10] = ca; M[11] = 0;
+    M[12] = 0;
+    M[13] = py - ca * py + sa * pz;
+    M[14] = pz - sa * py - ca * pz;
+    M[15] = 1;
+    m4mul(objModel(C.slotSteer), B, M);
+    const D2s = GS.tmp2;
+    m4mul(D2s, objPrev(C.slotBody), T);
+    m4mul(objPrev(C.slotSteer), D2s, objModel(C.slotSteer));
+    const sp = objParams(C.slotSteer);
+    sp[0] = bp[0]; sp[1] = bp[1]; sp[2] = bp[2]; sp[3] = bp[3];
+  }
   const f = FR.data,
     o = FO.car;
   f[o] = bp[0];

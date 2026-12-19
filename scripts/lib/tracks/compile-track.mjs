@@ -245,6 +245,7 @@ export function compileProceduralTrack(trackDir, outDir = "models/tracks") {
     terrain: props.terrain,
     pit: props.pit,
     pitBuildingModel: props.pitBuildingModel,
+    crowdModels: props.crowdModels,
     standModel: props.standModel,
     streetLightModel: props.streetLightModel,
     stand: props.stand,

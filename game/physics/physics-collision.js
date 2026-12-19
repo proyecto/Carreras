@@ -23,15 +23,16 @@ function _colV(path, fb) {
     : fb;
 }
 
-// Daños mecánicos/aerodinámicos por impactos fuertes (leídos de config/game/physics-collision.json)
+// Daños mecánicos/aerodinámicos por impactos fuertes (aplicados por igual a jugador y bots)
 function _applyImpactDamage(V, impactSpeed, cornerIdx) {
-  if (!V || typeof VEH === "undefined" || V !== VEH || !V.damage) return;
+  if (!V || !V.damage) return;
   const minSpd = _colV("collision.damage.minImpactSpeedMs", 6.5);
   if (!(impactSpeed > minSpd)) return;
   const sevDiv = _colV("collision.damage.severityDivisorMs", 36.0);
   const maxHit = _colV("collision.damage.maxSingleHit", 0.45);
   const engMin = _colV("collision.damage.engineImpactMinMs", 15.0);
-  const sev = Math.min(maxHit, (impactSpeed - minSpd) / Math.max(1, sevDiv));
+  const isBot = typeof VEH !== "undefined" && V !== VEH;
+  const sev = Math.min(maxHit, (impactSpeed - minSpd) / Math.max(1, sevDiv)) * (isBot ? 0.65 : 1.0);
   if (cornerIdx < 2) {
     V.damage.front = Math.min(1, (V.damage.front || 0) + sev * _colV("collision.damage.frontMult", 1.15));
     if (impactSpeed > engMin) {
@@ -45,6 +46,20 @@ function _applyImpactDamage(V, impactSpeed, cornerIdx) {
     V.damage.suspL = Math.min(1, (V.damage.suspL || 0) + sev * suspMult);
   } else {
     V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * suspMult);
+  }
+  // Daño localizado por zona [0:FL, 1:FR, 2:L, 3:R, 4:RL, 5:RR]
+  if (!V.damage.zones || V.damage.zones.length !== 6) V.damage.zones = [0, 0, 0, 0, 0, 0];
+  const zMap = [0, 1, 4, 5];
+  const zCorner = zMap[cornerIdx & 3];
+  const zSide = cornerIdx === 0 || cornerIdx === 2 ? 2 : 3;
+  V.damage.zones[zCorner] = Math.min(1, V.damage.zones[zCorner] + sev * 1.15);
+  V.damage.zones[zSide] = Math.min(1, V.damage.zones[zSide] + sev * 0.45);
+
+  // Punto de no retorno (siniestro total / DNF): motor destruido o daño estructural extremo
+  const avgZone =
+    (V.damage.zones[0] + V.damage.zones[1] + V.damage.zones[2] + V.damage.zones[3] + V.damage.zones[4] + V.damage.zones[5]) / 6;
+  if ((V.damage.engine || 0) >= 0.92 || avgZone >= 0.82) {
+    V.retired = true;
   }
 }
 
@@ -383,7 +398,29 @@ function vehicleCarCollide(v1, v2) {
           v1.hits++;
           v2.hits++;
           const hitSpeed = -relVn;
-          if (v1 === VEH) _applyImpactDamage(v1, hitSpeed, i === 0 ? 0 : 2);
+          _applyImpactDamage(v1, hitSpeed, i === 0 ? 0 : 2);
+          _applyImpactDamage(v2, hitSpeed, j === 0 ? 0 : 2);
+          // Regla FIA: Colisión por alcance (golpear por detrás a otro coche)
+          if (hitSpeed > 5.0 && typeof TRK !== "undefined" && TRK && TRK.L > 0) {
+            const L = TRK.L;
+            let ds12 = (v2.s || 0) - (v1.s || 0);
+            if (ds12 > L * 0.5) ds12 -= L;
+            if (ds12 < -L * 0.5) ds12 += L;
+            const culprit = ds12 > 1.8 && i === 0 && j === 1 ? v1 : ds12 < -1.8 && j === 0 && i === 1 ? v2 : null;
+            if (culprit && (culprit.time || 0) - (culprit._lastRearHitT || -99) > 4.0) {
+              culprit._lastRearHitT = culprit.time || 0;
+              culprit.collisionWarnings = (culprit.collisionWarnings || 0) + 1;
+              if (culprit.collisionWarnings >= 2 || hitSpeed > 12.0) {
+                if (typeof PitSystem !== "undefined" && typeof PitSystem.issuePassThrough === "function") {
+                  PitSystem.issuePassThrough(culprit, "Colisión por alcance (golpear por detrás)");
+                }
+                culprit.collisionWarnings = 0;
+              } else if (typeof VEH !== "undefined" && culprit === VEH) {
+                culprit.trackLimitToast = "AVISO FIA: COLISIÓN POR ALCANCE (1/2)";
+                culprit.trackLimitToastTimer = 3.8;
+              }
+            }
+          }
           if (v2 === VEH) _applyImpactDamage(v2, hitSpeed, j === 0 ? 1 : 3);
           if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
             Patterns.EventBusSingleton.emit("collision:vehicle", {

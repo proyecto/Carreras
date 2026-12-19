@@ -1,0 +1,308 @@
+[
+  {
+    "name": "paint_papaya_volcano",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.93,
+        0.34,
+        0.032,
+        1
+      ],
+      "metallicFactor": 0.22,
+      "roughnessFactor": 0.11
+    },
+    "extras": {
+      "matId": 8,
+      "coat": 0.95
+    }
+  },
+  {
+    "name": "carbon_aero",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.055,
+        0.058,
+        0.065,
+        1
+      ],
+      "metallicFactor": 0.15,
+      "roughnessFactor": 0.28
+    },
+    "extras": {
+      "matId": 9,
+      "coat": 0.72
+    }
+  },
+  {
+    "name": "trim_satin_black",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.04,
+        0.042,
+        0.048,
+        1
+      ],
+      "metallicFactor": 0.08,
+      "roughnessFactor": 0.58
+    },
+    "extras": {
+      "matId": 12,
+      "coat": 0.05
+    }
+  },
+  {
+    "name": "glass_canopy",
+    "alphaMode": "BLEND",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.76,
+        0.82,
+        0.84,
+        0.2
+      ],
+      "metallicFactor": 0.08,
+      "roughnessFactor": 0.03
+    },
+    "extras": {
+      "matId": 0,
+      "coat": 1
+    }
+  },
+  {
+    "name": "glass_headlight_lens",
+    "alphaMode": "BLEND",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.92,
+        0.95,
+        0.99,
+        0.26
+      ],
+      "metallicFactor": 0.06,
+      "roughnessFactor": 0.02
+    },
+    "extras": {
+      "matId": 18,
+      "coat": 1
+    }
+  },
+  {
+    "name": "headlight_speedmark_led",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.98,
+        0.99,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.08
+    },
+    "emissiveFactor": [
+      1,
+      0.98,
+      0.94
+    ],
+    "extras": {
+      "matId": 47,
+      "coat": 0.5
+    }
+  },
+  {
+    "name": "taillight_led_bars",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.92,
+        0.03,
+        0.03,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.1
+    },
+    "emissiveFactor": [
+      0.96,
+      0.03,
+      0.03
+    ],
+    "extras": {
+      "matId": 48,
+      "coat": 0.82
+    }
+  },
+  {
+    "name": "interior_charcoal_alcantara",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.1,
+        0.105,
+        0.118,
+        1
+      ],
+      "metallicFactor": 0.03,
+      "roughnessFactor": 0.74
+    },
+    "extras": {
+      "matId": 12,
+      "coat": 0
+    }
+  },
+  {
+    "name": "interior_graphite_leather",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.2,
+        0.21,
+        0.235,
+        1
+      ],
+      "metallicFactor": 0.05,
+      "roughnessFactor": 0.48
+    },
+    "extras": {
+      "matId": 12,
+      "coat": 0.08
+    }
+  },
+  {
+    "name": "interior_papaya_accent",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.94,
+        0.36,
+        0.04,
+        1
+      ],
+      "metallicFactor": 0.06,
+      "roughnessFactor": 0.44
+    },
+    "extras": {
+      "matId": 14,
+      "coat": 0.1
+    }
+  },
+  {
+    "name": "metal_brushed_titanium",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.78,
+        0.8,
+        0.83,
+        1
+      ],
+      "metallicFactor": 0.88,
+      "roughnessFactor": 0.2
+    },
+    "extras": {
+      "matId": 6,
+      "coat": 0.25
+    }
+  },
+  {
+    "name": "display_iris_leds",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.18,
+        0.86,
+        0.96,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.1
+    },
+    "emissiveFactor": [
+      0.18,
+      0.86,
+      0.96
+    ],
+    "extras": {
+      "matId": 47,
+      "coat": 0.3
+    }
+  },
+  {
+    "name": "caliper_papaya_gold",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.95,
+        0.42,
+        0.04,
+        1
+      ],
+      "metallicFactor": 0.42,
+      "roughnessFactor": 0.2
+    },
+    "extras": {
+      "matId": 1,
+      "coat": 0.86
+    }
+  },
+  {
+    "name": "mirror_chrome_glass",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.96,
+        0.98,
+        1,
+        1
+      ],
+      "metallicFactor": 0.98,
+      "roughnessFactor": 0.02
+    },
+    "extras": {
+      "matId": 10,
+      "coat": 0
+    }
+  },
+  {
+    "name": "tire_slick_clean",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.072,
+        0.073,
+        0.078,
+        1
+      ],
+      "metallicFactor": 0.02,
+      "roughnessFactor": 0.76
+    },
+    "extras": {
+      "matId": 4,
+      "coat": 0
+    }
+  },
+  {
+    "name": "rim_stealth_gunmetal",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.22,
+        0.23,
+        0.26,
+        1
+      ],
+      "metallicFactor": 0.86,
+      "roughnessFactor": 0.25
+    },
+    "extras": {
+      "matId": 2,
+      "coat": 0.45
+    }
+  },
+  {
+    "name": "brake_disc_carbon_ceramic",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.26,
+        0.27,
+        0.29,
+        1
+      ],
+      "metallicFactor": 0.82,
+      "roughnessFactor": 0.28
+    },
+    "extras": {
+      "matId": 0,
+      "coat": 0
+    }
+  }
+]

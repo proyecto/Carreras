@@ -1,0 +1,221 @@
+[
+  {
+    "name": "paint_racing_white",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.95,
+        0.96,
+        0.98,
+        1
+      ],
+      "metallicFactor": 0.18,
+      "roughnessFactor": 0.16
+    }
+  },
+  {
+    "name": "paint_graphite_stripe",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.11,
+        0.12,
+        0.14,
+        1
+      ],
+      "metallicFactor": 0.24,
+      "roughnessFactor": 0.24
+    }
+  },
+  {
+    "name": "paint_fluoro_orange",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.96,
+        0.22,
+        0.08,
+        1
+      ],
+      "metallicFactor": 0.12,
+      "roughnessFactor": 0.2
+    }
+  },
+  {
+    "name": "carbon_aero",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.08,
+        0.085,
+        0.095,
+        1
+      ],
+      "metallicFactor": 0.16,
+      "roughnessFactor": 0.4
+    }
+  },
+  {
+    "name": "glass_windshield",
+    "alphaMode": "BLEND",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.04,
+        0.07,
+        0.12,
+        0.14
+      ],
+      "metallicFactor": 0.08,
+      "roughnessFactor": 0.03
+    }
+  },
+  {
+    "name": "headlight_led",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        1,
+        0.99,
+        0.95,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.08
+    },
+    "emissiveFactor": [
+      1,
+      0.97,
+      0.9
+    ]
+  },
+  {
+    "name": "taillight_round",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.96,
+        0.04,
+        0.05,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.1
+    },
+    "emissiveFactor": [
+      0.95,
+      0.04,
+      0.05
+    ]
+  },
+  {
+    "name": "tire_slick",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.075,
+        0.075,
+        0.08,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.78
+    }
+  },
+  {
+    "name": "rim_polished_silver",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.84,
+        0.86,
+        0.9,
+        1
+      ],
+      "metallicFactor": 0.88,
+      "roughnessFactor": 0.18
+    }
+  },
+  {
+    "name": "brake_disc_carbon_ceramic",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.22,
+        0.23,
+        0.25,
+        1
+      ],
+      "metallicFactor": 0.55,
+      "roughnessFactor": 0.45
+    }
+  },
+  {
+    "name": "interior_alcantara",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.11,
+        0.12,
+        0.14,
+        1
+      ],
+      "metallicFactor": 0.05,
+      "roughnessFactor": 0.85
+    }
+  },
+  {
+    "name": "rollcage_titanium_alloy",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.78,
+        0.8,
+        0.85,
+        1
+      ],
+      "metallicFactor": 0.88,
+      "roughnessFactor": 0.22
+    }
+  },
+  {
+    "name": "caliper_gold",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.88,
+        0.7,
+        0.22,
+        1
+      ],
+      "metallicFactor": 0.6,
+      "roughnessFactor": 0.22
+    }
+  },
+  {
+    "name": "mirror_chrome_reflect",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.96,
+        0.98,
+        1,
+        1
+      ],
+      "metallicFactor": 1,
+      "roughnessFactor": 0.02
+    }
+  },
+  {
+    "name": "tire_lettering_yellow",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.98,
+        0.8,
+        0.06,
+        1
+      ],
+      "metallicFactor": 0.02,
+      "roughnessFactor": 0.48
+    }
+  },
+  {
+    "name": "racing_red_accent",
+    "pbrMetallicRoughness": {
+      "baseColorFactor": [
+        0.9,
+        0.08,
+        0.08,
+        1
+      ],
+      "metallicFactor": 0.05,
+      "roughnessFactor": 0.48
+    }
+  }
+]

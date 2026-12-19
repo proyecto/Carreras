@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pit_crew_gt3",
+    "name": "GT3 Pit Crew & FIA Track Marshals",
+    "json": "models/crowd/pit_crew_gt3.json",
+    "active": true
+  },
+  {
+    "id": "track_spectators",
+    "name": "Photorealistic Grandstand & Pelouse Spectators",
+    "json": "models/crowd/track_spectators.json",
+    "active": true
+  }
+]

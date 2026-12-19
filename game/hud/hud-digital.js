@@ -29,10 +29,19 @@ function _ensureDigitalCluster() {
     `<div class="hd-fia-banner" data-state="none" aria-live="polite"></div>` +
     `<div class="hd-main">` +
     `<div class="hd-tyres">` +
-    `<div class="hd-tyre-grid">` +
-    `<span class="hd-tw" data-w="0"></span><span class="hd-tw" data-w="1"></span>` +
-    `<span class="hd-tw" data-w="2"></span><span class="hd-tw" data-w="3"></span>` +
-    `</div>` +
+    `<svg class="hd-car-diag" viewBox="0 0 44 64" width="38" height="54" aria-label="Estado del coche y neumáticos">` +
+    `<path class="hd-dz" data-dz="0" d="M11,6 Q16,2 22,2 L22,18 L10,18 Z" fill="#334155" stroke="#0f172a" stroke-width="1"/>` +
+    `<path class="hd-dz" data-dz="1" d="M22,2 Q28,2 33,6 L34,18 L22,18 Z" fill="#334155" stroke="#0f172a" stroke-width="1"/>` +
+    `<rect class="hd-dz" data-dz="2" x="10" y="18" width="12" height="26" fill="#334155" stroke="#0f172a" stroke-width="1"/>` +
+    `<rect class="hd-dz" data-dz="3" x="22" y="18" width="12" height="26" fill="#334155" stroke="#0f172a" stroke-width="1"/>` +
+    `<path class="hd-dz" data-dz="4" d="M10,44 L22,44 L22,60 L12,59 Z" fill="#334155" stroke="#0f172a" stroke-width="1"/>` +
+    `<path class="hd-dz" data-dz="5" d="M22,44 L34,44 L32,59 L22,60 Z" fill="#334155" stroke="#0f172a" stroke-width="1"/>` +
+    `<rect x="16" y="21" width="12" height="14" rx="3" fill="#0f172a" opacity="0.65"/>` +
+    `<rect class="hd-tw" data-w="0" x="3" y="10" width="6" height="14" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1"/>` +
+    `<rect class="hd-tw" data-w="1" x="35" y="10" width="6" height="14" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1"/>` +
+    `<rect class="hd-tw" data-w="2" x="3" y="40" width="6" height="15" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1"/>` +
+    `<rect class="hd-tw" data-w="3" x="35" y="40" width="6" height="15" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1"/>` +
+    `</svg>` +
     `<div class="hd-tyre-meta">` +
     `<span class="hd-comp"><span class="hd-comp-dot"></span><span class="hd-comp-txt">MED</span></span>` +
     `<span class="hd-tyre-pct">100%</span>` +
@@ -95,6 +104,8 @@ function _ensureDigitalCluster() {
     rpmNum: el.querySelector(".hd-rpm-num"),
     tw: el.querySelectorAll(".hd-tw"),
     twColors: new Array(4).fill(""),
+    dz: el.querySelectorAll(".hd-dz"),
+    dzColors: new Array(6).fill(""),
     compDot: el.querySelector(".hd-comp-dot"),
     compColor: "",
     compTxt: el.querySelector(".hd-comp-txt"),

@@ -1,0 +1,63 @@
+{
+  "category": "rear_wing",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "wing_gt3_swan_neck_std",
+      "name": "Alerón GT3 Cuello de Cisne Estándar",
+      "brand": "FIA GT3 Spec",
+      "description": "Alerón trasero monoplano de carbono con soportes cuello de cisne. Equilibrio neutro para circuitos mixtos.",
+      "physics": {
+        "massDeltaKg": 0.0,
+        "cgShiftX": 0.0,
+        "clADelta": 0.0,
+        "cdADelta": 0.0,
+        "aeroSplitFDelta": 0.0
+      },
+      "geometry": {
+        "spanM": 1.88,
+        "chordM": 0.34,
+        "aoaDeg": 6.5,
+        "endplates": "standard"
+      }
+    },
+    {
+      "id": "wing_gt3_high_downforce",
+      "name": "Alerón Alta Carga + Gurney Flap",
+      "brand": "DownforceLab",
+      "description": "Mayor cuerda y labio Gurney de 15 mm: incrementa el agarre trasero en curvas rápidas a costa de velocidad punta.",
+      "physics": {
+        "massDeltaKg": 1.6,
+        "cgShiftX": -0.008,
+        "clADelta": 0.28,
+        "cdADelta": 0.055,
+        "aeroSplitFDelta": -0.028
+      },
+      "geometry": {
+        "spanM": 1.94,
+        "chordM": 0.41,
+        "aoaDeg": 10.5,
+        "endplates": "tall_louvered"
+      }
+    },
+    {
+      "id": "wing_gt3_low_drag_monza",
+      "name": "Alerón Baja Carga (Speedring / Monza)",
+      "brand": "Veloce Aero",
+      "description": "Perfil plano de baja incidencia que recorta resistencia aerodinámica para máxima velocidad punta en recta.",
+      "physics": {
+        "massDeltaKg": -1.2,
+        "cgShiftX": 0.005,
+        "clADelta": -0.24,
+        "cdADelta": -0.052,
+        "aeroSplitFDelta": 0.024
+      },
+      "geometry": {
+        "spanM": 1.78,
+        "chordM": 0.27,
+        "aoaDeg": 2.5,
+        "endplates": "slim"
+      }
+    }
+  ]
+}

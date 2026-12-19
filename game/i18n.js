@@ -203,10 +203,10 @@ const I18N = {
       document.title = carNm + " — " + trkNm;
     }
 
-    // Hint y Msg
-    const msg = document.getElementById("msg");
-    if (msg && msg.textContent && msg.textContent.includes("…"))
-      msg.textContent = I18N.t("loading");
+    // Hint y estado de carga (sin destruir el contenedor .loading-box de #msg)
+    const loadSt = document.getElementById("loading-status");
+    if (loadSt && loadSt.textContent && loadSt.textContent.includes("…"))
+      loadSt.textContent = I18N.t("loading");
     const hint = document.getElementById("hint");
     if (hint) hint.textContent = I18N.t("hint");
 

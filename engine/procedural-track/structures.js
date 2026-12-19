@@ -172,6 +172,11 @@ function buildProceduralPitBuilding(trk, set) {
       ? window.PIT_BUILDING_MODELS
       : [];
   const model = models.find((item) => item.id === trk.pitBuildingModel);
+  if (typeof buildProceduralTexturedPitBuilding === "function") {
+    if (buildProceduralTexturedPitBuilding(trk, set, (model && model.params) || {})) {
+      return;
+    }
+  }
   if (!model) {
     globalThis.Logger?.warn(
       `[track] Falta el modelo de boxes ${trk.pitBuildingModel} para ${trk.id}`,
@@ -272,9 +277,18 @@ function buildProceduralStreetLights(trk, set, sampleTerrain, railDistanceAt) {
   const nLamps = Math.floor(length / step);
   const lampCoords = [];
 
+  const pit = trk.pit || null;
+  const pitSide = pit && pit.side < 0 ? -1 : 1;
+  const hasPit =
+    pit && Number.isFinite(pit.entryS) && Number.isFinite(pit.exitS);
+
   for (let i = 0; i < nLamps; i++) {
     const s = i * step + 15;
     for (const side of [-1, 1]) {
+      // No plantar farolas dentro del carril ni atravesando el edificio de boxes
+      if (hasPit && side === pitSide && s >= pit.entryS - 18 && s <= pit.exitS + 18) {
+        continue;
+      }
       const barD =
         typeof railDistanceAt === "function"
           ? railDistanceAt(s, side)

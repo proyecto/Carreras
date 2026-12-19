@@ -157,7 +157,11 @@ function fxStep() {
   for (let i = 0; i < 4; i++) {
     const sl = V.slip[i],
       zone = V.wzone[i],
-      hard = zone === ZONE.ASPHALT || zone === ZONE.KERB || zone === ZONE.PIT;
+      hard =
+        zone === ZONE.ASPHALT ||
+        zone === ZONE.KERB ||
+        zone === ZONE.PIT ||
+        zone === ZONE.CONCRETE;
     const x = V.wx[i],
       y = V.wy[i] + 0.012,
       z = V.wz[i],
@@ -241,10 +245,16 @@ function fxStep() {
     const rate = hard
       ? isLocked && speed > 4
         ? Math.min(1.0, lockBase + speed * lockGain)
-        : sl > 0.62
-          ? (sl - 0.62) * 1.0 * Math.min(1, speed * 0.1)
+        : sl > 0.72
+          ? (sl - 0.72) * 0.9 * Math.min(1, speed * 0.1)
           : 0
-      : Math.min(1, speed / 12) * (zone === ZONE.GRAVEL ? gravRate : 0.3);
+      : zone === ZONE.GRAVEL
+        ? (speed > 5 ? Math.min(1, (speed - 5) / 16) * gravRate : 0)
+        : zone === ZONE.ROUGH
+          ? (speed > 6 ? Math.min(1, (speed - 6) / 18) * 0.22 : 0)
+          : sl > 0.7 && speed > 18
+            ? Math.min(0.045, (sl - 0.7) * 0.08)
+            : 0;
     for (let rep = 0; rep < (isLocked ? 3 : 2); rep++)
       if (rate > 0 && fxRnd() < rate * (rep ? 0.6 : 1) * 65536) {
         const q = FX.pNext * 12,
@@ -289,7 +299,13 @@ function fxStep() {
       const startIdx = isPlayer ? 0 : 2; // Rivales emiten desde eje trasero para máxima eficiencia
       for (let i = startIdx; i < 4; i++) {
         const z0 = veh.wzone ? veh.wzone[i] : ZONE.ASPHALT;
-        if (z0 !== ZONE.ASPHALT && z0 !== ZONE.KERB && z0 !== ZONE.PIT) continue;
+        if (
+          z0 !== ZONE.ASPHALT &&
+          z0 !== ZONE.KERB &&
+          z0 !== ZONE.PIT &&
+          z0 !== ZONE.CONCRETE
+        )
+          continue;
         if (fxRnd() < (isPlayer ? 0.45 : 0.65) * spdK * 65536) {
           const q = FX.pNext * 12,
             p = FX.p;
@@ -322,8 +338,8 @@ function fxStep() {
   // Chispas metálicas del fondo plano cuando la suspensión toca tope (compresión Eau Rouge / pianos a alta velocidad)
   const bot = V.bottoming || 0;
   const spdSpark = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
-  const minBot = _fxC.sparkMinBottoming ? _fxC.sparkMinBottoming.value : 0.12;
-  const minSparkSpd = _fxC.sparkMinSpeedMs ? _fxC.sparkMinSpeedMs.value : 28.0;
+  const minBot = _fxC.sparkMinBottoming ? _fxC.sparkMinBottoming.value : 0.3;
+  const minSparkSpd = _fxC.sparkMinSpeedMs ? _fxC.sparkMinSpeedMs.value : 42.0;
   if (bot > minBot && spdSpark > minSparkSpd) {
     const c = Math.cos(V.yaw),
       s = Math.sin(V.yaw),

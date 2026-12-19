@@ -42,7 +42,7 @@ const WeekendManager = (() => {
     const style = document.createElement("style");
     style.textContent = `
       #weekend-banner {
-        position: fixed; top: 14px; left: 18px; z-index: 26;
+        position: fixed; top: 14px; left: 18px; z-index: 15;
         display: none; align-items: center; gap: 10px;
         padding: 7px 12px; border-radius: 9px;
         background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.55);

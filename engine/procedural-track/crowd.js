@@ -10,7 +10,14 @@ let _photoCrewLoading = false;
 let _photoFansTex = null;
 let _photoFansLoading = false;
 
-function _loadChromaAtlas(url, cols, cellW, cellH, onReady) {
+function _loadChromaAtlas(url, cols, rows, cellW, cellH, onReady) {
+  if (typeof cellH === "function") {
+    onReady = cellH;
+    cellH = cellW;
+    cellW = rows;
+    rows = 1;
+  }
+  rows = Math.max(1, rows | 0);
   if (
     typeof fetch !== "function" ||
     typeof document === "undefined" ||
@@ -61,38 +68,42 @@ function _loadChromaAtlas(url, cols, cellW, cellH, onReady) {
       tctx.putImageData(img, 0, 0);
 
       const outW = cellW * cols,
-        outH = cellH;
+        outH = cellH * rows;
       const out = document.createElement("canvas");
       out.width = outW;
       out.height = outH;
       const octx = out.getContext("2d");
       const colW = Math.floor(srcW / cols);
-      for (let c = 0; c < cols; c++) {
-        const x0 = c * colW;
-        let minX = colW,
-          maxX = 0,
-          minY = srcH,
-          maxY = 0;
-        for (let y = 0; y < srcH; y++) {
-          const row = y * srcW;
-          for (let x = 0; x < colW; x++) {
-            if (d[(row + x0 + x) * 4 + 3] > 32) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
+      const rowH = Math.floor(srcH / rows);
+      for (let r = 0; r < rows; r++) {
+        const y0 = r * rowH;
+        for (let c = 0; c < cols; c++) {
+          const x0 = c * colW;
+          let minX = colW,
+            maxX = 0,
+            minY = rowH,
+            maxY = 0;
+          for (let y = 0; y < rowH; y++) {
+            const rowOff = (y0 + y) * srcW;
+            for (let x = 0; x < colW; x++) {
+              if (d[(rowOff + x0 + x) * 4 + 3] > 32) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
             }
           }
+          if (maxX <= minX || maxY <= minY) continue;
+          const fw = maxX - minX + 1,
+            fh = maxY - minY + 1;
+          const sc = Math.min((cellW - 10) / fw, (cellH - 10) / fh);
+          const nw = Math.max(1, Math.round(fw * sc));
+          const nh = Math.max(1, Math.round(fh * sc));
+          const dx = c * cellW + Math.floor((cellW - nw) / 2);
+          const dy = r * cellH + (cellH - nh - 2);
+          octx.drawImage(tmp, x0 + minX, y0 + minY, fw, fh, dx, dy, nw, nh);
         }
-        if (maxX <= minX || maxY <= minY) continue;
-        const fw = maxX - minX + 1,
-          fh = maxY - minY + 1;
-        const sc = Math.min((cellW - 14) / fw, (cellH - 14) / fh);
-        const nw = Math.max(1, Math.round(fw * sc));
-        const nh = Math.max(1, Math.round(fh * sc));
-        const dx = c * cellW + Math.floor((cellW - nw) / 2);
-        const dy = cellH - nh - 2;
-        octx.drawImage(tmp, x0 + minX, minY, fw, fh, dx, dy, nw, nh);
       }
 
       const finalData = octx.getImageData(0, 0, outW, outH).data;
@@ -125,7 +136,7 @@ function _loadChromaAtlas(url, cols, cellW, cellH, onReady) {
 }
 
 function buildProceduralCrowd(ctx) {
-  const { trk, sampleTerrain, railDistanceAt } = ctx;
+  const { trk, sampleTerrain, railDistanceAt } = ctx || {};
   if (
     !trk ||
     typeof trackPos !== "function" ||
@@ -140,15 +151,29 @@ function buildProceduralCrowd(ctx) {
     return;
   }
 
+  // Resolver modelos reutilizables desde window.CROWD_MODELS (models/crowd/manifest.json)
+  const catalog =
+    typeof window !== "undefined" && Array.isArray(window.CROWD_MODELS)
+      ? window.CROWD_MODELS
+      : [];
+  const crewModel = catalog.find((m) => m && m.id === "pit_crew_gt3") || null;
+  const specModel = catalog.find((m) => m && m.id === "track_spectators") || null;
+  const crewUrl = (crewModel && crewModel.texture) || "models/crowd/pit_crew_atlas.jpg";
+  const fansUrl = (specModel && specModel.texture) || "models/crowd/spectators_atlas.jpg";
+  const crewSlots = (crewModel && crewModel.slots) || 4;
+  const fanCols = (specModel && specModel.cols) || 6;
+  const fanRows = (specModel && specModel.rows) || 4;
+  const fanSlots = (specModel && specModel.slots) || fanCols * fanRows;
+
   if (!_photoCrewTex && !_photoCrewLoading) {
     _photoCrewLoading = true;
-    _loadChromaAtlas("models/crowd/pit_crew_atlas.jpg", 4, 256, 512, (t) => {
+    _loadChromaAtlas(crewUrl, crewSlots, 1, 256, 512, (t) => {
       _photoCrewTex = t;
     });
   }
   if (!_photoFansTex && !_photoFansLoading) {
     _photoFansLoading = true;
-    _loadChromaAtlas("models/crowd/spectators_atlas.jpg", 6, 256, 512, (t) => {
+    _loadChromaAtlas(fansUrl, fanCols, fanRows, 256, 384, (t) => {
       _photoFansTex = t;
     });
   }
@@ -158,25 +183,70 @@ function buildProceduralCrowd(ctx) {
     return h - Math.floor(h);
   };
 
-  // Ocupación dinámica de gradas según modo de sesión:
-  // Carrera = llenas (~92%), Clasificación = ~75%, Práctica Libre = 50%
   const mode = (typeof GAME !== "undefined" && GAME.sessionMode) || "race";
-  const occupancy = mode === "practice" ? 0.50 : mode === "quali" ? 0.75 : 0.92;
-  const seatStep = mode === "practice" ? 1.05 : mode === "quali" ? 0.95 : 0.85;
+  const occCfg = (specModel && specModel.params && specModel.params.occupancy) || null;
+  const occupancy =
+    mode === "practice"
+      ? (occCfg && occCfg.practice) || 0.50
+      : mode === "quali"
+        ? (occCfg && occCfg.quali) || 0.75
+        : (occCfg && occCfg.race) || 0.92;
+  const defaultSeatStep = mode === "practice" ? 1.05 : mode === "quali" ? 0.95 : 0.85;
 
-  const mbFans = new MeshBuilder(1 << 15);
-  const mbCrew = new MeshBuilder(2048);
+  const famP =
+    R.families.proc_crowd_photo ||
+    mkFamily("proc_crowd_photo", { src: "world_crowd_photo", cull: "none" });
+  const fansSet = new MeshSet(famP);
+  let fansSubCount = 0;
+  let mbFans = new MeshBuilder(1 << 14);
+  const flushFansChunk = () => {
+    if (mbFans.ni > 0) {
+      fansSet.add(mbFans.upload(), 0, 1, 950);
+      fansSubCount++;
+      mbFans = new MeshBuilder(1 << 14);
+    }
+  };
+
+  const mbCrew = new MeshBuilder(4096);
   const pos = new Float64Array(5);
+  const posB = new Float64Array(5);
+  const posC0 = new Float64Array(5);
+  const posC1 = new Float64Array(5);
+  const trkLen =
+    (typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK.L : 0) ||
+    (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 4000);
+
+  const railOffFallback = (sPos, side) => {
+    if (typeof railDistanceAt === "function") return railDistanceAt(sPos, side);
+    const arr = side < 0 ? trk.barL : trk.barR;
+    if (Array.isArray(arr) && arr.length > 0) {
+      const ds = trk.ds || trkLen / arr.length;
+      const idx = ((Math.floor(sPos / ds) % arr.length) + arr.length) % arr.length;
+      return arr[idx];
+    }
+    return (trk.hw || 6) + 4;
+  };
 
   const addBillboard = (mb, x, y, z, slotIdx, totalSlots, heightM, flipX, tint, ao) => {
-    let u0 = slotIdx / totalSlots;
-    let u1 = (slotIdx + 1) / totalSlots;
+    const isFan = mb === mbFans;
+    if (isFan && mbFans.nv >= 48000) {
+      flushFansChunk();
+      mb = mbFans;
+    }
+    const rows = isFan ? fanRows : 1;
+    const cols = Math.max(1, Math.round(totalSlots / rows));
+    const col = slotIdx % cols;
+    const row = Math.floor(slotIdx / cols) % rows;
+    let u0 = col / cols;
+    let u1 = (col + 1) / cols;
+    const v0 = row / rows;
+    const v1 = (row + 1) / rows;
     if (flipX) {
       const tmp = u0;
       u0 = u1;
       u1 = tmp;
     }
-    const hw = Math.min(0.46, heightM * 0.25); // Celdas 256x512 (1:2)
+    const hw = Math.min(0.46, heightM * 0.25);
     const hh = Math.min(0.96, heightM * 0.5);
     mb.mat(0, 0, 0, 0).color(tint, tint, tint, ao);
     const setRaw = (vi, nx, ny) => {
@@ -185,10 +255,10 @@ function buildProceduralCrowd(ctx) {
       mb.i16[n + 7] = Math.round(Math.max(-1, Math.min(1, ny)) * 32767);
       mb.i16[n + 8] = 0;
     };
-    const i0 = mb.v(x, y, z, 0, 1, 0, u0, 1);
-    const i1 = mb.v(x, y, z, 0, 1, 0, u1, 1);
-    const i2 = mb.v(x, y, z, 0, 1, 0, u1, 0);
-    const i3 = mb.v(x, y, z, 0, 1, 0, u0, 0);
+    const i0 = mb.v(x, y, z, 0, 1, 0, u0, v1);
+    const i1 = mb.v(x, y, z, 0, 1, 0, u1, v1);
+    const i2 = mb.v(x, y, z, 0, 1, 0, u1, v0);
+    const i3 = mb.v(x, y, z, 0, 1, 0, u0, v0);
     setRaw(i0, -hw, 0);
     setRaw(i1, hw, 0);
     setRaw(i2, hw, hh);
@@ -197,11 +267,12 @@ function buildProceduralCrowd(ctx) {
     mb.tri(i0, i2, i3);
   };
 
-  // 1. Espectadores fotorrealistas en todas las gradas (6 modelos × espejo = 12 siluetas)
+  // 1. Espectadores fotorrealistas en todas las gradas (procedurales y estadios 360° GLB como Speedring)
   const allStands = [];
   if (trk.stand && Number.isFinite(trk.stand.s0) && Number.isFinite(trk.stand.s1)) {
-    const baseS = Number.isFinite(trk.startS) ? trk.startS : 0;
+    const baseS = trk.stand.absoluteS ? 0 : Number.isFinite(trk.startS) ? trk.startS : 0;
     allStands.push({
+      ...trk.stand,
       s0: baseS + trk.stand.s0,
       s1: baseS + trk.stand.s1,
       d0: trk.stand.d0 || 26,
@@ -219,29 +290,95 @@ function buildProceduralCrowd(ctx) {
   for (let si = 0; si < allStands.length; si++) {
     const st = allStands[si];
     const side = st.side === -1 ? -1 : 1;
-    const dStart = Math.abs(st.d0 || 26) + 1.8;
+    const dOff = Number.isFinite(st.dOffset) ? st.dOffset : 1.8;
+    const dStart = Math.abs(st.d0 || 26) + dOff;
     const len = Math.max(10, st.s1 - st.s0);
-    const rows = 9;
-    const cols = Math.max(4, Math.floor((len - 4) / seatStep));
+    const rows = st.rows || 9;
+    const rowDepth = st.rowDepth || 1.15;
+    const rowRise = st.rowRise || 0.56;
+    const baseY = Number.isFinite(st.baseY) ? st.baseY : 1.4;
+    const stepS = st.seatStep || defaultSeatStep;
+    const cols = Math.max(4, Math.floor((len - 4) / stepS));
     const yOff = st.yOffset || 0;
-    for (let r = 0; r < rows; r++) {
-      const dRow = side * (dStart + r * 1.15);
-      const yLift = 1.4 + r * 0.56 + yOff;
-      const ao = 0.82 + (r / rows) * 0.14;
-      for (let c = 0; c < cols; c++) {
+    const bankLift = !!st.bankOuterLift;
+    const bowlSegs = st.aisleBowlSegs || 0;
+    const segLen = bowlSegs > 0 ? trkLen / bowlSegs : 0;
+    const aisleEvery = st.aisleEverySeg || 16;
+    const chunkSpanS = 520;
+    let lastChunkBucket = 0;
+
+    for (let c = 0; c < cols; c++) {
+      const sBase = st.s0 + 2.0 + c * stepS;
+      if (bowlSegs > 0) {
+        const baseSegIdx = Math.floor((((sBase % trkLen) + trkLen) % trkLen) / segLen);
+        if (baseSegIdx % aisleEvery === 0) continue; // Dejar libres los pasillos de escaleras
+      }
+      const bucket = Math.floor((sBase - st.s0) / chunkSpanS);
+      if (bucket !== lastChunkBucket && mbFans.nv > 6000) {
+        flushFansChunk();
+        lastChunkBucket = bucket;
+      }
+      for (let r = 0; r < rows; r++) {
         if (hash01(si * 97 + r, c, 11) > occupancy) continue;
-        const sPos = st.s0 + 2.5 + c * seatStep + (hash01(si, r, c) - 0.5) * 0.55;
-        trackPos(sPos, dRow, pos);
-        const slot = Math.floor(hash01(si, r * 31, c) * 6) % 6;
+        // En gradas de doble fila por escalón (tierRows = 2, ej. Speedring)
+        let dRel, yRel;
+        if (st.tierRows === 2) {
+          const tier = (r / 2) | 0;
+          const sub = r % 2;
+          dRel = tier * rowDepth + 0.65 + sub * 1.45;
+          yRel = baseY + tier * rowRise + yOff;
+        } else {
+          dRel = r * rowDepth;
+          yRel = baseY + r * rowRise + yOff;
+        }
+        const dRow = side * (dStart + dRel + (hash01(c, r, 19) - 0.5) * 0.25);
+        const sPos = sBase + (hash01(si, r, c) - 0.5) * (stepS * 0.45);
+        let px, py, pz;
+        if (bowlSegs > 0 && segLen > 0) {
+          const sNorm = ((sPos % trkLen) + trkLen) % trkLen;
+          const segFloat = sNorm / segLen;
+          const segIdx = Math.floor(segFloat);
+          if (segIdx % aisleEvery === 0) continue;
+          const segFrac = segFloat - segIdx;
+          const sSeg0 = segIdx * segLen;
+          const sSeg1 = (segIdx + 1) * segLen;
+          trackPos(sSeg0, dRow, pos);
+          trackPos(sSeg1, dRow, posB);
+          let y0 = pos[1];
+          let y1 = posB[1];
+          if (bankLift) {
+            // trackPos(s, dRow) ya incluye -clampedD * bank; para coincidir con worldPt(s, d>=HW)
+            // usamos 2 * Y_centro (trackPos en d=0), evitando duplicar la elevación del peralte.
+            trackPos(sSeg0, 0, posC0);
+            trackPos(sSeg1, 0, posC1);
+            y0 = posC0[1] * 2.0;
+            y1 = posC1[1] * 2.0;
+          }
+          px = pos[0] + (posB[0] - pos[0]) * segFrac;
+          py = y0 + (y1 - y0) * segFrac + yRel;
+          pz = pos[2] + (posB[2] - pos[2]) * segFrac;
+        } else {
+          trackPos(sPos, dRow, pos);
+          let baseTrackY = pos[1];
+          if (bankLift) {
+            trackPos(sPos, 0, posC0);
+            baseTrackY = posC0[1] * 2.0;
+          }
+          px = pos[0];
+          py = baseTrackY + yRel;
+          pz = pos[2];
+        }
+        const ao = 0.82 + (r / rows) * 0.14;
+        const slot = Math.floor(hash01(si, r * 31, c) * fanSlots) % fanSlots;
         const flip = hash01(c, si, r * 7) > 0.5;
         const h = 1.56 + hash01(si, c, r) * 0.22;
         const tint = 0.86 + hash01(r, c, si * 5) * 0.16;
-        addBillboard(mbFans, pos[0], pos[1] + yLift, pos[2], slot, 6, h, flip, tint, ao);
+        addBillboard(mbFans, px, py, pz, slot, fanSlots, h, flip, tint, ao);
       }
     }
   }
 
-  // 1b. Público de pie tras las vallas en zonas de pelouse (sin grada: Kemmel, Les Combes, Bruxelles)
+  // 1b. Público de pie tras las vallas en zonas de pelouse / barrera interior
   if (Array.isArray(trk.standingCrowds)) {
     for (let zi = 0; zi < trk.standingCrowds.length; zi++) {
       const sc = trk.standingCrowds[zi];
@@ -249,22 +386,29 @@ function buildProceduralCrowd(ctx) {
       const side = sc.side < 0 ? -1 : 1;
       const rows = Math.max(1, sc.rows || 2);
       const extraD = sc.extraD || 2.8;
+      const stepM = sc.stepM || 1.45;
       const len = Math.max(8, sc.s1 - sc.s0);
-      const cols = Math.max(6, Math.floor(len / 1.45));
+      const cols = Math.max(6, Math.floor(len / stepM));
+      const hasFlat = Number.isFinite(sc.flatGroundY);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           if (hash01(zi * 113 + r, c, 37) > occupancy * 0.92) continue;
           const sPos = sc.s0 + (c + 0.5) * (len / cols) + (hash01(zi, r, c) - 0.5) * 0.7;
-          const railOff = railDistanceAt(sPos, side);
+          const railOff = Number.isFinite(sc.baseD) ? sc.baseD : railOffFallback(sPos, side);
           const dOff = side * (railOff + extraD + r * 1.35 + hash01(c, r, zi) * 0.45);
           trackPos(sPos, dOff, pos);
-          const hit = typeof sampleTerrain === "function" ? sampleTerrain(pos[0], pos[2]) : null;
-          const py = hit && Number.isFinite(hit.y) ? Math.max(pos[1] - 0.15, hit.y) : pos[1];
-          const slot = Math.floor(hash01(zi, r * 29, c) * 6) % 6;
+          let py = pos[1];
+          if (hasFlat) {
+            py = sc.flatGroundY;
+          } else if (typeof sampleTerrain === "function") {
+            const hit = sampleTerrain(pos[0], pos[2]);
+            if (hit && Number.isFinite(hit.y)) py = Math.max(pos[1] - 0.15, hit.y);
+          }
+          const slot = Math.floor(hash01(zi, r * 29, c) * fanSlots) % fanSlots;
           const flip = hash01(c, zi, r * 11) > 0.5;
           const h = 1.62 + hash01(zi, c, r) * 0.22;
           const tint = 0.85 + hash01(r, c, zi * 7) * 0.18;
-          addBillboard(mbFans, pos[0], py, pos[2], slot, 6, h, flip, tint, 0.92);
+          addBillboard(mbFans, pos[0], py, pos[2], slot, fanSlots, h, flip, tint, 0.92);
         }
       }
     }
@@ -304,12 +448,33 @@ function buildProceduralCrowd(ctx) {
           const fz = ePts[i][1] + enz * dOff;
           const hit = typeof sampleTerrain === "function" ? sampleTerrain(fx, fz) : null;
           const fy = hit && Number.isFinite(hit.y) ? hit.y : (typeof hfAt === "function" ? hfAt(fx, fz) : 136);
-          const slot = Math.floor(hash01(ei, r * 37, i) * 6) % 6;
+          const slot = Math.floor(hash01(ei, r * 37, i) * fanSlots) % fanSlots;
           const flip = hash01(i, ei, r * 13) > 0.5;
           const h = 1.62 + hash01(ei, i, r) * 0.22;
           const tint = 0.85 + hash01(r, i, ei * 9) * 0.18;
-          addBillboard(mbFans, fx, fy, fz, slot, 6, h, flip, tint, 0.92);
+          addBillboard(mbFans, fx, fy, fz, slot, fanSlots, h, flip, tint, 0.92);
         }
+      }
+    }
+  }
+
+  // 1d. Público y personal paseando por explanadas de paddock / fan zones (ej. infield de Speedring)
+  if (Array.isArray(trk.paddockCrowds)) {
+    for (let pi = 0; pi < trk.paddockCrowds.length; pi++) {
+      const pc = trk.paddockCrowds[pi];
+      if (!pc || !Number.isFinite(pc.x0) || !Number.isFinite(pc.x1)) continue;
+      const count = Math.round((pc.count || 120) * occupancy);
+      const py = Number.isFinite(pc.y) ? pc.y : 0;
+      const exR = pc.excludeCenterR || 0;
+      for (let k = 0; k < count; k++) {
+        const px = pc.x0 + hash01(pi, k, 171) * (pc.x1 - pc.x0);
+        const pz = pc.z0 + hash01(pi, k, 179) * (pc.z1 - pc.z0);
+        if (exR > 0 && Math.abs(px) < exR && Math.abs(pz) < exR) continue;
+        const slot = Math.floor(hash01(pi, k, 181) * fanSlots) % fanSlots;
+        const flip = hash01(k, pi, 191) > 0.5;
+        const h = 1.62 + hash01(pi, k, 193) * 0.20;
+        const tint = 0.86 + hash01(k, pi, 197) * 0.16;
+        addBillboard(mbFans, px, py, pz, slot, fanSlots, h, flip, tint, 0.94);
       }
     }
   }
@@ -320,42 +485,51 @@ function buildProceduralCrowd(ctx) {
       const mp = trk.marshalPosts[mi];
       if (!mp || !Number.isFinite(mp.s)) continue;
       const side = mp.side < 0 ? -1 : 1;
-      const railOff = railDistanceAt(mp.s, side);
+      const railOff = Number.isFinite(mp.baseD) ? mp.baseD : railOffFallback(mp.s, side);
       const dOff = side * (railOff + (mp.extraD || 2.8));
       for (const ds of [-0.65, 0.65]) {
         trackPos(mp.s + ds, dOff, pos);
-        const hit = typeof sampleTerrain === "function" ? sampleTerrain(pos[0], pos[2]) : null;
-        const py = hit && Number.isFinite(hit.y) ? Math.max(pos[1] - 0.05, hit.y) : pos[1];
-        addBillboard(mbCrew, pos[0], py, pos[2], 3, 4, 1.78, ds > 0, 1.0, 0.96);
+        let py = pos[1];
+        if (Number.isFinite(mp.flatGroundY)) {
+          py = mp.flatGroundY;
+        } else if (typeof sampleTerrain === "function") {
+          const hit = sampleTerrain(pos[0], pos[2]);
+          if (hit && Number.isFinite(hit.y)) py = Math.max(pos[1] - 0.05, hit.y);
+        }
+        addBillboard(mbCrew, pos[0], py, pos[2], 3, crewSlots, 1.78, ds > 0, 1.0, 0.96);
       }
     }
   }
 
-  // 3. Mecánicos e ingenieros GT3 fotorrealistas delante de boxes (slots 0, 1, 2)
+  // 3. Mecánicos e ingenieros GT3 fotorrealistas delante de boxes y junto al muro de boxes
   if (trk.pit && Number.isFinite(trk.pit.boxStartS) && Number.isFinite(trk.pit.laneS1)) {
     const pSide = trk.pit.side < 0 ? -1 : 1;
     const outerD = Math.abs(trk.pit.outerD || 28);
+    const wallD = Math.abs(trk.pit.wallD || 12);
     const boxCount = trk.pit.boxCount || 12;
     const spacing = trk.pit.boxSpacing || 30;
+    const hasFlatPitY = Number.isFinite(trk.pit.flatGroundY);
     for (let bi = 0; bi < boxCount; bi++) {
       const sBox = trk.pit.boxStartS + bi * spacing;
-      if (sBox > trk.pit.laneS1 - 8) break;
+      if (sBox > trk.pit.laneS1 - 6) break;
       for (let m = 0; m < 3; m++) {
         const sMech = sBox + (m - 1) * 2.4;
         const dMech = pSide * (outerD - 1.3 - (m % 2) * 0.7);
         trackPos(sMech, dMech, pos);
-        addBillboard(mbCrew, pos[0], pos[1] + 0.02, pos[2], (bi + m) % 3, 4, 1.80, (bi + m) % 2 === 1, 1.0, 0.96);
+        const py = hasFlatPitY ? trk.pit.flatGroundY + 0.02 : pos[1] + 0.02;
+        addBillboard(mbCrew, pos[0], py, pos[2], (bi + m) % 3, crewSlots, 1.80, (bi + m) % 2 === 1, 1.0, 0.96);
+      }
+      // Ingeniero de telemetría junto al muro divisor de boxes (lado pit lane)
+      if (bi % 2 === 0) {
+        trackPos(sBox + 1.2, pSide * (wallD + 1.25), pos);
+        const py = hasFlatPitY ? trk.pit.flatGroundY + 0.02 : pos[1] + 0.02;
+        addBillboard(mbCrew, pos[0], py, pos[2], 2, crewSlots, 1.76, bi % 4 === 0, 0.96, 0.96);
       }
     }
   }
 
-  const famP =
-    R.families.proc_crowd_photo ||
-    mkFamily("proc_crowd_photo", { src: "world_crowd_photo", cull: "none" });
-
-  if (mbFans.ni > 0) {
-    const fansSet = new MeshSet(famP);
-    fansSet.add(mbFans.upload(), 0, 1, 750);
+  flushFansChunk();
+  if (fansSubCount > 0) {
     let bg3F = null;
     R.drawables.push({
       draw(pass, ctxPass) {
@@ -374,7 +548,7 @@ function buildProceduralCrowd(ctx) {
 
   if (mbCrew.ni > 0) {
     const crewSet = new MeshSet(famP);
-    crewSet.add(mbCrew.upload(), 0, 1, 650);
+    crewSet.add(mbCrew.upload(), 0, 1, 750);
     let bg3C = null;
     R.drawables.push({
       draw(pass, ctxPass) {

@@ -1,0 +1,54 @@
+{
+  "category": "steering_wheel",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "wheel_gt3_butterfly_carbon",
+      "name": "Volante Mariposa GT3 Carbono",
+      "brand": "ApexCarbon",
+      "description": "Volante abierto tipo mariposa con empuñaduras ergonómicas de alcántara, 4 diales rotativos y levas magnéticas.",
+      "physics": { "massDeltaKg": -0.6, "cgShiftX": 0.0, "cgShiftY": -0.001, "steerGainMult": 1.03 },
+      "geometry": { "style": "butterfly", "widthM": 0.30, "heightM": 0.175, "openTop": true }
+    },
+    {
+      "id": "wheel_gt3_round_endurance",
+      "name": "ApexGrip Redondo Endurance 320mm",
+      "brand": "ApexGrip",
+      "description": "Aro completo de 320 mm en alcántara con banda amarilla a las 12 en punto para stints largos.",
+      "physics": { "massDeltaKg": 0.2, "cgShiftX": 0.0, "cgShiftY": 0.0, "steerGainMult": 0.97 },
+      "geometry": { "style": "round", "widthM": 0.32, "heightM": 0.32, "openTop": false }
+    },
+    {
+      "id": "wheel_gt3_yoke_pro",
+      "name": "VeloceTech Yoke Pro 285mm",
+      "brand": "VeloceTech",
+      "description": "Estructura ultraligera de carbono de 285 mm con barra telemétrica cian y respuesta directa.",
+      "physics": { "massDeltaKg": -0.9, "cgShiftX": 0.0, "cgShiftY": -0.001, "steerGainMult": 1.06 },
+      "geometry": { "style": "yoke", "widthM": 0.285, "heightM": 0.16, "openTop": true }
+    },
+    {
+      "id": "wheel_gt3_formula_led",
+      "name": "Fórmula GT Carbon LED 275mm",
+      "brand": "PrecisionDrive",
+      "description": "Volante compacto estilo Fórmula con barra LED integrada, empuñaduras azules y máxima agilidad.",
+      "physics": { "massDeltaKg": -1.1, "cgShiftX": 0.0, "cgShiftY": -0.002, "steerGainMult": 1.09 },
+      "geometry": { "style": "formula", "widthM": 0.275, "heightM": 0.155, "openTop": false }
+    },
+    {
+      "id": "wheel_gt3_dshape_gt",
+      "name": "Korsak D-Shape GT 310mm",
+      "brand": "Korsak Motorsport",
+      "description": "Aro achatado inferior tipo D en piel vuelta con marca roja superior y radios anodizados.",
+      "physics": { "massDeltaKg": -0.1, "cgShiftX": 0.0, "cgShiftY": 0.0, "steerGainMult": 1.0 },
+      "geometry": { "style": "dshape", "widthM": 0.31, "heightM": 0.29, "openTop": false }
+    },
+    {
+      "id": "wheel_gt3_classic_wood",
+      "name": "Valdini Heritage Corsa 330mm",
+      "brand": "Valdini",
+      "description": "Clásico de 3 radios en aluminio pulido y aro de madera/cuero cálido para tacto progresivo.",
+      "physics": { "massDeltaKg": 0.5, "cgShiftX": 0.0, "cgShiftY": 0.0, "steerGainMult": 0.94 },
+      "geometry": { "style": "classic", "widthM": 0.33, "heightM": 0.33, "openTop": false }
+    }
+  ]
+}

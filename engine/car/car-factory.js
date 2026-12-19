@@ -221,6 +221,10 @@ const CarFactory = {
     let wheelC = config.wheelC || null;
     let wheelM = config.wheelM || null;
     let wheelI = config.wheelI || null;
+    let steerV = config.steerV || null;
+    let steerC = config.steerC || null;
+    let steerM = config.steerM || null;
+    let steerI = config.steerI || null;
 
     if (config.model && typeof config.model === "object") {
       if (!bodyV && config.model.bodyV) bodyV = config.model.bodyV;
@@ -234,6 +238,10 @@ const CarFactory = {
       if (!wheelC && config.model.wheelC) wheelC = config.model.wheelC;
       if (!wheelM && config.model.wheelM) wheelM = config.model.wheelM;
       if (!wheelI && config.model.wheelI) wheelI = config.model.wheelI;
+      if (!steerV && config.model.steerV) steerV = config.model.steerV;
+      if (!steerC && config.model.steerC) steerC = config.model.steerC;
+      if (!steerM && config.model.steerM) steerM = config.model.steerM;
+      if (!steerI && config.model.steerI) steerI = config.model.steerI;
     }
 
     // Validación básica del contrato
@@ -310,7 +318,7 @@ const CarFactory = {
       if (typeof buildStandardCar === "function") {
         await buildStandardCar({
           CAR, target: this, id, name, shaderSrc, glbParts, glbUrl, atlasB64, textureUrl, onCustomBuild,
-          bodyV, bodyC, bodyM, bodyI, glassV, glassC, glassI, wheelV, wheelC, wheelM, wheelI,
+          bodyV, bodyC, bodyM, bodyI, glassV, glassC, glassI, wheelV, wheelC, wheelM, wheelI, steerV, steerC, steerM, steerI,
         });
       }
     };
@@ -324,6 +332,10 @@ const CarFactory = {
       const t = CAR._t2;
       objPrev(CAR.slotBody).set(objModel(CAR.slotBody));
       objModel(CAR.slotBody).set(body);
+      if (CAR.slotSteer > 0 && CAR.slotSteer !== CAR.slotBody) {
+        objPrev(CAR.slotSteer).set(objModel(CAR.slotSteer));
+        objModel(CAR.slotSteer).set(body);
+      }
 
       const PI_VAL = typeof PI !== "undefined" ? PI : Math.PI;
 

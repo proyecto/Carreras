@@ -26,7 +26,10 @@ El simulador cuenta con físicas realistas de neumáticos (Pacejka Magic Formula
   - Showroom 3D interactivo para inspeccionar coches y configurar carrera, parrilla y reglajes (`game/garage-setup.js`).
   - Reasignación dinámica de controles de teclado con persistencia en `localStorage` y soporte para mandos (Gamepad API).
   - Selector multilingüe dinámico (Español / Inglés).
-- **Arquitectura de Software Formal**: 11 patrones de diseño centralizados en `engine/patterns.js` y `engine/patterns/`.
+- **Arquitectura de Software Formal**: Patrones de diseño centralizados en `engine/patterns/` y librería modular de coches en `scripts/lib/cars/` (ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+- **Reglamento FIA Completo**: Director de Carrera (`game/race-director.js`) con *Track Limits* (3 avisos), Banderas Amarilla y Azul, sanción por colisión por alcance, adelantamiento bajo bandera amarilla, *Jump Start*, línea blanca de salida de boxes, *Working Lane* y retirada automática de coches `DNF` tras 1 vuelta.
+- **Daños Localizados y Garaje Interactivo**: Diagrama SVG cenital de daños en 6 zonas + 4 neumáticos en el HUD inferior, reparación real en boxes (para jugador y bots), y catálogo de piezas GT3 intercambiables en vivo (`models/cars/parts/`: volantes, asientos, retrovisores, llantas, frenos, alerones y splitters).
+- **Circuitos Propios Activos**: *Atlantic Superspeedway* (óvalo 28° con techo metálico, Jumbotron y público 24-sprites 6×4), *Spa-Ardennes* y *Autodromo di Brianza* (5,8 km con trazado real estilo Monza, pianos tricolores, boxes 3D y bosque de `models/trees/`).
 
 ---
 

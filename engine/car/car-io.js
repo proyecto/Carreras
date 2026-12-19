@@ -25,7 +25,11 @@ const CarFactoryIO = {
       wheelV = null,
       wheelC = null,
       wheelM = null,
-      wheelI = null;
+      wheelI = null,
+      steerV = null,
+      steerC = null,
+      steerM = null,
+      steerI = null;
     if (typeof spec.model === "string") {
       if (spec.model.endsWith(".glb")) glbUrl = spec.model;
     } else if (spec.model && typeof spec.model === "object") {
@@ -42,6 +46,10 @@ const CarFactoryIO = {
       wheelC = spec.model.wheelC || null;
       wheelM = spec.model.wheelM || null;
       wheelI = spec.model.wheelI || null;
+      steerV = spec.model.steerV || null;
+      steerC = spec.model.steerC || null;
+      steerM = spec.model.steerM || null;
+      steerI = spec.model.steerI || null;
     }
 
     let atlasB64 = null;
@@ -87,6 +95,10 @@ const CarFactoryIO = {
             ? spec.physics.R
             : 0.34,
       cockpitCam: spec.cockpitCam || null,
+      dash3d: spec.dash3d || null,
+      mirror3d: spec.mirror3d || null,
+      centerScreen3d: spec.centerScreen3d || null,
+      steerPivot: spec.steerPivot || null,
       hubs,
       shaderSrc: spec.shaderSrc || "mat_car_default",
       atlasB64,
@@ -108,6 +120,10 @@ const CarFactoryIO = {
       wheelC,
       wheelM,
       wheelI,
+      steerV,
+      steerC,
+      steerM,
+      steerI,
       autoRegister: spec.autoRegister !== false,
     };
 

@@ -51,11 +51,22 @@ function hudDrawLeaderboard() {
   const pSectorStatus =
     typeof VEH !== "undefined" ? _resolveSectorStatus(VEH, bestSectors) : [0, 0, 0];
 
+  const GT3_TEAMS = [
+    "Scuderia Corse",
+    "Stuttgart Sport",
+    "Silver Arrows",
+    "Bavaria M Team",
+    "Woking Racing",
+    "Squadra Verde",
+    "AMR Performance",
+    "Sport Customer",
+  ];
   const allCars = [
     {
       isPlayer: true,
       driverName: pDriverName,
       carName: pCarName,
+      teamName: GT3_TEAMS[0],
       prog: curProg,
       curLap:
         typeof LAP !== "undefined" && LAP[3] === 1 && typeof VEH !== "undefined"
@@ -65,6 +76,7 @@ function hudDrawLeaderboard() {
       lastLap: pLastLap,
       curSector: typeof VEH !== "undefined" ? VEH.curSector | 0 : 0,
       startedLine: typeof VEH !== "undefined" ? !!VEH.startedLine : false,
+      dnf: typeof VEH !== "undefined" ? !!(VEH.beached || VEH.retired) : false,
       sectorStatus: pSectorStatus,
       col: "#ff5a36",
     },
@@ -87,11 +99,13 @@ function hudDrawLeaderboard() {
               rCar.carName ||
               (rCar.model && (rCar.model.name || rCar.model.id)) ||
               "GT3",
+            teamName: rCar.teamName || GT3_TEAMS[Math.floor((i + 1) / 2) % GT3_TEAMS.length],
             prog,
             bestLap: rCar.bestLapTime > 0 ? rCar.bestLapTime : -1,
             lastLap: rCar.lastLapTime > 0 ? rCar.lastLapTime : -1,
             curSector: rCar.veh.curSector | 0,
             startedLine: !!rCar.veh.startedLine,
+            dnf: !!(rCar.veh.beached || rCar.veh.retired),
             sectorStatus: _resolveSectorStatus(rCar.veh, bestSectors),
             col: rCar.col || "#facc15",
           });

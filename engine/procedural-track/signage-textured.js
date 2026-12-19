@@ -78,6 +78,9 @@ function _getSignageTexture(key, customItems) {
   if (key === "gantry" || key === "billboard") {
     cvs.width = 1024;
     cvs.height = 512;
+  } else if (key === "pit_signs") {
+    cvs.width = 1024;
+    cvs.height = 1024;
   } else {
     cvs.width = 512;
     cvs.height = 512;
@@ -170,82 +173,85 @@ function _getSignageTexture(key, customItems) {
       g.fillText(b.sub, 512, y0 + 96);
     }
   } else if (key === "pit_signs") {
-    // Atlas 512x512 con 3 paneles de Pit Lane:
-    // Banda 0 (0..170): PIT IN (pórtico de entrada)
-    g.fillStyle = "#0e3b7a";
-    g.fillRect(0, 0, 512, 170);
-    // Franja diagonal amarilla/negra arriba y abajo
-    for (let x = 0; x < 512; x += 32) {
-      g.fillStyle = (x / 32) % 2 === 0 ? "#f2c300" : "#14171c";
-      g.fillRect(x, 0, 32, 18);
-      g.fillRect(x, 152, 32, 18);
+    // Atlas 1024x1024 de alta nitidez con proporciones exactas 1:1 (cero deformación):
+    // 1) Franja superior (0..1024, 0..320) -> Pórtico ancho PIT IN
+    g.fillStyle = "#0b3672";
+    g.fillRect(0, 0, 1024, 320);
+    for (let x = 0; x < 1024; x += 64) {
+      g.fillStyle = (x / 64) % 2 === 0 ? "#f2c300" : "#14171c";
+      g.fillRect(x, 0, 64, 34);
+      g.fillRect(x, 286, 64, 34);
     }
     g.fillStyle = "#ffffff";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.font = "900 72px 'Arial Black', Impact, sans-serif";
-    g.fillText("PIT IN  ▼", 256, 86);
+    g.font = "900 136px system-ui, -apple-system, 'Arial Black', sans-serif";
+    g.fillText("PIT IN  ▼", 512, 162);
 
-    // Banda 1 (170..340): Límite de velocidad 70 KM/H
-    g.fillStyle = "#f2f4f7";
-    g.fillRect(0, 170, 512, 170);
-    g.fillStyle = "#161a20";
-    g.fillRect(0, 170, 512, 10);
-    g.fillRect(0, 330, 512, 10);
-    // Círculo rojo reglamentario FIA
+    // 2) Panel inferior izquierdo (0..512, 320..1024 -> 512x704, proporción exacta 1 : 1.375) -> PIT LIMIT 70
+    g.fillStyle = "#141820";
+    g.fillRect(0, 320, 512, 704);
+    g.fillStyle = "#f4f6f9";
+    g.fillRect(16, 336, 480, 672);
+    // Disco circular reglamentario FIA 100% redondo y grande
+    const cxL = 256, cyL = 576;
     g.beginPath();
-    g.arc(128, 255, 62, 0, Math.PI * 2);
-    g.fillStyle = "#d91c24";
+    g.arc(cxL, cyL, 206, 0, Math.PI * 2);
+    g.fillStyle = "#dc1f26";
     g.fill();
     g.beginPath();
-    g.arc(128, 255, 46, 0, Math.PI * 2);
+    g.arc(cxL, cyL, 152, 0, Math.PI * 2);
     g.fillStyle = "#ffffff";
     g.fill();
-    g.fillStyle = "#111316";
-    g.font = "900 54px 'Arial Black', Impact, sans-serif";
-    g.fillText("70", 128, 258);
-    // Texto lateral
-    g.textAlign = "left";
-    g.fillStyle = "#14171c";
-    g.font = "900 44px 'Arial Black', Impact, sans-serif";
-    g.fillText("PIT LIMIT", 214, 236);
-    g.fillStyle = "#d91c24";
-    g.font = "800 32px Arial, Helvetica, sans-serif";
-    g.fillText("70 KM/H", 214, 286);
+    g.fillStyle = "#101318";
+    g.font = "900 182px system-ui, -apple-system, 'Arial Black', sans-serif";
+    g.fillText("70", cxL, cyL + 8);
+    // Faldón inferior oscuro de alto contraste: PIT LIMIT · KM/H
+    g.fillStyle = "#12161e";
+    g.fillRect(16, 818, 480, 190);
+    g.fillStyle = "#facc15";
+    g.fillRect(16, 818, 480, 14);
+    g.fillStyle = "#ffffff";
+    g.font = "900 72px system-ui, -apple-system, 'Arial Black', sans-serif";
+    g.fillText("PIT LIMIT", cxL, 888);
+    g.fillStyle = "#facc15";
+    g.font = "800 44px system-ui, -apple-system, Arial, sans-serif";
+    g.fillText("70 KM/H MAX", cxL, 962);
 
-    // Banda 2 (340..512): PIT EXIT / FIN DE LIMITADOR
-    g.fillStyle = "#0e5e2e";
-    g.fillRect(0, 340, 512, 172);
-    g.fillStyle = "#ffffff";
-    g.fillRect(0, 340, 512, 10);
-    g.fillRect(0, 502, 512, 10);
-    // Señal circular blanca de fin de limitación (70 tachado)
+    // 3) Panel inferior derecho (512..1024, 320..1024 -> 512x704, proporción exacta 1 : 1.375) -> PIT EXIT
+    g.fillStyle = "#141820";
+    g.fillRect(512, 320, 512, 704);
+    g.fillStyle = "#f4f6f9";
+    g.fillRect(528, 336, 480, 672);
+    const cxR = 768, cyR = 576;
     g.beginPath();
-    g.arc(120, 426, 56, 0, Math.PI * 2);
+    g.arc(cxR, cyR, 202, 0, Math.PI * 2);
     g.fillStyle = "#ffffff";
     g.fill();
+    g.lineWidth = 16;
     g.strokeStyle = "#1c2026";
-    g.lineWidth = 6;
     g.stroke();
-    g.fillStyle = "#7a8088";
-    g.textAlign = "center";
-    g.font = "900 44px 'Arial Black', sans-serif";
-    g.fillText("70", 120, 429);
-    // Diagonal negra de fin de límite
-    g.strokeStyle = "#111316";
-    g.lineWidth = 10;
+    g.fillStyle = "#8a929e";
+    g.font = "900 172px system-ui, -apple-system, 'Arial Black', sans-serif";
+    g.fillText("70", cxR, cyR + 8);
+    // Banda diagonal FIA de fin de limitación
+    g.strokeStyle = "#14171c";
+    g.lineWidth = 34;
     g.beginPath();
-    g.moveTo(82, 464);
-    g.lineTo(158, 388);
+    g.moveTo(cxR - 140, cyR + 140);
+    g.lineTo(cxR + 140, cyR - 140);
     g.stroke();
-    // Texto PIT EXIT
-    g.textAlign = "left";
+    // Faldón inferior verde FIA: PIT EXIT
+    g.fillStyle = "#0d5c2e";
+    g.fillRect(528, 818, 480, 190);
+    g.fillStyle = "#4ade80";
+    g.fillRect(528, 818, 480, 14);
     g.fillStyle = "#ffffff";
-    g.font = "900 52px 'Arial Black', Impact, sans-serif";
-    g.fillText("PIT EXIT", 204, 412);
-    g.fillStyle = "#a8f5be";
-    g.font = "700 24px Arial, Helvetica, sans-serif";
-    g.fillText("END SPEED LIMIT", 204, 458);
+    g.font = "900 74px system-ui, -apple-system, 'Arial Black', sans-serif";
+    g.fillText("PIT EXIT", cxR, 888);
+    g.fillStyle = "#bbf7d0";
+    g.font = "800 38px system-ui, -apple-system, Arial, sans-serif";
+    g.fillText("END SPEED LIMIT", cxR, 962);
   }
 
   return _uploadSignageCanvas(cacheKey, cvs);
@@ -414,7 +420,7 @@ function buildProceduralPitLaneSigns(ctx, set) {
       _addOrientedPrism(mbStruct, cx, cy, cz, tx, tz, 0.22, halfSpan + 0.25, clearH, clearH + signH, [0.14, 0.17, 0.22]);
     }
     const pt = (l, y, w) => [cx + tx * l + nx * w, cy + y, cz + tz * l + nz * w];
-    const v0 = 0.004, v1 = 170 / 512 - 0.004;
+    const v0 = 0.004, v1 = 320 / 1024 - 0.004;
     _addSignageUvQuad(
       mbSign,
       pt(-0.24, clearH, -halfSpan + 0.2),
@@ -425,43 +431,55 @@ function buildProceduralPitLaneSigns(ctx, set) {
     );
   }
 
-  // Helper para cartel de poste apoyado sobre el muro divisor interior del pit lane (wallD)
-  const addPoleSign = (sPos, dPos, v0, v1) => {
+  // Helper para tótem vertical FIA (proporción exacta 1 : 1.375 = 1.36 m × 1.87 m => círculo 100% redondo y nítido)
+  // Colocado junto al borde interior del pit lane y por encima de la valla del muro para que nada lo tape
+  const addPoleSign = (sPos, dPos, u0, u1, v0, v1) => {
     trackPos(sPos, dPos, pos);
     const cx = pos[0], cz = pos[2], tx = pos[3], tz = pos[4];
     const tHit = typeof sampleTerrain === "function" ? sampleTerrain(cx, cz) : null;
     const cy = tHit && Number.isFinite(tHit.y) ? Math.max(pos[1], tHit.y) : pos[1];
     const nx = -tz, nz = tx;
-    const poleH = p.poleSignHeight || 3.4;
-    const halfW = (p.poleSignWidth || 1.55) * 0.5;
-    const boardH = p.poleSignBoardHeight || 1.55;
-    const y0 = poleH - boardH * 0.5;
-    const y1 = poleH + boardH * 0.5;
+    const halfW = 0.68; // 1.36 m de ancho
+    const boardH = 1.87; // 1.87 m de alto (ratio exacto 704 / 512 = 1.375)
+    const y0 = 2.40;
+    const y1 = y0 + boardH;
 
     mbStruct.mat(5).color(pCol[0], pCol[1], pCol[2]);
-    mbStruct.cyl(cx, cy - 0.4, cz, 0.11, cy + poleH, 0.10, 6, true, true);
+    mbStruct.cyl(cx, cy - 0.3, cz, 0.10, cy + y0 + 0.1, 0.095, 8, true, true);
     if (typeof _addOrientedPrism === "function") {
-      _addOrientedPrism(mbStruct, cx, cy, cz, tx, tz, 0.08, halfW + 0.04, y0, y1, [0.18, 0.20, 0.24]);
+      _addOrientedPrism(mbStruct, cx, cy, cz, tx, tz, 0.08, halfW + 0.04, y0, y1, [0.16, 0.18, 0.22]);
     }
     const pt = (l, y, w) => [cx + tx * l + nx * w, cy + y, cz + tz * l + nz * w];
-    // Cara mirando al piloto que circula por el pit lane (-t)
+    // Ligero realce lumínico para máxima legibilidad del límite 70 a cualquier hora solar
+    mbSign.mat(0, 175, 0, 0).color(1.08, 1.08, 1.10, 1);
+    // Doble cara (-0.10 y +0.10) para que la señal de límite de velocidad se vea siempre nítida al entrar a boxes
     _addSignageUvQuad(
       mbSign,
       pt(-0.10, y0, -halfW),
-      pt(-0.10, y1, -halfW),
-      pt(-0.10, y1, halfW),
       pt(-0.10, y0, halfW),
-      [0, v1], [0, v0], [1, v0], [1, v1],
+      pt(-0.10, y1, halfW),
+      pt(-0.10, y1, -halfW),
+      [u0, v1], [u1, v1], [u1, v0], [u0, v0],
+    );
+    _addSignageUvQuad(
+      mbSign,
+      pt(0.10, y0, halfW),
+      pt(0.10, y0, -halfW),
+      pt(0.10, y1, -halfW),
+      pt(0.10, y1, halfW),
+      [u0, v1], [u1, v1], [u1, v0], [u0, v0],
     );
   };
 
-  // B) Cartel 70 KM/H justo al comienzo de la zona de limitación (sobre el muro divisor interior)
+  // B) Cartel 70 KM/H justo al comienzo de la zona de limitación (lado pit lane del muro divisor)
+  const vSign0 = 320 / 1024 + 0.004;
+  const vSign1 = 1.0 - 0.004;
   if (Number.isFinite(laneS0)) {
-    addPoleSign(laneS0 + 18, side * (wallD - 0.1), 170 / 512 + 0.004, 340 / 512 - 0.004);
+    addPoleSign(laneS0 + 18, side * (wallD + 0.38), 0.004, 0.5 - 0.004, vSign0, vSign1);
   }
-  // C) Cartel PIT EXIT / Fin de limitador al final de boxes (sobre el muro divisor interior)
+  // C) Cartel PIT EXIT / Fin de limitador al final de boxes
   if (Number.isFinite(laneS1)) {
-    addPoleSign(laneS1 - 8, side * (wallD - 0.1), 340 / 512 + 0.004, 1.0 - 0.004);
+    addPoleSign(laneS1 - 8, side * (wallD + 0.38), 0.5 + 0.004, 1.0 - 0.004, vSign0, vSign1);
   }
 
   if (mbStruct.ni > 0 && set) set.add(mbStruct.upload(), 0, 5);

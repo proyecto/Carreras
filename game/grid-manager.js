@@ -193,6 +193,26 @@ class GridManager {
       for (let i = 0; i < this.rivals.length; i++) {
         const r = this.rivals[i];
         const VR = r.veh;
+        if (VR && (VR.retired || VR.beached) && VR.aiPitMode !== "PARKED") {
+          // Coche DNF: permanece 1 vuelta en pista con bandera amarilla y a la siguiente los comisarios lo retiran
+          const pLap = typeof VEH !== "undefined" && VEH ? VEH.laps || 0 : 0;
+          if (VR._dnfLap === undefined) {
+            VR._dnfLap = pLap;
+            VR._dnfTime = VR.time || 0;
+          }
+          const elapsedDnf = (VR.time || 0) - (VR._dnfTime || 0);
+          if ((pLap > VR._dnfLap && elapsedDnf > 20) || elapsedDnf > 65) {
+            VR.aiPitMode = "PARKED";
+            VR.x = 1e6;
+            VR.y = -50;
+            VR.z = 1e6;
+            VR.vx = 0;
+            VR.vy = 0;
+            VR.r = 0;
+            VR.rpm = 0;
+            continue;
+          }
+        }
         if (VR && VR.aiPitMode === "PARKED") {
           VR.vx = 0;
           VR.vy = 0;

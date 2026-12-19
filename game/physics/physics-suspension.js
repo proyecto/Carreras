@@ -29,13 +29,13 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
   if (!V.suspVel || V.suspVel.length !== 4) V.suspVel = new Float32Array(4);
   const suspStiff = P.damperStiff || 1.0;
   const suspDamp = P.damperDamp || 1.0;
-  const springF = _phV("suspension.springFrontN", 96000);
-  const springR = _phV("suspension.springRearN", 88000);
+  const springF = _phV("suspension.springFrontN", 148000);
+  const springR = _phV("suspension.springRearN", 138000);
   const arbF = _phV("suspension.arbFrontN", 34000);
   const arbR = _phV("suspension.arbRearN", 24000);
   const rebZeta = _phV("suspension.reboundZeta", 0.82);
   const bmpZeta = _phV("suspension.bumpZeta", 0.62);
-  const maxTravel = _phV("suspension.maxTravelM", 0.064) + (P.rideHeightM || 0);
+  const maxTravel = _phV("suspension.maxTravelM", 0.072) + (P.rideHeightM || 0);
   const bumpStiff = _phV("suspension.bumpstopStiffN", 260000);
   const spdRamp = Math.min(1, speed / 8);
   const wn = 22 * Math.sqrt(Math.max(0.5, suspStiff));
@@ -49,10 +49,10 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
     const wz = V.wzone[i];
     let bump = 0;
     if (wz === ZONE.KERB) {
-      bump = (0.020 + 0.016 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
-      kerbJoltAcc += Math.abs(bump) * 24;
+      bump = (0.010 + 0.007 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+      kerbJoltAcc += Math.abs(bump) * 16;
     } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
-      bump = 0.011 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
+      bump = 0.007 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
     }
     const zeta = (V.suspVel[i] < 0 ? rebZeta : bmpZeta) * suspDamp;
     const acc = (xEq + bump - V.susp[i]) * (wn * wn) - 2 * zeta * wn * V.suspVel[i];
@@ -94,7 +94,7 @@ function stepChassisKinematics(V, P, dt, speed, aeroWake) {
   const kerbRollPulse =
     ((V.wzone[0] === ZONE.KERB || V.wzone[2] === ZONE.KERB ? 1 : 0) -
       (V.wzone[1] === ZONE.KERB || V.wzone[3] === ZONE.KERB ? 1 : 0)) *
-    0.012 *
+    0.005 *
     Math.min(1, speed / 12) *
     Math.sin(V.s * 5.2);
   const rollT = Math.min(0.068, Math.max(-0.068, V.ay * rollScale + kerbRollPulse));
@@ -118,7 +118,7 @@ function stepChassisKinematics(V, P, dt, speed, aeroWake) {
   const wakeBuffet =
     aeroWake > buffetMinW && speed > buffetMinSpd
       ? aeroWake *
-        _phV("aeroWake.buffetAmpM", 0.008) *
+        _phV("aeroWake.buffetAmpM", 0.0035) *
         Math.sin(
           V.time * _phV("aeroWake.buffetTimeFreq", 47.0) +
             V.s * _phV("aeroWake.buffetDistFreq", 0.35),
@@ -126,7 +126,7 @@ function stepChassisKinematics(V, P, dt, speed, aeroWake) {
       : 0;
   const hT =
     (rough > 0
-      ? Math.sin(V.time * 61) * 0.004 * rough * Math.min(1, Math.max(0, speed / 8))
+      ? Math.sin(V.time * 52) * 0.002 * rough * Math.min(1, Math.max(0, speed / 10))
       : 0) + wakeBuffet;
   V.heaveV += ((hT - V.heave) * 220 - V.heaveV * 14) * dt;
   V.heave += V.heaveV * dt;

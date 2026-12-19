@@ -30,18 +30,36 @@ function aiRacecraft({
         : 0;
   const tLaunch = Math.max(0, t - startRefT);
 
+  // Autoconservación inteligente: si el coche ya tiene daño, baja agresividad y velocidad para llegar a boxes sin destrozarse
+  const dmgObj = V && V.damage;
+  const dmgMax = dmgObj
+    ? Math.max(dmgObj.front || 0, dmgObj.rear || 0, dmgObj.suspL || 0, dmgObj.suspR || 0, dmgObj.engine || 0)
+    : 0;
+  if (dmgMax > 0.12) {
+    aggr *= Math.max(0.35, 1.0 - dmgMax * 0.85);
+    aiSpeedCap *= Math.max(0.76, 1.0 - dmgMax * 0.22);
+  }
+
+  const curEdgeL = TRK.roadL ? TRK.roadL[i0] : TRK.hw;
+  const curEdgeR = TRK.roadR ? TRK.roadR[i0] : TRK.hw;
+  const safeL = Math.max(1.2, curEdgeL - 1.65);
+  const safeR = Math.max(1.2, curEdgeR - 1.65);
+  freeL = Math.max(freeL, -safeL);
+  freeR = Math.min(freeR, safeR);
+
   if (!isPlayer) {
-    const startDur = V.aiStartDur || 7.5;
-    if (tLaunch < 0.45) {
-      const holdW = 1.0 - tLaunch / 0.45;
-      const laneHold = clamp(V.d, -maxL, maxR);
+    const startDur = V.aiStartDur || 6.5;
+    if (tLaunch < 1.8) {
+      // Salida limpia: mantener el carril de parrilla hasta coger velocidad sin cruzarse
+      const holdW = tLaunch < 1.2 ? 1.0 : 1.0 - (tLaunch - 1.2) / 0.6;
+      const laneHold = clamp(V.d, -safeL, safeR);
       targetD = targetD * (1 - holdW) + laneHold * holdW;
     } else if (tLaunch < startDur && typeof V.aiStartLane === "number") {
       const fade =
         tLaunch < startDur * 0.65
           ? 1.0
           : 1.0 - (tLaunch - startDur * 0.65) / (startDur * 0.35);
-      const startLaneD = clamp(V.aiStartLane, -maxL + 0.4, maxR - 0.4);
+      const startLaneD = clamp(V.aiStartLane, -safeL, safeR);
       targetD = targetD * (1 - fade) + startLaneD * fade;
     }
   }
@@ -67,11 +85,11 @@ function aiRacecraft({
       }
     }
 
-    if (sDiff > -5.4 && sDiff < 5.4) {
-      if (dDiff < -0.1 && dDiff > -4.2) {
-        freeL = Math.max(freeL, o.d + 2.35);
-      } else if (dDiff > 0.1 && dDiff < 4.2) {
-        freeR = Math.min(freeR, o.d - 2.35);
+    if (sDiff > -5.6 && sDiff < 5.6) {
+      if (dDiff < -0.1 && dDiff > -4.6) {
+        freeL = Math.max(freeL, o.d + 2.65);
+      } else if (dDiff > 0.1 && dDiff < 4.6) {
+        freeR = Math.min(freeR, o.d - 2.65);
       }
     }
 
@@ -110,29 +128,24 @@ function aiRacecraft({
     }
   }
 
-  if (!isPlayer && tLaunch >= 0.45 && tLaunch < 10.0) {
+  if (!isPlayer && tLaunch >= 2.2 && tLaunch < 10.0 && speed > 18.0) {
+    const shiftSpan = Math.min(2.6, (safeL + safeR) * 0.22);
     if (
       crowdInAhead >= 2 &&
       crowdInAhead > crowdOutAhead &&
-      targetD < 1.5 &&
-      freeR > 2.0
+      targetD < safeR * 0.35 &&
+      freeR > 1.8
     ) {
-      const altOut = Math.min(
-        freeR - 0.4,
-        Math.max(targetD + 3.8, 2.8 + aggr * 4.5),
-      );
-      targetD = targetD * 0.45 + altOut * 0.55;
+      const altOut = Math.min(freeR - 0.35, Math.min(safeR, targetD + shiftSpan));
+      targetD = targetD * 0.65 + altOut * 0.35;
     } else if (
       crowdOutAhead >= 2 &&
       crowdOutAhead > crowdInAhead &&
-      targetD > -1.5 &&
-      freeL < -2.0
+      targetD > -safeL * 0.35 &&
+      freeL < -1.8
     ) {
-      const altIn = Math.max(
-        freeL + 0.4,
-        Math.min(targetD - 3.8, -2.8 - aggr * 4.5),
-      );
-      targetD = targetD * 0.45 + altIn * 0.55;
+      const altIn = Math.max(freeL + 0.35, Math.max(-safeL, targetD - shiftSpan));
+      targetD = targetD * 0.65 + altIn * 0.35;
     }
   }
 
@@ -157,7 +170,8 @@ function aiRacecraft({
       aggr * _aiV("overtakeAggrDistBonus", 14.0) +
       (inSlipstream ? 10.0 : 0);
   const canOvertakeNow =
-    tLaunch >= _aiV("overtakeLaunchMinSec", 0.35) &&
+    dmgMax < 0.22 &&
+    tLaunch >= Math.max(1.8, _aiV("overtakeLaunchMinSec", 0.35)) &&
     (isStraightOrSweeper ||
       (isSlowObstacle && curK < _aiV("slowObstacleCurvMax", 0.028)) ||
       (tLaunch < 6.0 && curK < 0.018));
@@ -167,9 +181,9 @@ function aiRacecraft({
     const prefSide = V.aiPassSide || 0;
     const minRoom =
       isSlowObstacle || tLaunch < 6.0
-        ? _aiV("overtakeMinRoomSlowM", 2.15)
-        : _aiV("overtakeMinRoomM", 2.35);
-    const passGap = _aiV("overtakeLateralOffset", 2.55);
+        ? Math.max(2.5, _aiV("overtakeMinRoomSlowM", 2.15))
+        : Math.max(2.75, _aiV("overtakeMinRoomM", 2.35));
+    const passGap = Math.max(2.75, _aiV("overtakeLateralOffset", 2.55));
     // En rebufo limpio en recta, priorizar el lado con mayor amplitud para salir de la estela y adelantar por fuera
     const slipOutBias = inSlipstream && blockingOther.sDiff < 38 ? 0.65 : 0;
     const scoreL = roomL - crowdInAhead * 1.4;
@@ -204,8 +218,9 @@ function aiRacecraft({
         stillDirectlyBehind);
     if (needHeadwayBrake) {
       const minGap =
-        (blockingOther.inZone ? 6.0 : 4.2) +
-        speed * (blockingOther.inZone ? 0.14 : 0.08);
+        (blockingOther.inZone ? 6.8 : 4.8) +
+        (dmgMax > 0.12 ? 2.5 : 0) +
+        speed * (blockingOther.inZone ? 0.15 : 0.09);
       const gap = blockingOther.sDiff - minGap;
       const brkDecel = _aiV("headwayBrakeDecel", 9.0);
       if (gap <= 0) {
@@ -284,24 +299,26 @@ function aiRacecraft({
   }
 
   const prevOff = V.aiLaneOff || 0;
-  const maxStep = passingClean
+  const rawStep = passingClean
     ? _aiV("laneChangeStepPassBase", 0.36) +
       aggr * _aiV("laneChangeStepPassAggr", 0.18)
     : _aiV("laneChangeStepNormalBase", 0.14) + aggr * 0.08;
+  const maxStep = tLaunch < 4.5 ? Math.min(rawStep, 0.09) : rawStep;
   V.aiLaneOff = prevOff + clamp(wantOff - prevOff, -maxStep, maxStep);
   targetD += V.aiLaneOff;
 
   if (freeL <= freeR) {
     targetD = clamp(targetD, freeL, freeR);
   } else {
-    targetD = clamp((freeL + freeR) * 0.5, -maxL, maxR);
+    targetD = clamp((freeL + freeR) * 0.5, -safeL, safeR);
   }
 
-  const curEdgeL = TRK.roadL ? TRK.roadL[i0] : TRK.hw;
-  const curEdgeR = TRK.roadR ? TRK.roadR[i0] : TRK.hw;
+  // Límite estricto dentro del asfalto siempre: ninguna maniobra apunta fuera de pista
+  targetD = clamp(targetD, -safeL, safeR);
+
   if (V.d < -curEdgeL - 0.2 || V.d > curEdgeR + 0.2) {
     aiSpeedCap = Math.min(aiSpeedCap, _aiV("offTrackSpeedCapMs", 22.0));
-    targetD = clamp(targetD, -curEdgeL + 1.6, curEdgeR - 1.6);
+    targetD = clamp(targetD, -safeL, safeR);
   }
 
   return { targetD, aiSpeedCap };

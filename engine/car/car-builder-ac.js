@@ -168,7 +168,15 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                       gl.tri(base + idx[i], base + idx[i + 1], base + idx[i + 2]);
                     }
                   } else {
-                    const bMap = info.role === "wheel" ? wheelBuckets : bodyBuckets;
+                    const isSteer = /steer|volante/i.test(nodeName || "");
+                    const isRim = !isSteer && info.role === "wheel" && /rim|llanta/i.test(nodeName || "");
+                    const bMap = isSteer
+                      ? (CAR._steerBuckets || (CAR._steerBuckets = new Map()))
+                      : isRim
+                        ? (CAR._rimBuckets || (CAR._rimBuckets = new Map()))
+                        : info.role === "wheel"
+                          ? wheelBuckets
+                          : bodyBuckets;
                     const key = texUrl || "__notex__";
                     let mb = bMap.get(key);
                     if (!mb) {
@@ -180,6 +188,15 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                     mb.color(info.col[0], info.col[1], info.col[2], info.col[3]);
                     for (let i = 0; i < aPos.count; i++) {
                       const i3 = i * 3;
+                      if (isSteer) {
+                        const bb = CAR._steerBB || (CAR._steerBB = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
+                        if (pos[i3] < bb[0]) bb[0] = pos[i3];
+                        if (pos[i3 + 1] < bb[1]) bb[1] = pos[i3 + 1];
+                        if (pos[i3 + 2] < bb[2]) bb[2] = pos[i3 + 2];
+                        if (pos[i3] > bb[3]) bb[3] = pos[i3];
+                        if (pos[i3 + 1] > bb[4]) bb[4] = pos[i3 + 1];
+                        if (pos[i3 + 2] > bb[5]) bb[5] = pos[i3 + 2];
+                      }
                       mb.v(
                         pos[i3],
                         pos[i3 + 1],
@@ -206,6 +223,25 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                 set.add(mb.upload(), CAR.slotBody, 3, 1e9, getBG(tUrl), tUrl);
               }
             }
+            if (CAR._steerBuckets) {
+              if (!CAR.slotSteer || CAR.slotSteer === CAR.slotBody) {
+                CAR.slotSteer = objSlot();
+              }
+              for (const [key, mb] of CAR._steerBuckets.entries()) {
+                if (mb.ni > 0) {
+                  totalTris += mb.ni / 3;
+                  const tUrl = key === "__notex__" ? "" : key;
+                  const it = set.add(mb.upload(), CAR.slotSteer, 3, 1e9, getBG(tUrl), tUrl);
+                  if (it) it.isSteeringWheel = true;
+                }
+              }
+              if (CAR._steerBB) {
+                const bb = CAR._steerBB;
+                CAR.steeringWheelPos = [(bb[0] + bb[3]) * 0.5, (bb[1] + bb[4]) * 0.5, (bb[2] + bb[5]) * 0.5];
+              }
+              delete CAR._steerBuckets;
+              delete CAR._steerBB;
+            }
             for (const [key, mb] of wheelBuckets.entries()) {
               if (mb.ni > 0) {
                 const up = mb.upload();
@@ -216,6 +252,33 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                   set.add(up, CAR.slotWheel[i], 3, 1e9, bg, tUrl);
                 }
               }
+            }
+            if (CAR._rimBuckets) {
+              for (const [key, mb] of CAR._rimBuckets.entries()) {
+                if (mb.ni > 0) {
+                  const up = mb.upload();
+                  totalTris += 4 * (mb.ni / 3);
+                  const tUrl = key === "__notex__" ? "" : key;
+                  const bg = getBG(tUrl);
+                  for (let i = 0; i < 4; i++) {
+                    const it = set.add(up, CAR.slotWheel[i], 3, 1e9, bg, tUrl);
+                    if (it) it.isRim = true;
+                  }
+                }
+              }
+              delete CAR._rimBuckets;
+            }
+            // Sombra de contacto bajo el coche (id = 2 en shaders/glass.js, 0 draw calls extra)
+            {
+              const b = gl.nv;
+              gl.mat(2);
+              gl.color(1, 1, 1, 1);
+              gl.v(-2.42, 0.032, -1.24, 0, 1, 0, -1, -1);
+              gl.v(2.52, 0.032, -1.24, 0, 1, 0, 1, -1);
+              gl.v(2.52, 0.032, 1.24, 0, 1, 0, 1, 1);
+              gl.v(-2.42, 0.032, 1.24, 0, 1, 0, -1, 1);
+              gl.tri(b, b + 1, b + 2);
+              gl.tri(b, b + 2, b + 3);
             }
             if (gl.ni > 0) {
               totalTris += gl.ni / 3;
@@ -243,6 +306,8 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               target.glass = CAR.glass;
               target.atlasBG = CAR.atlasBG;
               target.tris = CAR.tris;
+              if (CAR.steeringWheelPos) target.steeringWheelPos = CAR.steeringWheelPos;
+              if (CAR.slotSteer) target.slotSteer = CAR.slotSteer;
             }
             globalThis.Logger?.log(
               `[${name}] Modelo texturizado inicializado (${uniqueUrls.size} texturas). Triángulos: ${CAR.tris}`,

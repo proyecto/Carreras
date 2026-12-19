@@ -7,7 +7,13 @@
 import fs from "fs";
 import path from "path";
 
-export function packGlb({ parts, materials, generator = "Carreras GLB Builder" }) {
+export function packGlb({
+  parts,
+  materials,
+  images,
+  textures,
+  generator = "Carreras GLB Builder",
+}) {
   const bufferViews = [];
   const accessors = [];
   const meshes = [];
@@ -122,6 +128,8 @@ export function packGlb({ parts, materials, generator = "Carreras GLB Builder" }
     nodes,
     meshes,
     materials,
+    ...(Array.isArray(textures) && textures.length > 0 ? { textures } : {}),
+    ...(Array.isArray(images) && images.length > 0 ? { images } : {}),
     accessors,
     bufferViews,
     buffers: [{ byteLength: binBuf.length }],
@@ -153,8 +161,8 @@ export function packGlb({ parts, materials, generator = "Carreras GLB Builder" }
   };
 }
 
-export function writeGlb({ parts, materials, outPath, generator }) {
-  const { glb, meshCount } = packGlb({ parts, materials, generator });
+export function writeGlb({ parts, materials, images, textures, outPath, generator }) {
+  const { glb, meshCount } = packGlb({ parts, materials, images, textures, generator });
   const resolved = path.resolve(outPath);
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   fs.writeFileSync(resolved, glb);

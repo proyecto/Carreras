@@ -1,0 +1,66 @@
+{
+  "category": "brake",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "brake_frenocore_cc_yellow",
+      "name": "FrenoCore Carbon-Ceramic 390mm (Pinza Amarilla)",
+      "brand": "FrenoCore",
+      "material": "Carbono-cerámico ventilado",
+      "discColor": [0.32, 0.33, 0.36],
+      "caliperColor": [0.95, 0.78, 0.08],
+      "physics": {
+        "massDeltaKg": 0.0,
+        "brakeForceMult": 1.0
+      }
+    },
+    {
+      "id": "brake_apexstop_steel_red",
+      "name": "ApexStop Steel Endurance 380mm (Pinza Roja)",
+      "brand": "ApexStop",
+      "material": "Acero perforado 6 pistones",
+      "discColor": [0.58, 0.6, 0.64],
+      "caliperColor": [0.9, 0.12, 0.12],
+      "physics": {
+        "massDeltaKg": 2.4,
+        "brakeForceMult": 1.03
+      }
+    },
+    {
+      "id": "brake_kinetibrake_pro_blue",
+      "name": "KinetiBrake Pro 6-Pistón (Pinza Azul)",
+      "brand": "KinetiBrake",
+      "material": "Carburo ranurado sprint",
+      "discColor": [0.42, 0.44, 0.48],
+      "caliperColor": [0.12, 0.48, 0.96],
+      "physics": {
+        "massDeltaKg": -1.8,
+        "brakeForceMult": 1.05
+      }
+    },
+    {
+      "id": "brake_veloxdisc_sprint_orange",
+      "name": "VeloxDisc Sprint Light (Pinza Naranja)",
+      "brand": "VeloxDisc",
+      "material": "Carbono ultraligero 370mm",
+      "discColor": [0.26, 0.27, 0.3],
+      "caliperColor": [0.96, 0.42, 0.08],
+      "physics": {
+        "massDeltaKg": -3.2,
+        "brakeForceMult": 1.02
+      }
+    },
+    {
+      "id": "brake_titanclamp_gold",
+      "name": "TitanClamp Endurance 24H (Pinza Dorada)",
+      "brand": "TitanClamp",
+      "material": "Aleación térmica de larga duración",
+      "discColor": [0.5, 0.52, 0.55],
+      "caliperColor": [0.86, 0.68, 0.2],
+      "physics": {
+        "massDeltaKg": 1.2,
+        "brakeForceMult": 1.04
+      }
+    }
+  ]
+}

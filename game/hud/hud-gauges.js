@@ -49,7 +49,14 @@ function hudDraw() {
     typeof GS !== "undefined" &&
     GS.cam === (hdCfg.cockpitCamId ? hdCfg.cockpitCamId.value : 3);
   if (HUD.cmirror && HUD.vis) {
-    HUD.cmirror.style.display = "block";
+    const fittedMirror =
+      typeof _syncMirrorTo3D === "function" && _syncMirrorTo3D(HUD.cmirror, isCockpit);
+    if (!fittedMirror) HUD.cmirror.style.display = "block";
+  }
+  if (HUD.cm && HUD.vis) {
+    const fittedCenter =
+      typeof _syncCenterScreenTo3D === "function" && _syncCenterScreenTo3D(HUD.cm, isCockpit);
+    if (!fittedCenter) HUD.cm.style.display = "block";
   }
   if (HUD.cdash) {
     HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";
@@ -63,7 +70,7 @@ function hudDraw() {
         const el = document.createElement("div");
         el.id = "hbeached";
         el.style.cssText =
-          "position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:45;" +
+          "position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:16;" +
           "padding:10px 22px;border-radius:6px;background:rgba(180,28,20,0.92);" +
           "border:1px solid rgba(255,190,80,0.85);color:#fff;font:700 15px/1.3 'Helvetica Neue',Arial,sans-serif;" +
           "letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 6px 24px rgba(0,0,0,0.55);" +
@@ -77,6 +84,7 @@ function hudDraw() {
       HUD.cbeached.style.display = showBeached ? "block" : "none";
     }
     if (typeof PitSystem !== "undefined") PitSystem.updateHud(HUD.vis);
+    if (typeof SpotterHud !== "undefined") SpotterHud.update(HUD.vis);
   }
   const H = HUD,
     K = H.K,

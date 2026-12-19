@@ -39,9 +39,20 @@
         { id: "hard", name: "Duros", short: "HARD", color: "#e2e8f0", muMult: 0.95, wearRate: 0.58, optTemp: 80 },
         { id: "wet", name: "Lluvia", short: "WET", color: "#38bdf8", muMult: 0.96, wearRate: 1.25, optTemp: 55 },
       ],
+      steering_wheel: [{ id: "wheel_gt3_butterfly_carbon", name: "Volante Mariposa GT3 Carbono", physics: { massDeltaKg: -0.6, steerGainMult: 1.03 } }],
+      seat: [{ id: "seat_recaro_pro_racer_carbon", name: "Recaro Pro Racer RMS Carbon FIA", physics: { massDeltaKg: -4.5, cgShiftY: -0.006 } }],
+      mirror: [{ id: "mirror_gt3_carbon_pod", name: "Retrovisores GT3 Carbono Estándar", physics: { massDeltaKg: 0, cdADelta: 0 } }],
     };
 
-  let _parts = FALLBACK_PARTS;
+  const DEFAULT_GT3_PARTS = {
+    steering_wheel: [{ id: "wheel_gt3_butterfly_carbon", name: "Volante Mariposa GT3 Carbono", physics: { massDeltaKg: -0.6, steerGainMult: 1.03 } }],
+    seat: [{ id: "seat_recaro_pro_racer_carbon", name: "Stratos Pro Carbon FIA", physics: { massDeltaKg: -4.5, cgShiftY: -0.006 } }],
+    mirror: [{ id: "mirror_gt3_carbon_pod", name: "Retrovisores GT3 Carbono Estándar", physics: { massDeltaKg: 0, cdADelta: 0 } }],
+    rim: [{ id: "rim_bbs_fir_gold", name: "VortexForge Monoblock (Oro)", spokes: 10, color: [0.85, 0.68, 0.24], lipColor: [0.78, 0.62, 0.22], physics: { massDeltaKg: 0, gripMult: 1.0 } }],
+    brake: [{ id: "brake_frenocore_cc_yellow", name: "FrenoCore Carbon-Ceramic 390mm (Pinza Amarilla)", discColor: [0.32, 0.33, 0.36], caliperColor: [0.95, 0.78, 0.08], physics: { massDeltaKg: 0, brakeForceMult: 1.0 } }],
+  };
+
+  let _parts = Object.assign({}, DEFAULT_GT3_PARTS, FALLBACK_PARTS);
   let _store = {};
 
   function _getStorage() {
@@ -90,7 +101,24 @@
     fetch(`config/game/parts.json${ver}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
-        if (j && j.wing && j.tyre) _parts = j;
+        if (j && j.wing && j.tyre) _parts = Object.assign({}, _parts, j);
+      })
+      .catch(() => {});
+    fetch(`models/cars/parts/manifest.json${ver}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((entry) => {
+          if (!entry || !entry.json || !entry.category) return;
+          fetch(`${entry.json}${ver}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((catData) => {
+              if (catData && Array.isArray(catData.parts) && catData.parts.length) {
+                _parts[entry.category] = catData.parts;
+              }
+            })
+            .catch(() => {});
+        });
       })
       .catch(() => {});
   }
@@ -101,6 +129,11 @@
       splitter: "std",
       damper: "bilstein_bal",
       tyre: "medium",
+      steeringWheel: "wheel_gt3_butterfly_carbon",
+      seat: "seat_recaro_pro_racer_carbon",
+      mirror: "mirror_gt3_carbon_pod",
+      rim: "rim_bbs_fir_gold",
+      brakeKit: "brake_frenocore_cc_yellow",
       fuelL: 50,
       weightRearPct: 50,
       rideHeightMm: 0,
@@ -121,6 +154,9 @@
     s.splitter = findPart("splitter", s.splitter).id;
     s.damper = findPart("damper", s.damper).id;
     s.tyre = findPart("tyre", s.tyre).id;
+    s.steeringWheel = findPart("steering_wheel", s.steeringWheel).id;
+    s.seat = findPart("seat", s.seat).id;
+    s.mirror = findPart("mirror", s.mirror).id;
     s.fuelL = Math.max(
       5,
       Math.min(DEFAULT_FUEL_MAX, Number(s.fuelL) || d.fuelL),
@@ -253,13 +289,26 @@
     const splitter = findPart("splitter", s.splitter);
     const damper = findPart("damper", s.damper);
     const tyre = findPart("tyre", s.tyre);
+    const stWheel = findPart("steering_wheel", s.steeringWheel);
+    const seat = findPart("seat", s.seat);
+    const mirror = findPart("mirror", s.mirror);
+    const swP = (stWheel && stWheel.physics) || {};
+    const seP = (seat && seat.physics) || {};
+    const miP = (mirror && mirror.physics) || {};
 
-    // Masa seca + piezas
+    // Masa seca + piezas GT3 intercambiables (alerón, splitter, volante, asiento FIA, retrovisores)
     const baseM = base.m || 1250;
     VP.m = Math.max(
       500,
-      baseM + (wing.massDelta || 0) + (splitter.massDelta || 0),
+      baseM +
+        (wing.massDelta || 0) +
+        (splitter.massDelta || 0) +
+        (swP.massDeltaKg || 0) +
+        (seP.massDeltaKg || 0) +
+        (miP.massDeltaKg || 0),
     );
+    if (base.h) VP.h = Math.max(0.32, base.h + (seP.cgShiftY || 0) + (swP.cgShiftY || 0));
+    VP.steerGainMult = swP.steerGainMult || 1.0;
 
     // Aerodinámica: alerón + splitter + efecto suelo leve por altura
     const rideAeroBonus = Math.max(
@@ -275,7 +324,7 @@
     );
     VP.cdA = Math.max(
       0.25,
-      (base.cdA || 0.62) + (wing.cdADelta || 0) + (splitter.cdADelta || 0),
+      (base.cdA || 0.62) + (wing.cdADelta || 0) + (splitter.cdADelta || 0) + (miP.cdADelta || 0),
     );
     const baseSplit = base.aeroSplitF !== undefined ? base.aeroSplitF : 0.4;
     VP.aeroSplitF = Math.max(

@@ -1,0 +1,14 @@
+{
+  "id": "pit_crew_gt3",
+  "name": "GT3 Pit Crew & FIA Track Marshals",
+  "type": "billboard-crowd-atlas",
+  "role": "pit_crew",
+  "texture": "models/crowd/pit_crew_atlas.jpg",
+  "slots": 4,
+  "marshalSlot": 3,
+  "params": {
+    "crewMinHeightM": 1.72,
+    "crewMaxHeightM": 1.82,
+    "marshalHeightM": 1.78
+  }
+}

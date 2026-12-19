@@ -10,13 +10,15 @@ const GLBParser = {
 
     const isBodyPrefix = /^body_/i.test(nn);
     const isGlassPrefix = /^glass_/i.test(nn);
+    const isSteerNode = /steer|volante/i.test(nn);
     const isWheelNode =
-      /^wheel_/i.test(nn) ||
-      (!isBodyPrefix && !isGlassPrefix && /wheel|llanta|rueda/i.test(nn));
+      !isSteerNode &&
+      (/^wheel_/i.test(nn) ||
+        (!isBodyPrefix && !isGlassPrefix && /wheel|llanta|rueda/i.test(nn)));
     const isGlassNode =
       isGlassPrefix ||
-      (!isBodyPrefix && !isWheelNode && /glass|cristal|window/i.test(nn)) ||
-      (mat && mat.alphaMode === "BLEND" && !isWheelNode && !isBodyPrefix);
+      (!isBodyPrefix && !isWheelNode && !isSteerNode && /glass|cristal|window/i.test(nn)) ||
+      (mat && mat.alphaMode === "BLEND" && !isWheelNode && !isSteerNode && !isBodyPrefix);
 
     let matId = extras.matId !== undefined ? extras.matId : -1;
     if (matId < 0) {
@@ -40,11 +42,13 @@ const GLBParser = {
       }
     }
 
-    const role = isWheelNode
-      ? "wheel"
-      : isGlassNode || /glass|cristal|windscreen/i.test(mn)
-        ? "glass"
-        : "body";
+    const role = isSteerNode
+      ? "steer"
+      : isWheelNode
+        ? "wheel"
+        : isGlassNode || /glass|cristal|windscreen/i.test(mn)
+          ? "glass"
+          : "body";
 
     const rough = pbr.roughnessFactor !== undefined ? pbr.roughnessFactor : 0.35;
     const metal = pbr.metallicFactor !== undefined ? pbr.metallicFactor : 0.15;
@@ -217,6 +221,7 @@ const GLBParser = {
       body: { nv: 0, ni: 0 },
       glass: { nv: 0, ni: 0 },
       wheel: { nv: 0, ni: 0 },
+      steer: { nv: 0, ni: 0 },
     };
     const jobs = [];
 
@@ -257,6 +262,7 @@ const GLBParser = {
       body: mkBucket(counts.body.nv, counts.body.ni),
       glass: mkBucket(counts.glass.nv, counts.glass.ni),
       wheel: mkBucket(counts.wheel.nv, counts.wheel.ni),
+      steer: mkBucket(counts.steer.nv, counts.steer.ni),
     };
 
     // Pase 2: copia directa en TypedArrays preasignados
@@ -395,6 +401,10 @@ const GLBParser = {
       wheelC: buckets.wheel.c.length ? buckets.wheel.c : null,
       wheelM: buckets.wheel.m.length ? buckets.wheel.m : null,
       wheelI: buckets.wheel.i.length ? buckets.wheel.i : null,
+      steerV: buckets.steer.v.length ? buckets.steer.v : null,
+      steerC: buckets.steer.c.length ? buckets.steer.c : null,
+      steerM: buckets.steer.m.length ? buckets.steer.m : null,
+      steerI: buckets.steer.i.length ? buckets.steer.i : null,
       embeddedImageBlob,
     };
   },
@@ -435,6 +445,7 @@ const GLBParser = {
     const body = mergeRole("bodyV", "bodyC", "bodyM", "bodyI");
     const glass = mergeRole("glassV", "glassC", null, "glassI");
     const wheel = mergeRole("wheelV", "wheelC", "wheelM", "wheelI");
+    const steer = mergeRole("steerV", "steerC", "steerM", "steerI");
     return {
       bodyV: body.v || new Float32Array(0),
       bodyC: body.c || new Float32Array(0),
@@ -447,6 +458,10 @@ const GLBParser = {
       wheelC: wheel.c,
       wheelM: wheel.m,
       wheelI: wheel.i,
+      steerV: steer.v,
+      steerC: steer.c,
+      steerM: steer.m,
+      steerI: steer.i,
       embeddedImageBlob: parts[0] ? parts[0].embeddedImageBlob : null,
     };
   },

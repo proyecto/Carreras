@@ -1,0 +1,84 @@
+{
+  "category": "rim",
+  "compatibleWith": "gt3",
+  "parts": [
+    {
+      "id": "rim_bbs_fir_gold",
+      "name": "VortexForge Monoblock (Oro)",
+      "brand": "VortexForge",
+      "material": "Aluminio forjado 7075",
+      "spokes": 10,
+      "color": [0.85, 0.68, 0.24],
+      "lipColor": [0.78, 0.62, 0.22],
+      "physics": {
+        "massDeltaKg": 0.0,
+        "gripMult": 1.0
+      }
+    },
+    {
+      "id": "rim_oz_superforgiata_black",
+      "name": "MagnaSpoke CL (Negro Satinado / Aro Rojo)",
+      "brand": "MagnaSpoke",
+      "material": "Magnesio forjado Center-Lock",
+      "spokes": 12,
+      "color": [0.1, 0.11, 0.13],
+      "lipColor": [0.86, 0.14, 0.12],
+      "physics": {
+        "massDeltaKg": -4.8,
+        "gripMult": 1.008
+      }
+    },
+    {
+      "id": "rim_rays_te37_bronze",
+      "name": "KazeForge 6-Spoke Ultra (Bronce)",
+      "brand": "KazeForge",
+      "material": "Aluminio forjado 6 radios",
+      "spokes": 6,
+      "color": [0.56, 0.38, 0.2],
+      "lipColor": [0.46, 0.3, 0.16],
+      "physics": {
+        "massDeltaKg": -3.2,
+        "gripMult": 1.005
+      }
+    },
+    {
+      "id": "rim_braid_forged_white",
+      "name": "IberAlloy Aero Monoblock (Blanco GT)",
+      "brand": "IberAlloy",
+      "material": "Aluminio forjado aero",
+      "spokes": 8,
+      "color": [0.92, 0.93, 0.95],
+      "lipColor": [0.82, 0.84, 0.88],
+      "physics": {
+        "massDeltaKg": -2.4,
+        "gripMult": 1.003
+      }
+    },
+    {
+      "id": "rim_enkei_gtc02_silver",
+      "name": "AeroCast Motorsport (Plata Titanio)",
+      "brand": "AeroCast",
+      "material": "Aleación Flow-Formed",
+      "spokes": 12,
+      "color": [0.76, 0.79, 0.84],
+      "lipColor": [0.88, 0.9, 0.94],
+      "physics": {
+        "massDeltaKg": -1.6,
+        "gripMult": 1.002
+      }
+    },
+    {
+      "id": "rim_work_meister_red",
+      "name": "KuroTech S1 3P (Rojo Anodizado / Aro Cromo)",
+      "brand": "KuroTech",
+      "material": "3 piezas forjado",
+      "spokes": 5,
+      "color": [0.82, 0.12, 0.14],
+      "lipColor": [0.9, 0.92, 0.95],
+      "physics": {
+        "massDeltaKg": 1.2,
+        "gripMult": 0.998
+      }
+    }
+  ]
+}

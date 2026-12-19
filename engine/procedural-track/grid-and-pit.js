@@ -296,7 +296,7 @@ function buildProceduralPitLane(trk, set) {
   const wall = new MeshBuilder();
   wall
     .mat(5)
-    .color(0.48, 0.5, 0.52)
+    .color(0.42, 0.45, 0.49)
     .sweep(
       wallPath,
       [
@@ -307,5 +307,62 @@ function buildProceduralPitLane(trk, set) {
       ],
       { closedProfile: true },
     );
+
+  // Valla FIA 3D sobre el muro de boxes usando cilindros/tubos reales (cero caras coplanares => cero Z-fighting/flashes)
+  const pwP0 = new Float64Array(5);
+  const pwP1 = new Float64Array(5);
+  const fenceStep = 8;
+  const nFence = Math.max(2, Math.floor(wallSpan / fenceStep));
+  const railPathLow = [];
+  const railPathMid = [];
+  const railPathTop = [];
+  for (let i = 0; i <= nFence; i++) {
+    const sCur = pit.laneS0 + (wallSpan * i) / nFence;
+    trackPos(sCur, side * (wallD - 0.18), pwP0);
+    // Poste vertical metálico sobre la coronación del muro (y + 0.90 .. y + 2.30)
+    wall.mat(5).color(0.58, 0.61, 0.66);
+    wall.cyl(pwP0[0], pwP0[1] + 0.90, pwP0[2], 0.048, pwP0[1] + 2.32, 0.042, 6, true, true);
+    railPathLow.push([pwP0[0], pwP0[1] + 1.34, pwP0[2]]);
+    railPathMid.push([pwP0[0], pwP0[1] + 1.80, pwP0[2]]);
+    railPathTop.push([pwP0[0], pwP0[1] + 2.26, pwP0[2]]);
+  }
+  wall.mat(5).color(0.54, 0.57, 0.62);
+  if (typeof wall.tube === "function" && railPathTop.length >= 2) {
+    wall.tube(railPathLow, 0.024, 5, false);
+    wall.tube(railPathMid, 0.024, 5, false);
+    wall.tube(railPathTop, 0.030, 5, false);
+  }
+
+  // Puestos / viseras 3D con volumen real para ingenieros en el muro de boxes (sin caras dobles coplanares)
+  const boxStart = Number.isFinite(pit.boxStartS) ? pit.boxStartS : pit.laneS0 + 30;
+  const boxSpacing = pit.boxSpacing || 30;
+  const boxCount = Math.min(16, pit.boxCount || 12);
+  for (let b = 0; b < boxCount; b += 2) {
+    const sStand = boxStart + b * boxSpacing;
+    if (span(pit.laneS0, sStand) > wallSpan - 10) continue;
+    trackPos(sStand - 1.5, side * (wallD + 0.22), pwP0);
+    trackPos(sStand + 1.5, side * (wallD + 0.22), pwP1);
+    const nx = -pwP0[4] * side, nz = pwP0[3] * side;
+    const th = 0.14; // grosor real de 14 cm entre cara trasera y cara delantera
+    const b0x = pwP0[0], b0z = pwP0[2], b1x = pwP1[0], b1z = pwP1[2];
+    const f0x = b0x + nx * th, f0z = b0z + nz * th;
+    const f1x = b1x + nx * th, f1z = b1z + nz * th;
+    const y0 = pwP0[1] + 0.90, y1 = pwP0[1] + 2.32;
+    wall.mat(5).color(0.15, 0.17, 0.20);
+    // Cara trasera (hacia pista) y cara delantera (hacia pit lane) separadas 14 cm
+    wall.quad(b1x, y0, b1z, b0x, y0, b0z, b0x, y1, b0z, b1x, y1, b1z);
+    wall.quad(f0x, y0, f0z, f1x, y0, f1z, f1x, y1, f1z, f0x, y1, f0z);
+    // Visera superior con grosor real
+    const c0x = f0x + nx * 0.80, c0z = f0z + nz * 0.80;
+    const c1x = f1x + nx * 0.80, c1z = f1z + nz * 0.80;
+    wall.quad(b0x, y1 + 0.06, b0z, c0x, y1, c0z, c1x, y1, c1z, b1x, y1 + 0.06, b1z);
+    wall.quad(b1x, y1, b1z, c1x, y1 - 0.05, c1z, c0x, y1 - 0.05, c0z, b0x, y1, b0z);
+    // Pantalla de telemetría mate discreta adelantada 3 cm respecto a la cara frontal (sin destellos emisivos)
+    const sx0 = f0x + nx * 0.03, sz0 = f0z + nz * 0.03;
+    const sx1 = f1x + nx * 0.03, sz1 = f1z + nz * 0.03;
+    wall.mat(5).color(0.09, 0.28, 0.38);
+    wall.quad(sx0, pwP0[1] + 1.32, sz0, sx1, pwP1[1] + 1.32, sz1, sx1, pwP1[1] + 1.78, sz1, sx0, pwP0[1] + 1.78, sz0);
+  }
+
   if (wall.ni > 0) set.add(wall.upload(), 0, 5);
 }

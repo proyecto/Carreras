@@ -287,8 +287,8 @@ const HudLeaderboardTower = {
         }
         driverName += "…";
       }
-      p.fillStyle = c.isPlayer ? "#ff5a36" : "#ffffff";
-      p.fillText(driverName, xLeftStart + posW, line1Y);
+      p.fillStyle = c.dnf ? "#ef4444" : c.isPlayer ? "#ff5a36" : "#ffffff";
+      p.fillText((c.dnf ? "[DNF] " : "") + driverName, xLeftStart + posW, line1Y);
 
       if (hasRowSectors) {
         const pillsStartX = xRightEnd - (pillW * 3 + pillGap * 2);
@@ -308,9 +308,9 @@ const HudLeaderboardTower = {
         }
       }
 
-      // --- FILA 2: Coche ---
+      // --- FILA 2: Coche · Equipo ---
       const line2Y = ry + Math.round(r * 0.17);
-      let carStr = c.carName || "GT3";
+      let carStr = c.teamName ? `${c.carName || "GT3"} · ${c.teamName}` : (c.carName || "GT3");
       p.font = "600 " + fCar + 'px "Helvetica Neue",Helvetica,Arial,sans-serif';
       p.fillStyle = c.isPlayer
         ? "rgba(255, 255, 255, 0.90)"

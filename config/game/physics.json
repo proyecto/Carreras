@@ -37,7 +37,7 @@
       "dirtyMuRefSpeedMs": { "value": 55.0, "desc": "Velocidad de referencia para alcanzar la máxima pérdida de mordiente delantera en aire sucio (m/s)" },
       "buffetMinWake": { "value": 0.15, "desc": "Intensidad mínima de estela para activar la vibración aerodinámica (buffeting)" },
       "buffetMinSpeedMs": { "value": 35.0, "desc": "Velocidad mínima para notar la vibración por aire sucio (m/s)" },
-      "buffetAmpM": { "value": 0.008, "desc": "Amplitud de vibración vertical del chasis en aire sucio (m)" },
+      "buffetAmpM": { "value": 0.0035, "desc": "Amplitud de vibración vertical del chasis en aire sucio (m)" },
       "buffetTimeFreq": { "value": 47.0, "desc": "Frecuencia temporal de la turbulencia aerodinámica (rad/s)" },
       "buffetDistFreq": { "value": 0.35, "desc": "Frecuencia espacial de la turbulencia aerodinámica (rad/m)" }
     },
@@ -57,13 +57,13 @@
       "baseRollDamp": { "value": 9.5, "desc": "Amortiguación angular base de carrocería" },
       "rollGain": { "value": 0.0058, "desc": "Ganancia de balanceo lateral por m/s²" },
       "maxRollRad": { "value": 0.068, "desc": "Ángulo máximo de balanceo de carrocería (rad)" },
-      "springFrontN": { "value": 96000, "desc": "Rigidez de muelle delantero por rueda (N/m)" },
-      "springRearN": { "value": 88000, "desc": "Rigidez de muelle trasero por rueda (N/m)" },
+      "springFrontN": { "value": 148000, "desc": "Rigidez de muelle delantero por rueda (N/m)" },
+      "springRearN": { "value": 138000, "desc": "Rigidez de muelle trasero por rueda (N/m)" },
       "arbFrontN": { "value": 34000, "desc": "Rigidez barra estabilizadora delantera (N/m)" },
       "arbRearN": { "value": 24000, "desc": "Rigidez barra estabilizadora trasera (N/m)" },
       "reboundZeta": { "value": 0.82, "desc": "Factor de amortiguación en rebote GT3" },
       "bumpZeta": { "value": 0.62, "desc": "Factor de amortiguación en compresión GT3" },
-      "maxTravelM": { "value": 0.064, "desc": "Recorrido útil antes de tope de compresión / fondo plano (m)" },
+      "maxTravelM": { "value": 0.072, "desc": "Recorrido útil antes de tope de compresión / fondo plano (m)" },
       "bumpstopStiffN": { "value": 260000, "desc": "Rigidez progresiva del bumpstop al hacer tope (N/m)" }
     },
     "brakes": {

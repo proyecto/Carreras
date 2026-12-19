@@ -396,4 +396,31 @@ export class PrimBuilder {
       else this.idx.push(k, k + 3, k + 2, k, k + 1, k + 3);
     }
   }
+
+  /** Caja alineada a ejes mundo con UVs proporcionales en metros */
+  addWorldBox(x0, x1, y0, y1, z0, z1, uvScale = 0.28) {
+    const p = (x, y, z) => [x, y, z];
+    const ux = Math.max(0.5, Math.abs(x1 - x0) * uvScale);
+    const uy = Math.max(0.5, Math.abs(y1 - y0) * uvScale);
+    const uz = Math.max(0.5, Math.abs(z1 - z0) * uvScale);
+    this.addQuad(p(x0, y1, z0), p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), [0, 1, 0], [0, 0], [0, uz], [ux, uz], [ux, 0]);
+    this.addQuad(p(x0, y0, z1), p(x0, y0, z0), p(x1, y0, z0), p(x1, y0, z1), [0, -1, 0], [0, 0], [0, uz], [ux, uz], [ux, 0]);
+    this.addQuad(p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), p(x1, y0, z1), [1, 0, 0], [0, 0], [0, uy], [uz, uy], [uz, 0]);
+    this.addQuad(p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), p(x0, y0, z0), [-1, 0, 0], [0, 0], [0, uy], [uz, uy], [uz, 0]);
+    this.addQuad(p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1), [0, 0, 1], [0, 0], [ux, 0], [ux, uy], [0, uy]);
+    this.addQuad(p(x1, y0, z0), p(x0, y0, z0), p(x0, y1, z0), p(x1, y1, z0), [0, 0, -1], [0, 0], [ux, 0], [ux, uy], [0, uy]);
+  }
+
+  /** Caja orientada según vectores unitarios tangente (tX, tZ) y normal (nX, nZ) */
+  addOrientedBox(cx, cy0, cy1, cz, tX, tZ, nX, nZ, halfW, halfD) {
+    const p = (w, y, d) => [cx + tX * w + nX * d, y, cz + tZ * w + nZ * d];
+    const b0 = p(-halfW, cy0, -halfD), b1 = p(halfW, cy0, -halfD), b2 = p(halfW, cy0, halfD), b3 = p(-halfW, cy0, halfD);
+    const u0 = p(-halfW, cy1, -halfD), u1 = p(halfW, cy1, -halfD), u2 = p(halfW, cy1, halfD), u3 = p(-halfW, cy1, halfD);
+    this.addQuad(u0, u3, u2, u1);
+    this.addQuad(b0, b1, b2, b3);
+    this.addQuad(b3, b2, u2, u3);
+    this.addQuad(b1, b0, u0, u1);
+    this.addQuad(b0, b3, u3, u0);
+    this.addQuad(b2, b1, u1, u2);
+  }
 }

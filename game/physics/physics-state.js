@@ -138,7 +138,8 @@ function createVehicleState() {
     trackLimitToast: "",
     trackLimitToastTimer: 0,
     activeFlag: 0,
-    damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0 },
+    retired: false,
+    damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0, zones: [0, 0, 0, 0, 0, 0] },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
     px: 0,
@@ -260,11 +261,11 @@ function groundQ(wi, veh = VEH) {
       const kx = ad - roadEdge;
       if (kx > 0 && kx < KERB_W)
         y +=
-          0.012 +
-          0.045 *
+          0.008 +
+          0.022 *
             Math.sin(Math.min(1, kx / (KERB_W * 0.82)) * PI * 0.5) *
             (kx > KERB_W * 0.82 ? (KERB_W - kx) / (KERB_W * 0.18) : 1) +
-          0.012 * Math.sin(q[2] * 5.2);
+          0.0045 * Math.sin(q[2] * 5.2);
     }
   } else {
     hfAtQ(q);
@@ -345,12 +346,14 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
     V.lapInvalid = false;
     V.trackLimitToast = "";
     V.trackLimitToastTimer = 0;
+    V.retired = false;
     if (V.damage) {
       V.damage.front = 0;
       V.damage.rear = 0;
       V.damage.suspL = 0;
       V.damage.suspR = 0;
       V.damage.engine = 0;
+      V.damage.zones = [0, 0, 0, 0, 0, 0];
     }
   }
   V.offTrackCooldown = 0;
@@ -413,7 +416,7 @@ function vehicleGround(k, veh = VEH) {
     _gq[0] = wx;
     _gq[1] = wz;
     V.wzone[i] = groundQ(i, V);
-    V.wy[i] = _gq[8];
+    V.wy[i] = Number.isFinite(_gq[8]) ? _gq[8] : 0;
   }
   const yF = (V.wy[0] + V.wy[1]) / 2,
     yR = (V.wy[2] + V.wy[3]) / 2,
@@ -422,9 +425,9 @@ function vehicleGround(k, veh = VEH) {
   const gy = (yF * P.b + yR * P.a) / P.L,
     gp = Math.atan2(yF - yR, P.L),
     gr = Math.atan2(yRt - yL, P.tw);
-  V.y += (gy - V.y) * k;
-  V.gPitch += (gp - V.gPitch) * k;
-  V.gRoll += (gr - V.gRoll) * k;
+  if (Number.isFinite(gy)) V.y += (gy - V.y) * k;
+  if (Number.isFinite(gp)) V.gPitch += (gp - V.gPitch) * k;
+  if (Number.isFinite(gr)) V.gRoll += (gr - V.gRoll) * k;
   _gq[0] = V.x;
   _gq[1] = V.z;
   V.zone = groundQ(-1, V);

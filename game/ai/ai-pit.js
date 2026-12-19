@@ -26,11 +26,20 @@ function aiPitGuidance(V, slot, speed, targetD, maxL, maxR) {
       V.tyreWear && V.tyreWear.length === 4
         ? (V.tyreWear[0] + V.tyreWear[1] + V.tyreWear[2] + V.tyreWear[3]) * 0.25
         : 0;
-    if ((V.laps || 0) >= targetPitLap || avgWear > wearLim) {
+    const dmg = V.damage;
+    const needRepair =
+      !!dmg &&
+      ((dmg.front || 0) > 0.22 ||
+        (dmg.rear || 0) > 0.22 ||
+        (dmg.suspL || 0) > 0.2 ||
+        (dmg.suspR || 0) > 0.2 ||
+        (dmg.engine || 0) > 0.2);
+    if ((V.laps || 0) >= targetPitLap || avgWear > wearLim || needRepair) {
       const dToEntry = PitSystem.circSignedDist(V.s, TRK.pit.entryS, TRK.L);
       if (dToEntry > entryMin && dToEntry < entryMax) {
-        V.aiPitMode = "PASS_THROUGH";
+        V.aiPitMode = needRepair ? "PIT_IN" : "PASS_THROUGH";
         V.aiStratPit = true;
+        if (needRepair) V.aiRepairStop = true;
       }
     }
   }
@@ -184,6 +193,27 @@ function aiPitGuidance(V, slot, speed, targetD, maxL, maxR) {
             0,
             Math.min(aiSpeedCap, Math.max(0, stopTargetS) * 0.55),
           );
+        }
+        // Si entró en boxes para reparar daño en carrera, repara en su cajón y vuelve a pista
+        if (V.aiRepairStop && Math.abs(stopTargetS) < 3.5 && Math.hypot(V.vx || 0, V.vy || 0) < 2.5) {
+          V.aiRepairTimer = (V.aiRepairTimer || 4.5) - 1 / 60;
+          aiSpeedCap = 0;
+          if (V.aiRepairTimer <= 0) {
+            if (V.damage) {
+              V.damage.front = 0;
+              V.damage.rear = 0;
+              V.damage.suspL = 0;
+              V.damage.suspR = 0;
+              V.damage.engine = 0;
+              V.damage.zones = [0, 0, 0, 0, 0, 0];
+            }
+            if (V.tyreWear) V.tyreWear.fill(0);
+            V.aiRepairStop = false;
+            V.aiRepairTimer = 0;
+            V.aiStratPit = false;
+            V.aiPitMode = "RACE";
+            targetD = stall.laneD;
+          }
         }
         if (stopTargetS <= 3.5 && stopTargetS >= -4.5 && speed < 2.2) {
           if (!teammateInBox) {

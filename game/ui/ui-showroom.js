@@ -24,7 +24,8 @@ const SHOWROOM = {
   origCar: null,
   cache: new Map(), // carId -> carModel ya construido en GPU
   loadToken: 0,
-  // Cámara orbital alrededor del coche
+  // Cámara orbital alrededor del coche (o interior del habitáculo)
+  camMode: "exterior",
   yaw: _srV("showroom.initialYaw", 0.65),
   pitch: _srV("showroom.initialPitch", 0.16),
   dist: _srV("showroom.initialDist", 4.8),
@@ -139,8 +140,53 @@ function showroomBindPointer() {
   );
 }
 
+function showroomSetCameraMode(mode) {
+  SHOWROOM.camMode = mode === "interior" ? "interior" : "exterior";
+  if (SHOWROOM.camMode === "interior") {
+    SHOWROOM.autoRotate = false;
+    SHOWROOM.yaw = 0;
+    SHOWROOM.pitch = -0.06;
+  } else {
+    SHOWROOM.autoRotate = true;
+    SHOWROOM.pitch = _srV("showroom.initialPitch", 0.16);
+  }
+  const btn = $("sr-btn-cam");
+  if (btn) {
+    const isInt = SHOWROOM.camMode === "interior";
+    btn.textContent = isInt ? "👁️ Exterior" : "👁️ Interior";
+    btn.setAttribute("aria-pressed", isInt ? "true" : "false");
+  }
+  if (typeof GS !== "undefined") GS.cut = true;
+}
+
+function showroomToggleCamera() {
+  showroomSetCameraMode(SHOWROOM.camMode === "interior" ? "exterior" : "interior");
+}
+
 function showroomCamera(q, dt) {
   if (!SHOWROOM.active) return;
+  if (SHOWROOM.camMode === "interior" && typeof GS !== "undefined" && GS.body) {
+    const B = GS.body;
+    const activeCar = SHOWROOM.carModel || (typeof CARS !== "undefined" ? CARS.active : null);
+    const cam = activeCar && activeCar.cockpitCam ? activeCar.cockpitCam : null;
+    const ex = (cam ? cam[0] : -0.15) - 0.16;
+    const ey = (cam ? cam[1] : 0.96) + 0.03;
+    const ez = cam ? cam[2] : -0.34;
+    const lookYaw = Math.max(-1.1, Math.min(1.1, SHOWROOM.yaw || 0));
+    const lookPitch = Math.max(-0.55, Math.min(0.45, SHOWROOM.pitch || -0.06));
+    const tx = ex + Math.cos(lookYaw) * Math.cos(lookPitch) * 3.5;
+    const ty = ey + Math.sin(lookPitch) * 3.5;
+    const tz = ez + Math.sin(lookYaw) * Math.cos(lookPitch) * 3.5;
+    q[0] = B[0] * ex + B[4] * ey + B[8] * ez + B[12];
+    q[1] = B[1] * ex + B[5] * ey + B[9] * ez + B[13];
+    q[2] = B[2] * ex + B[6] * ey + B[10] * ez + B[14];
+    q[3] = B[0] * tx + B[4] * ty + B[8] * tz + B[12];
+    q[4] = B[1] * tx + B[5] * ty + B[9] * tz + B[13];
+    q[5] = B[2] * tx + B[6] * ty + B[10] * tz + B[14];
+    q[6] = 1.02;
+    q[7] = 0;
+    return;
+  }
   if (SHOWROOM.autoRotate && !SHOWROOM.dragging) {
     SHOWROOM.yaw += (dt || 0.016) * _srV("showroom.autoRotateRadPerSec", 0.24);
   }

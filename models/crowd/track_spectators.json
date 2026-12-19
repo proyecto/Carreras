@@ -1,0 +1,21 @@
+{
+  "id": "track_spectators",
+  "name": "Photorealistic Grandstand & Pelouse Spectators",
+  "type": "billboard-crowd-atlas",
+  "role": "spectators",
+  "texture": "models/crowd/spectators_atlas.jpg",
+  "cols": 6,
+  "rows": 4,
+  "slots": 24,
+  "allowMirrorFlip": true,
+  "params": {
+    "minHeightM": 1.56,
+    "maxHeightM": 1.82,
+    "seatStepM": 1.05,
+    "occupancy": {
+      "race": 0.92,
+      "quali": 0.75,
+      "practice": 0.50
+    }
+  }
+}

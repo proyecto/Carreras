@@ -40,6 +40,7 @@ function uiShowOptions(show) {
 
   if (show) {
     uiRenderControls();
+    if (typeof uiSyncSpotterBtn === "function") uiSyncSpotterBtn();
     const bBack =
       (typeof UI !== "undefined" && UI.bOptBack) ||
       document.getElementById("b-opt-back");
@@ -87,6 +88,22 @@ function uiNetJoinRoom() {
     } catch (e) {}
   }
   NET.joinRoom(code);
+}
+
+function uiSyncSpotterBtn() {
+  const btn = document.getElementById("b-opt-spotter");
+  const txt = document.getElementById("opt-spotter-text");
+  if (!btn || !txt || typeof SpotterHud === "undefined") return;
+  const on = SpotterHud.isEnabled();
+  btn.classList.toggle("is-active", on);
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  txt.textContent = on ? "Spotter: Activado" : "Spotter: Desactivado";
+}
+
+function uiToggleSpotter() {
+  if (typeof SpotterHud === "undefined") return;
+  SpotterHud.setEnabled(!SpotterHud.isEnabled());
+  uiSyncSpotterBtn();
 }
 
 function uiNetCopyLink() {

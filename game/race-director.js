@@ -241,6 +241,72 @@ class RaceDirector {
     }
     playerVeh.activeFlag = flag;
     if (typeof R !== "undefined" && R) R.flagMode = flag;
+
+    // 3. Adelantar bajo Bandera Amarilla (Overtaking under Yellow Flag)
+    if (!this._prevRivalDs) this._prevRivalDs = new Map();
+    if (Array.isArray(rivals)) {
+      for (let i = 0; i < rivals.length; i++) {
+        const rv = rivals[i] && rivals[i].veh ? rivals[i].veh : rivals[i];
+        if (!rv || rv === playerVeh || rv.aiPitMode === "PARKED") continue;
+        let curDs = (rv.s || 0) - (playerVeh.s || 0);
+        if (curDs > L * 0.5) curDs -= L;
+        if (curDs < -L * 0.5) curDs += L;
+        const prevDs = this._prevRivalDs.get(i);
+        this._prevRivalDs.set(i, curDs);
+        const rSpd = Math.hypot(rv.vx || 0, rv.vy || 0);
+        if (
+          flag === 1 &&
+          typeof prevDs === "number" &&
+          prevDs > 0.5 &&
+          prevDs < 18.0 &&
+          curDs < -0.5 &&
+          rSpd > 20.0 &&
+          !rv.beached &&
+          (playerVeh.time || 0) - (playerVeh._lastYellowPassT || -99) > 10.0
+        ) {
+          playerVeh._lastYellowPassT = playerVeh.time || 0;
+          if (typeof PitSystem !== "undefined" && typeof PitSystem.issuePassThrough === "function") {
+            PitSystem.issuePassThrough(playerVeh, "Adelantamiento bajo Bandera Amarilla");
+          }
+        }
+      }
+    }
+
+    // 4. Pisar la línea blanca de salida de boxes (Pit Exit White Line)
+    const pit = TRK.pit;
+    if (pit && typeof pit.laneS1 === "number" && typeof pit.exitS === "number") {
+      const fromLaneEnd = (((playerVeh.s - pit.laneS1) % L) + L) % L;
+      const exitSpan = Math.max(15, (((pit.exitS - pit.laneS1) % L) + L) % L);
+      if (playerVeh.pitState === "DONE" || playerVeh.pitState === "LANE") {
+        playerVeh._pitExitArm = 6.0;
+      } else if (playerVeh._pitExitArm > 0) {
+        playerVeh._pitExitArm = Math.max(0, playerVeh._pitExitArm - dt);
+        if (
+          fromLaneEnd > 4.0 &&
+          fromLaneEnd < exitSpan - 8.0 &&
+          Math.abs(playerVeh.d || 0) < (TRK.hw || 7.5) - 0.6 &&
+          (playerVeh.time || 0) - (playerVeh._lastPitExitPenT || -99) > 15.0
+        ) {
+          playerVeh._lastPitExitPenT = playerVeh.time || 0;
+          playerVeh._pitExitArm = 0;
+          if (typeof PitSystem !== "undefined" && typeof PitSystem.issuePassThrough === "function") {
+            PitSystem.issuePassThrough(playerVeh, "Pisar la línea blanca de salida de boxes");
+          }
+        }
+      }
+    }
+
+    // 5. Salida falsa (Jump Start durante semáforos rojos)
+    if (
+      this.state === RaceState.COUNTDOWN &&
+      spd > 1.2 &&
+      !playerVeh._jumpStartPenalized
+    ) {
+      playerVeh._jumpStartPenalized = true;
+      if (typeof PitSystem !== "undefined" && typeof PitSystem.issuePassThrough === "function") {
+        PitSystem.issuePassThrough(playerVeh, "Salida falsa (Jump Start)");
+      }
+    }
   }
 }
 

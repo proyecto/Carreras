@@ -3,18 +3,269 @@
 const HUD_DASH_CFG = (typeof window !== 'undefined' && window.__CFG_GAME_HUD_HUD_DASH)
   || (typeof require === 'function' ? (() => { try { return require('../../config/game/hud/hud-dash.json'); } catch { return {}; } })() : {});
 const _hdC = HUD_DASH_CFG.hudDrawDash || {};
+function _projectDashCorner(B, vp, lx, ly, lz, rect) {
+  const wx = B[0] * lx + B[4] * ly + B[8] * lz + B[12];
+  const wy = B[1] * lx + B[5] * ly + B[9] * lz + B[13];
+  const wz = B[2] * lx + B[6] * ly + B[10] * lz + B[14];
+  const cx = vp[0] * wx + vp[4] * wy + vp[8] * wz + vp[12];
+  const cy = vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13];
+  const cw = vp[3] * wx + vp[7] * wy + vp[11] * wz + vp[15];
+  if (cw <= 0.05) return null;
+  const nx = cx / cw;
+  const ny = cy / cw;
+  return [
+    rect.left + (nx * 0.5 + 0.5) * rect.width,
+    rect.top + (0.5 - ny * 0.5) * rect.height,
+  ];
+}
+
+function _getCanvasContentRect(cvs) {
+  const rect = cvs.getBoundingClientRect();
+  const cw = cvs.width || rect.width;
+  const ch = cvs.height || rect.height;
+  if (!cw || !ch || !rect.width || !rect.height) return rect;
+  const srcAsp = cw / ch;
+  const dstAsp = rect.width / rect.height;
+  if (dstAsp > srcAsp) {
+    const rw = rect.height * srcAsp;
+    return { left: rect.left + (rect.width - rw) * 0.5, top: rect.top, width: rw, height: rect.height };
+  }
+  const rh = rect.width / srcAsp;
+  return { left: rect.left, top: rect.top + (rect.height - rh) * 0.5, width: rect.width, height: rh };
+}
+
+function _syncDashTo3DBezel(el) {
+  if (
+    !el ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp ||
+    typeof document === "undefined"
+  ) {
+    return false;
+  }
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  let dr = activeCar && activeCar.cockpitDash ? activeCar.cockpitDash : null;
+  if (!dr && activeCar && activeCar.dash3d) {
+    const d3 = activeCar.dash3d;
+    const hw = (d3.w || 0.112) * 0.5;
+    const hh = (d3.h || 0.064) * 0.5;
+    dr = { x: d3.x, y0: d3.y - hh, y1: d3.y + hh, z0: d3.z - hw, z1: d3.z + hw };
+  }
+  if (!dr) return false;
+  const cvs = document.getElementById("c");
+  if (!cvs) return false;
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) return false;
+  const hasWheelSteer = !!(activeCar && (activeCar.steerPivot || activeCar.slotSteer > 0));
+  const steerRad = hasWheelSteer ? (GS.steer || 0) * 3.2 : 0;
+  let cy = (dr.y0 + dr.y1) * 0.5;
+  let cz = (dr.z0 + dr.z1) * 0.5;
+  const hh = (dr.y1 - dr.y0) * 0.5;
+  const hw = (dr.z1 - dr.z0) * 0.5;
+  if (hasWheelSteer && Math.abs(steerRad) > 1e-4) {
+    const pv = activeCar.steerPivot || activeCar.steeringWheelPos || [0.205, 0.761, -0.34];
+    const ca = Math.cos(steerRad), sa = Math.sin(steerRad);
+    const dy = cy - pv[1], dz = cz - pv[2];
+    cy = pv[1] + ca * dy - sa * dz;
+    cz = pv[2] + sa * dy + ca * dz;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, dr.x, cy + hh, cz - hw, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, dr.x, cy + hh, cz + hw, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, dr.x, cy - hh, cz - hw, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, dr.x, cy - hh, cz + hw, rect);
+  if (!pTL || !pTR || !pBL || !pBR) return false;
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 20 || h < 12 || w > rect.width * 0.8) return false;
+  el.style.left = `${minX.toFixed(1)}px`;
+  el.style.top = `${minY.toFixed(1)}px`;
+  el.style.bottom = "auto";
+  el.style.width = `${w.toFixed(1)}px`;
+  el.style.height = `${h.toFixed(1)}px`;
+  const steerDeg = steerRad * (180 / Math.PI);
+  el.style.transformOrigin = "50% 50%";
+  el.style.transform = Math.abs(steerDeg) > 0.05 ? `rotate(${steerDeg.toFixed(1)}deg)` : "none";
+  return true;
+}
+
+function _resetMirrorHudStyle(el) {
+  if (!el || !el._in3D) return;
+  el._in3D = false;
+  el.style.left = "";
+  el.style.top = "";
+  el.style.width = "";
+  el.style.height = "";
+  el.style.transform = "";
+  el.style.borderRadius = "";
+  el.style.border = "";
+  el.style.boxShadow = "";
+}
+
+function _syncMirrorTo3D(el, isCockpit) {
+  if (!el) return false;
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const mr = isCockpit && activeCar && activeCar.mirror3d ? activeCar.mirror3d : null;
+  if (
+    !mr ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp ||
+    typeof document === "undefined"
+  ) {
+    _resetMirrorHudStyle(el);
+    return false;
+  }
+  const cvs = document.getElementById("c");
+  if (!cvs) {
+    _resetMirrorHudStyle(el);
+    return false;
+  }
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) {
+    _resetMirrorHudStyle(el);
+    return false;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, mr.x, mr.y1, mr.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, mr.x, mr.y1, mr.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, mr.x, mr.y0, mr.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, mr.x, mr.y0, mr.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) {
+    el._in3D = true;
+    el.style.display = "none";
+    return true;
+  }
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 18 || h < 8 || w > rect.width * 0.7) {
+    el._in3D = true;
+    el.style.display = "none";
+    return true;
+  }
+  el._in3D = true;
+  el.style.display = "block";
+  el.style.left = `${minX.toFixed(1)}px`;
+  el.style.top = `${minY.toFixed(1)}px`;
+  el.style.width = `${w.toFixed(1)}px`;
+  el.style.height = `${h.toFixed(1)}px`;
+  el.style.transform = "none";
+  el.style.borderRadius = "14px 14px 18px 18px / 12px 12px 16px 16px";
+  el.style.border = "2px solid rgba(16,18,22,0.94)";
+  el.style.boxShadow = "inset 0 0 0 1px rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.45)";
+  return true;
+}
+
+function _resetCenterScreenHudStyle(el) {
+  if (!el || !el._in3D) return;
+  el._in3D = false;
+  el.style.left = "50%";
+  el.style.top = "calc(1.6vh + 104px)";
+  el.style.width = "630px";
+  el.style.height = "100px";
+  el.style.transform = "translateX(-50%)";
+  el.style.borderRadius = "";
+  el.style.border = "";
+  el.style.boxShadow = "";
+}
+
+function _syncCenterScreenTo3D(el, isCockpit) {
+  if (!el) return false;
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const cs = isCockpit && activeCar && activeCar.centerScreen3d ? activeCar.centerScreen3d : null;
+  if (
+    !cs ||
+    typeof GS === "undefined" ||
+    !GS ||
+    !GS.body ||
+    typeof R === "undefined" ||
+    !R ||
+    !R.cam ||
+    !R.cam.vp ||
+    typeof document === "undefined"
+  ) {
+    _resetCenterScreenHudStyle(el);
+    return false;
+  }
+  const cvs = document.getElementById("c");
+  if (!cvs) {
+    _resetCenterScreenHudStyle(el);
+    return false;
+  }
+  const rect = _getCanvasContentRect(cvs);
+  if (rect.width < 10 || rect.height < 10) {
+    _resetCenterScreenHudStyle(el);
+    return false;
+  }
+  const pTL = _projectDashCorner(GS.body, R.cam.vp, cs.x, cs.y1, cs.z0, rect);
+  const pTR = _projectDashCorner(GS.body, R.cam.vp, cs.x, cs.y1, cs.z1, rect);
+  const pBL = _projectDashCorner(GS.body, R.cam.vp, cs.x, cs.y0, cs.z0, rect);
+  const pBR = _projectDashCorner(GS.body, R.cam.vp, cs.x, cs.y0, cs.z1, rect);
+  if (!pTL || !pTR || !pBL || !pBR) {
+    el._in3D = true;
+    el.style.display = "none";
+    return true;
+  }
+  const minX = Math.min(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const maxX = Math.max(pTL[0], pTR[0], pBL[0], pBR[0]);
+  const minY = Math.min(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const maxY = Math.max(pTL[1], pTR[1], pBL[1], pBR[1]);
+  const w = maxX - minX;
+  const h = maxY - minY;
+  if (w < 40 || h < 20 || w > rect.width * 0.7) {
+    el._in3D = true;
+    el.style.display = "none";
+    return true;
+  }
+  el._in3D = true;
+  el.style.display = "block";
+  el.style.left = `${minX.toFixed(1)}px`;
+  el.style.top = `${minY.toFixed(1)}px`;
+  el.style.width = `${w.toFixed(1)}px`;
+  el.style.height = `${h.toFixed(1)}px`;
+  el.style.transform = "none";
+  el.style.borderRadius = "4px";
+  el.style.border = "1px solid rgba(25,28,34,0.9)";
+  el.style.boxShadow = "inset 0 0 8px rgba(0,0,0,0.6)";
+  return true;
+}
+
 function hudDrawDash() {
   const H = HUD,
     d = H.dash;
   if (!H.cdash || !d) return;
+  const fitted3D = _syncDashTo3DBezel(H.cdash);
   const W = H.cdash.width,
     Hh = H.cdash.height;
   d.clearRect(0, 0, W, Hh);
 
-  const sx = W / (_hdC.baseW ? _hdC.baseW.value : 340),
-    sy = Hh / (_hdC.baseH ? _hdC.baseH.value : 203);
+  const baseW = _hdC.baseW ? _hdC.baseW.value : 340;
+  const dduH = _hdC.dduH ? _hdC.dduH.value : 155;
+  const dduY = fitted3D ? 12 : (_hdC.dduY ? _hdC.dduY.value : 48);
+  const totalH = fitted3D ? dduH + 12 : (_hdC.baseH ? _hdC.baseH.value : 203);
+  const sx = W / baseW,
+    sy = Hh / totalH;
   d.save();
   d.scale(sx, sy);
+  if (fitted3D) {
+    d.fillStyle = _hdC.dduBg ? _hdC.dduBg.value : "#05080f";
+    d.fillRect(0, 0, baseW, totalH);
+  }
 
   // Franja superior transparente (0..48): 16 LEDs de RPM encima de PORSCHE
   const rpm = typeof VEH !== "undefined" && VEH.rpm ? VEH.rpm : 0;
@@ -41,10 +292,7 @@ function hudDrawDash() {
     d.fill();
   }
 
-  // Desplazar el DDU negro debajo de PORSCHE (y = 48)
-  const baseW = _hdC.baseW ? _hdC.baseW.value : 340;
-  const dduY = _hdC.dduY ? _hdC.dduY.value : 48;
-  const dduH = _hdC.dduH ? _hdC.dduH.value : 155;
+  // Desplazar el DDU negro debajo de los LEDs de RPM
   d.translate(0, dduY);
   d.fillStyle = _hdC.dduBg ? _hdC.dduBg.value : "#05080f";
   d.fillRect(0, 0, baseW, dduH);
