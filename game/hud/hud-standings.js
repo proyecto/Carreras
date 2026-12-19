@@ -135,7 +135,11 @@ function hudDrawLeaderboard() {
 
   allCars.sort((a, b) => b.prog - a.prog);
   const totalLaps =
-    typeof GAME !== "undefined" && GAME.totalLaps ? GAME.totalLaps : null;
+    typeof GAME !== "undefined" && GAME.sessionMode === "practice"
+      ? null
+      : typeof GAME !== "undefined" && GAME.totalLaps
+        ? GAME.totalLaps
+        : null;
   const sectorInfo =
     typeof VEH !== "undefined"
       ? {

@@ -58,8 +58,12 @@ const HudComponents = {
       m.fillStyle = "rgba(255, 255, 255, 0.45)";
       m.fillText("TIEMPOS DE VUELTA", padX, yStart + Math.round(r * 0.075));
 
+      const isPractice =
+        typeof GAME !== "undefined" && GAME.sessionMode === "practice";
       const totalLaps =
-        typeof GAME !== "undefined" && GAME.totalLaps ? GAME.totalLaps : null;
+        !isPractice && typeof GAME !== "undefined" && GAME.totalLaps
+          ? GAME.totalLaps
+          : null;
       const isFinished = totalLaps && lapData.lapCount >= totalLaps;
       const lapNumber = isFinished
         ? totalLaps
@@ -74,7 +78,7 @@ const HudComponents = {
       m.fillStyle = isFinished ? "#4ade80" : "#ff5a36";
       const lapText = isFinished
         ? "META · " + totalLaps + "/" + totalLaps
-        : "VUELTA " + lapNumber + (totalLaps ? " / " + totalLaps : "");
+        : "VUELTA " + lapNumber + (totalLaps ? " / " + totalLaps : isPractice ? " · ∞" : "");
       m.fillText(lapText, W - padX, yStart + Math.round(r * 0.075));
 
       // Filas de cronometraje perfectamente espaciadas

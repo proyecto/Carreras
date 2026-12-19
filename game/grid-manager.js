@@ -247,9 +247,11 @@ class GridManager {
             r.lapStart = t;
             r.lapSeen = laps;
             const totalLaps =
-              typeof GAME !== "undefined" && GAME.totalLaps
-                ? GAME.totalLaps
-                : null;
+              typeof GAME !== "undefined" && GAME.sessionMode === "practice"
+                ? null
+                : typeof GAME !== "undefined" && GAME.totalLaps
+                  ? GAME.totalLaps
+                  : null;
             if (totalLaps && laps >= totalLaps && !(r.finishTime > 0)) {
               const rStart =
                 r.raceStartTime >= 0

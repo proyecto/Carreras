@@ -126,6 +126,7 @@ function uiChangeSessionMode(val) {
 function uiUpdateSessionModeDOM() {
   const sel = $("session-mode-select");
   if (sel) sel.value = UI.selSessionMode || "race";
+  uiUpdateLapsDOM();
 }
 
 function _populateLapSelect(sel) {
@@ -142,15 +143,26 @@ function _populateLapSelect(sel) {
 function uiUpdateLapsDOM() {
   const laps = Math.max(1, Math.min(50, UI.selTotalLaps || 3));
   UI.selTotalLaps = laps;
+  const isPractice = UI.selSessionMode === "practice";
   const selMain = $("lap-count-select");
   const selOpt = $("opt-lap-count-select");
+  const wrapOpt = $("opt-lap-count-wrapper");
   if (selMain) {
     _populateLapSelect(selMain);
     selMain.value = String(laps);
+    selMain.style.display = isPractice ? "none" : "";
+    const lblMain =
+      typeof document !== "undefined"
+        ? document.querySelector('label[for="lap-count-select"]')
+        : null;
+    if (lblMain) lblMain.style.display = isPractice ? "none" : "";
   }
   if (selOpt) {
     _populateLapSelect(selOpt);
     selOpt.value = String(laps);
+  }
+  if (wrapOpt) {
+    wrapOpt.style.display = isPractice ? "none" : "";
   }
 }
 

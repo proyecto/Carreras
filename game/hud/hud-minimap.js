@@ -314,13 +314,17 @@ function hudDrawMinimap() {
     "700 " +
     Math.round(r * 0.075) +
     'px "Helvetica Neue",Helvetica,Arial,sans-serif';
+  const isPractice =
+    typeof GAME !== "undefined" && GAME.sessionMode === "practice";
   const totalLaps =
-    typeof GAME !== "undefined" && GAME.totalLaps ? GAME.totalLaps : null;
+    !isPractice && typeof GAME !== "undefined" && GAME.totalLaps
+      ? GAME.totalLaps
+      : null;
   const isFinished = totalLaps && lapCount >= totalLaps;
   const lapNum = isFinished ? totalLaps : lapCount + 1;
   const lapTxt = isFinished
     ? "META · " + totalLaps + "/" + totalLaps
-    : "VUELTA " + lapNum + (totalLaps ? " / " + totalLaps : "");
+    : "VUELTA " + lapNum + (totalLaps ? " / " + totalLaps : isPractice ? " · ∞" : "");
   m.fillStyle = isFinished ? "#4ade80" : "#ff5a36";
   m.fillText(lapTxt, W - padX, yS1 + Math.round(r * 0.075));
 

@@ -329,9 +329,15 @@ function hudUpdateTelemetry(d, rpm) {
   }
   _setHudText(d.raceStats.position, `P${position} / ${carCount}`);
 
-  const totalLaps = typeof GAME !== "undefined" && Number.isFinite(GAME.totalLaps) ? GAME.totalLaps : 0;
+  const isPractice = typeof GAME !== "undefined" && GAME.sessionMode === "practice";
+  const totalLaps = !isPractice && typeof GAME !== "undefined" && Number.isFinite(GAME.totalLaps) ? GAME.totalLaps : 0;
   const currentLap = Math.max(1, (VEH.laps || 0) + 1);
-  _setHudText(d.raceStats.lap, `${totalLaps ? Math.min(currentLap, totalLaps) : currentLap} / ${totalLaps || "--"}`);
+  _setHudText(
+    d.raceStats.lap,
+    isPractice
+      ? `${currentLap} / ∞`
+      : `${totalLaps ? Math.min(currentLap, totalLaps) : currentLap} / ${totalLaps || "--"}`,
+  );
 
   const timingActive = typeof LAP !== "undefined" && LAP[3] === 1;
   const bestLap = timingActive && LAP[2] > 0 ? LAP[2] : NaN;
