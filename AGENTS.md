@@ -1,0 +1,30 @@
+# AGENTS.md · Carreras WebGPU
+
+Simulador de carreras WebGPU en JavaScript moderno, **cero dependencias de runtime**, paso físico fijo a 120 Hz y bucle **zero-allocation** por frame.
+
+Para detalles profundos de arquitectura, pipeline WebGPU y patrones existentes, consulta `ARCHITECTURE.md`.
+
+## Reglas obligatorias
+
+1. **Límite de 500 líneas por archivo**: Ningún archivo de código debe superar las 500 líneas. Si un archivo pasa de 500 líneas, está haciendo más cosas de las que debería y debe dividirse en módulos con responsabilidades claras.
+2. **SOLID y código limpio**:
+   - Mantén responsabilidades únicas (SRP) y bajo acoplamiento.
+   - Evita código duplicado y elimina código muerto o inalcanzable.
+   - Aprovecha los patrones de diseño ya establecidos en `engine/patterns.js` cuando aporten claridad; evita abstracciones innecesarias.
+3. **Zero-Allocation en hot paths**: No crees objetos, arrays ni closures temporales por frame en los bucles de física (`game/physics.js`) ni de renderizado (`engine/renderer.js`). Reutiliza búferes tipados (`Float32Array`, `Int32Array`).
+4. **Cero dependencias de runtime**: Todo el motor, física, audio y UI corre sobre APIs web nativas.
+5. **Documentación de archivos y funciones (JSDoc)**:
+   - Todo archivo `.js`/`.mjs` debe empezar con un bloque `/** ... */` indicando su objetivo principal y su Responsabilidad Única (SRP) en viñetas (ver `game/driver-factory.js` como referencia).
+   - Cada función debe llevar un bloque JSDoc con una descripción breve, sus parámetros de entrada (`@param`) y su valor de salida (`@returns`).
+
+## Comandos útiles
+
+- `npm run dev` — servidor de desarrollo Vite.
+- `npm run build` — build de producción.
+- `npm run typecheck` — comprobación de tipos (`tsc --noEmit`).
+- `npm test` — ejecuta toda la suite (`node tests/run_all.js`).
+- `npm run test:cars` / `npm run test:tracks` / `npm run test:physics` — suites específicas.
+
+## Skills del proyecto
+
+- `code-cleanup` (`.agents/skills/code-cleanup/SKILL.md`): Úsala cuando se pida revisar/limpiar código, auditar archivos de más de 500 líneas, aplicar SOLID/patrones de diseño o eliminar código duplicado/inalcanzable.
