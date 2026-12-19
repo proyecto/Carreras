@@ -180,6 +180,13 @@
     "baseR": 0.16,
     "addL": [
       {
+        "name": "Talud Recta Principal",
+        "s0": 495,
+        "s1": 755,
+        "ramp": 24,
+        "weight": 0.88
+      },
+      {
         "name": "Raidillon",
         "s0": 1520,
         "s1": 1840,
@@ -210,10 +217,17 @@
     ],
     "clearL": [
       {
-        "name": "Paddock",
+        "name": "Tribuna Principal",
         "s0": 0,
+        "s1": 485,
+        "ramp": 35,
+        "weight": 0.94
+      },
+      {
+        "name": "La Source Grada",
+        "s0": 770,
         "s1": 1120,
-        "ramp": 90,
+        "ramp": 35,
         "weight": 0.94
       },
       {

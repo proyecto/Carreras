@@ -144,6 +144,96 @@ function createProceduralTrackContext(trk) {
       3 * Math.sin((x + z) * 0.0065)
     );
   };
+  // Taludes / montículos laterales configurables por tramo (ej. talud arbolado entre gradas)
+  const embankmentList = [];
+  if (Array.isArray(trk.embankments) && trk.embankments.length > 0) {
+    const dsVal = trk.ds || 4;
+    for (const emb of trk.embankments) {
+      if (!emb || !Number.isFinite(emb.s0) || !Number.isFinite(emb.s1)) continue;
+      const side = emb.side < 0 ? -1 : 1;
+      const s0 = emb.s0;
+      const s1 = emb.s1;
+      const ramp = Math.max(8, emb.ramp || 28);
+      const dStart = emb.dStart ?? 13;
+      const dPeak = emb.dPeak ?? 30;
+      const dEnd = emb.dEnd ?? 68;
+      const height = emb.height ?? 6.5;
+      const pts = [];
+      let bMinX = Infinity,
+        bMaxX = -Infinity,
+        bMinZ = Infinity,
+        bMaxZ = -Infinity;
+      const stepS = Math.max(dsVal, 6);
+      for (let s = s0 - ramp; s <= s1 + ramp; s += stepS) {
+        const idx = ((Math.round(s / dsVal) % n) + n) % n;
+        const p0 = trk.points[idx];
+        const p1 = trk.points[(idx + 1) % n];
+        const px = p0[0],
+          pz = p0.length >= 3 ? p0[2] : p0[1];
+        const tx = p1[0] - px;
+        const tz = (p1.length >= 3 ? p1[2] : p1[1]) - pz;
+        const tl = Math.hypot(tx, tz) || 1;
+        // Normal lateral derecha (+Z en espacio de pista): (tz/tl, -tx/tl) o (-tz/tl, tx/tl)
+        // En pista: lado derecho = (-tz/tl, tx/tl), lado izquierdo (side = -1) = (tz/tl, -tx/tl)
+        const nx = (side < 0 ? tz : -tz) / tl;
+        const nz = (side < 0 ? -tx : tx) / tl;
+        pts.push(px, pz, nx, nz, s);
+        if (px < bMinX) bMinX = px;
+        if (px > bMaxX) bMaxX = px;
+        if (pz < bMinZ) bMinZ = pz;
+        if (pz > bMaxZ) bMaxZ = pz;
+      }
+      const pad = dEnd + 10;
+      embankmentList.push({
+        pts,
+        s0,
+        s1,
+        ramp,
+        dStart,
+        dPeak,
+        dEnd,
+        height,
+        bMinX: bMinX - pad,
+        bMaxX: bMaxX + pad,
+        bMinZ: bMinZ - pad,
+        bMaxZ: bMaxZ + pad,
+      });
+    }
+  }
+  const embankmentOffsetAt = (x, z) => {
+    if (embankmentList.length === 0) return 0;
+    let addY = 0;
+    for (let e = 0; e < embankmentList.length; e++) {
+      const emb = embankmentList[e];
+      if (x < emb.bMinX || x > emb.bMaxX || z < emb.bMinZ || z > emb.bMaxZ) continue;
+      const pts = emb.pts;
+      let bestD2 = Infinity;
+      let bestLat = 0;
+      let bestS = 0;
+      for (let i = 0; i < pts.length; i += 5) {
+        const dx = x - pts[i];
+        const dz = z - pts[i + 1];
+        const d2 = dx * dx + dz * dz;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          bestLat = dx * pts[i + 2] + dz * pts[i + 3];
+          bestS = pts[i + 4];
+        }
+      }
+      if (bestLat <= emb.dStart || bestLat >= emb.dEnd) continue;
+      const wS =
+        smoothstep01(emb.s0 - emb.ramp, emb.s0 + emb.ramp * 0.5, bestS) *
+        (1 - smoothstep01(emb.s1 - emb.ramp * 0.5, emb.s1 + emb.ramp, bestS));
+      if (wS <= 0.001) continue;
+      const wD =
+        bestLat <= emb.dPeak
+          ? smoothstep01(emb.dStart, emb.dPeak, bestLat)
+          : 1 - smoothstep01(emb.dPeak, emb.dEnd, bestLat);
+      const h = emb.height * wS * wD;
+      if (h > addY) addY = h;
+    }
+    return addY;
+  };
   const sampleTerrain = (x, z) => {
     let bestD2 = Infinity;
     let bestY = minY;
@@ -178,7 +268,11 @@ function createProceduralTrackContext(trk) {
       0.41 * smoothstep01(clearEdge + 12, clearEdge + 26, dist);
     const hillBlend = smoothstep01(clearEdge + 16, clearEdge + 135, dist);
     return {
-      y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
+      y:
+        baseY -
+        roadClearance +
+        naturalHillAt(x, z) * hillBlend +
+        embankmentOffsetAt(x, z),
       dist,
       barMax: bestBar,
     };
