@@ -157,12 +157,16 @@ function createProceduralTrackContext(trk) {
       const dStart = emb.dStart ?? 13;
       const dPeak = emb.dPeak ?? 30;
       const dEnd = emb.dEnd ?? 68;
+      const peakSpan = Math.max(4, dPeak - dStart);
+      const tailSpan = Math.max(8, dEnd - dPeak);
+      const barMargin = emb.barMargin ?? 1.2;
       const height = emb.height ?? 6.5;
       const pts = [];
       let bMinX = Infinity,
         bMaxX = -Infinity,
         bMinZ = Infinity,
-        bMaxZ = -Infinity;
+        bMaxZ = -Infinity,
+        maxDEnd = dEnd;
       const stepS = Math.max(dsVal, 6);
       for (let s = s0 - ramp; s <= s1 + ramp; s += stepS) {
         const idx = ((Math.round(s / dsVal) % n) + n) % n;
@@ -177,21 +181,27 @@ function createProceduralTrackContext(trk) {
         // En pista: lado derecho = (-tz/tl, tx/tl), lado izquierdo (side = -1) = (tz/tl, -tx/tl)
         const nx = (side < 0 ? tz : -tz) / tl;
         const nz = (side < 0 ? -tx : tx) / tl;
-        pts.push(px, pz, nx, nz, s);
+        const barD = Math.max(
+          barEdgeAt(idx, side),
+          barEdgeAt((idx + 1) % n, side),
+          barEdgeAt((idx - 1 + n) % n, side),
+        );
+        const localDStart = Math.max(dStart, barD + barMargin);
+        const localDPeak = localDStart + peakSpan;
+        const localDEnd = localDPeak + tailSpan;
+        if (localDEnd > maxDEnd) maxDEnd = localDEnd;
+        pts.push(px, pz, nx, nz, s, localDStart, localDPeak, localDEnd);
         if (px < bMinX) bMinX = px;
         if (px > bMaxX) bMaxX = px;
         if (pz < bMinZ) bMinZ = pz;
         if (pz > bMaxZ) bMaxZ = pz;
       }
-      const pad = dEnd + 10;
+      const pad = maxDEnd + 10;
       embankmentList.push({
         pts,
         s0,
         s1,
         ramp,
-        dStart,
-        dPeak,
-        dEnd,
         height,
         bMinX: bMinX - pad,
         bMaxX: bMaxX + pad,
@@ -210,7 +220,10 @@ function createProceduralTrackContext(trk) {
       let bestD2 = Infinity;
       let bestLat = 0;
       let bestS = 0;
-      for (let i = 0; i < pts.length; i += 5) {
+      let bestDStart = 0;
+      let bestDPeak = 0;
+      let bestDEnd = 0;
+      for (let i = 0; i < pts.length; i += 8) {
         const dx = x - pts[i];
         const dz = z - pts[i + 1];
         const d2 = dx * dx + dz * dz;
@@ -218,17 +231,20 @@ function createProceduralTrackContext(trk) {
           bestD2 = d2;
           bestLat = dx * pts[i + 2] + dz * pts[i + 3];
           bestS = pts[i + 4];
+          bestDStart = pts[i + 5];
+          bestDPeak = pts[i + 6];
+          bestDEnd = pts[i + 7];
         }
       }
-      if (bestLat <= emb.dStart || bestLat >= emb.dEnd) continue;
+      if (bestLat <= bestDStart || bestLat >= bestDEnd) continue;
       const wS =
         smoothstep01(emb.s0 - emb.ramp, emb.s0 + emb.ramp * 0.5, bestS) *
         (1 - smoothstep01(emb.s1 - emb.ramp * 0.5, emb.s1 + emb.ramp, bestS));
       if (wS <= 0.001) continue;
       const wD =
-        bestLat <= emb.dPeak
-          ? smoothstep01(emb.dStart, emb.dPeak, bestLat)
-          : 1 - smoothstep01(emb.dPeak, emb.dEnd, bestLat);
+        bestLat <= bestDPeak
+          ? smoothstep01(bestDStart, bestDPeak, bestLat)
+          : 1 - smoothstep01(bestDPeak, bestDEnd, bestLat);
       const h = emb.height * wS * wD;
       if (h > addY) addY = h;
     }
@@ -373,6 +389,7 @@ function createProceduralTrackContext(trk) {
     bankAt,
     kerbAt,
     sampleTerrain,
+    barOffsetSmoothAt,
     railDistanceAt,
   };
 }
@@ -496,6 +513,85 @@ function buildProceduralTerrain(ctx, set) {
     for (let si = 0; si < ringSegs; si++) {
       const sNext = (si + 1) % ringSegs;
       terrainMb.quadI(b0 + si, b1 + si, b1 + sNext, b0 + sNext);
+    }
+  }
+  // Malla de alta resolución para taludes/montículos cercanos a pista (ej. talud arbolado de La Source)
+  if (
+    Array.isArray(ctx.trk.embankments) &&
+    ctx.trk.embankments.length > 0 &&
+    typeof trackPos === "function"
+  ) {
+    const pBuf = new Float64Array(5);
+    for (const emb of ctx.trk.embankments) {
+      if (!emb || !Number.isFinite(emb.s0) || !Number.isFinite(emb.s1)) continue;
+      const side = emb.side < 0 ? -1 : 1;
+      const ramp = Math.max(8, emb.ramp || 26);
+      const sStart = emb.s0 - ramp;
+      const sEnd = emb.s1 + ramp;
+      const dStart = emb.dStart ?? 12.5;
+      const dPeak = emb.dPeak ?? 28;
+      const dEnd = emb.dEnd ?? 70;
+      const peakSpan = Math.max(4, dPeak - dStart);
+      const tailSpan = Math.max(8, dEnd - dPeak);
+      const barMargin = emb.barMargin ?? 1.2;
+      const nS = Math.max(16, Math.ceil((sEnd - sStart) / 6));
+      const nD = 8;
+      const baseV = terrainMb.n;
+      for (let is = 0; is <= nS; is++) {
+        const s = sStart + ((sEnd - sStart) * is) / nS;
+        const barD = Math.max(
+          ctx.barOffsetSmoothAt(s, side),
+          ctx.railDistanceAt(s, side),
+        );
+        const localDStart = Math.max(dStart, barD + barMargin);
+        const localDPeak = localDStart + peakSpan;
+        const localDEnd = localDPeak + tailSpan;
+        const dStops = [
+          Math.max(barD + 0.35, localDStart - 0.5),
+          localDStart + peakSpan * 0.22,
+          localDStart + peakSpan * 0.50,
+          localDStart + peakSpan * 0.80,
+          localDPeak,
+          localDPeak + tailSpan * 0.35,
+          localDPeak + tailSpan * 0.72,
+          localDEnd + 4.0,
+        ];
+        const wS =
+          smoothstep01(emb.s0 - ramp, emb.s0 + ramp * 0.5, s) *
+          (1 - smoothstep01(emb.s1 - ramp * 0.5, emb.s1 + ramp, s));
+        for (let id = 0; id < nD; id++) {
+          const dAbs = dStops[id];
+          trackPos(s, side * dAbs, pBuf);
+          const wx = pBuf[0];
+          const wz = pBuf[2];
+          const wD =
+            dAbs <= localDPeak
+              ? smoothstep01(localDStart, localDPeak, dAbs)
+              : 1 - smoothstep01(localDPeak, localDEnd, dAbs);
+          const baseGround = sampleTerrain(wx, wz).y;
+          const edgeSink = id === 0 || id === nD - 1 ? -0.45 : 0.08;
+          const wy = baseGround + edgeSink;
+          const isSlope = id >= 1 && id <= 3 && wS > 0.2 && wD > 0.12 && wD < 0.88;
+          const cr = (isSlope ? 0.175 : 0.105) * liftFar;
+          const cg = (isSlope ? 0.16 : 0.175) * liftFar;
+          const cb = (isSlope ? 0.095 : 0.046) * liftFar;
+          terrainMb.color(cr, cg, cb);
+          terrainMb.v(wx, wy, wz, 0, 1, 0, wx * 0.055, wz * 0.055);
+        }
+      }
+      for (let is = 0; is < nS; is++) {
+        for (let id = 0; id < nD - 1; id++) {
+          const a = baseV + is * nD + id;
+          const b = a + 1;
+          const c = a + nD;
+          const d = c + 1;
+          if (side < 0) {
+            terrainMb.quadI(a, b, d, c);
+          } else {
+            terrainMb.quadI(a, c, d, b);
+          }
+        }
+      }
     }
   }
   if (useGrassTex) {

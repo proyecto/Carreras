@@ -216,11 +216,13 @@ function buildProceduralPaddockProps(ctx, set) {
 
     trackPos(prop.s, d, pos);
     const cx = pos[0], cz = pos[2];
+    const terrainY =
+      typeof sampleTerrain === "function" ? sampleTerrain(cx, cz).y : pos[1];
     const groundY =
-      typeof sampleTerrain === "function"
-        ? Math.min(pos[1], sampleTerrain(cx, cz).y)
-        : pos[1];
-    const cy = groundY - 0.25;
+      type === "chalet" || prop.followTerrain
+        ? terrainY
+        : Math.min(pos[1], terrainY);
+    const cy = groundY - 0.25 + (prop.yOffset || 0);
     const tx = pos[3], tz = pos[4];
 
     if (type === "control_tower") {

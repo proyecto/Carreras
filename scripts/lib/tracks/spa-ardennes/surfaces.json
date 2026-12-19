@@ -182,7 +182,7 @@
       {
         "name": "Talud Recta Principal",
         "s0": 495,
-        "s1": 755,
+        "s1": 845,
         "ramp": 24,
         "weight": 0.88
       },
@@ -225,10 +225,10 @@
       },
       {
         "name": "La Source Grada",
-        "s0": 770,
+        "s0": 850,
         "s1": 1120,
-        "ramp": 35,
-        "weight": 0.94
+        "ramp": 25,
+        "weight": 0.72
       },
       {
         "name": "Bus Stop",

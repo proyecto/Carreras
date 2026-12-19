@@ -122,6 +122,7 @@ function buildProceduralGrandstand(trk, set) {
         { mb, md, toStraight: toExtra },
         {
           ...model.params,
+          ...(extra.params || {}),
           s0: -extra.s1,
           s1: -extra.s0,
           d0: -Math.abs(extra.d0),
