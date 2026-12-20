@@ -56,11 +56,14 @@ function gameStep() {
       VEH.brakeBias = Math.max(0.52, Math.round((curBB - 0.01) * 100) / 100);
     }
     if (edge & K_R) {
-      // Recoloca el coche sin reiniciar el estado de los neumáticos
-      const s = VEH.s;
-      vehicleReset(s, clamp(VEH.d, -2, 2), 0, VEH, VIN, false);
-      GS.cut = true;
-      GS.chaseInit = false;
+      // Un corredor marcado como DNF (empanzado en grava o retirado) no puede volver a la carrera
+      if (!VEH.beached && !VEH.retired) {
+        // Recoloca el coche sin reiniciar el estado de los neumáticos
+        const s = VEH.s;
+        vehicleReset(s, clamp(VEH.d, -2, 2), 0, VEH, VIN, false);
+        GS.cut = true;
+        GS.chaseInit = false;
+      }
     }
     // Entradas IA del rival o sincronización multijugador P2P (muestreadas a 60 Hz)
     if (GAME.rivalEnabled !== false && typeof VEH_RIVAL !== "undefined") {

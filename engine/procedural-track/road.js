@@ -24,6 +24,7 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
   const asphaltMb = useSurfTex ? new MeshBuilder(n * 16) : mb;
   const gravelMb = useSurfTex ? new MeshBuilder(n * 6) : mb;
   const grassMb = useSurfTex ? new MeshBuilder(n * 10) : mb;
+  const kerbMb = useSurfTex ? new MeshBuilder(n * 4) : mb;
   const bankLim = trk.hw || 6.0;
   const bankDy = (d, b) => {
     const cd = d < -bankLim ? -bankLim : d > bankLim ? bankLim : d;
@@ -253,17 +254,24 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
       }
     }
 
+    const lineCol = useSurfTex ? [0.97, 0.97, 0.92] : [0.88, 0.88, 0.82];
     for (const side of [-1, 1]) {
       const rI = side < 0 ? roadLi : roadRi;
       const rJ = side < 0 ? roadLj : roadRj;
       addRunoffBand(
         xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
         rI - 0.22, rI - 0.06, rJ - 0.22, rJ - 0.06,
-        [0.88, 0.88, 0.82],
+        lineCol,
         0.055,
         0.055,
         bankI,
         bankJ,
+        asphaltMb,
+        useSurfTex ? 1 : 5,
+        232,
+        useSurfTex ? 3.2 : 0,
+        segS,
+        nextS,
       );
     }
 
@@ -288,6 +296,12 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
           0.048,
           bankI,
           bankJ,
+          kerbMb,
+          useSurfTex ? 1 : 5,
+          228,
+          useSurfTex ? 2.0 : 0,
+          segS,
+          nextS,
         );
       } else if (kType === 2) {
         // Vértice interior pintado en azul turquesa FIA + piano interior (estilo Bus Stop)
@@ -301,6 +315,12 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
           0.048,
           bankI,
           bankJ,
+          kerbMb,
+          useSurfTex ? 1 : 5,
+          228,
+          useSurfTex ? 2.0 : 0,
+          segS,
+          nextS,
         );
         addRunoffBand(
           xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
@@ -310,6 +330,12 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
           0.032,
           bankI,
           bankJ,
+          asphaltMb,
+          useSurfTex ? 1 : 5,
+          236,
+          useSurfTex ? 3.8 : 0,
+          segS,
+          nextS,
         );
       }
 
@@ -494,6 +520,7 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
     addTexturedProceduralBatch(asphaltMb, "asphalt", 7, 1e9, set);
     addTexturedProceduralBatch(gravelMb, "gravel", 7, 1e9, set);
     addTexturedProceduralBatch(grassMb, "grass", 7, 1e9, set);
+    addTexturedProceduralBatch(kerbMb, "kerb", 7, 1e9, set);
   }
 }
 

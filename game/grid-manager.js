@@ -202,6 +202,7 @@ class GridManager {
           }
           const elapsedDnf = (VR.time || 0) - (VR._dnfTime || 0);
           if ((pLap > VR._dnfLap && elapsedDnf > 20) || elapsedDnf > 65) {
+            VR.retired = true;
             VR.aiPitMode = "PARKED";
             VR.x = 1e6;
             VR.y = -50;
@@ -294,6 +295,7 @@ class GridManager {
               if (stall) {
                 vehicleReset(stall.s, stall.d, 0, VR, r.vin);
                 VR.aiPitMode = "PARKED";
+                VR.retired = true;
                 VR.retiredInPit = true;
                 VR.beached = false;
                 VR.gravelTime = 0;

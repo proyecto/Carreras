@@ -108,9 +108,9 @@ function aiBuildPath() {
       l3 = Math.hypot(px[b] - px[a], pz[b] - pz[a]);
     kl[i] = (2 * cr) / (l1 * l2 * l3 + 1e-9);
   }
-  // Perfil de velocidad GT3 competitivo (con física de carga aero y peralte real)
-  const aLat = Math.max(19.5, _aiV("maxLatAccel", 19.5));
-  const aBrk = Math.max(17.5, _aiV("maxBrakeAccel", 17.5));
+  // Perfil de velocidad GT3 realista (agarre mecánico + peralte + frenada alcanzable sin pasarse de largo)
+  const aLat = Math.min(12.2, Math.max(10.0, _aiV("maxLatAccel", 12.2)));
+  const aBrk = Math.min(11.2, Math.max(9.5, _aiV("maxBrakeAccel", 11.2)));
   const vMax = Math.max(102.0, _aiV("maxSpeed", 102.0));
   for (let i = 0; i < N; i++) {
     let k = 0;

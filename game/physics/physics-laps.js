@@ -12,6 +12,7 @@ function stepGravelBeaching(V, P, dt, speed, throttle) {
       V.gravelTime = (V.gravelTime || 0) + dt;
       if (V.gravelTime > 0.35 || (gravelWheels === 4 && speed < 1.0)) {
         V.beached = true;
+        V.retired = true;
       }
     } else if (gravelWheels < 3) {
       V.gravelTime = Math.max(0, (V.gravelTime || 0) - dt * 2);
