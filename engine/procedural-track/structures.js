@@ -283,12 +283,17 @@ function buildProceduralStreetLights(trk, set, sampleTerrain, railDistanceAt) {
   const hasPit =
     pit && Number.isFinite(pit.entryS) && Number.isFinite(pit.exitS);
 
+  const pitSpan = hasPit
+    ? (((pit.exitS + 18) - (pit.entryS - 18)) % length + length) % length
+    : 0;
+
   for (let i = 0; i < nLamps; i++) {
     const s = i * step + 15;
     for (const side of [-1, 1]) {
-      // No plantar farolas dentro del carril ni atravesando el edificio de boxes
-      if (hasPit && side === pitSide && s >= pit.entryS - 18 && s <= pit.exitS + 18) {
-        continue;
+      // No plantar farolas dentro del carril ni atravesando el edificio de boxes (circular)
+      if (hasPit && side === pitSide) {
+        const off = (((s - (pit.entryS - 18)) % length) + length) % length;
+        if (off <= pitSpan) continue;
       }
       const barD =
         typeof railDistanceAt === "function"

@@ -65,9 +65,9 @@
   },
   {
     "id": "spa_ardennes_basic",
-    "name": "Spa-Ardennes",
-    "subtitle": "Circuito básico inspirado en Spa-Francorchamps",
-    "specs": "7.000 km · 12 curvas básicas · Bélgica",
+    "name": "Spa-Francorchamps",
+    "subtitle": "Circuit de Spa-Francorchamps · Ardenas",
+    "specs": "7.004 km · 19 curvas FIA · Bélgica",
     "json": "models/tracks/spa_ardennes_basic.json",
     "active": true
   }

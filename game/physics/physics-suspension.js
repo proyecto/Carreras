@@ -12,8 +12,8 @@ const _fzTargets = new Float64Array(4);
 function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
   const dPitchDt = (V.gPitch - (V.prevGPitch || 0)) / dt;
   V.prevGPitch = V.gPitch;
-  const aVertCrest = Math.max(-4.6, Math.min(5.6, V.vx * dPitchDt * 0.85));
-  const gEff = Math.max(4.5, g + aVertCrest);
+  const aVertCrest = Math.max(-6.8, Math.min(11.5, V.vx * dPitchDt * 0.95));
+  const gEff = Math.max(2.5, g + aVertCrest);
   const W = effM * gEff;
   const dFx = (effM * V.ax * P.h) / P.L;
   const dFy = (effM * V.ay * P.h) / P.tw;
@@ -49,7 +49,12 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
     const wz = V.wzone[i];
     let bump = 0;
     if (wz === ZONE.KERB) {
-      bump = (0.010 + 0.007 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+      bump = (0.012 + 0.009 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+      const wi = V.whint ? V.whint[i] | 0 : 0;
+      const kArr = V.d < 0 ? TRK.kerbL : TRK.kerbR;
+      if (kArr && kArr[wi] === 3 && wi % 3 !== 2) {
+        bump += 0.028 * spdRamp;
+      }
       kerbJoltAcc += Math.abs(bump) * 16;
     } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
       bump = 0.007 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;

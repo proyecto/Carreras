@@ -1,9 +1,10 @@
 {
   "treeModels": [
-    "tree_broadleaf_15m",
-    "tree_compact_8m",
+    "tree_ardennes_fir_20m",
+    "tree_ardennes_fir_20m",
     "tree_tall_23m",
-    "tree_young_6m"
+    "tree_broadleaf_15m",
+    "tree_compact_8m"
   ],
   "terrain": {
     "type": "ardennes",
@@ -21,14 +22,31 @@
   },
   "pit": {
     "side": 1,
-    "entryS": 120,
-    "commitS": 160,
-    "commitD": 8,
-    "laneS0": 200,
-    "laneS1": 680,
-    "exitS": 735,
-    "wallD": 12,
+    "entryS": 6640,
+    "commitS": 6720,
+    "commitD": 8.5,
+    "laneS0": 150,
+    "laneS1": 700,
+    "wallEndS": 985,
+    "exitS": 1115,
+    "wallD": 11.2,
     "outerD": 28,
+    "entryOuterProfile": [
+      [6640, 13.5],
+      [6710, 14.8],
+      [6850, 15.2],
+      [6960, 18.0],
+      [80, 26.0],
+      [150, 28.0]
+    ],
+    "exitOuterProfile": [
+      [700, 26.0],
+      [770, 17.5],
+      [840, 15.2],
+      [935, 15.2],
+      [1020, 15.0],
+      [1115, 11.2]
+    ],
     "boxS": 250,
     "boxD": 22,
     "boxCount": 14,
@@ -38,7 +56,11 @@
     "bldS1": 690,
     "bldD0": 31,
     "bldD1": 47,
-    "speedLimitKmh": 70
+    "speedLimitKmh": 60,
+    "speedLimitByClass": {
+      "f1": 80,
+      "gt3": 60
+    }
   },
   "pitBuildingModel": "standard_pit_building",
   "crowdModels": ["pit_crew_gt3", "track_spectators"],
@@ -111,13 +133,26 @@
       "side": -1
     },
     {
-      "name": "Grada Raidillon (Gold 3)",
-      "s0": 1460,
-      "s1": 1700,
+      "name": "Gran Tribuna Cubierta Cima Raidillon (Gold 3)",
+      "s0": 1510,
+      "s1": 1775,
       "d0": 36,
-      "d1": 56,
+      "d1": 60,
       "side": -1,
-      "yOffset": 5.0
+      "yOffset": 6.5,
+      "params": {
+        "nRows": 18,
+        "run": 0.92,
+        "rise": 0.42,
+        "yF": 1.4,
+        "nSec": 6,
+        "aisle": 1.8,
+        "withRoof": true,
+        "seatColors": [
+          [0.82, 0.10, 0.12],
+          [0.95, 0.76, 0.08]
+        ]
+      }
     },
     {
       "name": "Grada Pouhon (S3)",
@@ -206,19 +241,25 @@
     }
   ],
   "signageBanners": [
-    { "bg": "#0d3d22", "top": "#f2c300", "bot": "#d41e24", "title": "SPA-ARDENNES", "sub": "EAU ROUGE  ·  RAIDILLON", "flag": true },
-    { "bg": "#10284e", "top": "#28a9e0", "bot": "#f2c300", "title": "SECTOR 1", "sub": "KEMMEL STRAIGHT  ·  GT3", "flag": false },
-    { "bg": "#1b1f26", "top": "#d41e24", "bot": "#f2f4f7", "title": "GT3 CHAMPIONSHIP", "sub": "POUHON  ·  ARDENNES GP", "check": true },
+    { "bg": "#0d3d22", "top": "#f2c300", "bot": "#d41e24", "title": "SPA-FRANCORCHAMPS", "sub": "EAU ROUGE  ·  RAIDILLON", "flag": true },
+    { "bg": "#10284e", "top": "#28a9e0", "bot": "#f2c300", "title": "SECTOR 1", "sub": "KEMMEL STRAIGHT  ·  7.004 KM", "flag": false },
+    { "bg": "#1b1f26", "top": "#d41e24", "bot": "#f2f4f7", "title": "GT3 CHAMPIONSHIP", "sub": "POUHON  ·  BELGIAN GP", "check": true },
     { "bg": "#7a1216", "top": "#f2c300", "bot": "#14171c", "title": "SECTOR 3", "sub": "BLANCHIMONT  ·  300 KM/H", "flag": true }
   ],
   "signageBoards": [
-    { "bg": "#0e4225", "acc": "#f2c300", "main": "SPA-ARDENNES", "sub": "CIRCUIT DES ARDENNES · 7.004 KM", "style": "flag" },
-    { "bg": "#b5181e", "acc": "#ffffff", "main": "GT3 WORLD SERIES", "sub": "ENDURANCE CHAMPIONSHIP", "style": "check" },
+    { "bg": "#0e4225", "acc": "#f2c300", "main": "SPA-FRANCORCHAMPS", "sub": "CIRCUIT DE SPA · 7.004 KM · 19 CURVAS", "style": "flag" },
+    { "bg": "#b5181e", "acc": "#ffffff", "main": "GT3 WORLD SERIES", "sub": "24H ENDURANCE CHAMPIONSHIP", "style": "check" },
     { "bg": "#14161a", "acc": "#f5c800", "main": "PIRELLO  P ZERO", "sub": "OFFICIAL TYRE SUPPLIER", "style": "stripe" },
     { "bg": "#123060", "acc": "#e62429", "main": "ARDENNES MOTORSPORT", "sub": "BELGIUM GRAND PRIX", "style": "flag" },
-    { "bg": "#101216", "acc": "#f2c300", "main": "I ♥ ARDENNES", "sub": "EAU ROUGE  ·  RAIDILLON", "style": "flag" }
+    { "bg": "#101216", "acc": "#f2c300", "main": "I ♥ SPA", "sub": "EAU ROUGE  ·  RAIDILLON", "style": "flag" }
   ],
   "bridges": [
+    {
+      "name": "Pasarela Recta de Meta",
+      "model": "fia_sponsor_gantry",
+      "s": 520,
+      "bannerSlot": 0
+    },
     {
       "name": "Puente Bajada Eau Rouge",
       "model": "fia_pedestrian_bridge",
@@ -226,10 +267,22 @@
       "bannerSlot": 0
     },
     {
+      "name": "Pasarela Cima Raidillon",
+      "model": "fia_pedestrian_bridge",
+      "s": 1890,
+      "bannerSlot": 1
+    },
+    {
       "name": "Arco Sector Kemmel",
       "model": "fia_sponsor_gantry",
       "s": 2320,
       "bannerSlot": 1
+    },
+    {
+      "name": "Pasarela Frenada Les Combes",
+      "model": "fia_sponsor_gantry",
+      "s": 2820,
+      "bannerSlot": 2
     },
     {
       "name": "Puente Entrada Pouhon",
@@ -253,12 +306,20 @@
       "d": 52
     },
     {
-      "name": "Boxes Antiguos de Resistencia",
+      "name": "Boxes Antiguos de Resistencia (Bloque 1)",
       "model": "endurance_pit_building",
-      "s": 1130,
+      "s": 1120,
       "side": 1,
-      "d": 24,
-      "bayCount": 10
+      "d": 25,
+      "bayCount": 14
+    },
+    {
+      "name": "Boxes Antiguos de Resistencia (Bloque 2)",
+      "model": "endurance_pit_building",
+      "s": 1220,
+      "side": 1,
+      "d": 25,
+      "bayCount": 8
     },
     {
       "name": "Chalet Ardenas La Source Talud",

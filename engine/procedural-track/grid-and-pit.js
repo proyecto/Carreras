@@ -147,9 +147,10 @@ function buildProceduralPitLane(trk, set) {
     const distance = (end - start) % length;
     return distance < 0 ? distance + length : distance;
   };
+  const wallEndS = Number.isFinite(pit.wallEndS) ? pit.wallEndS : pit.laneS1;
   const laneSpan = span(pit.entryS, pit.exitS);
   const entryToLane = span(pit.entryS, pit.laneS0);
-  const entryToWallEnd = span(pit.entryS, pit.laneS1);
+  const entryToWallEnd = span(pit.entryS, wallEndS);
   if (
     laneSpan <= 0 ||
     entryToLane <= 0 ||
@@ -163,15 +164,19 @@ function buildProceduralPitLane(trk, set) {
   const roadEdge = Math.max(5.5, trk.hw || 6);
   const wallD = pit.wallD || 8;
   const outerD = pit.outerD || wallD + 12;
+  const entryTaper = Math.min(entryToLane, 70);
+  const exitSpan = laneSpan - entryToWallEnd;
+  const exitTaper = Math.min(exitSpan, 75);
   const innerAt = (s) => {
     const progress = span(pit.entryS, s);
-    if (progress <= entryToLane) {
-      const t = progress / entryToLane;
+    if (progress <= entryTaper) {
+      const t = progress / Math.max(1, entryTaper);
       return roadEdge + (wallD - roadEdge) * t;
     }
     if (progress <= entryToWallEnd) return wallD;
-    const exitSpan = laneSpan - entryToWallEnd;
-    const t = (progress - entryToWallEnd) / exitSpan;
+    const exitProgress = progress - entryToWallEnd;
+    if (exitProgress < exitSpan - exitTaper) return wallD;
+    const t = (exitProgress - (exitSpan - exitTaper)) / Math.max(1, exitTaper);
     return wallD + (roadEdge - wallD) * t;
   };
   const outerAt = (s) => {
@@ -280,7 +285,7 @@ function buildProceduralPitLane(trk, set) {
   if (lane.ni > 0) set.add(lane.upload(), 0, 5);
   if (markings.ni > 0) set.add(markings.upload(), 0, 5);
 
-  const wallSpan = span(pit.laneS0, pit.laneS1);
+  const wallSpan = span(pit.laneS0, wallEndS);
   const wallSteps = Math.max(2, Math.ceil(wallSpan / sampleStep));
   const wallPath = [];
   const wallPosition = new Float64Array(5);

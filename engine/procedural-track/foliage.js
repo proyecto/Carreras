@@ -34,9 +34,12 @@ function buildProceduralFoliage(ctx, set) {
   // Garantiza que nunca aparezca un árbol debajo o dentro de una grada o boxes.
   const exclusionDiscs = [];
   const exPos = new Float64Array(5);
+  const trackLen = n * (trk.ds || 4);
   const addExclusionSpan = (s0, s1, side, dMid, radius) => {
     if (!Number.isFinite(s0) || !Number.isFinite(s1) || typeof trackPos !== "function") return;
-    const len = Math.max(0, s1 - s0);
+    let len = s1 - s0;
+    if (len < 0 && trackLen > 0) len += trackLen;
+    if (len <= 0) return;
     const steps = Math.max(2, Math.ceil(len / 22));
     const r2 = radius * radius;
     for (let k = 0; k <= steps; k++) {
@@ -254,28 +257,31 @@ function buildProceduralFoliage(ctx, set) {
       if (density < 0.08) continue;
 
       const barAtSide = barEdgeAt(i, side);
-      const rows = density >= 0.72 ? 4 : density >= 0.35 ? 2 : 1;
+      const isClosedWall = density >= 0.92;
+      const rows = isClosedWall ? 5 : density >= 0.72 ? 4 : density >= 0.35 ? 2 : 1;
       for (let row = 0; row < rows; row++) {
         const rnd = hash01(i, side, row + 1);
         const threshold =
           row === 0
-            ? Math.min(0.97, density * 1.15)
+            ? Math.min(0.98, density * 1.15)
             : row === 1
               ? Math.min(0.95, density * 1.05)
               : row === 2
                 ? Math.min(0.92, density * 0.95)
-                : Math.min(0.85, density * 0.85);
+                : Math.min(0.86, density * 0.85);
         if (rnd > threshold) continue;
 
         const baseOff =
           row === 0
-            ? barAtSide + 4.5
+            ? barAtSide + (isClosedWall ? 2.4 : 4.5)
             : row === 1
-              ? barAtSide + 12.5
+              ? barAtSide + (isClosedWall ? 9.0 : 12.5)
               : row === 2
-                ? barAtSide + 24
-                : barAtSide + 40;
-        const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? 5 : 10);
+                ? barAtSide + 20
+                : row === 3
+                  ? barAtSide + 34
+                  : barAtSide + 48;
+        const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? (isClosedWall ? 2.6 : 5) : 9);
         const alongJitter = (hash01(i, side, row + 23) - 0.5) * 10;
         const offset = baseOff + lateralJitter;
 
@@ -287,7 +293,8 @@ function buildProceduralFoliage(ctx, set) {
 
         if (isExcluded(treeX, treeZ)) continue;
         const terrainHit = sampleTerrain(treeX, treeZ);
-        if (terrainHit.dist < Math.max(12, terrainHit.barMax + 4.5)) continue;
+        const minTreeDist = isClosedWall ? Math.max(9.5, terrainHit.barMax + 2.2) : Math.max(12, terrainHit.barMax + 4.5);
+        if (terrainHit.dist < minTreeDist) continue;
 
         const shadeSeed = hash01(i, side, row + 53);
         const tintRoll = hash01(i, side, row + 89);

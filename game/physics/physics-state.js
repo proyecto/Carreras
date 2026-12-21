@@ -261,11 +261,19 @@ function groundQ(wi, veh = VEH) {
       const kx = ad - roadEdge;
       if (kx > 0 && kx < KERB_W)
         y +=
-          0.008 +
-          0.022 *
+          0.012 +
+          0.036 *
             Math.sin(Math.min(1, kx / (KERB_W * 0.82)) * PI * 0.5) *
             (kx > KERB_W * 0.82 ? (KERB_W - kx) / (KERB_W * 0.18) : 1) +
-          0.0045 * Math.sin(q[2] * 5.2);
+          0.008 * Math.sin(q[2] * 5.2);
+    }
+    const kArr = d < 0 ? TRK.kerbL : TRK.kerbR;
+    if (kArr && kArr[i0] === 3) {
+      const kx = ad - roadEdge;
+      if (kx >= 1.38 && kx <= 2.02 && i0 % 3 !== 2) {
+        const st = (kx - 1.38) / 0.64;
+        y += 0.115 * Math.sin(st * PI);
+      }
     }
   } else {
     hfAtQ(q);

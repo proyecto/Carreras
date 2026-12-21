@@ -284,58 +284,28 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
       const kType = kerbAt(i, side);
       let outerI = rI;
       let outerJ = rJ;
-      if (kType === 1) {
+      if (kType >= 1 && typeof addProceduralSteppedKerb === "function") {
+        const res = addProceduralSteppedKerb(
+          {
+            i, side, kType, rI, rJ,
+            xi, yi, zi, xj, yj, zj,
+            nxi, nzi, nxj, nzj,
+            bankI, bankJ, kerbColA, kerbColB,
+            kerbMb, asphaltMb, useSurfTex, segS, nextS,
+          },
+          addRunoffBand,
+        );
+        outerI = res.outerI;
+        outerJ = res.outerJ;
+      } else if (kType === 1) {
         outerI = rI + kerbWidth;
         outerJ = rJ + kerbWidth;
         const colK = Math.floor(i / 6) % 2 === 0 ? kerbColA : kerbColB;
         addRunoffBand(
           xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
           rI, outerI, rJ, outerJ,
-          colK,
-          0.035,
-          0.048,
-          bankI,
-          bankJ,
-          kerbMb,
-          useSurfTex ? 1 : 5,
-          228,
-          useSurfTex ? 2.0 : 0,
-          segS,
-          nextS,
-        );
-      } else if (kType === 2) {
-        // Vértice interior pintado en azul turquesa FIA + piano interior (estilo Bus Stop)
-        outerI = rI + 2.6;
-        outerJ = rJ + 2.6;
-        addRunoffBand(
-          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-          rI, rI + kerbWidth, rJ, rJ + kerbWidth,
-          Math.floor(i / 6) % 2 === 0 ? kerbColA : kerbColB,
-          0.035,
-          0.048,
-          bankI,
-          bankJ,
-          kerbMb,
-          useSurfTex ? 1 : 5,
-          228,
-          useSurfTex ? 2.0 : 0,
-          segS,
-          nextS,
-        );
-        addRunoffBand(
-          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-          rI + kerbWidth, outerI, rJ + kerbWidth, outerJ,
-          [0.10, 0.56, 0.62],
-          0.032,
-          0.032,
-          bankI,
-          bankJ,
-          asphaltMb,
-          useSurfTex ? 1 : 5,
-          236,
-          useSurfTex ? 3.8 : 0,
-          segS,
-          nextS,
+          colK, 0.035, 0.048, bankI, bankJ,
+          kerbMb, useSurfTex ? 1 : 5, 228, useSurfTex ? 2.0 : 0, segS, nextS,
         );
       }
 

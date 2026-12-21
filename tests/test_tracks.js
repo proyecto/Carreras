@@ -397,11 +397,17 @@ function runTracksTestSuite() {
         Number.isFinite(spec.pit.commitD) && spec.pit.commitD >= 0,
         `[${spec.id}] La distancia lateral de compromiso es positiva`,
       );
+      const trackL = spec.points.length * (spec.ds || 4);
+      const pitOff = (v) => (((v - spec.pit.entryS) % trackL) + trackL) % trackL;
+      const oCommit = pitOff(spec.pit.commitS);
+      const oLane0 = pitOff(spec.pit.laneS0);
+      const oLane1 = pitOff(spec.pit.laneS1);
+      const oExit = pitOff(spec.pit.exitS);
       assert(
-        spec.pit.entryS <= spec.pit.commitS &&
-          spec.pit.commitS < spec.pit.laneS0 &&
-          spec.pit.laneS0 < spec.pit.laneS1 &&
-          spec.pit.laneS1 < spec.pit.exitS,
+        oCommit >= 0 &&
+          oCommit < oLane0 &&
+          oLane0 < oLane1 &&
+          oLane1 < oExit,
         `[${spec.id}] Entrada, compromiso y salida del pitlane están ordenados`,
       );
     }

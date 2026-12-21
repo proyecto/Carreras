@@ -80,31 +80,39 @@
 
     // Rampa suave en boca de entrada/salida para transición sin escalones
     let outerLimit = pExit >= 0 ? exitOuterD : outerD;
-    if (
-      pExit >= 0 &&
-      Array.isArray(pit.exitOuterProfile) &&
-      pit.exitOuterProfile.length >= 2
-    ) {
-      const prof = pit.exitOuterProfile;
-      const offS = circSpan(pit.laneS1, s, L);
-      let prevS = circSpan(pit.laneS1, prof[0][0], L);
+    const sampleProfile = (prof, baseS) => {
+      const offS = circSpan(baseS, s, L);
+      let prevS = circSpan(baseS, prof[0][0], L);
       let prevD = prof[0][1];
-      outerLimit = prevD;
+      let val = prevD;
       for (let i = 1; i < prof.length; i++) {
-        const curS = circSpan(pit.laneS1, prof[i][0], L);
+        const curS = circSpan(baseS, prof[i][0], L);
         const curD = prof[i][1];
         if (offS <= curS) {
           const span = Math.max(1e-3, curS - prevS);
           const t = Math.max(0, Math.min(1, (offS - prevS) / span));
-          outerLimit = prevD + (curD - prevD) * t;
-          break;
+          return prevD + (curD - prevD) * t;
         }
         prevS = curS;
         prevD = curD;
-        outerLimit = curD;
+        val = curD;
       }
+      return val;
+    };
+    const hasEntryProf =
+      pEntry >= 0 &&
+      Array.isArray(pit.entryOuterProfile) &&
+      pit.entryOuterProfile.length >= 2;
+    const hasExitProf =
+      pExit >= 0 &&
+      Array.isArray(pit.exitOuterProfile) &&
+      pit.exitOuterProfile.length >= 2;
+    if (hasEntryProf) {
+      outerLimit = sampleProfile(pit.entryOuterProfile, pit.entryS);
+    } else if (hasExitProf) {
+      outerLimit = sampleProfile(pit.exitOuterProfile, pit.laneS1);
     }
-    if (pEntry >= 0 && pEntry < 0.35) {
+    if (!hasEntryProf && pEntry >= 0 && pEntry < 0.35) {
       const t = pEntry / 0.35;
       outerLimit = wallD + (outerD - wallD) * t;
     } else if (pExit >= 0) {
@@ -114,6 +122,15 @@
       if (remM < taperM) {
         const t = remM / Math.max(1.0, taperM);
         outerLimit = wallD + (outerLimit - wallD) * t;
+      }
+    }
+
+    let speedLimitKmh = pit.speedLimitKmh || 80;
+    const vehAny = typeof VEH !== "undefined" ? /** @type {any} */ (VEH) : null;
+    if (pit.speedLimitByClass && vehAny && vehAny.carClass) {
+      const cls = String(vehAny.carClass).toLowerCase();
+      if (typeof pit.speedLimitByClass[cls] === "number") {
+        speedLimitKmh = pit.speedLimitByClass[cls];
       }
     }
 
@@ -137,7 +154,7 @@
       wallD,
       side,
       boxDist,
-      speedLimitKmh: pit.speedLimitKmh || 80,
+      speedLimitKmh,
     };
   }
 

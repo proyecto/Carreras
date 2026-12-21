@@ -22,5 +22,11 @@
     "name": "Young tree · 6 m",
     "json": "models/trees/tree_young_6m.json",
     "active": true
+  },
+  {
+    "id": "tree_ardennes_fir_20m",
+    "name": "Ardennes Fir / Spruce · 20 m",
+    "json": "models/trees/tree_ardennes_fir_20m.json",
+    "active": true
   }
 ]

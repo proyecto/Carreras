@@ -351,6 +351,14 @@ fn surf(in: V2F, ff: bool) -> Surface {
       offR,
       gravL,
       gravR,
+      kerbL:
+        Array.isArray(spec.kerbL) && spec.kerbL.length === N
+          ? new Uint8Array(spec.kerbL)
+          : null,
+      kerbR:
+        Array.isArray(spec.kerbR) && spec.kerbR.length === N
+          ? new Uint8Array(spec.kerbR)
+          : null,
       aiLine:
         Array.isArray(spec.aiLine) && spec.aiLine.length === N
           ? new Float32Array(spec.aiLine)

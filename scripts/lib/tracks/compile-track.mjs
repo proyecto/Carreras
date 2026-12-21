@@ -28,6 +28,8 @@ function evaluateSurfaceProfiles(cfg, N, ds, hw) {
   const bankZones = cfg.bankZones || [];
   const kerbZones = cfg.kerbZones || [];
   const tealZonesR = cfg.tealKerbZonesR || [];
+  const sausageZonesL = cfg.sausageKerbZonesL || [];
+  const sausageZonesR = cfg.sausageKerbZonesR || [];
 
   const roadL = new Array(N);
   const roadR = new Array(N);
@@ -160,11 +162,13 @@ function evaluateSurfaceProfiles(cfg, N, ds, hw) {
     for (const z of bankZones) bVal += z.value * windowS(s, z.s0, z.s1, z.ramp);
     bank[i] = Number(bVal.toFixed(4));
 
-    // 5. Pianos selectivos
+    // 5. Pianos selectivos (1=escalonado 3D, 2=turquesa FIA, 3=sausage kerb 3D)
     const inCorner = kerbZones.some(([a, b]) => s >= a && s <= b);
     const inTealR = tealZonesR.some(([a, b]) => s >= a && s <= b);
-    kerbL[i] = inCorner ? 1 : 0;
-    kerbR[i] = inTealR ? 2 : inCorner ? 1 : 0;
+    const inSausageL = sausageZonesL.some(([a, b]) => s >= a && s <= b);
+    const inSausageR = sausageZonesR.some(([a, b]) => s >= a && s <= b);
+    kerbL[i] = inSausageL ? 3 : inCorner ? 1 : 0;
+    kerbR[i] = inSausageR ? 3 : inTealR ? 2 : inCorner ? 1 : 0;
   }
 
   return {
@@ -201,7 +205,13 @@ export function compileProceduralTrack(trackDir, outDir = "models/tracks") {
   const spline = closedSpline(geom.controls);
   const { result: planar, length: measuredLength } = resampleClosed(spline, N);
   const scale = meta.targetLength / measuredLength;
-  const smoothElev = buildSmoothElevation(geom.elevKnots, N, meta.ds);
+  const smoothElev = buildSmoothElevation(
+    geom.elevKnots,
+    N,
+    meta.ds,
+    meta.elevBlurRadius ?? 18,
+    meta.elevBlurSigma ?? 6.0,
+  );
 
   const points = planar.map(([x, z], i) => [
     Number((x * scale).toFixed(3)),

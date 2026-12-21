@@ -45,6 +45,7 @@
     "engine/ac-track-runtime.js",
     "engine/procedural-track/surface-textures.js",
     "engine/procedural-track/terrain.js",
+    "engine/procedural-track/kerbs-3d.js",
     "engine/procedural-track/road.js",
     "engine/procedural-track/foliage.js",
     "engine/procedural-track/grid-and-pit.js",
