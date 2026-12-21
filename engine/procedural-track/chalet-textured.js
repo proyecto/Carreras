@@ -218,6 +218,7 @@ function buildProceduralTexturedChalets(chalets, fallbackSet) {
 
   for (const ch of chalets) {
     const { cx, cy, cz, tx, tz, halfL, halfW, wallH, roofH } = ch;
+    const foundD = Number.isFinite(ch.foundationDepth) ? Math.max(0.8, ch.foundationDepth) : 1.5;
     const nx = -tz, nz = tx;
     const pt = (l, y, w) => [
       cx + tx * l + nx * w,
@@ -234,6 +235,16 @@ function buildProceduralTexturedChalets(chalets, fallbackSet) {
     const t1 = pt(halfL, wallH, -halfW);
     const t2 = pt(halfL, wallH, halfW);
     const t3 = pt(-halfL, wallH, halfW);
+
+    // Zócalo / muro de cimentación de piedra hacia abajo para anclar la casa en pendientes pronunciadas
+    const f0 = pt(-halfL, -foundD, -halfW);
+    const f1 = pt(halfL, -foundD, -halfW);
+    const f2 = pt(halfL, -foundD, halfW);
+    const f3 = pt(-halfL, -foundD, halfW);
+    _addUvQuad(mb, f0, b0, b1, f1, [0.5, 0.5], [0.5, 0.28], [1.0, 0.28], [1.0, 0.5]);
+    _addUvQuad(mb, f2, b2, b3, f3, [0.5, 0.5], [0.5, 0.28], [1.0, 0.28], [1.0, 0.5]);
+    _addUvQuad(mb, f1, b1, b2, f2, [0.5, 0.5], [0.5, 0.28], [1.0, 0.28], [1.0, 0.5]);
+    _addUvQuad(mb, f3, b3, b0, f0, [0.5, 0.5], [0.5, 0.28], [1.0, 0.28], [1.0, 0.5]);
 
     // 4 paredes exteriores mapeadas al atlas (fachada 0..0.5, laterales 0.5..1.0)
     // Fachada -n (b0->b1)

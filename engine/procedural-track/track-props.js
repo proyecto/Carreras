@@ -253,17 +253,34 @@ function buildProceduralPaddockProps(ctx, set) {
         color: prop.color || [0.92, 0.92, 0.94],
       });
     } else if (type === "chalet") {
-      // Recolectar chalets para renderizarlos juntos en 1 solo draw call con textura 512x512 y tejado inclinado real
+      // Recolectar chalets para renderizarlos juntos en 1 solo draw call con textura 512x512 y tejado inclinado real.
+      // Muestrear las 4 esquinas para añadir un zócalo de cimentación de piedra que ancle la casa en laderas.
+      const halfL = (p.width || 13.0) * 0.5;
+      const halfW = (p.depth || 9.0) * 0.5;
+      let minCornerY = groundY;
+      if (typeof sampleTerrain === "function") {
+        const cnx = -tz, cnz = tx;
+        for (const sl of [-1, 1]) {
+          for (const sw of [-1, 1]) {
+            const ex = cx + tx * (sl * halfL) + cnx * (sw * halfW);
+            const ez = cz + tz * (sl * halfL) + cnz * (sw * halfW);
+            const ey = sampleTerrain(ex, ez).y;
+            if (ey < minCornerY) minCornerY = ey;
+          }
+        }
+      }
+      const foundationDepth = Math.max(1.2, cy - minCornerY + 1.8);
       chaletsToBuild.push({
         cx,
         cy,
         cz,
         tx,
         tz,
-        halfL: (p.width || 13.0) * 0.5,
-        halfW: (p.depth || 9.0) * 0.5,
+        halfL,
+        halfW,
         wallH: (p.lowerHeight || 3.2) + (p.upperHeight || 2.8),
         roofH: p.roofHeight || 3.4,
+        foundationDepth,
       });
     } else {
       // Pabellón / Carpa Hospitality VIP fotorrealista con cubierta tensada a 4 aguas (1 draw call)

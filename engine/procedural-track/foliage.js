@@ -314,12 +314,20 @@ function buildProceduralFoliage(ctx, set) {
         const targetMb = castShadow
           ? getChunkMb(frontChunks, chunkIdx)
           : getChunkMb(backChunks, chunkIdx);
+        const trunkFoot = 0.9 * scale;
+        const treeBaseY = Math.min(
+          terrainHit.y,
+          sampleTerrain(treeX + trunkFoot, treeZ).y,
+          sampleTerrain(treeX - trunkFoot, treeZ).y,
+          sampleTerrain(treeX, treeZ + trunkFoot).y,
+          sampleTerrain(treeX, treeZ - trunkFoot).y,
+        ) - 0.55;
         addTreeInstance(
           targetMb,
           mesh,
           model,
           treeX,
-          terrainHit.y - 0.35,
+          treeBaseY,
           treeZ,
           scale,
           rot,
@@ -329,7 +337,10 @@ function buildProceduralFoliage(ctx, set) {
 
         // Arbustos altos / sotobosque denso en la linde del bosque para cerrar el horizonte tras la valla
         if (row === 0 && hash01(i, side, 131) < 0.88) {
-          const bushOff = Math.max(barAtSide + 2.2, offset - (1.8 + hash01(i, side, 137) * 2.5));
+          const bushRadius = 1.8 + hash01(i, side, 157) * 1.6;
+          const bushHeight = 1.6 + hash01(i, side, 163) * 1.8;
+          const bushClear = bushRadius * 1.45 + 0.8;
+          const bushOff = Math.max(barAtSide + bushClear, offset - (1.8 + hash01(i, side, 137) * 2.5));
           const bushAlong = alongJitter + (hash01(i, side, 149) - 0.5) * 5.0;
           const bx = point[0] + nx * side * bushOff + tx * bushAlong;
           const bz =
@@ -338,14 +349,22 @@ function buildProceduralFoliage(ctx, set) {
             tz * bushAlong;
           if (!isExcluded(bx, bz)) {
             const bHit = sampleTerrain(bx, bz);
-            if (bHit.dist >= Math.max(10, bHit.barMax + 1.8)) {
+            if (bHit.dist >= Math.max(10, bHit.barMax + bushClear)) {
+              const bFoot = bushRadius * 0.7;
+              const bushBaseY = Math.min(
+                bHit.y,
+                sampleTerrain(bx + bFoot, bz).y,
+                sampleTerrain(bx - bFoot, bz).y,
+                sampleTerrain(bx, bz + bFoot).y,
+                sampleTerrain(bx, bz - bFoot).y,
+              ) - 0.3;
               addBushCluster(
                 getChunkMb(backChunks, chunkIdx),
                 bx,
-                bHit.y,
+                bushBaseY,
                 bz,
-                1.8 + hash01(i, side, 157) * 1.6,
-                1.6 + hash01(i, side, 163) * 1.8,
+                bushRadius,
+                bushHeight,
                 shadeSeed,
                 tint,
               );

@@ -120,7 +120,12 @@ function createProceduralTrackContext(trk) {
 
   for (let i = 0; i < n; i += sampleStride) {
     const p = trk.points[i];
-    const barMax = Math.max(barEdgeAt(i, -1), barEdgeAt(i, 1));
+    let barMax = 0;
+    const endK = Math.min(n, i + sampleStride);
+    for (let k = i; k < endK; k++) {
+      const bm = Math.max(barEdgeAt(k, -1), barEdgeAt(k, 1));
+      if (bm > barMax) barMax = bm;
+    }
     trackSamples.push(
       p[0],
       p.length >= 3 ? p[1] : 55,
@@ -167,7 +172,7 @@ function createProceduralTrackContext(trk) {
         bMinZ = Infinity,
         bMaxZ = -Infinity,
         maxDEnd = dEnd;
-      const stepS = Math.max(dsVal, 6);
+      const stepS = Math.min(dsVal, 4);
       for (let s = s0 - ramp; s <= s1 + ramp; s += stepS) {
         const idx = ((Math.round(s / dsVal) % n) + n) % n;
         const p0 = trk.points[idx];
@@ -250,7 +255,7 @@ function createProceduralTrackContext(trk) {
     }
     return addY;
   };
-  const sampleTerrain = (x, z) => {
+  const sampleBaseTerrain = (x, z) => {
     let bestD2 = Infinity;
     let bestY = minY;
     let bestBar = defaultBar;
@@ -284,13 +289,17 @@ function createProceduralTrackContext(trk) {
       0.41 * smoothstep01(clearEdge + 12, clearEdge + 26, dist);
     const hillBlend = smoothstep01(clearEdge + 16, clearEdge + 135, dist);
     return {
-      y:
-        baseY -
-        roadClearance +
-        naturalHillAt(x, z) * hillBlend +
-        embankmentOffsetAt(x, z),
+      y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
       dist,
       barMax: bestBar,
+    };
+  };
+  const sampleTerrain = (x, z) => {
+    const base = sampleBaseTerrain(x, z);
+    return {
+      y: base.y + embankmentOffsetAt(x, z),
+      dist: base.dist,
+      barMax: base.barMax,
     };
   };
 
@@ -388,6 +397,7 @@ function createProceduralTrackContext(trk) {
     barrierStyleAt,
     bankAt,
     kerbAt,
+    sampleBaseTerrain,
     sampleTerrain,
     barOffsetSmoothAt,
     railDistanceAt,
@@ -395,7 +405,7 @@ function createProceduralTrackContext(trk) {
 }
 
 function buildProceduralTerrain(ctx, set) {
-  const { minX, maxX, minZ, maxZ, sampleTerrain } = ctx;
+  const { minX, maxX, minZ, maxZ, sampleBaseTerrain } = ctx;
   const smoothstep01 = (a, b, x) => {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
@@ -417,7 +427,7 @@ function buildProceduralTerrain(ctx, set) {
     for (let i = 0; i <= gridCols; i++) {
       const x = x0 + i * stepX;
       const idx = j * (gridCols + 1) + i;
-      const s = sampleTerrain(x, z);
+      const s = sampleBaseTerrain(x, z);
       gridY[idx] = s.y;
       gridDist[idx] = s.dist;
       gridBar[idx] = s.barMax;
@@ -489,7 +499,7 @@ function buildProceduralTerrain(ctx, set) {
   const liftFar = useGrassTex ? 1.24 : 1.0;
   for (let ri = 0; ri < ringRadii.length; ri++) {
     const rScale = ringRadii[ri];
-    const startIdx = terrainMb.n;
+    const startIdx = terrainMb.nv;
     ringBase.push(startIdx);
     for (let si = 0; si < ringSegs; si++) {
       const ang = (si / ringSegs) * Math.PI * 2;
@@ -500,7 +510,7 @@ function buildProceduralTerrain(ctx, set) {
       const bz = cz + sa * boxScale * halfZ;
       const px = ri === 0 ? bx : cx + (bx - cx) * rScale;
       const pz = ri === 0 ? bz : cz + (bz - cz) * rScale;
-      const baseS = sampleTerrain(bx, bz);
+      const baseS = sampleBaseTerrain(bx, bz);
       const drop = ri === 0 ? 0 : ri === 1 ? -1.5 : -6.0;
       const py = baseS.y + drop;
       terrainMb.color(0.08 * liftFar, 0.14 * liftFar, 0.036 * liftFar);
@@ -534,9 +544,16 @@ function buildProceduralTerrain(ctx, set) {
       const peakSpan = Math.max(4, dPeak - dStart);
       const tailSpan = Math.max(8, dEnd - dPeak);
       const barMargin = emb.barMargin ?? 1.2;
-      const nS = Math.max(16, Math.ceil((sEnd - sStart) / 6));
-      const nD = 8;
-      const baseV = terrainMb.n;
+      const embHeight = emb.height ?? 6.5;
+      const nS = Math.max(16, Math.ceil((sEnd - sStart) / 4));
+      const nD = 10;
+      const vertCount = (nS + 1) * nD;
+      const posX = new Float32Array(vertCount);
+      const posY = new Float32Array(vertCount);
+      const posZ = new Float32Array(vertCount);
+      const colR = new Float32Array(vertCount);
+      const colG = new Float32Array(vertCount);
+      const colB = new Float32Array(vertCount);
       for (let is = 0; is <= nS; is++) {
         const s = sStart + ((sEnd - sStart) * is) / nS;
         const barD = Math.max(
@@ -547,18 +564,21 @@ function buildProceduralTerrain(ctx, set) {
         const localDPeak = localDStart + peakSpan;
         const localDEnd = localDPeak + tailSpan;
         const dStops = [
-          Math.max(barD + 0.35, localDStart - 0.5),
+          Math.max(barD + 0.55, localDStart - 0.5),
+          localDStart,
           localDStart + peakSpan * 0.22,
-          localDStart + peakSpan * 0.50,
-          localDStart + peakSpan * 0.80,
+          localDStart + peakSpan * 0.48,
+          localDStart + peakSpan * 0.74,
           localDPeak,
-          localDPeak + tailSpan * 0.35,
-          localDPeak + tailSpan * 0.72,
+          localDPeak + tailSpan * 0.25,
+          localDPeak + tailSpan * 0.55,
+          localDPeak + tailSpan * 0.82,
           localDEnd + 4.0,
         ];
         const wS =
           smoothstep01(emb.s0 - ramp, emb.s0 + ramp * 0.5, s) *
           (1 - smoothstep01(emb.s1 - ramp * 0.5, emb.s1 + ramp, s));
+        const isEdgeS = is === 0 || is === nS;
         for (let id = 0; id < nD; id++) {
           const dAbs = dStops[id];
           trackPos(s, side * dAbs, pBuf);
@@ -568,15 +588,57 @@ function buildProceduralTerrain(ctx, set) {
             dAbs <= localDPeak
               ? smoothstep01(localDStart, localDPeak, dAbs)
               : 1 - smoothstep01(localDPeak, localDEnd, dAbs);
-          const baseGround = sampleTerrain(wx, wz).y;
-          const edgeSink = id === 0 || id === nD - 1 ? -0.45 : 0.08;
-          const wy = baseGround + edgeSink;
-          const isSlope = id >= 1 && id <= 3 && wS > 0.2 && wD > 0.12 && wD < 0.88;
-          const cr = (isSlope ? 0.175 : 0.105) * liftFar;
-          const cg = (isSlope ? 0.16 : 0.175) * liftFar;
-          const cb = (isSlope ? 0.095 : 0.046) * liftFar;
-          terrainMb.color(cr, cg, cb);
-          terrainMb.v(wx, wy, wz, 0, 1, 0, wx * 0.055, wz * 0.055);
+          const baseGround = sampleBaseTerrain(wx, wz).y;
+          const edgeSink = isEdgeS || id === 0 || id === nD - 1 ? -0.45 : 0.0;
+          const wy = baseGround + embHeight * wS * wD + edgeSink;
+          const isSlope = id >= 1 && id <= 4 && wS > 0.2 && wD > 0.08 && wD < 0.90;
+          const vi = is * nD + id;
+          posX[vi] = wx;
+          posY[vi] = wy;
+          posZ[vi] = wz;
+          colR[vi] = (isSlope ? 0.175 : 0.105) * liftFar;
+          colG[vi] = (isSlope ? 0.16 : 0.175) * liftFar;
+          colB[vi] = (isSlope ? 0.095 : 0.046) * liftFar;
+        }
+      }
+      const baseV = terrainMb.nv;
+      for (let is = 0; is <= nS; is++) {
+        const is0 = Math.max(0, is - 1);
+        const is1 = Math.min(nS, is + 1);
+        for (let id = 0; id < nD; id++) {
+          const id0 = Math.max(0, id - 1);
+          const id1 = Math.min(nD - 1, id + 1);
+          const vS0 = is0 * nD + id;
+          const vS1 = is1 * nD + id;
+          const vD0 = is * nD + id0;
+          const vD1 = is * nD + id1;
+          const tsx = posX[vS1] - posX[vS0];
+          const tsy = posY[vS1] - posY[vS0];
+          const tsz = posZ[vS1] - posZ[vS0];
+          const tdx = posX[vD1] - posX[vD0];
+          const tdy = posY[vD1] - posY[vD0];
+          const tdz = posZ[vD1] - posZ[vD0];
+          let nx = side < 0 ? tdy * tsz - tdz * tsy : tsy * tdz - tsz * tdy;
+          let ny = side < 0 ? tdz * tsx - tdx * tsz : tsz * tdx - tsx * tdz;
+          let nz = side < 0 ? tdx * tsy - tdy * tsx : tsx * tdy - tsy * tdx;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          if (ny < 0) {
+            nx = -nx;
+            ny = -ny;
+            nz = -nz;
+          }
+          const vi = is * nD + id;
+          terrainMb.color(colR[vi], colG[vi], colB[vi]);
+          terrainMb.v(
+            posX[vi],
+            posY[vi],
+            posZ[vi],
+            nx / nLen,
+            ny / nLen,
+            nz / nLen,
+            posX[vi] * 0.055,
+            posZ[vi] * 0.055,
+          );
         }
       }
       for (let is = 0; is < nS; is++) {
@@ -586,9 +648,9 @@ function buildProceduralTerrain(ctx, set) {
           const c = a + nD;
           const d = c + 1;
           if (side < 0) {
-            terrainMb.quadI(a, b, d, c);
-          } else {
             terrainMb.quadI(a, c, d, b);
+          } else {
+            terrainMb.quadI(a, b, d, c);
           }
         }
       }
