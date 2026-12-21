@@ -559,11 +559,9 @@ function buildProceduralBarriers(ctx, mb) {
       if (style === "none") continue;
 
       if (style === "painted_wall") {
-        // Muro FIA pintado (base verde oscuro + franja superior amarilla y roja estilo Raidillon / Bus Stop)
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.0, 0.80, 0.22, [0.06, 0.34, 0.16]);
-        const isRed = i % 2 === 0;
-        const crownCol = isRed ? [0.78, 0.10, 0.10] : [0.90, 0.72, 0.06];
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.80, 1.15, 0.23, crownCol);
+        // Muro continuo de hormigón blanco FIA (recta principal y salidas de chicane)
+        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.0, 0.24, 0.24, [0.72, 0.74, 0.75]);
+        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.24, 1.12, 0.22, [0.89, 0.90, 0.91]);
       } else if (style === "tecpro") {
         // Respaldo metálico + bloques Tecpro / neumáticos rojos y amarillos delante
         addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.40, 0.96, 0.12, [0.60, 0.64, 0.67]);

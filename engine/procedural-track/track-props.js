@@ -281,6 +281,7 @@ function buildProceduralPaddockProps(ctx, set) {
         wallH: (p.lowerHeight || 3.2) + (p.upperHeight || 2.8),
         roofH: p.roofHeight || 3.4,
         foundationDepth,
+        variant: prop.variant || "brown",
       });
     } else {
       // Pabellón / Carpa Hospitality VIP fotorrealista con cubierta tensada a 4 aguas (1 draw call)

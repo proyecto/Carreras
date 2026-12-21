@@ -293,14 +293,40 @@ function buildProceduralCrowd(ctx) {
     const dOff = Number.isFinite(st.dOffset) ? st.dOffset : 1.8;
     const dStart = Math.abs(st.d0 || 26) + dOff;
     const len = Math.max(10, st.s1 - st.s0);
-    const rows = st.rows || 9;
-    const rowDepth = st.rowDepth || 1.15;
-    const rowRise = st.rowRise || 0.56;
-    const baseY = Number.isFinite(st.baseY) ? st.baseY : 1.4;
+    const stParams = st.params || {};
+    const rows = st.rows || stParams.nRows || 9;
+    const rowDepth = st.rowDepth || stParams.run || 1.15;
+    const rowRise = st.rowRise || stParams.rise || 0.56;
+    const baseY = Number.isFinite(st.baseY)
+      ? st.baseY
+      : Number.isFinite(stParams.yF)
+        ? stParams.yF + 0.35
+        : 1.4;
     const stepS = st.seatStep || defaultSeatStep;
     const cols = Math.max(4, Math.floor((len - 4) / stepS));
     const yOff = st.yOffset || 0;
     const bankLift = !!st.bankOuterLift;
+    const isStraight = !!st.straight;
+    const midS = (st.s0 + st.s1) * 0.5;
+    let stOx = 0, stOy = 0, stOz = 0, stTx = 1, stTz = 0, stRx = 0, stRz = 1;
+    if (isStraight) {
+      trackPos(midS, 0, pos);
+      stOx = pos[0];
+      stOy = pos[1];
+      stOz = pos[2];
+      stTx = pos[3];
+      stTz = pos[4];
+      const yawOff = Number.isFinite(st.yawOffset) ? st.yawOffset : 0;
+      if (yawOff !== 0) {
+        const cy = Math.cos(yawOff), sy = Math.sin(yawOff);
+        const ntx = stTx * cy - stTz * sy;
+        const ntz = stTx * sy + stTz * cy;
+        stTx = ntx;
+        stTz = ntz;
+      }
+      stRx = -stTz;
+      stRz = stTx;
+    }
     const bowlSegs = st.aisleBowlSegs || 0;
     const segLen = bowlSegs > 0 ? trkLen / bowlSegs : 0;
     const aisleEvery = st.aisleEverySeg || 16;
@@ -357,6 +383,11 @@ function buildProceduralCrowd(ctx) {
           px = pos[0] + (posB[0] - pos[0]) * segFrac;
           py = y0 + (y1 - y0) * segFrac + yRel;
           pz = pos[2] + (posB[2] - pos[2]) * segFrac;
+        } else if (isStraight) {
+          const ds = sPos - midS;
+          px = stOx + stTx * ds + stRx * dRow;
+          py = stOy + yRel;
+          pz = stOz + stTz * ds + stRz * dRow;
         } else {
           trackPos(sPos, dRow, pos);
           let baseTrackY = pos[1];

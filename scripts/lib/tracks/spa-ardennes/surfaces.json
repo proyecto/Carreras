@@ -18,17 +18,21 @@
     { "name": "Fagnes / Campus", "s0": 5060, "s1": 5420, "ramp": 75, "extra": 0.55 },
     { "name": "Stavelot", "s0": 5420, "s1": 5820, "ramp": 75, "extra": 0.65 },
     { "name": "Blanchimont", "s0": 6120, "s1": 6580, "ramp": 80, "extra": 0.55 },
-    { "name": "Bus Stop", "s0": 6660, "s1": 6995, "ramp": 65, "extra": 1.35 }
+    { "name": "Bus Stop", "s0": 6660, "s1": 6930, "ramp": 55, "extra": 1.35 }
   ],
   "runoffZonesL": [
-    { "name": "La Source (Grava FIA 2022)", "s0": 780, "s1": 1020, "ramp": 60, "extra": 21.0, "style": "gravel", "barrier": "tecpro", "gravelOffset": 2.5 },
-    { "name": "Eau Rouge Base", "s0": 1320, "s1": 1575, "ramp": 55, "extra": 18.0, "style": "asphalt_striped", "barrier": "painted_wall", "offSurface": 6 },
+    { "name": "Recta de Meta Césped", "s0": 453, "s1": 610, "ramp": 12, "extra": 2.4, "style": "grass", "barrier": "painted_wall", "offSurface": 2 },
+    { "name": "La Source Escapatoria (Asfalto)", "s0": 623, "s1": 667, "ramp": 16, "extra": 6.7, "style": "asphalt", "barrier": "tecpro", "offSurface": 6 },
+    { "name": "La Source Vértice (Asfalto)", "s0": 670, "s1": 860, "ramp": 20, "extra": 6.7, "style": "asphalt", "barrier": "tecpro", "offSurface": 6 },
+    { "name": "La Source Salida (Grava)", "s0": 865, "s1": 950, "ramp": 25, "extra": 8.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 2.4 },
+    { "name": "Eau Rouge Base", "s0": 1320, "s1": 1575, "ramp": 55, "extra": 18.0, "style": "asphalt_striped", "barrier": "tecpro", "offSurface": 6 },
     { "name": "Cima Raidillon (Grava FIA 2022)", "s0": 1580, "s1": 1840, "ramp": 55, "extra": 22.0, "style": "gravel", "barrier": "tecpro", "gravelOffset": 2.8 },
-    { "name": "Les Combes L", "s0": 3022, "s1": 3320, "ramp": 14, "extra": 74, "style": "asphalt_bypass", "barrier": "none", "offSurface": 2 },
+    { "name": "Les Combes L", "s0": 3032, "s1": 3308, "ramp": 60, "extra": 18.0, "style": "asphalt_bypass", "barrier": "none", "offSurface": 2 },
     { "name": "Bruxelles", "s0": 3660, "s1": 4020, "ramp": 85, "extra": 21.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 3.0 },
     { "name": "Campus L", "s0": 5210, "s1": 5400, "ramp": 65, "extra": 16.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 3.2 },
     { "name": "Stavelot", "s0": 5400, "s1": 5700, "ramp": 85, "extra": 20.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 3.2 },
-    { "name": "Bus Stop", "s0": 6640, "s1": 6960, "ramp": 65, "extra": 17.0, "style": "asphalt_striped", "barrier": "painted_wall", "offSurface": 6 }
+    { "name": "Bus Stop Frenada", "s0": 6640, "s1": 6790, "ramp": 55, "extra": 17.0, "style": "asphalt_striped", "barrier": "tecpro", "offSurface": 6 },
+    { "name": "Bus Stop Salida", "s0": 6790, "s1": 6920, "ramp": 50, "extra": 11.0, "style": "asphalt_striped", "barrier": "painted_wall", "offSurface": 6 }
   ],
   "runoffZonesR": [
     { "name": "Les Combes R", "s0": 2880, "s1": 3360, "ramp": 60, "extra": 15.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 1.8 },
@@ -46,15 +50,17 @@
     "baseR": 0.20,
     "addL": [
       { "name": "Talud Recta Principal", "s0": 495, "s1": 845, "ramp": 24, "weight": 0.88 },
+      { "name": "Bosque Fondo La Source", "s0": 810, "s1": 1050, "ramp": 35, "weight": 0.96 },
       { "name": "Raidillon", "s0": 1560, "s1": 1860, "ramp": 65, "weight": 0.82 },
-      { "name": "Bosque Cerrado Kemmel L", "s0": 1840, "s1": 3180, "ramp": 75, "weight": 0.98 },
+      { "name": "Bosque Cerrado Kemmel L", "s0": 1840, "s1": 2945, "ramp": 55, "weight": 0.98 },
       { "name": "Campus", "s0": 4920, "s1": 5380, "ramp": 80, "weight": 0.78 },
       { "name": "Bosque Cerrado Blanchimont L", "s0": 5760, "s1": 6580, "ramp": 80, "weight": 0.96 }
     ],
     "clearL": [
       { "name": "Tribuna Principal", "s0": 0, "s1": 485, "ramp": 35, "weight": 0.94 },
-      { "name": "La Source Grada", "s0": 850, "s1": 1120, "ramp": 25, "weight": 0.72 },
+      { "name": "La Source Grada", "s0": 1015, "s1": 1120, "ramp": 25, "weight": 0.65 },
       { "name": "Tribuna Cima Raidillon", "s0": 1460, "s1": 1785, "ramp": 25, "weight": 0.88 },
+      { "name": "Les Combes Bypass", "s0": 2985, "s1": 3355, "ramp": 24, "weight": 0.96 },
       { "name": "Bus Stop", "s0": 6600, "s1": 7004, "ramp": 75, "weight": 0.88 },
       { "name": "South Meadow", "s0": 3250, "s1": 4120, "ramp": 80, "weight": 0.90 },
       { "name": "Pouhon Hill", "s0": 4320, "s1": 4880, "ramp": 80, "weight": 0.78 },
@@ -85,7 +91,7 @@
     { "name": "T17 Blanchimont", "s0": 6160, "s1": 6560, "ramp": 85, "value": -0.085 }
   ],
   "kerbZones": [
-    [760, 1010],
+    [860, 1010],
     [1260, 1840],
     [2920, 3400],
     [3660, 4030],

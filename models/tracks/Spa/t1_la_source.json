@@ -1,0 +1,91 @@
+{
+  "sector": "Recta de Meta -> Horquilla T1 La Source",
+  "s_range": [0, 980],
+  "note": "Mirando en sentido de carrera hacia La Source: side = -1 es IZQUIERDA (exterior de curva / talud / casas), side = 1 es DERECHA (boxes / muro pit / grada interior).",
+  "track": {
+    "width_m": "~13.0 - 15.0 (en tu JSON: roadL=6.89..7.5, roadR=6.88..7.46; no ensanchar de golpe en la recta)",
+    "surface": "Asfalto gris oscuro continuo con líneas blancas laterales nítidas",
+    "kerb_left_straight": "NONE (kerbL = 0 en toda la recta previa al vértice; no hay piano rojo/amarillo en el lado izquierdo antes de la horquilla)",
+    "kerb_right_apex": "Piano interior rojo y amarillo en la horquilla (como se ve a la derecha en la entrada al vértice)",
+    "runoff_left": [
+      { "s0": 0, "s1": "~730", "style": "grass", "note": "Franja ancha de césped natural verde entre la línea blanca y el muro blanco. Sin astroturf verde ni franjas rojas/amarillas." },
+      { "s0": "~730", "s1": "~810", "style": "asphalt_with_green_edge", "note": "Exterior de la horquilla: escapatoria plana pintada de verde en el borde interior de la zona de escape, detrás de la línea blanca." },
+      { "s0": "~810", "s1": "~950", "style": "gravel", "note": "Salida de La Source hacia la bajada de Eau Rouge." }
+    ]
+  },
+  "barriers": {
+    "left_side_-1": [
+      { "s0": 0, "s1": "~700", "style": "painted_wall", "color": "Hormigón blanco/gris claro continuo + valla metálica (catch fence) alta encima" },
+      { "s0": "~700", "s1": "~830", "style": "tecpro", "color": "Bloques de barrera baja con tramos alternos ROJO y AMARILLO + valla metálica detrás" }
+    ],
+    "right_side_1": [
+      { "s0": 0, "s1": "~740", "style": "painted_wall", "color": "Muro de hormigón blanco de separación con pit lane + valla metálica detrás en la zona de salida de boxes" },
+      { "s0": "~740", "s1": "~900", "style": "tecpro", "color": "Barrera baja ROJA y AMARILLA rodeando el vértice interior de La Source" }
+    ]
+  },
+  "pit_lane_right_side_1": {
+    "pit_building": "Edificio moderno de boxes en el lado derecho (fachada oscura/gris con grandes cristaleras, balconada superior cubierta y un tramo lateral rojizo)",
+    "pit_lane_exit": "A la derecha del muro blanco, abriéndose hacia el fondo justo antes de la zona de frenada de La Source (donde se ven los boxes/coches aparcados detrás de la valla)",
+    "pit_wall_end": "~s=700..730 (muro blanco + casetas/equipos en el extremo antes de los bloques rojos/amarillos)"
+  },
+  "embankment_left_side_-1": {
+    "note": "En tus capturas de Street View el montículo/talud está en el lado IZQUIERDO mirando hacia La Source (side = -1)",
+    "start_s": "~495",
+    "end_s": "~765",
+    "between_track_and_hill": "Línea blanca -> franja de césped natural plano -> muro de hormigón blanco -> valla metálica -> inmediatamente arranca el talud inclinado de tierra/roca con matorral bajo",
+    "vegetation_on_hill": "Árboles caducifolios frondosos mezclados con coníferas altas (abetos de las Ardenas) cubriendo toda la parte superior de la ladera"
+  },
+  "buildings_left_side_-1": [
+    {
+      "id": "casa_talud_1",
+      "ref_json": "Chalet Ardenas La Source Talud (s=734, d=31 en tu JSON actual)",
+      "appearance": "Casa/chalet belga de piedra gris-marrón con ventanas blancas enmarcadas, situada ELEVADA sobre la ladera del talud (no a ras de pista)",
+      "position_note": "Detrás de la valla metálica, a media altura del talud en el tramo del cartel de 50m/100m"
+    },
+    {
+      "id": "casa_blanca_fondo",
+      "ref_json": "Casa SPA Grand Prix La Source (s=816, d=31 en tu JSON actual)",
+      "appearance": "Casa BLANCA con entramado/detalles oscuros, tejado gris oscuro a dos aguas y planta baja/anexo de piedra gris. NO es una cabaña de madera marrón.",
+      "position_note": "Justo enfrente al mirar de frente la escapatoria de la horquilla, centrada entre el talud izquierdo y las gradas del fondo"
+    },
+    {
+      "id": "edificacion_anexa_piedra",
+      "ref_json": "Anexo de piedra/hormigón pegado a la izquierda de la casa blanca (con arcos/ventanas arqueadas)",
+      "appearance": "Muro bajo rectangular de piedra gris junto a la casa blanca, justo detrás de la barrera roja/amarilla y la valla"
+    }
+  ],
+  "grandstands_background_ahead": [
+    {
+      "id": "grada_fondo_izquierda",
+      "has_roof": true,
+      "roof_color": "Blanco/gris claro inclinado (visera)",
+      "seat_color": "Azul",
+      "position_note": "Al fondo, a la izquierda del eje de la horquilla (justo a la derecha de la casa blanca)"
+    },
+    {
+      "id": "grada_fondo_baja_central",
+      "has_roof": false,
+      "roof_color": null,
+      "seat_color": "Azul",
+      "position_note": "Entre las dos gradas con visera, peldaños descubiertos de color azul"
+    },
+    {
+      "id": "grada_fondo_derecha",
+      "has_roof": true,
+      "roof_color": "Blanco/gris claro inclinado (visera)",
+      "seat_color": "Azul",
+      "position_note": "A la derecha de la grada baja central, también con visera blanca y asientos azules"
+    },
+    {
+      "id": "grada_extrema_derecha",
+      "has_roof": false,
+      "roof_color": null,
+      "seat_color": "Azul",
+      "position_note": "Más a la derecha y paralela a la salida de boxes (visible desde el tramo de los 50m/100m)"
+    }
+  ],
+  "vegetation_overall": {
+    "species_mix": "Bosque denso de las Ardenas: coníferas/abetos altos (tree_ardennes_fir_20m / tree_tall_23m) + árboles de hoja ancha (tree_broadleaf_15m) + matorral bajo en el talud",
+    "exclusion_rule": "Cero árboles ni arbustos por delante del muro + valla (d <= barL/barR + crownRadius + 2.0)"
+  }
+}

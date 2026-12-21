@@ -4,5 +4,17 @@
     "name": "Standard grandstand",
     "json": "models/stands/standard_grandstand.json",
     "active": true
+  },
+  {
+    "id": "modular_tent_grandstand",
+    "name": "Modular blue grandstand with white tent canopy",
+    "json": "models/stands/modular_tent_grandstand.json",
+    "active": true
+  },
+  {
+    "id": "modular_open_grandstand",
+    "name": "Modular open-air blue grandstand",
+    "json": "models/stands/modular_open_grandstand.json",
+    "active": true
   }
 ]

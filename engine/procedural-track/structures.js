@@ -53,6 +53,65 @@ function transformProceduralPropToTrack(
   }
 }
 
+function transformProceduralPropStraight(
+  builder,
+  startVertex,
+  midS,
+  lateralSign = -1,
+  yawOffset = 0,
+) {
+  const origin = new Float64Array(5);
+  trackPos(midS, 0, origin);
+  const ox = origin[0];
+  const oy = origin[1];
+  const oz = origin[2];
+  let tx = origin[3];
+  let tz = origin[4];
+  if (yawOffset !== 0) {
+    const c = Math.cos(yawOffset);
+    const s = Math.sin(yawOffset);
+    const ntx = tx * c - tz * s;
+    const ntz = tx * s + tz * c;
+    tx = ntx;
+    tz = ntz;
+  }
+  const rx = -tz;
+  const rz = tx;
+  for (let i = startVertex; i < builder.nv; i++) {
+    const f = i * 9;
+    const ds = -midS - builder.f32[f];
+    const d = lateralSign * builder.f32[f + 2];
+    builder.f32[f] = ox + tx * ds + rx * d;
+    builder.f32[f + 1] += oy;
+    builder.f32[f + 2] = oz + tz * ds + rz * d;
+
+    const n = i * 18;
+    const nx = builder.i16[n + 6] / 32767;
+    const ny = builder.i16[n + 7] / 32767;
+    const nz = builder.i16[n + 8] / 32767;
+    const materialOffset = i * 36 + 28;
+    if (builder.u8[materialOffset] === 3) {
+      builder.u8[materialOffset] = 5;
+    }
+    builder.i16[n + 6] = Math.round((-tx * nx - lateralSign * tz * nz) * 32767);
+    builder.i16[n + 7] = Math.round(ny * 32767);
+    builder.i16[n + 8] = Math.round((-tz * nx + lateralSign * tx * nz) * 32767);
+  }
+  if (lateralSign > 0 && builder.idx && builder.ni > 0) {
+    for (let t = 0; t + 2 < builder.ni; t += 3) {
+      if (
+        builder.idx[t] >= startVertex ||
+        builder.idx[t + 1] >= startVertex ||
+        builder.idx[t + 2] >= startVertex
+      ) {
+        const tmp = builder.idx[t + 1];
+        builder.idx[t + 1] = builder.idx[t + 2];
+        builder.idx[t + 2] = tmp;
+      }
+    }
+  }
+}
+
 function buildProceduralGrandstand(trk, set) {
   const stand = trk && trk.stand;
   if (
@@ -108,10 +167,27 @@ function buildProceduralGrandstand(trk, set) {
       ) {
         continue;
       }
+      const extraModel =
+        (extra.model && standModels.find((item) => item.id === extra.model)) ||
+        model;
       const lateralSign = extra.side === -1 ? 1 : -1;
       const yOff = Number.isFinite(extra.yOffset) ? extra.yOffset : 0;
+      const useStraight =
+        extra.straight === true || extraModel.generator === "modular";
+      const midS = (extra.s0 + extra.s1) * 0.5;
+      const yawOff = Number.isFinite(extra.yawOffset) ? extra.yawOffset : 0;
       const toExtra = (builder, startVertex) => {
-        transformProceduralPropToTrack(builder, startVertex, 0, lateralSign);
+        if (useStraight) {
+          transformProceduralPropStraight(
+            builder,
+            startVertex,
+            midS,
+            lateralSign,
+            yawOff,
+          );
+        } else {
+          transformProceduralPropToTrack(builder, startVertex, 0, lateralSign);
+        }
         if (yOff !== 0) {
           for (let i = startVertex; i < builder.nv; i++) {
             builder.f32[i * 9 + 1] += yOff;
@@ -121,7 +197,7 @@ function buildProceduralGrandstand(trk, set) {
       GrandstandProps.createGrandstand(
         { mb, md, toStraight: toExtra },
         {
-          ...model.params,
+          ...extraModel.params,
           ...(extra.params || {}),
           s0: -extra.s1,
           s1: -extra.s0,

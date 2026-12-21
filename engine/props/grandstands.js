@@ -294,33 +294,48 @@ const GrandstandProps = {
         sign(md, ea + 2, 0.25, vF - 0.73, ec - ea - 4, 0, 0, 1.4, nm);
       }
 
-      // Pared trasera
+      // Pared trasera (maciza en tribuna estándar; barandilla tubular ligera en grada modular abierta)
       const bwCfg = (GRANDSTANDS_CFG && GRANDSTANDS_CFG.backWall) || {};
       const bwCol = bwCfg.color ? bwCfg.color.value : [0.48, 0.48, 0.5];
       const bwH = bwCfg.height ? bwCfg.height.value : 5.8;
       const bwT = bwCfg.thickness ? bwCfg.thickness.value : 0.3;
-      mb.mat(3);
-      this.setColor(mb, bwCol[0], bwCol[1], bwCol[2]);
-      mb.quad(
-        ec,
-        fwBaseY,
-        vB - bwT,
-        ea,
-        fwBaseY,
-        vB - bwT,
-        ea,
-        yB + bwH,
-        vB - bwT,
-        ec,
-        yB + bwH,
-        vB - bwT,
-      );
-      mb.quad(ea, yB, vB, ec, yB, vB, ec, yB + bwH, vB, ea, yB + bwH, vB);
+      if (config.openBack) {
+        mb.mat(2, 110, 140);
+        this.setColor(mb, 0.68, 0.7, 0.74);
+        mb.tube([[ea, yB + 1.05, vB], [ec, yB + 1.05, vB]], 0.04, 5);
+        mb.tube([[ea, yB + 0.55, vB], [ec, yB + 0.55, vB]], 0.03, 4);
+        for (const x of [ea + 0.2, (ea + ec) * 0.5, ec - 0.2]) {
+          this.boxMinMax(mb, x - 0.09, x + 0.09, fwBaseY - 1.2, yB + 1.05, vB - 0.1, vB + 0.08);
+          this.boxMinMax(mb, x - 0.08, x + 0.08, fwBaseY - 1.2, yF, vF - 0.9, vF - 0.74);
+        }
+      } else {
+        mb.mat(3);
+        this.setColor(mb, bwCol[0], bwCol[1], bwCol[2]);
+        mb.quad(ec, fwBaseY, vB - bwT, ea, fwBaseY, vB - bwT, ea, yB + bwH, vB - bwT, ec, yB + bwH, vB - bwT);
+        mb.quad(ea, yB, vB, ec, yB, vB, ec, yB + bwH, vB, ea, yB + bwH, vB);
+      }
 
-      // Marquesina superior en voladizo
+      // Marquesina superior (carpa blanca ligera en grada modular o voladizo de acero en estándar)
       const cpCfg = (GRANDSTANDS_CFG && GRANDSTANDS_CFG.canopy) || {};
       const cpMaxD = cpCfg.maxDist ? cpCfg.maxDist.value : 2400;
-      if (config.withRoof !== false) {
+      if (config.withRoof !== false && config.tentRoof) {
+        const yEave = yB + 3.05;
+        const yRidge = yB + 4.35;
+        const vFront = vF + 0.4;
+        const vBack = vB - 0.5;
+        const vMid = (vFront + vBack) * 0.5;
+        md.mat(9);
+        this.setColor(md, 0.96, 0.96, 0.97);
+        md.quad(ec, yRidge, vMid, ea, yRidge, vMid, ea, yEave, vFront, ec, yEave, vFront, 0, 0, ec - ea, vFront - vMid);
+        md.quad(ea, yRidge, vMid, ec, yRidge, vMid, ec, yEave, vBack, ea, yEave, vBack, 0, 0, ec - ea, vMid - vBack);
+        md.quad(ea, yEave - 0.42, vFront, ec, yEave - 0.42, vFront, ec, yEave, vFront, ea, yEave, vFront, 0, 0, ec - ea, 0.42);
+        mb.mat(2, 115, 145);
+        this.setColor(mb, 0.72, 0.74, 0.78);
+        for (const x of [ea + 0.2, ec - 0.2]) {
+          this.boxMinMax(mb, x - 0.08, x + 0.08, yB, yEave, vB - 0.08, vB + 0.08);
+          this.boxMinMax(mb, x - 0.08, x + 0.08, yF, yEave, vF - 0.85, vF - 0.69);
+        }
+      } else if (config.withRoof !== false) {
         const cpBackH = cpCfg.backHeight ? cpCfg.backHeight.value : 6.0;
         const cpFrontH = cpCfg.frontHeight ? cpCfg.frontHeight.value : 3.8;
         const cpInset = cpCfg.frontInset ? cpCfg.frontInset.value : 0.2;
@@ -431,7 +446,7 @@ GrandstandProps.loadModels = async function loadModels() {
         !model ||
         model.id !== entry.id ||
         model.type !== "procedural-grandstand" ||
-        model.generator !== "standard" ||
+        (model.generator !== "standard" && model.generator !== "modular") ||
         !model.params ||
         typeof model.params !== "object"
       ) {

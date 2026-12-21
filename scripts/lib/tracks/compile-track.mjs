@@ -76,7 +76,8 @@ function evaluateSurfaceProfiles(cfg, N, ds, hw) {
         if (
           z.style === "asphalt_striped" ||
           z.style === "asphalt" ||
-          z.style === "asphalt_bypass"
+          z.style === "asphalt_bypass" ||
+          z.style === "grass"
         ) {
           activeStripedL = z;
         } else if (z.style === "gravel" && !activeGravelL) activeGravelL = z;

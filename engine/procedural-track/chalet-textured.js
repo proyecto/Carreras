@@ -6,10 +6,16 @@
  * ventanas con contraventanas, balcón y pizarra belga) en 1 solo draw call.
  */
 
-let _chaletGpuTex = null;
+const _chaletGpuTexByVariant = {};
 
-function _createChaletAtlasTexture() {
-  if (_chaletGpuTex) return _chaletGpuTex;
+/**
+ * Crea (o reutiliza) la textura procedural 512x512 del chalet alpino en variante marrón o blanca.
+ * @param {string} [variant="brown"] Variante cromática ("brown" o "white").
+ * @returns {GPUTexture|null} Textura GPU del atlas o null si no hay contexto WebGPU.
+ */
+function _createChaletAtlasTexture(variant = "brown") {
+  const key = variant === "white" ? "white" : "brown";
+  if (_chaletGpuTexByVariant[key]) return _chaletGpuTexByVariant[key];
   if (
     typeof document === "undefined" ||
     typeof G === "undefined" ||
@@ -20,6 +26,7 @@ function _createChaletAtlasTexture() {
     return null;
   }
 
+  const isWhite = key === "white";
   const size = 512;
   const cvs = document.createElement("canvas");
   cvs.width = size;
@@ -28,15 +35,17 @@ function _createChaletAtlasTexture() {
   if (!g) return null;
 
   // --- CUADRANTE 1 (0..256, 0..256): FACHADA PRINCIPAL Y TRASERA ---
-  // Mitad superior (y: 0..136): piso de madera alpina + vigas oscuras
-  g.fillStyle = "#5c3b24";
+  // Mitad superior (y: 0..136): revoco blanco (white) o madera alpina (brown)
+  g.fillStyle = isWhite ? "#eceee9" : "#5c3b24";
   g.fillRect(0, 0, 256, 138);
   for (let y = 0; y < 138; y += 9) {
-    g.fillStyle = y % 18 === 0 ? "rgba(255,220,180,0.06)" : "rgba(0,0,0,0.14)";
+    g.fillStyle = isWhite
+      ? (y % 18 === 0 ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.06)")
+      : (y % 18 === 0 ? "rgba(255,220,180,0.06)" : "rgba(0,0,0,0.14)");
     g.fillRect(0, y, 256, 2);
   }
   // Vigas estructurales verticales y horizontales (entramado oscuro)
-  g.fillStyle = "#2f1c10";
+  g.fillStyle = isWhite ? "#2d3238" : "#2f1c10";
   g.fillRect(0, 0, 256, 10);
   g.fillRect(0, 126, 256, 12);
   for (const vx of [0, 82, 168, 246]) g.fillRect(vx, 0, 10, 138);
@@ -109,13 +118,15 @@ function _createChaletAtlasTexture() {
   }
 
   // --- CUADRANTE 2 (256..512, 0..256): FACHADA LATERAL Y HASTIAL ---
-  g.fillStyle = "#563722";
+  g.fillStyle = isWhite ? "#e4e6e1" : "#563722";
   g.fillRect(256, 0, 256, 138);
   for (let y = 0; y < 138; y += 9) {
-    g.fillStyle = y % 18 === 0 ? "rgba(255,220,180,0.06)" : "rgba(0,0,0,0.14)";
+    g.fillStyle = isWhite
+      ? (y % 18 === 0 ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.05)")
+      : (y % 18 === 0 ? "rgba(255,220,180,0.06)" : "rgba(0,0,0,0.14)");
     g.fillRect(256, y, 256, 2);
   }
-  g.fillStyle = "#2f1c10";
+  g.fillStyle = isWhite ? "#2d3238" : "#2f1c10";
   g.fillRect(256, 126, 256, 12);
   // Ventana de buhardilla centrada
   g.fillStyle = "#e6e2d8";
@@ -168,7 +179,7 @@ function _createChaletAtlasTexture() {
         GPUTextureUsage.RENDER_ATTACHMENT,
     });
     G.dev.queue.copyExternalImageToTexture({ source: cvs }, { texture: tex }, [size, size]);
-    _chaletGpuTex = tex;
+    _chaletGpuTexByVariant[key] = tex;
     return tex;
   } catch (e) {
     globalThis.Logger?.warn("[chalet] Fallo al crear textura GPU del chalet:", e);
@@ -207,11 +218,38 @@ function _addUvTri(mb, p0, p1, p2, uv0, uv1, uv2) {
   mb.tri(i0, i1, i2);
 }
 
+/**
+ * Construye y sube las mallas de chalets agrupadas por variante cromática.
+ * @param {Array<object>} chalets Lista de chalets a renderizar.
+ * @param {object} fallbackSet MeshSet de respaldo si no hay pipeline texturizado.
+ * @returns {void}
+ */
 function buildProceduralTexturedChalets(chalets, fallbackSet) {
   if (!Array.isArray(chalets) || chalets.length === 0 || typeof MeshBuilder === "undefined") {
     return;
   }
 
+  const byVariant = { brown: [], white: [] };
+  for (const ch of chalets) {
+    if (ch && ch.variant === "white") byVariant.white.push(ch);
+    else if (ch) byVariant.brown.push(ch);
+  }
+
+  for (const variant of ["brown", "white"]) {
+    const group = byVariant[variant];
+    if (group.length === 0) continue;
+    _buildChaletVariantBatch(group, variant, fallbackSet);
+  }
+}
+
+/**
+ * Construye un lote de chalets de una misma variante cromática en 1 draw call.
+ * @param {Array<object>} chalets Chalets de la variante.
+ * @param {string} variant Variante ("brown" o "white").
+ * @param {object} fallbackSet MeshSet de respaldo.
+ * @returns {void}
+ */
+function _buildChaletVariantBatch(chalets, variant, fallbackSet) {
   const mb = new MeshBuilder(2048);
   // mat(0, rough=215 (~0.84), metal=0): acabado mate arquitectónico en mat_ac_track
   mb.mat(0, 215, 0, 0).color(1, 1, 1, 1);
@@ -302,7 +340,7 @@ function buildProceduralTexturedChalets(chalets, fallbackSet) {
 
   if (mb.ni === 0) return;
 
-  const tex = _createChaletAtlasTexture();
+  const tex = _createChaletAtlasTexture(variant);
   if (
     tex &&
     typeof R !== "undefined" &&

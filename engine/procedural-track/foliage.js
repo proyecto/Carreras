@@ -1,9 +1,35 @@
 "use strict";
-/*
- * engine/procedural-track/foliage.js
- * Arbolado perimetral adaptado al relieve del terreno y respetando escapatorias.
+/**
+ * engine/procedural-track/foliage.js - Generación procedural del arbolado perimetral.
+ * Responsabilidad Única (SRP):
+ * - Calcular el radio real de copa de cada modelo de árbol y posicionar vegetación
+ *   a partir de foliageDensityL y foliageDensityR respetando barL/barR + crownRadius + 2.0.
+ * - Proyectar la elevación Y sobre el terreno exterior sin bajar del plano del muro.
  */
 
+/**
+ * Calcula el radio horizontal máximo (copa) de una malla de árbol en espacio local.
+ * @param {object} mesh Malla generada por VegetationFactory.vegGenTree.
+ * @returns {number} Radio de copa en metros.
+ */
+function _computeTreeCrownRadius(mesh) {
+  let maxR2 = 0;
+  for (let i = 0; i < mesh.nv; i++) {
+    const f = i * 9;
+    const px = mesh.f32[f];
+    const pz = mesh.f32[f + 2];
+    const r2 = px * px + pz * pz;
+    if (r2 > maxR2) maxR2 = r2;
+  }
+  return Math.sqrt(maxR2);
+}
+
+/**
+ * Construye los bloques espaciales de bosque y sotobosque alrededor del circuito.
+ * @param {object} ctx Contexto procedural de pista (terrain.js).
+ * @param {object} set MeshSet destino para subir los chunks de vegetación.
+ * @returns {void}
+ */
 function buildProceduralFoliage(ctx, set) {
   const { trk, n, barEdgeAt, sampleTerrain } = ctx;
   if (!set || typeof MeshBuilder === "undefined") return;
@@ -24,10 +50,14 @@ function buildProceduralFoliage(ctx, set) {
   const treeMeshes =
     typeof VegetationFactory !== "undefined" &&
     typeof VegetationFactory.vegGenTree === "function"
-      ? treeModels.map((model) => ({
-          model,
-          mesh: VegetationFactory.vegGenTree(model.params, model.seed),
-        }))
+      ? treeModels.map((model) => {
+          const mesh = VegetationFactory.vegGenTree(model.params, model.seed);
+          return {
+            model,
+            mesh,
+            crownRadius: _computeTreeCrownRadius(mesh),
+          };
+        })
       : [];
 
   // Zonas de exclusión absolutas en mundo (x, z, r²): gradas, edificio de boxes y carril de boxes
@@ -68,12 +98,20 @@ function buildProceduralFoliage(ctx, set) {
       const d0 = Math.abs(st.d0 || 24);
       const d1 = Math.abs(st.d1 || d0 + 18);
       addExclusionSpan(
-        st.s0 - 14,
-        st.s1 + 14,
+        st.s0 - 8,
+        st.s1 + 8,
         stSide,
         (d0 + d1) * 0.5,
-        (d1 - d0) * 0.5 + 18,
+        (d1 - d0) * 0.5 + 9,
       );
+    }
+  }
+  if (Array.isArray(trk.paddockProps) && typeof trackPos === "function") {
+    for (const pr of trk.paddockProps) {
+      if (!pr || pr.model !== "ardennes_chalet" || !Number.isFinite(pr.s)) continue;
+      const prSide = pr.side < 0 ? -1 : 1;
+      trackPos(pr.s, prSide * Math.abs(pr.d || 34), exPos);
+      exclusionDiscs.push(exPos[0], exPos[2], 11.5 * 11.5);
     }
   }
   if (trk.pit && Number.isFinite(trk.pit.entryS) && Number.isFinite(trk.pit.exitS)) {
@@ -256,7 +294,12 @@ function buildProceduralFoliage(ctx, set) {
       const density = densityAt(i, side);
       if (density < 0.08) continue;
 
-      const barAtSide = barEdgeAt(i, side);
+      const barAtSide = Math.max(
+        barEdgeAt(i - 1, side),
+        barEdgeAt(i, side),
+        barEdgeAt(i + 1, side),
+      );
+      const wallPlaneY = point.length >= 3 ? point[1] : 55;
       const isClosedWall = density >= 0.92;
       const rows = isClosedWall ? 5 : density >= 0.72 ? 4 : density >= 0.35 ? 2 : 1;
       for (let row = 0; row < rows; row++) {
@@ -271,19 +314,28 @@ function buildProceduralFoliage(ctx, set) {
                 : Math.min(0.86, density * 0.85);
         if (rnd > threshold) continue;
 
+        const shadeSeed = hash01(i, side, row + 53);
+        const modelIndex =
+          Math.floor(hash01(i, side, row + 37) * treeMeshes.length) %
+          treeMeshes.length;
+        const { model, mesh, crownRadius: baseCrownR } = treeMeshes[modelIndex];
+        const scale = (row === 0 ? 0.96 : 1.10) + shadeSeed * 0.45;
+        const crownRadius = baseCrownR * scale;
+        const minClear = crownRadius + 2.0;
+
         const baseOff =
           row === 0
-            ? barAtSide + (isClosedWall ? 2.4 : 4.5)
+            ? barAtSide + minClear
             : row === 1
-              ? barAtSide + (isClosedWall ? 9.0 : 12.5)
+              ? barAtSide + Math.max(minClear + 4.5, isClosedWall ? 9.0 : 12.5)
               : row === 2
-                ? barAtSide + 20
+                ? barAtSide + Math.max(minClear + 12, 20)
                 : row === 3
-                  ? barAtSide + 34
-                  : barAtSide + 48;
+                  ? barAtSide + Math.max(minClear + 24, 34)
+                  : barAtSide + Math.max(minClear + 36, 48);
         const lateralJitter = hash01(i, side, row + 11) * (row === 0 ? (isClosedWall ? 2.6 : 5) : 9);
         const alongJitter = (hash01(i, side, row + 23) - 0.5) * 10;
-        const offset = baseOff + lateralJitter;
+        const offset = Math.max(barAtSide + minClear, baseOff + lateralJitter);
 
         const treeX = point[0] + nx * side * offset + tx * alongJitter;
         const treeZ =
@@ -293,10 +345,8 @@ function buildProceduralFoliage(ctx, set) {
 
         if (isExcluded(treeX, treeZ)) continue;
         const terrainHit = sampleTerrain(treeX, treeZ);
-        const minTreeDist = isClosedWall ? Math.max(9.5, terrainHit.barMax + 2.2) : Math.max(12, terrainHit.barMax + 4.5);
-        if (terrainHit.dist < minTreeDist) continue;
+        if (terrainHit.dist < terrainHit.barMax + minClear) continue;
 
-        const shadeSeed = hash01(i, side, row + 53);
         const tintRoll = hash01(i, side, row + 89);
         const tintIdx =
           tintRoll < 0.10
@@ -304,24 +354,23 @@ function buildProceduralFoliage(ctx, set) {
             : Math.floor(hash01(i, side, row + 97) * 5) % 5;
         const tint = forestTints[tintIdx];
         const lumMult = 0.84 + 0.32 * hash01(i, side, row + 103);
-        const modelIndex =
-          Math.floor(hash01(i, side, row + 37) * treeMeshes.length) %
-          treeMeshes.length;
-        const { model, mesh } = treeMeshes[modelIndex];
-        const scale = (row === 0 ? 0.96 : 1.10) + shadeSeed * 0.45;
         const rot = hash01(i, side, row + 71) * Math.PI * 2;
         const castShadow = row === 0 && (i % 8 === 2);
         const targetMb = castShadow
           ? getChunkMb(frontChunks, chunkIdx)
           : getChunkMb(backChunks, chunkIdx);
         const trunkFoot = 0.9 * scale;
-        const treeBaseY = Math.min(
+        const groundMinY = Math.min(
           terrainHit.y,
           sampleTerrain(treeX + trunkFoot, treeZ).y,
           sampleTerrain(treeX - trunkFoot, treeZ).y,
           sampleTerrain(treeX, treeZ + trunkFoot).y,
           sampleTerrain(treeX, treeZ - trunkFoot).y,
-        ) - 0.55;
+        );
+        const treeBaseY =
+          row === 0
+            ? Math.max(wallPlaneY, groundMinY - 0.35)
+            : Math.max(wallPlaneY, terrainHit.y >= wallPlaneY - 1.0 ? groundMinY - 0.45 : groundMinY - 0.55);
         addTreeInstance(
           targetMb,
           mesh,
@@ -339,7 +388,7 @@ function buildProceduralFoliage(ctx, set) {
         if (row === 0 && hash01(i, side, 131) < 0.88) {
           const bushRadius = 1.8 + hash01(i, side, 157) * 1.6;
           const bushHeight = 1.6 + hash01(i, side, 163) * 1.8;
-          const bushClear = bushRadius * 1.45 + 0.8;
+          const bushClear = bushRadius * 1.45 + 2.0;
           const bushOff = Math.max(barAtSide + bushClear, offset - (1.8 + hash01(i, side, 137) * 2.5));
           const bushAlong = alongJitter + (hash01(i, side, 149) - 0.5) * 5.0;
           const bx = point[0] + nx * side * bushOff + tx * bushAlong;
@@ -349,15 +398,16 @@ function buildProceduralFoliage(ctx, set) {
             tz * bushAlong;
           if (!isExcluded(bx, bz)) {
             const bHit = sampleTerrain(bx, bz);
-            if (bHit.dist >= Math.max(10, bHit.barMax + bushClear)) {
+            if (bHit.dist >= bHit.barMax + bushClear) {
               const bFoot = bushRadius * 0.7;
-              const bushBaseY = Math.min(
+              const bushGroundY = Math.min(
                 bHit.y,
                 sampleTerrain(bx + bFoot, bz).y,
                 sampleTerrain(bx - bFoot, bz).y,
                 sampleTerrain(bx, bz + bFoot).y,
                 sampleTerrain(bx, bz - bFoot).y,
-              ) - 0.3;
+              );
+              const bushBaseY = Math.max(wallPlaneY, bushGroundY - 0.25);
               addBushCluster(
                 getChunkMb(backChunks, chunkIdx),
                 bx,

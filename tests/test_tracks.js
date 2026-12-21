@@ -287,7 +287,7 @@ function runTracksTestSuite() {
     assert(
       stand.id === entry.id &&
         stand.type === "procedural-grandstand" &&
-        stand.generator === "standard" &&
+        (stand.generator === "standard" || stand.generator === "modular") &&
         Number.isInteger(stand.params?.nRows) &&
         stand.params.nRows > 0,
       `[${entry.id}] Definición válida para un modelo procedural de grada`,

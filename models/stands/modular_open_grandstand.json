@@ -1,0 +1,22 @@
+{
+  "id": "modular_open_grandstand",
+  "name": "Modular open-air blue grandstand",
+  "type": "procedural-grandstand",
+  "generator": "modular",
+  "params": {
+    "nRows": 9,
+    "run": 0.85,
+    "rise": 0.34,
+    "yF": 0.85,
+    "nSec": 3,
+    "aisle": 1.4,
+    "withRoof": false,
+    "openBack": true,
+    "tentRoof": false,
+    "withCrowd": false,
+    "seatColors": [
+      [0.09, 0.32, 0.78],
+      [0.14, 0.42, 0.86]
+    ]
+  }
+}

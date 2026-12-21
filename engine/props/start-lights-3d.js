@@ -30,9 +30,10 @@
     const slV = (k, fb) =>
       typeof ConfigLoader !== "undefined" ? ConfigLoader.val(_slCfg, "startLights3d." + k, fb) : fb;
 
-    // Posicionar el pórtico delante del cajón de pole position (visible desde cabina, capó y chase)
-    const sGantry =
-      ((((TRK.startS || 0) + slV("aheadOfPoleM", 18.0)) % TRK.L) + TRK.L) % TRK.L;
+    // Posicionar el pórtico en startLightsS si el circuito define su abscisa GPS exacta
+    const sGantry = Number.isFinite(TRK.startLightsS)
+      ? ((TRK.startLightsS % TRK.L) + TRK.L) % TRK.L
+      : ((((TRK.startS || 0) + slV("aheadOfPoleM", 18.0)) % TRK.L) + TRK.L) % TRK.L;
     const p = trackPos(sGantry, 0, new Float64Array(5));
     const cx = p[0],
       cy = p[1],
