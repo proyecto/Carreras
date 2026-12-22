@@ -220,6 +220,26 @@ function hudUpdateTelemetry(d, rpm) {
   avgWear *= 0.25;
   _setHudText(d.tyrePct, `${Math.max(0, Math.round((1 - avgWear) * 100))}%`);
 
+  // Temperaturas de motor (aceite y agua) junto al diagrama del coche
+  if (d.engOil) {
+    const oilT = Number.isFinite(VEH.oilTemp) ? VEH.oilTemp : 82.0;
+    _setHudText(d.engOil, `${Math.round(oilT)}°C`);
+    const oilCol = oilT > 128 ? "#ef4444" : oilT > 115 ? "#fbbf24" : oilT < 65 ? "#38bdf8" : "#4ade80";
+    if (d.engOilCol !== oilCol) {
+      d.engOilCol = oilCol;
+      d.engOil.style.color = oilCol;
+    }
+  }
+  if (d.engWater) {
+    const watT = Number.isFinite(VEH.waterTemp) ? VEH.waterTemp : 78.0;
+    _setHudText(d.engWater, `${Math.round(watT)}°C`);
+    const watCol = watT > 118 ? "#ef4444" : watT > 106 ? "#fbbf24" : watT < 65 ? "#38bdf8" : "#4ade80";
+    if (d.engWaterCol !== watCol) {
+      d.engWaterCol = watCol;
+      d.engWater.style.color = watCol;
+    }
+  }
+
   // Diagrama cenital de daño por zona [FL, FR, L, R, RL, RR]
   if (VEH.retired && d.fiaBanner) {
     if (d.lastFiaKey !== "DNF") {

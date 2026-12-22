@@ -151,6 +151,7 @@
 #hdigital.cam-cockpit .hd-spd-box,
 #hdigital.cam-cockpit .hd-unit,
 #hdigital.cam-cockpit .hd-fuel,
+#hdigital.cam-cockpit .hd-eng-temps,
 #hdigital.cam-cockpit .hd-race-stats {
   display: none;
 }
@@ -183,7 +184,7 @@
 
 .hd-main {
   display: grid;
-  grid-template-columns: 136px minmax(0, 1fr) 144px;
+  grid-template-columns: 230px minmax(0, 1fr) 230px;
   align-items: center;
   gap: 14px;
 }
@@ -232,6 +233,35 @@
 .hd-tyre-pct {
   font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #cbd5e1;
+}
+
+/* Temperaturas de aceite y agua junto al diagrama del coche */
+.hd-eng-temps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.hd-eng-temp {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 82px;
+}
+
+.hd-eng-lbl {
+  color: #94a3b8;
+  font: 700 8.5px/1 system-ui, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.hd-eng-val {
+  color: #4ade80;
+  font: 800 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .hd-tyre-details {

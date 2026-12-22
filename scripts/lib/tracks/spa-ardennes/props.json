@@ -32,20 +32,56 @@
     "wallD": 11.2,
     "outerD": 28,
     "entryOuterProfile": [
-      [6640, 13.5],
-      [6710, 14.8],
-      [6850, 15.2],
-      [6960, 18.0],
-      [80, 26.0],
-      [200, 28.0]
+      [
+        6640,
+        13.5
+      ],
+      [
+        6710,
+        14.8
+      ],
+      [
+        6850,
+        15.2
+      ],
+      [
+        6960,
+        18.0
+      ],
+      [
+        80,
+        26.0
+      ],
+      [
+        200,
+        28.0
+      ]
     ],
     "exitOuterProfile": [
-      [540, 26.0],
-      [630, 17.5],
-      [725, 15.2],
-      [935, 15.2],
-      [1020, 15.0],
-      [1115, 11.2]
+      [
+        540,
+        26.0
+      ],
+      [
+        630,
+        17.5
+      ],
+      [
+        725,
+        15.2
+      ],
+      [
+        935,
+        15.2
+      ],
+      [
+        1020,
+        15.0
+      ],
+      [
+        1115,
+        11.2
+      ]
     ],
     "boxS": 270,
     "boxD": 22,
@@ -64,7 +100,10 @@
   },
   "startLightsS": 364,
   "pitBuildingModel": "standard_pit_building",
-  "crowdModels": ["pit_crew_gt3", "track_spectators"],
+  "crowdModels": [
+    "pit_crew_gt3",
+    "track_spectators"
+  ],
   "standModel": "standard_grandstand",
   "streetLightModel": "fia_circuit_floodlight",
   "stand": {
@@ -80,96 +119,6 @@
     "baseY": 1.25
   },
   "stands": [
-    {
-      "name": "Grada La Source Carpa 1 (Roja 1)",
-      "model": "modular_tent_grandstand",
-      "straight": true,
-      "s0": 856,
-      "s1": 896,
-      "d0": 29,
-      "d1": 39,
-      "side": -1,
-      "params": {
-        "nRows": 10,
-        "run": 0.85,
-        "rise": 0.36,
-        "yF": 0.9,
-        "nSec": 3,
-        "aisle": 1.3
-      }
-    },
-    {
-      "name": "Grada La Source Descubierta 1 (Verde 1)",
-      "model": "modular_open_grandstand",
-      "straight": true,
-      "s0": 899,
-      "s1": 913,
-      "d0": 29,
-      "d1": 37,
-      "side": -1,
-      "params": {
-        "nRows": 8,
-        "run": 0.85,
-        "rise": 0.34,
-        "yF": 0.85,
-        "nSec": 1,
-        "aisle": 1.0
-      }
-    },
-    {
-      "name": "Grada La Source Carpa 2 (Roja 2)",
-      "model": "modular_tent_grandstand",
-      "straight": true,
-      "s0": 916,
-      "s1": 942,
-      "d0": 27,
-      "d1": 36,
-      "side": -1,
-      "params": {
-        "nRows": 9,
-        "run": 0.85,
-        "rise": 0.36,
-        "yF": 0.9,
-        "nSec": 2,
-        "aisle": 1.2
-      }
-    },
-    {
-      "name": "Grada La Source Descubierta 2 (Verde 2)",
-      "model": "modular_open_grandstand",
-      "straight": true,
-      "s0": 946,
-      "s1": 984,
-      "d0": 23,
-      "d1": 33,
-      "side": -1,
-      "params": {
-        "nRows": 10,
-        "run": 0.85,
-        "rise": 0.34,
-        "yF": 0.85,
-        "nSec": 3,
-        "aisle": 1.3
-      }
-    },
-    {
-      "name": "Grada La Source Descubierta 3 (Verde 3)",
-      "model": "modular_open_grandstand",
-      "straight": true,
-      "s0": 987,
-      "s1": 1005,
-      "d0": 23,
-      "d1": 31,
-      "side": -1,
-      "params": {
-        "nRows": 8,
-        "run": 0.85,
-        "rise": 0.34,
-        "yF": 0.85,
-        "nSec": 1,
-        "aisle": 1.0
-      }
-    },
     {
       "name": "Grada Bajada Eau Rouge (S1-S2)",
       "s0": 1030,
@@ -203,8 +152,16 @@
         "aisle": 1.8,
         "withRoof": true,
         "seatColors": [
-          [0.82, 0.10, 0.12],
-          [0.95, 0.76, 0.08]
+          [
+            0.82,
+            0.1,
+            0.12
+          ],
+          [
+            0.95,
+            0.76,
+            0.08
+          ]
         ]
       }
     },
@@ -262,13 +219,34 @@
       "side": -1,
       "roadWidth": 10.5,
       "escapeWaypoints": [
-        [592, 704],
-        [605, 742],
-        [608, 785],
-        [601, 828],
-        [584, 868],
-        [560, 902],
-        [533, 926]
+        [
+          592,
+          704
+        ],
+        [
+          605,
+          742
+        ],
+        [
+          608,
+          785
+        ],
+        [
+          601,
+          828
+        ],
+        [
+          584,
+          868
+        ],
+        [
+          560,
+          902
+        ],
+        [
+          533,
+          926
+        ]
       ]
     }
   ],
@@ -299,17 +277,75 @@
     }
   ],
   "signageBanners": [
-    { "bg": "#0d3d22", "top": "#f2c300", "bot": "#d41e24", "title": "SPA-FRANCORCHAMPS", "sub": "EAU ROUGE  ·  RAIDILLON", "flag": true },
-    { "bg": "#10284e", "top": "#28a9e0", "bot": "#f2c300", "title": "SECTOR 1", "sub": "KEMMEL STRAIGHT  ·  7.004 KM", "flag": false },
-    { "bg": "#1b1f26", "top": "#d41e24", "bot": "#f2f4f7", "title": "GT3 CHAMPIONSHIP", "sub": "POUHON  ·  BELGIAN GP", "check": true },
-    { "bg": "#7a1216", "top": "#f2c300", "bot": "#14171c", "title": "SECTOR 3", "sub": "BLANCHIMONT  ·  300 KM/H", "flag": true }
+    {
+      "bg": "#0d3d22",
+      "top": "#f2c300",
+      "bot": "#d41e24",
+      "title": "SPA-FRANCORCHAMPS",
+      "sub": "EAU ROUGE  ·  RAIDILLON",
+      "flag": true
+    },
+    {
+      "bg": "#10284e",
+      "top": "#28a9e0",
+      "bot": "#f2c300",
+      "title": "SECTOR 1",
+      "sub": "KEMMEL STRAIGHT  ·  7.004 KM",
+      "flag": false
+    },
+    {
+      "bg": "#1b1f26",
+      "top": "#d41e24",
+      "bot": "#f2f4f7",
+      "title": "GT3 CHAMPIONSHIP",
+      "sub": "POUHON  ·  BELGIAN GP",
+      "check": true
+    },
+    {
+      "bg": "#7a1216",
+      "top": "#f2c300",
+      "bot": "#14171c",
+      "title": "SECTOR 3",
+      "sub": "BLANCHIMONT  ·  300 KM/H",
+      "flag": true
+    }
   ],
   "signageBoards": [
-    { "bg": "#0e4225", "acc": "#f2c300", "main": "SPA-FRANCORCHAMPS", "sub": "CIRCUIT DE SPA · 7.004 KM · 19 CURVAS", "style": "flag" },
-    { "bg": "#b5181e", "acc": "#ffffff", "main": "GT3 WORLD SERIES", "sub": "24H ENDURANCE CHAMPIONSHIP", "style": "check" },
-    { "bg": "#14161a", "acc": "#f5c800", "main": "PIRELLO  P ZERO", "sub": "OFFICIAL TYRE SUPPLIER", "style": "stripe" },
-    { "bg": "#123060", "acc": "#e62429", "main": "ARDENNES MOTORSPORT", "sub": "BELGIUM GRAND PRIX", "style": "flag" },
-    { "bg": "#101216", "acc": "#f2c300", "main": "I ♥ SPA", "sub": "EAU ROUGE  ·  RAIDILLON", "style": "flag" }
+    {
+      "bg": "#0e4225",
+      "acc": "#f2c300",
+      "main": "SPA-FRANCORCHAMPS",
+      "sub": "CIRCUIT DE SPA · 7.004 KM · 19 CURVAS",
+      "style": "flag"
+    },
+    {
+      "bg": "#b5181e",
+      "acc": "#ffffff",
+      "main": "GT3 WORLD SERIES",
+      "sub": "24H ENDURANCE CHAMPIONSHIP",
+      "style": "check"
+    },
+    {
+      "bg": "#14161a",
+      "acc": "#f5c800",
+      "main": "PIRELLO  P ZERO",
+      "sub": "OFFICIAL TYRE SUPPLIER",
+      "style": "stripe"
+    },
+    {
+      "bg": "#123060",
+      "acc": "#e62429",
+      "main": "ARDENNES MOTORSPORT",
+      "sub": "BELGIUM GRAND PRIX",
+      "style": "flag"
+    },
+    {
+      "bg": "#101216",
+      "acc": "#f2c300",
+      "main": "I ♥ SPA",
+      "sub": "EAU ROUGE  ·  RAIDILLON",
+      "style": "flag"
+    }
   ],
   "bridges": [
     {
@@ -373,23 +409,6 @@
       "bayCount": 7
     },
     {
-      "name": "Chalet Ardenas La Source Talud",
-      "model": "ardennes_chalet",
-      "s": 775,
-      "side": -1,
-      "d": 33,
-      "yOffset": 1.5,
-      "onEmbankment": true
-    },
-    {
-      "name": "Casa SPA Grand Prix La Source",
-      "model": "ardennes_chalet",
-      "variant": "white",
-      "s": 842,
-      "side": -1,
-      "d": 31
-    },
-    {
       "name": "Chalet Ardenas Eau Rouge",
       "model": "ardennes_chalet",
       "s": 1285,
@@ -423,7 +442,11 @@
       "s": 325,
       "side": 1,
       "d": 56,
-      "color": [0.85, 0.14, 0.14]
+      "color": [
+        0.85,
+        0.14,
+        0.14
+      ]
     },
     {
       "name": "Trailer Escudería Plata",
@@ -431,7 +454,11 @@
       "s": 355,
       "side": 1,
       "d": 56,
-      "color": [0.84, 0.86, 0.89]
+      "color": [
+        0.84,
+        0.86,
+        0.89
+      ]
     },
     {
       "name": "Trailer Escudería Azul",
@@ -439,7 +466,11 @@
       "s": 385,
       "side": 1,
       "d": 56,
-      "color": [0.16, 0.36, 0.78]
+      "color": [
+        0.16,
+        0.36,
+        0.78
+      ]
     },
     {
       "name": "Trailer Escudería Blanco",
@@ -447,7 +478,11 @@
       "s": 415,
       "side": 1,
       "d": 56,
-      "color": [0.95, 0.96, 0.97]
+      "color": [
+        0.95,
+        0.96,
+        0.97
+      ]
     },
     {
       "name": "Trailer Escudería Verde",
@@ -455,7 +490,11 @@
       "s": 445,
       "side": 1,
       "d": 56,
-      "color": [0.09, 0.44, 0.28]
+      "color": [
+        0.09,
+        0.44,
+        0.28
+      ]
     },
     {
       "name": "Trailer Escudería Papaya",
@@ -463,7 +502,11 @@
       "s": 475,
       "side": 1,
       "d": 56,
-      "color": [0.95, 0.48, 0.10]
+      "color": [
+        0.95,
+        0.48,
+        0.1
+      ]
     },
     {
       "name": "Trailer Endurance 1",
@@ -471,7 +514,11 @@
       "s": 1090,
       "side": 1,
       "d": 38,
-      "color": [0.88, 0.89, 0.92]
+      "color": [
+        0.88,
+        0.89,
+        0.92
+      ]
     },
     {
       "name": "Trailer Endurance 2",
@@ -479,7 +526,11 @@
       "s": 1160,
       "side": 1,
       "d": 38,
-      "color": [0.18, 0.32, 0.68]
+      "color": [
+        0.18,
+        0.32,
+        0.68
+      ]
     }
   ],
   "catchFences": [
@@ -487,21 +538,7 @@
       "name": "Valla Tribuna Principal",
       "model": "fia_catch_fence",
       "s0": 180,
-      "s1": 500,
-      "side": -1
-    },
-    {
-      "name": "Valla Talud Recta Principal",
-      "model": "fia_catch_fence",
-      "s0": 500,
-      "s1": 760,
-      "side": -1
-    },
-    {
-      "name": "Valla La Source",
-      "model": "fia_catch_fence",
-      "s0": 760,
-      "s1": 960,
+      "s1": 480,
       "side": -1
     },
     {
@@ -519,31 +556,7 @@
       "side": -1
     }
   ],
-  "embankments": [
-    {
-      "name": "Talud Arbolado Recta Principal",
-      "s0": 495,
-      "s1": 800,
-      "side": -1,
-      "dStart": 23.0,
-      "dPeak": 38,
-      "dEnd": 74,
-      "height": 7.2,
-      "ramp": 20
-    },
-    {
-      "name": "Colina Boscosa Fondo La Source",
-      "s0": 680,
-      "s1": 810,
-      "side": -1,
-      "dStart": 44,
-      "dPeak": 78,
-      "dEnd": 135,
-      "height": 12.0,
-      "ramp": 24,
-      "barMargin": 12.0
-    }
-  ],
+  "embankments": [],
   "billboards": [
     {
       "model": "trackside_billboard",
@@ -551,13 +564,6 @@
       "side": -1,
       "length": 16,
       "bannerSlot": 0
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 440,
-      "side": -1,
-      "length": 16,
-      "bannerSlot": 1
     },
     {
       "model": "trackside_billboard",
@@ -596,13 +602,6 @@
     }
   ],
   "marshalPosts": [
-    {
-      "name": "Puesto FIA T1 La Source",
-      "model": "fia_marshal_post",
-      "s": 740,
-      "side": -1,
-      "led": "green"
-    },
     {
       "name": "Puesto FIA Compresión Eau Rouge",
       "model": "fia_marshal_post",

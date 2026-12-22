@@ -46,6 +46,10 @@ function _ensureDigitalCluster() {
     `<span class="hd-comp"><span class="hd-comp-dot"></span><span class="hd-comp-txt">MED</span></span>` +
     `<span class="hd-tyre-pct">100%</span>` +
     `</div>` +
+    `<div class="hd-eng-temps" aria-label="Temperatura de aceite y agua del motor">` +
+    `<span class="hd-eng-temp" title="Temperatura del aceite del motor"><span class="hd-eng-lbl">ACEITE</span><strong class="hd-eng-val" data-eng="oil">82°C</strong></span>` +
+    `<span class="hd-eng-temp" title="Temperatura del agua refrigerante"><span class="hd-eng-lbl">AGUA</span><strong class="hd-eng-val" data-eng="water">78°C</strong></span>` +
+    `</div>` +
     `</div>` +
     `<div class="hd-center">` +
     `<div class="hd-pedals">` +
@@ -110,6 +114,10 @@ function _ensureDigitalCluster() {
     compColor: "",
     compTxt: el.querySelector(".hd-comp-txt"),
     tyrePct: el.querySelector(".hd-tyre-pct"),
+    engOil: el.querySelector('[data-eng="oil"]'),
+    engWater: el.querySelector('[data-eng="water"]'),
+    engOilCol: "",
+    engWaterCol: "",
     wheelDetails: Array.from(el.querySelectorAll(".hd-wheel")).map((wheel) => ({
       wheel,
       comp: wheel.querySelector(".hd-wheel-comp"),

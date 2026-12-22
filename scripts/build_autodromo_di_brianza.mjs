@@ -73,11 +73,11 @@ const START_S = Math.round(MONZA_REF.startS || 302.54);
 
 // 2) Materiales (reutilizando texturas PBR ya presentes en models/tracks/textures/)
 const images = [
-  { uri: "models/tracks/textures/fn_monza/asphalt.dds" },                 // 0
-  { uri: "models/tracks/textures/fn_nurburgring/grass_base2.dds" },       // 1
-  { uri: "models/tracks/textures/fn_monza/concrete_jersey_albedo_2.dds" },// 2
-  { uri: "models/tracks/textures/rmi_imola2001/gstand_seats.dds" },       // 3
-  { uri: "models/tracks/textures/fn_monza/pitwall.dds" },                 // 4
+  { uri: "models/textures/asphalt.dds" },                 // 0
+  { uri: "models/textures/grass_base2.dds" },             // 1
+  { uri: "models/textures/concrete_jersey_albedo_2.dds" },// 2
+  { uri: "models/stands/gstand_seats.dds" },              // 3
+  { uri: "models/textures/pitwall.dds" },                 // 4
 ];
 const textures = images.map((_, i) => ({ source: i }));
 const materials = [

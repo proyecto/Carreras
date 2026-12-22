@@ -14,10 +14,10 @@ import path from "node:path";
 import { packGlb } from "./lib/glb/glb-writer.mjs";
 import { PrimBuilder } from "./lib/glb/prim-builder.mjs";
 import { addJerseyBlock, addJerseyLine } from "./lib/tracks/jersey-barriers.mjs";
+import { buildColiseumBowl } from "./lib/tracks/coliseum-bowl.mjs";
 import {
   addSafetyVehicle,
   addScoringJumbotronTower,
-  addStadiumFloodlightTower,
 } from "./lib/tracks/stadium-props.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -247,51 +247,17 @@ for (let i = 0; i < RING_SEGS; i++) {
   prims.wall_accent_red.addWorldBox(-1.75, -1.58, 8.6, 10.2, TURN_R - 8, TURN_R + 8);
 }
 
-// ---- 6) Estadio Coliseo 360° + Torres de focos + Paddock / Torre central ----
+// ---- 6) Estadio Coliseo 360° abierto + Press Box + Peristilo + Paddock / Torre central ----
 {
-  const B = CFG.bowl, step = TOTAL_LEN / B.segs, dBase = HW + B.dOffset;
-  const seats = [prims.gstand_seats_red, prims.gstand_seats_white, prims.gstand_seats_blue, prims.gstand_seats_yellow];
-  const dTop = dBase + B.nTiers * B.tierDepth, yTop = B.baseY + B.nTiers * B.tierRise;
-  const dSkyBack = dTop + 5.0, ySkyTop = yTop + 4.4;
-
-  for (let i = 0; i < B.segs; i++) {
-    const s0 = i * step, s1 = (i + 1) * step, su0 = s0 * 0.18, su1 = s1 * 0.18;
-    const isAisle = i % B.aisleEverySeg === 0;
-    prims.gstand_concrete.addQuad(worldPt(s0, dBase, 0), worldPt(s0, dBase, B.baseY), worldPt(s1, dBase, B.baseY), worldPt(s1, dBase, 0), null, [su0, 1], [su0, 0], [su1, 0], [su1, 1]);
-
-    for (let t = 0; t < B.nTiers; t++) {
-      const dA = dBase + t * B.tierDepth, dB = dA + B.tierDepth;
-      const yA = B.baseY + t * B.tierRise, yB = yA + B.tierRise;
-      const p00 = worldPt(s0, dA, yA), p10 = worldPt(s1, dA, yA), p01 = worldPt(s0, dB, yA), p11 = worldPt(s1, dB, yA);
-      const prim = isAisle ? prims.gstand_concrete : seats[(t * 3 + Math.floor(i / 4)) % seats.length];
-      prim.addQuad(p00, p01, p11, p10, null, [su0, 0], [su0, 1], [su1, 1], [su1, 0]);
-      prims.gstand_concrete.addQuad(p01, worldPt(s0, dB, yB), worldPt(s1, dB, yB), p11, null, [su0, 1], [su0, 0], [su1, 0], [su1, 1]);
-    }
-
-    prims.gstand_glass.addQuad(worldPt(s0, dTop, yTop), worldPt(s0, dTop, ySkyTop), worldPt(s1, dTop, ySkyTop), worldPt(s1, dTop, yTop));
-    const rf0 = worldPt(s0, dTop - 8.0, ySkyTop), rf1 = worldPt(s1, dTop - 8.0, ySkyTop);
-    const rb0 = worldPt(s0, dSkyBack + 1.5, ySkyTop + 0.8), rb1 = worldPt(s1, dSkyBack + 1.5, ySkyTop + 0.8);
-    const rf0t = worldPt(s0, dTop - 8.0, ySkyTop + 1.1), rf1t = worldPt(s1, dTop - 8.0, ySkyTop + 1.1);
-    prims.gstand_roof.addQuad(rf0t, rb0, rb1, rf1t, null, [su0 * 2.0, 0], [su0 * 2.0, 4.5], [su1 * 2.0, 4.5], [su1 * 2.0, 0]);
-    prims.gstand_roof.addQuad(rf0, rf0t, rf1t, rf1, null, [su0 * 2.0, 1], [su0 * 2.0, 0], [su1 * 2.0, 0], [su1 * 2.0, 1]);
-    prims.gstand_roof.addQuad(rf0, rf1, rb1, rb0, null, [su0 * 2.0, 0], [su1 * 2.0, 0], [su1 * 2.0, 4.0], [su0 * 2.0, 4.0]);
-    if (i % 2 === 0) {
-      const bmF0 = [rf0[0], rf0[1] - 0.42, rf0[2]], bmB0 = [rb0[0], rb0[1] - 0.42, rb0[2]];
-      const bmF1 = worldPt(s0 + 0.55, dTop - 8.0, ySkyTop - 0.42), bmB1 = worldPt(s0 + 0.55, dSkyBack + 1.5, ySkyTop + 0.38);
-      prims.gantry_start.addQuad(bmF0, bmF1, bmB1, bmB0, null, [0, 0], [0.2, 0], [0.2, 4], [0, 4]);
-      prims.gantry_start.addQuad(rf0, bmF0, bmB0, rb0, null, [0, 0], [0, 0.3], [4, 0.3], [4, 0]);
-    }
-    const bk0 = worldPt(s0, dSkyBack, ySkyTop), bk1 = worldPt(s1, dSkyBack, ySkyTop);
-    prims.gstand_concrete.addQuad(bk0, [bk0[0], -0.5, bk0[2]], [bk1[0], -0.5, bk1[2]], bk1);
-
-    if (i % B.floodlightEverySeg === 0) {
-      const pt = worldPt(s0, dSkyBack - 1.5, ySkyTop);
-      addStadiumFloodlightTower(
-        { lightPole: prims.light_tower_pole, gantryStart: prims.gantry_start, lightGlow: prims.light_lamp_glow },
-        pt[0], pt[1], pt[2], pt[3].tx, pt[3].tz, pt[3].tz, -pt[3].tx,
-      );
-    }
-  }
+  buildColiseumBowl({
+    prims,
+    bowl: CFG.bowl,
+    hw: HW,
+    straightLen: STRAIGHT_LEN,
+    turnLen: TURN_LEN,
+    totalLen: TOTAL_LEN,
+    worldPt,
+  });
 
   prims.pit_asphalt.addQuad([-540, -0.02, -162], [-540, -0.02, 174], [540, -0.02, 174], [540, -0.02, -162], [0, 1, 0], [-54, -16.2], [-54, 17.4], [54, 17.4], [54, -16.2]);
   prims.road_mark_white.addWorldBox(-520, 520, -0.015, 0.005, -152, -151.4);
