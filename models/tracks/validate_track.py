@@ -104,7 +104,7 @@ def _iter_stands(trk: dict[str, Any]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
     if isinstance(trk.get("stands"), list):
         result.extend(s for s in trk["stands"] if isinstance(s, dict))
-    if isinstance(trk.get("stand"), dict):
+    if isinstance(trk.get("stand"), dict) and trk["stand"]:
         result.append(trk["stand"])
     return result
 

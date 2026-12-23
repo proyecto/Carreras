@@ -1,4 +1,5 @@
 {
+  "format": "planar",
   "meta": {
     "id": "spa_ardennes_basic",
     "name": "Spa-Francorchamps",
@@ -9,7 +10,7 @@
     "targetLength": 7004,
     "ds": 4,
     "hw": 6.5,
-    "barrierOffset": 9.4,
+    "baseMarginM": 4.2,
     "startS": 340,
     "startD": 0,
     "elevBlurRadius": 12,
@@ -120,12 +121,5 @@
     { "name": "T17 · Blanchimont", "s0": 6260, "s1": 6640 },
     { "name": "T18 · Chicane Bus Stop", "s0": 6680, "s1": 6820 },
     { "name": "T19 · Chicane Bus Stop", "s0": 6820, "s1": 6980 }
-  ],
-  "brakingZones": [
-    { "name": "La Source", "s": 760, "side": -1, "distances": [150, 100, 50] },
-    { "name": "Les Combes", "s": 2940, "side": -1, "distances": [150, 100, 50] },
-    { "name": "Bruxelles", "s": 3680, "side": -1, "distances": [150, 100, 50] },
-    { "name": "Fagnes", "s": 5060, "side": 1, "distances": [150, 100, 50] },
-    { "name": "Bus Stop", "s": 6660, "side": -1, "distances": [150, 100, 50] }
   ]
 }
