@@ -121,19 +121,23 @@ function createProceduralTrackContext(trk) {
   for (let i = 0; i < n; i += sampleStride) {
     const p = trk.points[i];
     let barMax = 0;
+    let bankDrop = 0;
     const endK = Math.min(n, i + sampleStride);
     for (let k = i; k < endK; k++) {
       const bm = Math.max(barEdgeAt(k, -1), barEdgeAt(k, 1));
       if (bm > barMax) barMax = bm;
+      const bd = Math.abs(bankAt(k)) * bm;
+      if (bd > bankDrop) bankDrop = bd;
     }
     trackSamples.push(
       p[0],
       p.length >= 3 ? p[1] : 55,
       p.length >= 3 ? p[2] : p[1],
       barMax,
+      bankDrop,
     );
   }
-  const sampleCount = trackSamples.length / 4;
+  const sampleCount = trackSamples.length / 5;
   const smoothstep01 = (a, b, x) => {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
@@ -259,10 +263,11 @@ function createProceduralTrackContext(trk) {
     let bestD2 = Infinity;
     let bestY = minY;
     let bestBar = defaultBar;
+    let bestBankDrop = 0;
     let wSum = 0;
     let ySum = 0;
     for (let k = 0; k < sampleCount; k++) {
-      const o = k * 4;
+      const o = k * 5;
       const dx = x - trackSamples[o];
       const dz = z - trackSamples[o + 2];
       const d2 = dx * dx + dz * dz;
@@ -271,6 +276,7 @@ function createProceduralTrackContext(trk) {
         bestD2 = d2;
         bestY = sy;
         bestBar = trackSamples[o + 3];
+        bestBankDrop = trackSamples[o + 4];
       }
       const w = 1 / (d2 + 2500);
       wSum += w;
@@ -280,14 +286,13 @@ function createProceduralTrackContext(trk) {
     const yWeighted = wSum > 0 ? ySum / wSum : bestY;
     const farBlend = smoothstep01(Math.max(45, bestBar + 18), 180, dist);
     const baseY = bestY + (yWeighted - bestY) * farBlend;
-    // Bajo la calzada, escapatorias amplias (grava/asfalto) y el pit lane se hunde lo
-    // suficiente para que ningún triángulo del terreno atraviese el asfalto o la puzolana.
-    const clearEdge = Math.max(14, bestBar + 4);
+    // Bajo la calzada y escapatorias peraltadas/en compresión (ej. Eau Rouge) se hunde
+    // teniendo en cuenta el desnivel del peralte para que ningún triángulo verde atraviese el asfalto.
+    const clearEdge = Math.max(14, bestBar + 6);
+    const deepClear = Math.max(1.45, bestBankDrop + 1.15);
     const roadClearance =
-      0.72 -
-      0.25 * smoothstep01(clearEdge, clearEdge + 10, dist) -
-      0.41 * smoothstep01(clearEdge + 12, clearEdge + 26, dist);
-    const hillBlend = smoothstep01(clearEdge + 16, clearEdge + 135, dist);
+      deepClear * (1 - smoothstep01(clearEdge, clearEdge + 22, dist)) + 0.08;
+    const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, dist);
     return {
       y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
       dist,

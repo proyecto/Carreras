@@ -1,0 +1,28 @@
+{
+  "ardennes": {
+    "description": "Bosque denso de coníferas y caducifolios de Europa central (Spa, Nürburgring, Spielberg)",
+    "treeModels": [
+      "tree_ardennes_fir_20m",
+      "tree_ardennes_fir_20m",
+      "tree_tall_23m",
+      "tree_broadleaf_15m",
+      "tree_compact_8m"
+    ]
+  },
+  "parkland": {
+    "description": "Parque arbolado mixto de hoja ancha (Monza, Imola, Silverstone)",
+    "treeModels": [
+      "tree_broadleaf_15m",
+      "tree_broadleaf_15m",
+      "tree_tall_23m",
+      "tree_compact_8m"
+    ]
+  },
+  "sparse": {
+    "description": "Vegetación baja y dispersa (circuitos urbanos o semi-áridos)",
+    "treeModels": [
+      "tree_compact_8m",
+      "tree_broadleaf_15m"
+    ]
+  }
+}

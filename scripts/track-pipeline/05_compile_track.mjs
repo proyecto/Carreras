@@ -68,7 +68,9 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks") {
 
   const c1 = JSON.parse(fs.readFileSync(centerlinePath, "utf8"));
   const c2 = readOptionalJson(path.join(trackDir, "02_surfaces_compiled.json"));
-  const c3 = readOptionalJson(path.join(trackDir, "03_terrain.json"));
+  const c3 =
+    readOptionalJson(path.join(trackDir, "03_terrain_compiled.json")) ||
+    readOptionalJson(path.join(trackDir, "03_terrain.json"));
   const c4 = readOptionalJson(path.join(trackDir, "04_furniture_compiled.json"));
 
   const meta = c1.meta;
@@ -129,6 +131,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks") {
   if (c4?.crowdModels) track.crowdModels = c4.crowdModels;
   if (c4?.standModel) track.standModel = c4.standModel;
   if (c4?.streetLightModel) track.streetLightModel = c4.streetLightModel;
+  if (c4?.caravanPark) track.caravanPark = c4.caravanPark;
 
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${meta.id}.json`);
