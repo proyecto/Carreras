@@ -63,13 +63,22 @@ function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin) {
   const autoAnglesL = [];
   const autoAnglesR = [];
   const baseWallD = Number((hw + baseMargin).toFixed(2));
-  for (const c of corners || []) {
+  const list = corners || [];
+  for (let idx = 0; idx < list.length; idx++) {
+    const c = list[idx];
     if (c.severity === "fast") continue;
     const isOuterLeft = c.direction === "R";
     const manual = isOuterLeft ? manualL : manualR;
     if (hasZoneOverlap(manual, c.s0, c.s1)) continue;
+    const prev = idx > 0 ? list[idx - 1] : null;
+    const next = idx + 1 < list.length ? list[idx + 1] : null;
+    const inChicane =
+      (prev && prev.direction !== c.direction && c.s0 - prev.s1 < 45) ||
+      (next && next.direction !== c.direction && next.s0 - c.s1 < 45);
     const targetZones = isOuterLeft ? autoL : autoR;
-    if (c.severity === "hairpin") {
+    if (inChicane) {
+      targetZones.push({ name: `Auto Chicane ${c.name}`, s0: c.s0 - 15, s1: c.s1 + 20, ramp: 45, extra: 12.0, style: "asphalt_striped", barrier: "tecpro", offSurface: 6 });
+    } else if (c.severity === "hairpin") {
       const sApex = c.sApex ?? Math.round((c.s0 + c.s1) * 0.5);
       targetZones.push(
         { name: `Auto ${c.name} Asfalto`, s0: Math.max(0, c.s0 - 16), s1: sApex + 12, ramp: 20, extra: 14.0, style: "asphalt", barrier: "tecpro", offSurface: 6 },
@@ -87,7 +96,6 @@ function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin) {
       if (isOuterLeft) autoAnglesL.push(ang);
       else autoAnglesR.push(ang);
     } else if (c.severity === "slow") {
-      // Solo grava en curvas realmente lentas (<55 m); en el resto asfalto limpio sin llenar el circuito de arena
       const isTight = (c.minRadiusM ?? 60) < 55;
       targetZones.push(
         isTight
@@ -109,15 +117,19 @@ function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin) {
 function deriveAutoKerbs(corners) {
   const autoKerbL = [];
   const autoKerbR = [];
-  for (const c of corners || []) {
-    const innerSpan = [Math.max(0, c.s0), c.s1];
-    const exitSpan = [c.sApex ?? c.s0, c.s1 + 32];
+  const list = corners || [];
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const next = i + 1 < list.length ? list[i + 1] : null;
+    const isChicanePair = next && next.direction !== c.direction && next.s0 - c.s1 < 45;
+    const innerSpan = [Math.max(0, c.s0 - 12), c.s1 + 10];
+    const exitSpan = isChicanePair ? null : [c.sApex ?? c.s0, c.s1 + 36];
     if (c.direction === "R") {
       autoKerbR.push(innerSpan);
-      autoKerbL.push(exitSpan);
+      if (exitSpan) autoKerbL.push(exitSpan);
     } else {
       autoKerbL.push(innerSpan);
-      autoKerbR.push(exitSpan);
+      if (exitSpan) autoKerbR.push(exitSpan);
     }
   }
   return { autoKerbL, autoKerbR };
@@ -178,14 +190,16 @@ export function buildSurfaces(trackDir) {
   const astroR = cfg.astroturfZonesR || [];
   const bankZones = cfg.bankZones || [];
 
-  // Combinar reglas automáticas (si están activadas) con overrides declarativos
+  // Combinar grava real de OSM (si existe) + reglas automáticas + overrides declarativos
+  const osmGravelPath = path.join(trackDir, "source", "osm_gravel_zones.json");
+  const osmGravel = fs.existsSync(osmGravelPath) ? JSON.parse(fs.readFileSync(osmGravelPath, "utf8")) : { runoffZonesL: [], runoffZonesR: [] };
   const useAutoRunoffs = cfg.autoRules?.runoffs !== false;
   const useAutoKerbs = cfg.autoRules?.kerbs !== false && !cfg.kerbZones && !cfg.kerbZonesL && !cfg.kerbZonesR;
   const { autoL, autoR, autoAnglesL, autoAnglesR } = useAutoRunoffs
-    ? deriveAutoRunoffs(c1.corners, manualL, manualR, hw, baseMargin)
+    ? deriveAutoRunoffs(c1.corners, [...(osmGravel.runoffZonesL || []), ...manualL], [...(osmGravel.runoffZonesR || []), ...manualR], hw, baseMargin)
     : { autoL: [], autoR: [], autoAnglesL: [], autoAnglesR: [] };
-  const runoffsL = [...autoL, ...manualL];
-  const runoffsR = [...autoR, ...manualR];
+  const runoffsL = [...autoL, ...(osmGravel.runoffZonesL || []), ...manualL];
+  const runoffsR = [...autoR, ...(osmGravel.runoffZonesR || []), ...manualR];
   const anglesL = [...autoAnglesL, ...(cfg.barrierAnglesL || [])];
   const anglesR = [...autoAnglesR, ...(cfg.barrierAnglesR || [])];
 
@@ -288,8 +302,12 @@ export function buildSurfaces(trackDir) {
     bank[i] = round4(bVal);
 
     // 4. Pianos independientes L/R (0=none, 1=escalonado 3D, 2=turquesa FIA, 3=sausage 3D)
-    kerbL[i] = inRanges(s, sausageZonesL) ? 3 : inRanges(s, kerbZonesL) ? 1 : 0;
-    kerbR[i] = inRanges(s, sausageZonesR) ? 3 : inRanges(s, tealZonesR) ? 2 : inRanges(s, kerbZonesR) ? 1 : 0;
+    // Limpiar pianos sobre apertura de entrada/salida de boxes
+    const pit = cfg.pit;
+    const inPitGapR = pit && pit.side > 0 && ((s >= pit.entryS - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
+    const inPitGapL = pit && pit.side < 0 && ((s >= pit.entryS - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
+    kerbL[i] = inPitGapL ? 0 : inRanges(s, sausageZonesL) ? 3 : inRanges(s, kerbZonesL) ? 1 : 0;
+    kerbR[i] = inPitGapR ? 0 : inRanges(s, sausageZonesR) ? 3 : inRanges(s, tealZonesR) ? 2 : inRanges(s, kerbZonesR) ? 1 : 0;
   }
 
   enforceSmoothBarriers(barL, roadL, cfg.maxBarrierStepM ?? 4.0);

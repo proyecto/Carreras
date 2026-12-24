@@ -19,8 +19,8 @@
     "sunElev": 0.58
   },
   "foliage": {
-    "baseL": 0.08,
-    "baseR": 0.08,
+    "baseL": 0.14,
+    "baseR": 0.14,
     "addL": [
       {
         "name": "Talud Arbolado Recta T1",
@@ -30,44 +30,65 @@
         "weight": 0.92
       },
       {
-        "name": "OSM Forest 1360..1760",
-        "s0": 1360,
-        "s1": 1760,
+        "name": "OSM Forest 910..1015",
+        "s0": 910,
+        "s1": 1015,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 3040..3120",
-        "s0": 3040,
-        "s1": 3120,
+        "name": "OSM Forest 1260..1785",
+        "s0": 1260,
+        "s1": 1785,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 3400..3880",
-        "s0": 3400,
-        "s1": 3880,
+        "name": "OSM Forest 2065..2345",
+        "s0": 2065,
+        "s1": 2345,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 4240..4400",
-        "s0": 4240,
-        "s1": 4400,
+        "name": "OSM Forest 2485..2555",
+        "s0": 2485,
+        "s1": 2555,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 4600..4680",
-        "s0": 4600,
-        "s1": 4680,
+        "name": "OSM Forest 2975..3150",
+        "s0": 2975,
+        "s1": 3150,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 5720..6080",
-        "s0": 5720,
-        "s1": 6080,
+        "name": "OSM Forest 3185..3885",
+        "s0": 3185,
+        "s1": 3885,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 4095..4725",
+        "s0": 4095,
+        "s1": 4725,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 4935..5040",
+        "s0": 4935,
+        "s1": 5040,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 5145..6650",
+        "s0": 5145,
+        "s1": 6650,
         "ramp": 40,
         "weight": 0.9
       }
@@ -75,30 +96,37 @@
     "clearL": [],
     "addR": [
       {
-        "name": "OSM Forest 1360..3200",
-        "s0": 1360,
-        "s1": 3200,
+        "name": "OSM Forest 1015..3710",
+        "s0": 1015,
+        "s1": 3710,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 3240..3640",
-        "s0": 3240,
-        "s1": 3640,
+        "name": "OSM Forest 4585..4655",
+        "s0": 4585,
+        "s1": 4655,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 4600..4680",
-        "s0": 4600,
-        "s1": 4680,
+        "name": "OSM Forest 5565..5950",
+        "s0": 5565,
+        "s1": 5950,
         "ramp": 40,
         "weight": 0.9
       },
       {
-        "name": "OSM Forest 6360..6440",
-        "s0": 6360,
-        "s1": 6440,
+        "name": "OSM Forest 6020..6125",
+        "s0": 6020,
+        "s1": 6125,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 6265..6545",
+        "s0": 6265,
+        "s1": 6545,
         "ramp": 40,
         "weight": 0.9
       }

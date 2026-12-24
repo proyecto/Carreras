@@ -62,13 +62,16 @@ def fetch_osm_data(bbox: str, cache_path: str, force: bool = False) -> dict[str,
             return json.load(f)
 
     query = f"""
-[out:json][timeout:40];
+[out:json][timeout:45];
 (
   way["highway"="raceway"]({bbox});
   way["natural"="wood"]({bbox});
   way["landuse"="forest"]({bbox});
+  relation["natural"="wood"]({bbox});
+  relation["landuse"="forest"]({bbox});
   way["building"]({bbox});
   way["surface"="gravel"]({bbox});
+  way["natural"="sand"]({bbox});
 );
 out body;
 >;
@@ -250,12 +253,46 @@ def _point_in_poly(x: float, z: float, poly: list[tuple[float, float]]) -> bool:
     return inside
 
 
+def _extract_relation_outer_polys(
+    osm: dict[str, Any],
+    nodes: dict[int, tuple[float, float]],
+    to_xz: Any,
+    predicate: Any,
+) -> list[list[tuple[float, float]]]:
+    """Ensambla los anillos exteriores de relaciones multipolígono OSM (ej. bosques grandes)."""
+    ways_by_id = {el["id"]: el.get("nodes") or [] for el in osm["elements"] if el["type"] == "way"}
+    polys: list[list[tuple[float, float]]] = []
+    for el in osm["elements"]:
+        if el["type"] != "relation" or not predicate(el.get("tags") or {}):
+            continue
+        segs = [
+            list(ways_by_id[m["ref"]])
+            for m in (el.get("members") or [])
+            if m.get("type") == "way" and m.get("role", "outer") in ("outer", "") and m.get("ref") in ways_by_id and len(ways_by_id[m["ref"]]) >= 2
+        ]
+        while segs:
+            ring = segs.pop(0)
+            changed = True
+            while changed and ring[0] != ring[-1]:
+                changed = False
+                for idx, s in enumerate(segs):
+                    if s[0] == ring[-1]:
+                        ring.extend(s[1:]); segs.pop(idx); changed = True; break
+                    if s[-1] == ring[-1]:
+                        ring.extend(list(reversed(s))[1:]); segs.pop(idx); changed = True; break
+            if len(ring) >= 4:
+                poly = [to_xz(*nodes[nid]) for nid in ring if nid in nodes]
+                if len(poly) >= 3:
+                    polys.append(poly)
+    return polys
+
+
 def extract_forest_and_buildings(
     osm: dict[str, Any],
     centerline: list[tuple[float, float]],
     total_m: float,
-) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Proyecta polígonos de bosque y edificios/gradas OSM sobre el trazado (s, d, side)."""
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
+    """Proyecta bosques (way + multipolygon), grava real y edificios/gradas OSM sobre (s, d, side)."""
     nodes = {el["id"]: (float(el["lat"]), float(el["lon"])) for el in osm["elements"] if el["type"] == "node"}
     lat0 = sum(c[0] for c in centerline) / len(centerline)
     lon0 = sum(c[1] for c in centerline) / len(centerline)
@@ -267,13 +304,16 @@ def extract_forest_and_buildings(
             -math.radians(lat - lat0) * EARTH_R,
         )
 
-    # Polilínea proyectada con s acumulado
     pts_xz = [to_xz(lat, lon) for lat, lon in centerline]
     cum_s = [0.0]
     for i in range(len(pts_xz) - 1):
         cum_s.append(cum_s[-1] + math.hypot(pts_xz[i + 1][0] - pts_xz[i][0], pts_xz[i + 1][1] - pts_xz[i][1]))
 
-    forest_polys: list[list[tuple[float, float]]] = []
+    forest_polys = _extract_relation_outer_polys(
+        osm, nodes, to_xz,
+        lambda t: t.get("natural") == "wood" or t.get("landuse") == "forest",
+    )
+    gravel_polys: list[list[tuple[float, float]]] = []
     buildings: list[dict[str, Any]] = []
 
     for el in osm["elements"]:
@@ -289,6 +329,8 @@ def extract_forest_and_buildings(
 
         if tags.get("natural") == "wood" or tags.get("landuse") == "forest":
             forest_polys.append(poly)
+        elif tags.get("surface") == "gravel" or tags.get("natural") == "sand":
+            gravel_polys.append(poly)
         elif "building" in tags:
             cx = sum(p[0] for p in poly) / len(poly)
             cz = sum(p[1] for p in poly) / len(poly)
@@ -310,8 +352,8 @@ def extract_forest_and_buildings(
                     "d": round(abs(d_val), 1),
                 })
 
-    # Muestrear densidad de bosque cada ~40 m en ambos lados
-    step_s = 40.0
+    # Muestrear densidad de bosque (ways + multipolígonos) cada 35 m
+    step_s = 35.0
     add_l: list[dict[str, Any]] = []
     add_r: list[dict[str, Any]] = []
     for side, target in ((-1, add_l), (1, add_r)):
@@ -326,18 +368,60 @@ def extract_forest_and_buildings(
             tx, tz = p_next[0] - p_prev[0], p_next[1] - p_prev[1]
             tl = math.hypot(tx, tz) or 1.0
             nx, nz = (-tz / tl) * side, (tx / tl) * side
-            hits = any(_point_in_poly(px + nx * probe, pz + nz * probe, fp) for probe in (24.0, 48.0) for fp in forest_polys)
+            hits = any(_point_in_poly(px + nx * probe, pz + nz * probe, fp) for probe in (24.0, 48.0, 80.0) for fp in forest_polys)
             if hits and not in_run:
                 in_run, s_start = True, s_cur
             elif not hits and in_run:
                 in_run = False
-                if s_cur - s_start >= 60.0:
+                if s_cur - s_start >= 55.0:
                     target.append({"name": f"OSM Forest {int(s_start)}..{int(s_cur)}", "s0": int(s_start), "s1": int(s_cur), "ramp": 40, "weight": 0.90})
-        if in_run and total_m - s_start >= 60.0:
+        if in_run and total_m - s_start >= 55.0:
             target.append({"name": f"OSM Forest {int(s_start)}..{int(total_m)}", "s0": int(s_start), "s1": int(total_m), "ramp": 40, "weight": 0.90})
 
+    # Proyectar búnkers de grava reales de OSM (surface=gravel / natural=sand)
+    gravel_l: list[dict[str, Any]] = []
+    gravel_r: list[dict[str, Any]] = []
+    for side, target in ((-1, gravel_l), (1, gravel_r)):
+        in_run = False
+        s_start = 0.0
+        max_depth = 12.0
+        for k in range(int(total_m // 20.0)):
+            s_cur = k * 20.0
+            idx = min(range(len(cum_s)), key=lambda i: abs(cum_s[i] - s_cur))
+            px, pz = pts_xz[idx]
+            p_prev = pts_xz[(idx - 1) % len(pts_xz)]
+            p_next = pts_xz[(idx + 1) % len(pts_xz)]
+            tx, tz = p_next[0] - p_prev[0], p_next[1] - p_prev[1]
+            tl = math.hypot(tx, tz) or 1.0
+            nx, nz = (-tz / tl) * side, (tx / tl) * side
+            hit_d = 0.0
+            for probe in (12.0, 18.0, 25.0, 32.0, 40.0):
+                if any(_point_in_poly(px + nx * probe, pz + nz * probe, gp) for gp in gravel_polys):
+                    hit_d = probe
+            if hit_d > 0 and not in_run:
+                in_run, s_start, max_depth = True, s_cur, hit_d
+            elif hit_d > 0 and in_run:
+                max_depth = max(max_depth, hit_d)
+            elif hit_d == 0 and in_run:
+                in_run = False
+                if s_cur - s_start >= 20.0:
+                    target.append({
+                        "name": f"OSM Gravel {int(s_start)}..{int(s_cur)}",
+                        "s0": int(s_start),
+                        "s1": int(s_cur),
+                        "ramp": 40,
+                        "extra": round(max(10.0, min(30.0, max_depth - 10.0)), 1),
+                        "style": "gravel",
+                        "barrier": "tecpro",
+                        "gravelOffset": 2.2,
+                    })
+
     buildings.sort(key=lambda b: b["s"])
-    return {"baseL": 0.08, "baseR": 0.08, "addL": add_l, "clearL": [], "addR": add_r, "clearR": []}, buildings
+    return (
+        {"baseL": 0.14, "baseR": 0.14, "addL": add_l, "clearL": [], "addR": add_r, "clearR": []},
+        buildings,
+        {"runoffZonesL": gravel_l, "runoffZonesR": gravel_r},
+    )
 
 
 def main() -> int:
@@ -376,7 +460,7 @@ def main() -> int:
     elev_knots = [[round(cum_s[idx], 1), round(e - min_e + 20.0, 2)] for idx, e in zip(dem_indices, dem_elevs)]
     elev_knots.append([round(total_m, 1), elev_knots[0][1]])
 
-    foliage, buildings = extract_forest_and_buildings(osm, coords, total_m)
+    foliage, buildings, gravel_zones = extract_forest_and_buildings(osm, coords, total_m)
 
     centerline_src = {
         "format": "geo",
@@ -407,12 +491,15 @@ def main() -> int:
         json.dump(foliage, f, ensure_ascii=False, indent=2)
     with open(os.path.join(src_dir, "osm_buildings.json"), "w", encoding="utf-8") as f:
         json.dump(buildings, f, ensure_ascii=False, indent=2)
+    with open(os.path.join(src_dir, "osm_gravel_zones.json"), "w", encoding="utf-8") as f:
+        json.dump(gravel_zones, f, ensure_ascii=False, indent=2)
 
     print(
         f"[OSM+DEM] {args.name}: {len(coords)} nodos · {total_m / 1000:.3f} km · "
         f"desnivel {max(dem_elevs) - min(dem_elevs):.1f} m · "
         f"bosques L:{len(foliage['addL'])} R:{len(foliage['addR'])} · "
-        f"edificios/gradas cercanos: {len(buildings)}",
+        f"grava OSM L:{len(gravel_zones['runoffZonesL'])} R:{len(gravel_zones['runoffZonesR'])} · "
+        f"edificios/gradas: {len(buildings)}",
     )
     return 0
 
