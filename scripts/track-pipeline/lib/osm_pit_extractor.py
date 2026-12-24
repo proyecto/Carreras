@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""
+scripts/track-pipeline/lib/osm_pit_extractor.py
+
+Responsabilidad Única (SRP):
+- Detectar automáticamente la polilínea del Pit Lane principal en source/osm_raw.json.
+- Alinear rígidamente (traslación + rotación UTM) las coordenadas OSM con 01_centerline.json.
+- Proyectar el Pit Lane a coordenadas de pista (s, d) y calcular automáticamente:
+  side, entryS, commitS, wallStartS, laneS0, laneS1, wallEndS, exitS, wallD, outerD,
+  entryOuterProfile y exitOuterProfile (con protección anti-pliegue en horquillas).
+- Escribir source/osm_pit_lane.json para que 02_build_surfaces.mjs lo consuma sin edición manual.
+"""
+
+import json
+import math
+import os
+import sys
+
+EARTH_R = 6371000.0
+PIT_HALF_WIDTH_M = 7.0
+WALL_CLEARANCE_M = 3.0
+
+
+def _circ_span(s0, s1, length):
+    """Distancia positiva modular de s0 a s1 en un circuito cerrado."""
+    return ((s1 - s0) % length + length) % length
+
+
+def _find_pit_way(elements):
+    """Selecciona el way del pit lane principal (excluyendo karting y support pit)."""
+    candidates = []
+    for e in elements:
+        if e.get("type") != "way":
+            continue
+        tags = e.get("tags", {})
+        hw = tags.get("highway", "")
+        if hw not in ("raceway", "service"):
+            continue
+        name = str(tags.get("name", "")).lower()
+        service = str(tags.get("service", "")).lower()
+        sport = str(tags.get("sport", "")).lower()
+        if "kart" in name or "kart" in sport:
+            continue
+        if "pit" in name or "boxen" in name or "stands" in name or service == "pit_lane":
+            score = 100
+            if "support" in name or "old" in name or "endurance" in name:
+                score -= 50
+            if name in ("pit lane", "pitlane", "boxengasse"):
+                score += 20
+            candidates.append((score, len(e.get("nodes", [])), e))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return candidates[0][2]
+
+
+def _build_aligner(osm_coords, cl_pts):
+    """Calcula la transformación rígida 2D (rotación + traslación) OSM -> 01_centerline."""
+    lat0 = sum(c[0] for c in osm_coords) / len(osm_coords)
+    lon0 = sum(c[1] for c in osm_coords) / len(osm_coords)
+    cos0 = math.cos(math.radians(lat0))
+
+    def ll2xz(lat, lon):
+        return (math.radians(lon - lon0) * EARTH_R * cos0, -math.radians(lat - lat0) * EARTH_R)
+
+    osm_xz = [ll2xz(c[0], c[1]) for c in osm_coords]
+    o_n = min(osm_xz, key=lambda p: p[1])
+    o_s = max(osm_xz, key=lambda p: p[1])
+    t_n = min(cl_pts, key=lambda p: p[2])
+    t_s = max(cl_pts, key=lambda p: p[2])
+    rot = math.atan2(t_s[2] - t_n[2], t_s[0] - t_n[0]) - math.atan2(o_s[1] - o_n[1], o_s[0] - o_n[0])
+    cr, sr = math.cos(rot), math.sin(rot)
+
+    def to_track_xz(lat, lon):
+        x, z = ll2xz(lat, lon)
+        rx = (x - o_n[0]) * cr - (z - o_n[1]) * sr + t_n[0]
+        rz = (x - o_n[0]) * sr + (z - o_n[1]) * cr + t_n[2]
+        return rx, rz
+
+    return to_track_xz
+
+
+def _project_point(px, pz, pts, ds):
+    """Proyecta un punto 2D (x, z) sobre la polilínea cerrada y devuelve (s, d_signed, idx)."""
+    n = len(pts)
+    best_i, best_d2 = 0, 1e18
+    for i, p in enumerate(pts):
+        d2 = (p[0] - px) ** 2 + (p[2] - pz) ** 2
+        if d2 < best_d2:
+            best_d2, best_i = d2, i
+    p0, p1 = pts[best_i], pts[(best_i + 1) % n]
+    tx, tz = p1[0] - p0[0], p1[2] - p0[2]
+    tl = math.hypot(tx, tz) or 1.0
+    tx, tz = tx / tl, tz / tl
+    nx, nz = -tz, tx
+    signed_d = (px - p0[0]) * nx + (pz - p0[2]) * nz
+    return best_i * ds, signed_d, best_i
+
+
+def _curvature_radius_at(pts, idx, ds):
+    """Radio de curvatura local aproximado en metros en la muestra idx."""
+    n = len(pts)
+    a = pts[(idx - 2) % n]
+    b = pts[idx]
+    c = pts[(idx + 2) % n]
+    v1x, v1z = b[0] - a[0], b[2] - a[2]
+    v2x, v2z = c[0] - b[0], c[2] - b[2]
+    l1 = math.hypot(v1x, v1z) or 1.0
+    l2 = math.hypot(v2x, v2z) or 1.0
+    cross = abs(v1x * v2z - v1z * v2x) / (l1 * l2)
+    if cross < 1e-4:
+        return 9999.0
+    return (2.0 * ds) / cross
+
+
+def _sample_profile(proj, s_start, s_end, length, pts, ds, road_side, side):
+    """Construye un perfil [s, outerD] monotónico, sin huecos y seguro en horquillas."""
+    span = _circ_span(s_start, s_end, length)
+    if span < 5.0:
+        return []
+    raw_pts = []
+    for s, ad in proj:
+        off = _circ_span(s_start, s, length)
+        if 0 <= off <= span:
+            raw_pts.append((off, ad))
+    if not raw_pts:
+        return []
+    raw_pts.sort(key=lambda x: x[0])
+
+    def interp_ad(off):
+        if off <= raw_pts[0][0]:
+            return raw_pts[0][1]
+        if off >= raw_pts[-1][0]:
+            return raw_pts[-1][1]
+        for k in range(len(raw_pts) - 1):
+            o0, d0 = raw_pts[k]
+            o1, d1 = raw_pts[k + 1]
+            if o0 <= off <= o1:
+                t = (off - o0) / max(1e-3, o1 - o0)
+                return d0 + (d1 - d0) * t
+        return raw_pts[-1][1]
+
+    out = []
+    n_steps = max(2, int(math.ceil(span / 25.0)))
+    for i in range(n_steps + 1):
+        off = span * i / n_steps
+        s_val = (s_start + off) % length
+        idx = int(round(s_val / ds)) % len(pts)
+        r_loc = _curvature_radius_at(pts, idx, ds)
+        d_raw = interp_ad(off) + PIT_HALF_WIDTH_M
+        d_safe = min(d_raw, max(road_side[idx] + 2.0, r_loc - 1.2))
+        out.append([round(s_val, 1), round(min(32.0, max(road_side[idx] + 2.2, d_safe)), 1)])
+    return out
+
+
+def extract_osm_pit_lane(track_dir):
+    """Extrae source/osm_pit_lane.json a partir de osm_raw.json y 01_centerline.json."""
+    src_dir = os.path.join(track_dir, "source")
+    raw_path = os.path.join(src_dir, "osm_raw.json")
+    osm_cl_path = os.path.join(src_dir, "centerline_osm.json")
+    cl_path = os.path.join(track_dir, "01_centerline.json")
+    if not (os.path.exists(raw_path) and os.path.exists(osm_cl_path) and os.path.exists(cl_path)):
+        return None
+
+    raw = json.load(open(raw_path))
+    osm_cl = json.load(open(osm_cl_path))
+    cl = json.load(open(cl_path))
+    way = _find_pit_way(raw.get("elements", []))
+    if not way:
+        return None
+
+    nodes = {e["id"]: (e["lat"], e["lon"]) for e in raw["elements"] if e.get("type") == "node"}
+    pts = cl["points"]
+    ds = float(cl.get("sampleStepM", 4.0))
+    n = len(pts)
+    length = n * ds
+    to_xz = _build_aligner(osm_cl["coordinates"], pts)
+
+    projected = []
+    for nid in way.get("nodes", []):
+        if nid not in nodes:
+            continue
+        px, pz = to_xz(*nodes[nid])
+        s, sd, idx = _project_point(px, pz, pts, ds)
+        projected.append((s, sd, idx))
+    if len(projected) < 6:
+        return None
+
+    med_d = sorted(p[1] for p in projected)[len(projected) // 2]
+    side = 1 if med_d >= 0 else -1
+    road_side = cl.get("roadR" if side > 0 else "roadL") or [7.0] * n
+
+    # Filtrar muestras válidas en el lado del pit
+    proj_abs = [(s, d * side, idx) for (s, d, idx) in projected]
+    entry_s = round(proj_abs[0][0], 1)
+    exit_s = round(proj_abs[-1][0], 1)
+
+    # Detectar dónde el borde interior del pit se despega de la pista -> wallStartS / wallEndS
+    clear_pts = [p for p in proj_abs if p[1] >= road_side[p[2]] + WALL_CLEARANCE_M]
+    if len(clear_pts) < 4:
+        return None
+    wall_start_s = round(clear_pts[0][0], 1)
+    wall_end_s = round(clear_pts[-1][0], 1)
+
+    # Tramo paralelo central (zona de garajes): nunca cruza una curva cerrada interior (R < 25 m)
+    d_sorted = sorted(p[1] for p in clear_pts)
+    mid_d = d_sorted[len(d_sorted) // 2]
+    par_pts = [p for p in clear_pts if abs(p[1] - mid_d) <= 6.5]
+    if len(par_pts) >= 2:
+        lane_s0 = round(par_pts[0][0], 1)
+        lane_s1 = round(par_pts[-1][0], 1)
+    else:
+        total_wall = _circ_span(wall_start_s, wall_end_s, length)
+        lane_s0 = round((wall_start_s + total_wall * 0.2) % length, 1)
+        lane_s1 = round((wall_start_s + total_wall * 0.75) % length, 1)
+
+    # Si hay una horquilla cerrada hacia el mismo lado dentro de laneS0..laneS1, cerrar los garajes antes
+    lane_span = _circ_span(lane_s0, lane_s1, length)
+    for step_m in range(40, int(lane_span), 4):
+        s_chk = (lane_s0 + step_m) % length
+        idx_chk = int(round(s_chk / ds)) % n
+        if _curvature_radius_at(pts, idx_chk, ds) < 25.0:
+            lane_s1 = round((s_chk - 48.0) % length, 1)
+            break
+
+    # Si laneS0 queda muy cerca de wallStartS, dejar al menos 60 m de rampa de entrada con TecPro
+    if _circ_span(wall_start_s, lane_s0, length) < 40.0:
+        lane_s0 = round((wall_start_s + 80.0) % length, 1)
+    # El muro divisorio termina justo tras la salida de los garajes (sin invadir horquillas)
+    if _circ_span(lane_s0, wall_end_s, length) > _circ_span(lane_s0, lane_s1, length) + 55.0:
+        wall_end_s = round((lane_s1 + 35.0) % length, 1)
+    if _circ_span(lane_s0, wall_end_s, length) < _circ_span(lane_s0, lane_s1, length):
+        wall_end_s = round((lane_s1 + 35.0) % length, 1)
+
+    avg_road = sum(road_side[p[2]] for p in clear_pts) / len(clear_pts)
+    wall_d = round(max(avg_road + 2.2, min(11.0, mid_d - PIT_HALF_WIDTH_M - 3.5)), 1)
+    outer_d = round(max(wall_d + 14.0, min(29.0, mid_d + PIT_HALF_WIDTH_M)), 1)
+
+    proj_pairs = [(s, ad) for (s, ad, _) in proj_abs]
+    entry_prof = _sample_profile(proj_pairs, entry_s, lane_s0, length, pts, ds, road_side, side)
+    exit_prof = _sample_profile(proj_pairs, lane_s1, exit_s, length, pts, ds, road_side, side)
+
+    pit_obj = {
+        "source": f"osm_way_{way['id']}",
+        "name": way.get("tags", {}).get("name", "Pit Lane"),
+        "side": side,
+        "entryS": entry_s,
+        "commitS": wall_start_s,
+        "commitD": round(avg_road + 1.5, 1),
+        "wallStartS": wall_start_s,
+        "laneS0": lane_s0,
+        "laneS1": lane_s1,
+        "wallEndS": wall_end_s,
+        "exitS": exit_s,
+        "wallD": wall_d,
+        "outerD": outer_d,
+        "entryDividerStyle": "tecpro",
+        "entryOuterProfile": entry_prof,
+        "exitOuterProfile": exit_prof,
+        "speedLimitKmh": 60,
+        "speedLimitByClass": {"f1": 80, "gt3": 60},
+    }
+
+    out_path = os.path.join(src_dir, "osm_pit_lane.json")
+    with open(out_path, "w") as f:
+        json.dump(pit_obj, f, indent=2)
+    print(
+        f"[OSM Pit] Extraído {out_path}: side={side:+d} entry={entry_s} wallStart={wall_start_s} "
+        f"lane={lane_s0}..{lane_s1} wallEnd={wall_end_s} exit={exit_s} wallD={wall_d} outerD={outer_d}"
+    )
+    return out_path
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Uso: python3 scripts/track-pipeline/lib/osm_pit_extractor.py <trackDir>")
+        sys.exit(1)
+    extract_osm_pit_lane(sys.argv[1])

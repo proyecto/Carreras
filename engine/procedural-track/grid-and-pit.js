@@ -285,7 +285,14 @@ function buildProceduralPitLane(trk, set) {
   if (lane.ni > 0) set.add(lane.upload(), 0, 5);
   if (markings.ni > 0) set.add(markings.upload(), 0, 5);
 
+  const wallStartS = Number.isFinite(pit.wallStartS)
+    ? pit.wallStartS
+    : Number.isFinite(pit.commitS)
+      ? pit.commitS
+      : pit.laneS0;
+  const entryWallSpan = span(wallStartS, pit.laneS0);
   const wallSpan = span(pit.laneS0, wallEndS);
+  const totalWallSpan = span(wallStartS, wallEndS);
   const wallSteps = Math.max(2, Math.ceil(wallSpan / sampleStep));
   const wallPath = [];
   const wallPosition = new Float64Array(5);
@@ -313,16 +320,45 @@ function buildProceduralPitLane(trk, set) {
       { closedProfile: true },
     );
 
-  // Valla FIA 3D sobre el muro de boxes usando cilindros/tubos reales (cero caras coplanares => cero Z-fighting/flashes)
+  // Barrera TecPro divisoria de entrada a boxes (wallStartS..laneS0) separando pista y pit entry
+  if (entryWallSpan > 2 && entryWallSpan < totalWallSpan) {
+    const blockLen = 6.0;
+    const nBlocks = Math.max(1, Math.ceil(entryWallSpan / blockLen));
+    const tecP = new Float64Array(5);
+    for (let b = 0; b < nBlocks; b++) {
+      const s0 = wallStartS + (entryWallSpan * b) / nBlocks;
+      const s1 = wallStartS + (entryWallSpan * (b + 1)) / nBlocks;
+      const segs = Math.max(2, Math.ceil((s1 - s0) / 3.0));
+      const bPath = [];
+      for (let k = 0; k <= segs; k++) {
+        trackPos(s0 + ((s1 - s0) * k) / segs, side * (wallD - 0.18), tecP);
+        bPath.push([tecP[0], tecP[1] + 0.48, tecP[2]]);
+      }
+      if (b % 2 === 0) wall.mat(5).color(0.84, 0.14, 0.12);
+      else wall.mat(5).color(0.94, 0.62, 0.08);
+      wall.sweep(
+        bPath,
+        [
+          [-0.42, -0.48],
+          [0.42, -0.48],
+          [0.38, 0.48],
+          [-0.38, 0.48],
+        ],
+        { closedProfile: true },
+      );
+    }
+  }
+
+  // Valla FIA 3D sobre todo el muro divisorio (wallStartS..wallEndS) usando cilindros/tubos reales
   const pwP0 = new Float64Array(5);
   const pwP1 = new Float64Array(5);
   const fenceStep = 8;
-  const nFence = Math.max(2, Math.floor(wallSpan / fenceStep));
+  const nFence = Math.max(2, Math.floor(totalWallSpan / fenceStep));
   const railPathLow = [];
   const railPathMid = [];
   const railPathTop = [];
   for (let i = 0; i <= nFence; i++) {
-    const sCur = pit.laneS0 + (wallSpan * i) / nFence;
+    const sCur = wallStartS + (totalWallSpan * i) / nFence;
     trackPos(sCur, side * (wallD - 0.18), pwP0);
     // Poste vertical metálico sobre la coronación del muro (y + 0.90 .. y + 2.30)
     wall.mat(5).color(0.58, 0.61, 0.66);

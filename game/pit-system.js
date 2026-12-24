@@ -67,6 +67,12 @@
     const wallD = pit.wallD || 8.0;
     const outerD = pit.outerD || wallD + 12.0;
     const exitOuterD = pit.exitOuterD || outerD;
+    const wallStartS =
+      typeof pit.wallStartS === "number"
+        ? pit.wallStartS
+        : typeof pit.commitS === "number"
+          ? pit.commitS
+          : pit.laneS0;
     const wallEndS =
       typeof pit.wallEndS === "number" ? pit.wallEndS : pit.laneS1;
 
@@ -75,7 +81,7 @@
 
     const pEntry = circProgress(s, pit.entryS, pit.laneS0, L);
     const pLane = circProgress(s, pit.laneS0, pit.laneS1, L);
-    const pWall = circProgress(s, pit.laneS0, wallEndS, L);
+    const pWall = circProgress(s, wallStartS, wallEndS, L);
     const pExit = circProgress(s, pit.laneS1, pit.exitS, L);
 
     // Rampa suave en boca de entrada/salida para transición sin escalones

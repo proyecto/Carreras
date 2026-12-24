@@ -193,6 +193,9 @@ export function buildSurfaces(trackDir) {
   // Combinar grava real de OSM (si existe) + reglas automáticas + overrides declarativos
   const osmGravelPath = path.join(trackDir, "source", "osm_gravel_zones.json");
   const osmGravel = fs.existsSync(osmGravelPath) ? JSON.parse(fs.readFileSync(osmGravelPath, "utf8")) : { runoffZonesL: [], runoffZonesR: [] };
+  const osmPitPath = path.join(trackDir, "source", "osm_pit_lane.json");
+  const osmPit = fs.existsSync(osmPitPath) ? JSON.parse(fs.readFileSync(osmPitPath, "utf8")) : null;
+  const pit = cfg.pit === false ? null : osmPit ? { ...osmPit, ...(cfg.pit || {}) } : cfg.pit || null;
   const useAutoRunoffs = cfg.autoRules?.runoffs !== false;
   const useAutoKerbs = cfg.autoRules?.kerbs !== false && !cfg.kerbZones && !cfg.kerbZonesL && !cfg.kerbZonesR;
   const { autoL, autoR, autoAnglesL, autoAnglesR } = useAutoRunoffs
@@ -305,7 +308,6 @@ export function buildSurfaces(trackDir) {
 
     // 4. Pianos independientes L/R (0=none, 1=escalonado 3D, 2=turquesa FIA, 3=sausage 3D)
     // Limpiar pianos sobre apertura de entrada/salida de boxes
-    const pit = cfg.pit;
     const inPitGapR = pit && pit.side > 0 && ((s >= pit.entryS - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
     const inPitGapL = pit && pit.side < 0 && ((s >= pit.entryS - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
     kerbL[i] = inPitGapL ? 0 : inRanges(s, sausageZonesL) ? 3 : inRanges(s, kerbZonesL) ? 1 : 0;
@@ -351,7 +353,7 @@ export function buildSurfaces(trackDir) {
     kerbR,
     catchFences: cfg.catchFences || [],
     escapeIslands: cfg.escapeIslands || [],
-    pit: cfg.pit || null,
+    pit,
   };
 
   const outPath = path.join(trackDir, "02_surfaces_compiled.json");
