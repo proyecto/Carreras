@@ -60,7 +60,8 @@ function buildPhase1BaselineSurfaces(n, hw, baseMargin = 4.2) {
  * @param {string} [outDir="models/tracks"] - Directorio de salida del JSON compilado.
  * @returns {string} Ruta del JSON compilado.
  */
-export function compileTrackPipeline(trackDir, outDir = "models/tracks") {
+export function compileTrackPipeline(trackDir, outDir = "models/tracks", options = {}) {
+  const part = options.part ?? 2;
   const centerlinePath = path.join(trackDir, "01_centerline.json");
   if (!fs.existsSync(centerlinePath)) {
     throw new Error(`Falta ${centerlinePath}. Ejecuta primero 01_ingest_centerline.mjs.`);
@@ -71,7 +72,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks") {
   const c3 =
     readOptionalJson(path.join(trackDir, "03_terrain_compiled.json")) ||
     readOptionalJson(path.join(trackDir, "03_terrain.json"));
-  const c4 = readOptionalJson(path.join(trackDir, "04_furniture_compiled.json"));
+  const c4 = part >= 2 ? readOptionalJson(path.join(trackDir, "04_furniture_compiled.json")) : null;
 
   const meta = c1.meta;
   const n = c1.points.length;
@@ -138,16 +139,17 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks") {
   const outPath = path.join(outDir, `${meta.id}.json`);
   fs.writeFileSync(outPath, `${JSON.stringify(track, null, 2)}\n`);
   console.log(
-    `[Fase 5] Circuito compilado: ${outPath} (${n} muestras · fase activa: ${c4 ? 3 : c2 ? 2 : 1})`,
+    `[Fase 5] Circuito compilado: ${outPath} (${n} muestras · Parte ${c4 ? "1 + 2 (completo)" : "1 (solo geografía, pista y vegetación)"})`,
   );
   return outPath;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = process.argv[2];
+  const partArg = process.argv.includes("--part1") ? 1 : 2;
   if (!dir) {
-    console.error("Uso: node scripts/track-pipeline/05_compile_track.mjs <trackDir>");
+    console.error("Uso: node scripts/track-pipeline/05_compile_track.mjs <trackDir> [--part1]");
     process.exit(1);
   }
-  compileTrackPipeline(dir);
+  compileTrackPipeline(dir, "models/tracks", { part: partArg });
 }

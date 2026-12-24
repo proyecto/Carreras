@@ -29955,210 +29955,8 @@
       ]
     }
   ],
-  "bridges": [
-    {
-      "name": "Puente Bajada Eau Rouge",
-      "model": "fia_pedestrian_bridge",
-      "s": 1120,
-      "bannerSlot": 0
-    },
-    {
-      "name": "Pasarela Cima Raidillon",
-      "model": "fia_pedestrian_bridge",
-      "s": 1890,
-      "bannerSlot": 1
-    },
-    {
-      "name": "Arco Sector Kemmel",
-      "model": "fia_sponsor_gantry",
-      "s": 2320,
-      "bannerSlot": 1
-    },
-    {
-      "name": "Pasarela Frenada Les Combes",
-      "model": "fia_sponsor_gantry",
-      "s": 2820,
-      "bannerSlot": 2
-    },
-    {
-      "name": "Puente Entrada Pouhon",
-      "model": "fia_pedestrian_bridge",
-      "s": 4180,
-      "bannerSlot": 2
-    },
-    {
-      "name": "Arco Sector Blanchimont",
-      "model": "fia_sponsor_gantry",
-      "s": 6180,
-      "bannerSlot": 3
-    }
-  ],
-  "paddockProps": [
-    {
-      "name": "Chalet Ardenas La Source Talud",
-      "model": "ardennes_chalet",
-      "side": -1,
-      "d": 32,
-      "yOffset": 4.5,
-      "onEmbankment": true,
-      "s": 778
-    },
-    {
-      "name": "Casa SPA Grand Prix La Source",
-      "model": "ardennes_chalet",
-      "variant": "white",
-      "side": -1,
-      "d": 30,
-      "s": 852
-    },
-    {
-      "name": "Casa Fondo La Source",
-      "model": "ardennes_chalet",
-      "side": -1,
-      "d": 32,
-      "s": 868
-    },
-    {
-      "name": "Boxes Antiguos de Resistencia (Bloque 1)",
-      "model": "endurance_pit_building",
-      "s": 1074,
-      "side": 1,
-      "d": 25,
-      "bayCount": 14
-    },
-    {
-      "name": "Boxes Antiguos de Resistencia (Bloque 2)",
-      "model": "endurance_pit_building",
-      "s": 1226,
-      "side": 1,
-      "d": 25,
-      "bayCount": 7
-    },
-    {
-      "name": "Chalet Ardenas Eau Rouge",
-      "model": "ardennes_chalet",
-      "s": 1285,
-      "side": 1,
-      "d": 34
-    },
-    {
-      "name": "Chalet Ardenas Pouhon",
-      "model": "ardennes_chalet",
-      "s": 4680,
-      "side": -1,
-      "d": 34
-    },
-    {
-      "name": "Carpa Paddock 2",
-      "model": "paddock_tent",
-      "s": 450,
-      "side": 1,
-      "d": 55
-    },
-    {
-      "name": "Carpa Paddock 1",
-      "model": "paddock_tent",
-      "s": 480,
-      "side": 1,
-      "d": 55
-    },
-    {
-      "name": "Trailer Escudería Rojo",
-      "model": "team_truck",
-      "s": 510,
-      "side": 1,
-      "d": 56,
-      "color": [
-        0.85,
-        0.14,
-        0.14
-      ]
-    },
-    {
-      "name": "Trailer Escudería Plata",
-      "model": "team_truck",
-      "s": 540,
-      "side": 1,
-      "d": 56,
-      "color": [
-        0.84,
-        0.86,
-        0.89
-      ]
-    },
-    {
-      "name": "Trailer Escudería Azul",
-      "model": "team_truck",
-      "s": 570,
-      "side": 1,
-      "d": 56,
-      "color": [
-        0.16,
-        0.36,
-        0.78
-      ]
-    },
-    {
-      "name": "Trailer Escudería Blanco",
-      "model": "team_truck",
-      "s": 600,
-      "side": 1,
-      "d": 56,
-      "color": [
-        0.95,
-        0.96,
-        0.97
-      ]
-    },
-    {
-      "name": "Trailer Escudería Verde",
-      "model": "team_truck",
-      "s": 630,
-      "side": 1,
-      "d": 56,
-      "color": [
-        0.09,
-        0.44,
-        0.28
-      ]
-    },
-    {
-      "name": "Trailer Escudería Papaya",
-      "model": "team_truck",
-      "s": 660,
-      "side": 1,
-      "d": 56,
-      "color": [
-        0.95,
-        0.48,
-        0.1
-      ]
-    },
-    {
-      "name": "Trailer Endurance 1",
-      "model": "team_truck",
-      "s": 1090,
-      "side": 1,
-      "d": 38,
-      "color": [
-        0.88,
-        0.89,
-        0.92
-      ]
-    },
-    {
-      "name": "Trailer Endurance 2",
-      "model": "team_truck",
-      "s": 1160,
-      "side": 1,
-      "d": 38,
-      "color": [
-        0.18,
-        0.32,
-        0.68
-      ]
-    }
-  ],
+  "bridges": [],
+  "paddockProps": [],
   "catchFences": [
     {
       "name": "Valla Recta Principal y T1",
@@ -30196,228 +29994,10 @@
       "barMargin": 1.5
     }
   ],
-  "billboards": [
-    {
-      "model": "trackside_billboard",
-      "s": 240,
-      "side": -1,
-      "length": 14,
-      "bannerSlot": 0
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 1116,
-      "side": -1,
-      "length": 14,
-      "bannerSlot": 1
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 1992,
-      "side": -1,
-      "length": 14,
-      "bannerSlot": 2
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 2868,
-      "side": -1,
-      "length": 14,
-      "bannerSlot": 3
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 3744,
-      "side": -1,
-      "length": 14,
-      "bannerSlot": 0
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 4620,
-      "side": 1,
-      "length": 14,
-      "bannerSlot": 1
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 5496,
-      "side": 1,
-      "length": 14,
-      "bannerSlot": 2
-    },
-    {
-      "model": "trackside_billboard",
-      "s": 6372,
-      "side": 1,
-      "length": 14,
-      "bannerSlot": 3
-    }
-  ],
-  "marshalPosts": [
-    {
-      "name": "Puesto FIA Frenada T1 · La Source",
-      "model": "fia_marshal_post",
-      "s": 858,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T5 · Les Combes",
-      "model": "fia_marshal_post",
-      "s": 3018,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T8 · Bruxelles (Rivage)",
-      "model": "fia_marshal_post",
-      "s": 3746,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T9 · Speaker's Corner",
-      "model": "fia_marshal_post",
-      "s": 4066,
-      "side": 1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T10 · Pouhon 1",
-      "model": "fia_marshal_post",
-      "s": 4494,
-      "side": 1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T12 · Fagnes (Campus 1)",
-      "model": "fia_marshal_post",
-      "s": 5146,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T14 · Stavelot 1",
-      "model": "fia_marshal_post",
-      "s": 5434,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T18 · Chicane Bus Stop",
-      "model": "fia_marshal_post",
-      "s": 6706,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA T2 · Eau Rouge",
-      "model": "fia_marshal_post",
-      "s": 1324,
-      "side": -1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T3 · Raidillon",
-      "model": "fia_marshal_post",
-      "s": 1620,
-      "side": -1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T7 · Malmedy",
-      "model": "fia_marshal_post",
-      "s": 3316,
-      "side": -1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T11 · Pouhon 2",
-      "model": "fia_marshal_post",
-      "s": 4816,
-      "side": 1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T16 · Courbe Paul Frère",
-      "model": "fia_marshal_post",
-      "s": 5860,
-      "side": -1,
-      "led": "green"
-    }
-  ],
-  "signageBanners": [
-    {
-      "bg": "#0d3d22",
-      "top": "#f2c300",
-      "bot": "#d41e24",
-      "title": "GT3 CHAMPIONSHIP",
-      "sub": "ENDURANCE WORLD SERIES",
-      "flag": true
-    },
-    {
-      "bg": "#10284e",
-      "top": "#28a9e0",
-      "bot": "#f2c300",
-      "title": "SECTOR 1",
-      "sub": "FIA GRADE 1 CIRCUIT",
-      "flag": false
-    },
-    {
-      "bg": "#1b1f26",
-      "top": "#d41e24",
-      "bot": "#f2f4f7",
-      "title": "OFFICIAL TIMING",
-      "sub": "TELEMETRY · LIVE",
-      "check": true
-    },
-    {
-      "bg": "#7a1216",
-      "top": "#f2c300",
-      "bot": "#14171c",
-      "title": "MOTORSPORT ARENA",
-      "sub": "300 KM/H · FULL THROTTLE",
-      "flag": true
-    }
-  ],
-  "signageBoards": [
-    {
-      "bg": "#0e4225",
-      "acc": "#f2c300",
-      "main": "GT3 WORLD SERIES",
-      "sub": "FIA GRADE 1 · ENDURANCE",
-      "style": "flag"
-    },
-    {
-      "bg": "#b5181e",
-      "acc": "#ffffff",
-      "main": "24H CHAMPIONSHIP",
-      "sub": "OFFICIAL RACING SERIES",
-      "style": "check"
-    },
-    {
-      "bg": "#14161a",
-      "acc": "#f5c800",
-      "main": "PIRELLO  P ZERO",
-      "sub": "OFFICIAL TYRE SUPPLIER",
-      "style": "stripe"
-    },
-    {
-      "bg": "#123060",
-      "acc": "#e62429",
-      "main": "APEX MOTORSPORT",
-      "sub": "INTERNATIONAL GRAND PRIX",
-      "style": "flag"
-    },
-    {
-      "bg": "#101216",
-      "acc": "#f2c300",
-      "main": "RACING CLUB",
-      "sub": "DRIVE TO THE LIMIT",
-      "style": "flag"
-    }
-  ],
+  "billboards": [],
+  "marshalPosts": [],
+  "signageBanners": [],
+  "signageBoards": [],
   "escapeIslands": [
     {
       "name": "Escapatoria Chicane des Combes",
@@ -30457,32 +30037,7 @@
       ]
     }
   ],
-  "standingCrowds": [
-    {
-      "name": "Pelouse Final Kemmel",
-      "s0": 2740,
-      "s1": 3005,
-      "side": -1,
-      "extraD": 2.8,
-      "rows": 2
-    },
-    {
-      "name": "Pelouse Les Combes Derecha",
-      "s0": 3040,
-      "s1": 3320,
-      "side": 1,
-      "extraD": 2.6,
-      "rows": 2
-    },
-    {
-      "name": "Pelouse Bruxelles",
-      "s0": 3680,
-      "s1": 3960,
-      "side": -1,
-      "extraD": 3,
-      "rows": 2
-    }
-  ],
+  "standingCrowds": [],
   "startS": 620,
   "startD": 0,
   "sectors": [
@@ -39373,228 +38928,68 @@
     "laneS1": 740,
     "wallEndS": 785,
     "exitS": 1115,
-    "wallD": 12.6,
-    "outerD": 28,
+    "wallD": 11.4,
+    "outerD": 28.5,
     "entryOuterProfile": [
       [
         6640,
-        13.5
+        14.5
       ],
       [
         6710,
-        14.8
+        18.5
       ],
       [
         6850,
-        15.2
+        19.5
       ],
       [
         6960,
-        18
+        21.5
       ],
       [
-        280,
-        26
+        180,
+        26.5
       ],
       [
         420,
-        28
+        28.5
       ]
     ],
     "exitOuterProfile": [
       [
         740,
-        26
+        27
       ],
       [
-        790,
-        19
-      ],
-      [
-        840,
+        795,
         17.5
       ],
       [
-        960,
-        17.5
+        860,
+        14.2
       ],
       [
-        1040,
-        16
+        940,
+        14.2
+      ],
+      [
+        1030,
+        14.8
       ],
       [
         1115,
-        12.6
+        11.4
       ]
     ],
     "speedLimitKmh": 60,
     "speedLimitByClass": {
       "f1": 80,
       "gt3": 60
-    },
-    "boxS": 455,
-    "boxD": 22,
-    "boxCount": 10,
-    "boxStartS": 455,
-    "boxSpacing": 22,
-    "bldS0": 440,
-    "bldS1": 680,
-    "bldD0": 31,
-    "bldD1": 47
-  },
-  "stand": {
-    "name": "Tribuna Principal Recta de Meta",
-    "side": -1,
-    "s0": -220,
-    "s1": 50,
-    "d0": 21,
-    "d1": 41,
-    "rows": 22,
-    "rowDepth": 0.95,
-    "rowRise": 0.42,
-    "baseY": 1.25
-  },
-  "stands": [
-    {
-      "name": "Grada Fondo La Source (Gold 1)",
-      "s0": 945,
-      "s1": 1105,
-      "d0": 50,
-      "d1": 68,
-      "side": -1,
-      "params": {
-        "nRows": 16,
-        "run": 0.95,
-        "rise": 0.42,
-        "yF": 1.4,
-        "nSec": 5,
-        "aisle": 1.8,
-        "withRoof": true,
-        "seatColors": [
-          [
-            0.14,
-            0.36,
-            0.78
-          ],
-          [
-            0.18,
-            0.44,
-            0.86
-          ]
-        ]
-      },
-      "rows": 16,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.4
-    },
-    {
-      "name": "Grada Bajada Eau Rouge (S1-S2)",
-      "s0": 1135,
-      "s1": 1275,
-      "d0": 22,
-      "d1": 40,
-      "side": -1,
-      "rows": 16,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.25
-    },
-    {
-      "name": "Grada Eau Rouge (Gold 4)",
-      "s0": 1310,
-      "s1": 1435,
-      "d0": 34,
-      "d1": 50,
-      "side": -1,
-      "rows": 16,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.25
-    },
-    {
-      "name": "Gran Tribuna Cubierta Cima Raidillon (Gold 3)",
-      "s0": 1510,
-      "s1": 1775,
-      "d0": 38,
-      "d1": 62,
-      "side": -1,
-      "yOffset": 6.5,
-      "params": {
-        "nRows": 18,
-        "run": 0.92,
-        "rise": 0.42,
-        "yF": 1.4,
-        "nSec": 6,
-        "aisle": 1.8,
-        "withRoof": true,
-        "seatColors": [
-          [
-            0.82,
-            0.1,
-            0.12
-          ],
-          [
-            0.95,
-            0.76,
-            0.08
-          ]
-        ]
-      },
-      "rows": 18,
-      "rowDepth": 0.92,
-      "rowRise": 0.42,
-      "baseY": 1.4
-    },
-    {
-      "name": "Grada Pouhon (S3)",
-      "s0": 4400,
-      "s1": 4680,
-      "d0": 38,
-      "d1": 56,
-      "side": 1,
-      "rows": 16,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.25
-    },
-    {
-      "name": "Grada Fan Area (S5-S6)",
-      "s0": 4820,
-      "s1": 5120,
-      "d0": 24,
-      "d1": 42,
-      "side": -1,
-      "rows": 16,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.25
-    },
-    {
-      "name": "Grada Stavelot",
-      "s0": 5420,
-      "s1": 5600,
-      "d0": 36,
-      "d1": 54,
-      "side": -1,
-      "rows": 16,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.25
-    },
-    {
-      "name": "Grada Chicane Final",
-      "s0": 6660,
-      "s1": 6820,
-      "d0": 32,
-      "d1": 50,
-      "side": -1,
-      "rows": 22,
-      "rowDepth": 0.95,
-      "rowRise": 0.42,
-      "baseY": 1.25
     }
-  ],
+  },
+  "stand": {},
+  "stands": [],
   "poses": [
     {
       "nome": "Salida / Recta Principal",
@@ -39656,22 +39051,5 @@
     "sunElev": 0.58
   },
   "textureCount": 0,
-  "meshCount": 0,
-  "startLightsS": 644,
-  "pitBuildingModel": "standard_pit_building",
-  "crowdModels": [
-    "pit_crew_gt3",
-    "track_spectators"
-  ],
-  "standModel": "standard_grandstand",
-  "streetLightModel": "fia_circuit_floodlight",
-  "caravanPark": {
-    "s0": 3350,
-    "s1": 3650,
-    "side": -1,
-    "d0": 34,
-    "rows": 3,
-    "countPerRow": 10,
-    "tents": 48
-  }
+  "meshCount": 0
 }
