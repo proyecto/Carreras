@@ -160,6 +160,40 @@ def _sample_side_runs(
     return out_l, out_r
 
 
+def _extract_corner_names(
+    osm: dict[str, Any],
+    nodes: dict[int, tuple[float, float]],
+    to_xz: Any,
+    pts: list[list[float]],
+    ds: float,
+) -> list[dict[str, Any]]:
+    """Extrae los nombres reales de curvas/tramos etiquetados en ways highway=raceway de OSM."""
+    skip = ("pit", "kart", "moto", "support", "paddock")
+    by_name: dict[str, list[float]] = {}
+    for el in osm["elements"]:
+        if el["type"] != "way":
+            continue
+        tags = el.get("tags") or {}
+        if tags.get("highway") != "raceway":
+            continue
+        name = str(tags.get("name", "")).strip()
+        if not name or any(tok in name.lower() for tok in skip):
+            continue
+        for nid in el.get("nodes") or []:
+            if nid in nodes:
+                s_val, sd, _ = _project_point(*to_xz(*nodes[nid]), pts, ds)
+                if abs(sd) <= 22.0:
+                    by_name.setdefault(name, []).append(s_val)
+    out: list[dict[str, Any]] = []
+    for name, s_vals in by_name.items():
+        if not s_vals:
+            continue
+        s_vals.sort()
+        out.append({"name": name, "s0": round(s_vals[0], 1), "s1": round(s_vals[-1], 1), "sMid": round(s_vals[len(s_vals) // 2], 1)})
+    out.sort(key=lambda x: x["s0"])
+    return out
+
+
 def extract_all_osm_features(
     track_dir: str,
     osm: dict[str, Any],
@@ -238,6 +272,10 @@ def extract_all_osm_features(
     with open(os.path.join(src_dir, "osm_gravel_zones.json"), "w", encoding="utf-8") as f:
         json.dump(gravel_zones, f, ensure_ascii=False, indent=2)
 
+    corner_names = _extract_corner_names(osm, nodes, to_xz, pts, ds)
+    with open(os.path.join(src_dir, "osm_corner_names.json"), "w", encoding="utf-8") as f:
+        json.dump(corner_names, f, ensure_ascii=False, indent=2)
+
     pit_path = extract_osm_pit_lane(track_dir)
     return {
         "forestsL": len(add_l),
@@ -245,5 +283,6 @@ def extract_all_osm_features(
         "gravelL": len(gravel_l),
         "gravelR": len(gravel_r),
         "buildings": len(buildings),
+        "cornerNames": len(corner_names),
         "pitExtracted": pit_path is not None,
     }

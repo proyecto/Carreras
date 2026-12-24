@@ -32,6 +32,7 @@ from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from osm_features_extractor import align_elev_knots_to_tum_csv, extract_all_osm_features
+from osm_terrain_dem import extract_lateral_embankments
 
 EARTH_R = 6371000.0
 OVERPASS_URLS = (
@@ -397,8 +398,9 @@ def main() -> int:
     # Fase 1: generar 01_centerline.json para alinear todas las detecciones OSM al trazado real
     _run_cmd(["node", os.path.join(pipe_dir, "01_ingest_centerline.mjs"), args.dir])
 
-    # Detección automática completa en Python: bosques, grava, edificios y pit lane + muro divisorio
+    # Detección automática completa en Python: bosques, grava, edificios, pit lane y taludes DEM laterales
     stats = extract_all_osm_features(args.dir, osm, coords)
+    embankments = extract_lateral_embankments(args.dir, coords, force=args.force)
     _ensure_starter_configs(args.dir, os.path.join(src_dir, "osm_forest_profile.json"))
 
     print(
@@ -406,6 +408,7 @@ def main() -> int:
         f"desnivel {max(dem_elevs) - min(dem_elevs):.1f} m · "
         f"bosques L:{stats['forestsL']} R:{stats['forestsR']} · "
         f"grava L:{stats['gravelL']} R:{stats['gravelR']} · "
+        f"taludes DEM:{len(embankments)} · "
         f"pit:{'sí' if stats['pitExtracted'] else 'no'} · edificios:{stats['buildings']}",
     )
 

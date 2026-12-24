@@ -238,6 +238,16 @@ export function populateFurniture(trackDir) {
   const treeModels = Array.isArray(tCfg.treeModels) && tCfg.treeModels.length > 0 ? tCfg.treeModels : biomeTrees;
   const { foliageDensityL, foliageDensityR } = evaluateFoliage(tCfg.foliage || {}, c2, n, ds);
 
+  const osmEmbankments = readJsonOr(path.join(trackDir, "source", "osm_embankments.json"), []);
+  const embankments = [...(Array.isArray(osmEmbankments) ? osmEmbankments : []), ...(tCfg.embankments || [])].map((emb) => {
+    const barArr = emb.side < 0 ? c2.barL : c2.barR;
+    const minStart = round2(maxBarInSpan(barArr, ds, emb.s0, emb.s1) + (emb.barMargin ?? 1.5));
+    const dStart = Math.max(emb.dStart ?? 15, minStart);
+    const dPeak = Math.max(emb.dPeak ?? dStart + 16, dStart + 14);
+    const dEnd = Math.max(emb.dEnd ?? dPeak + 30, dPeak + 24);
+    return { ...emb, dStart, dPeak, dEnd };
+  });
+
   const terrainCompiled = {
     schemaVersion: 1,
     phase: 3,
@@ -246,7 +256,7 @@ export function populateFurniture(trackDir) {
     treeModels,
     foliageDensityL,
     foliageDensityR,
-    embankments: tCfg.embankments || [],
+    embankments,
   };
   const terrainOut = path.join(trackDir, "03_terrain_compiled.json");
   fs.writeFileSync(terrainOut, `${JSON.stringify(terrainCompiled, null, 2)}\n`);

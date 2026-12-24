@@ -87,6 +87,23 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
 
   const pitMerged = c2?.pit || c4?.pit ? { ...(c2?.pit || {}), ...(c4?.pit || {}) } : {};
 
+  const osmCornerNames = readOptionalJson(path.join(trackDir, "source", "osm_corner_names.json")) || [];
+  const resolveCornerName = (c) => {
+    if (c.name && c.name.includes("·")) return c.name;
+    const sMid = Number.isFinite(c.sApex) ? c.sApex : (c.s0 + c.s1) * 0.5;
+    let match = osmCornerNames.find((o) => sMid >= o.s0 - 25 && sMid <= o.s1 + 25);
+    if (!match) {
+      let best = null;
+      let bestDist = 75;
+      for (const o of osmCornerNames) {
+        const d = Math.min(Math.abs(sMid - o.s0), Math.abs(sMid - o.s1), Math.abs(sMid - o.sMid));
+        if (d < bestDist) { bestDist = d; best = o; }
+      }
+      match = best;
+    }
+    return match ? `${c.name} · ${match.name}` : c.name;
+  };
+
   const track = {
     id: meta.id,
     name: meta.name,
@@ -117,7 +134,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
     sectors: c1.sectors || [0.33, 0.67],
     treeModels: c3?.treeModels || [],
     points: c1.points,
-    corners: c1.corners.map(({ name, s0, s1 }) => ({ name, s0, s1 })),
+    corners: c1.corners.map((c) => ({ name: resolveCornerName(c), s0: c.s0, s1: c.s1 })),
     terrain: c3?.terrain || { type: "flat" },
     pit: pitMerged,
     stand: c4?.stand || {},
