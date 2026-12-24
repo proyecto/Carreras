@@ -15,70 +15,77 @@
     {
       "name": "Puesto FIA Frenada T1",
       "model": "fia_marshal_post",
-      "s": 222,
+      "s": 354,
       "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T4",
-      "model": "fia_marshal_post",
-      "s": 1118,
-      "side": 1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T5",
       "model": "fia_marshal_post",
-      "s": 2350,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T7",
-      "model": "fia_marshal_post",
-      "s": 2830,
+      "s": 2382,
       "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T8",
       "model": "fia_marshal_post",
-      "s": 3118,
-      "side": 1,
+      "s": 2958,
+      "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T9",
       "model": "fia_marshal_post",
-      "s": 3714,
+      "s": 3262,
       "side": 1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T11",
+      "name": "Puesto FIA Frenada T10",
       "model": "fia_marshal_post",
-      "s": 4370,
+      "s": 3842,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T12",
+      "model": "fia_marshal_post",
+      "s": 4506,
       "side": -1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T13",
+      "name": "Puesto FIA Frenada T15",
       "model": "fia_marshal_post",
-      "s": 4786,
+      "s": 4942,
       "side": -1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T16",
+      "name": "Puesto FIA Frenada T18",
       "model": "fia_marshal_post",
-      "s": 6578,
-      "side": -1,
+      "s": 6706,
+      "side": 1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA T15",
+      "name": "Puesto FIA T2",
       "model": "fia_marshal_post",
-      "s": 6100,
+      "s": 1064,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T16",
+      "model": "fia_marshal_post",
+      "s": 5224,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T17",
+      "model": "fia_marshal_post",
+      "s": 6212,
       "side": 1,
       "led": "green"
     }
@@ -93,50 +100,50 @@
     },
     {
       "model": "trackside_billboard",
-      "s": 1115,
+      "s": 1116,
       "side": 1,
       "length": 14,
       "bannerSlot": 1
     },
     {
       "model": "trackside_billboard",
-      "s": 1990,
+      "s": 1992,
       "side": -1,
       "length": 14,
       "bannerSlot": 2
     },
     {
       "model": "trackside_billboard",
-      "s": 2865,
+      "s": 2868,
       "side": -1,
       "length": 14,
       "bannerSlot": 3
     },
     {
       "model": "trackside_billboard",
-      "s": 3740,
+      "s": 3744,
       "side": 1,
       "length": 14,
       "bannerSlot": 0
     },
     {
       "model": "trackside_billboard",
-      "s": 4615,
-      "side": 1,
+      "s": 4620,
+      "side": -1,
       "length": 14,
       "bannerSlot": 1
     },
     {
       "model": "trackside_billboard",
-      "s": 5490,
+      "s": 5496,
       "side": -1,
       "length": 14,
       "bannerSlot": 2
     },
     {
       "model": "trackside_billboard",
-      "s": 6365,
-      "side": -1,
+      "s": 6372,
+      "side": 1,
       "length": 14,
       "bannerSlot": 3
     }

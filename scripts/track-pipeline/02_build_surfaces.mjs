@@ -231,13 +231,15 @@ export function buildSurfaces(trackDir) {
   for (let i = 0; i < n; i++) {
     const s = i * ds;
 
-    // 1. Ancho variable de pista
+    // 1. Ancho variable de pista (prioriza anchos reales de TUMFTM CSV si existen en 01_centerline.json)
     let extraRoad = 0;
     for (let z = 0; z < widthZones.length; z++) {
       extraRoad += widthZones[z].extra * windowS(s, widthZones[z].s0, widthZones[z].s1, widthZones[z].ramp);
     }
-    const rL = round2(hw + extraRoad);
-    const rR = round2(hw + extraRoad * rightRatio);
+    const baseRL = Array.isArray(c1.roadL) && c1.roadL.length === n ? c1.roadL[i] : hw;
+    const baseRR = Array.isArray(c1.roadR) && c1.roadR.length === n ? c1.roadR[i] : hw;
+    const rL = round2(baseRL + extraRoad);
+    const rR = round2(baseRR + extraRoad * rightRatio);
     roadL[i] = rL;
     roadR[i] = rR;
 

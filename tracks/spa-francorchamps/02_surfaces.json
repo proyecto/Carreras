@@ -6,38 +6,38 @@
     "kerbs": true
   },
   "runoffZonesL": [
-    { "name": "Recta Principal Césped", "s0": 0, "s1": 235, "ramp": 20, "extra": 1.2, "style": "grass", "barrier": "painted_wall", "offSurface": 2 }
+    { "name": "Recta Principal Césped", "s0": 0, "s1": 365, "ramp": 20, "extra": 1.2, "style": "grass", "barrier": "painted_wall", "offSurface": 2 }
   ],
   "runoffZonesR": [
-    { "name": "Recta Principal Muro Boxes", "s0": 6800, "s1": 215, "ramp": 25, "extra": 0.0, "style": "asphalt", "barrier": "painted_wall", "offSurface": 6 }
+    { "name": "Recta Principal Muro Boxes", "s0": 6930, "s1": 345, "ramp": 25, "extra": 0.0, "style": "asphalt", "barrier": "painted_wall", "offSurface": 6 }
   ],
   "catchFences": [
-    { "name": "Valla Recta Principal y T1 La Source", "model": "fia_catch_fence", "s0": 0, "s1": 430, "side": -1 }
+    { "name": "Valla Recta Principal y T1 La Source", "model": "fia_catch_fence", "s0": 0, "s1": 560, "side": -1 }
   ],
   "pit": {
     "side": 1,
-    "entryS": 6650,
-    "commitS": 6685,
+    "entryS": 6815,
+    "commitS": 6850,
     "commitD": 8.5,
-    "laneS0": 6820,
-    "laneS1": 165,
-    "wallEndS": 205,
-    "exitS": 420,
+    "laneS0": 6950,
+    "laneS1": 295,
+    "wallEndS": 335,
+    "exitS": 555,
     "wallD": 9.8,
     "outerD": 28.5,
     "entryOuterProfile": [
-      [6650, 14.5],
-      [6690, 18.5],
-      [6750, 22.0],
-      [6820, 28.5]
+      [6815, 14.5],
+      [6855, 18.5],
+      [6905, 22.0],
+      [6950, 28.5]
     ],
     "exitOuterProfile": [
-      [165, 27.0],
-      [215, 16.0],
-      [250, 10.2],
-      [295, 10.2],
-      [355, 14.5],
-      [420, 9.8]
+      [295, 27.0],
+      [345, 16.0],
+      [375, 9.2],
+      [430, 9.2],
+      [490, 14.5],
+      [555, 9.8]
     ],
     "speedLimitKmh": 60,
     "speedLimitByClass": {

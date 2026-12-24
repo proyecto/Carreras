@@ -175,6 +175,69 @@ function deriveDefaultPoses(startS, corners, totalLength) {
 }
 
 /**
+ * Parsea un archivo CSV en formato TUMFTM (x_m, y_m, w_tr_right_m, w_tr_left_m)
+ * y devuelve la polilínea 2D (X=x_m, Z=-y_m) junto con sus anchos reales por muestra.
+ * @param {string} csvPath - Ruta al archivo CSV.
+ * @returns {{ planar: Array<[number, number]>, rawW: Array<[number, number]> }}
+ */
+function parseTumCsv(csvPath) {
+  const lines = fs.readFileSync(csvPath, "utf8").split(/\r?\n/);
+  const planar = [];
+  const rawW = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const parts = trimmed.split(",").map(Number);
+    if (parts.length >= 4 && parts.every(Number.isFinite)) {
+      planar.push([parts[0], -parts[1]]);
+      rawW.push([parts[3], parts[2]]); // [left, right]
+    }
+  }
+  if (planar.length < 10) {
+    throw new Error(`CSV TUMFTM inválido o vacío: ${csvPath}`);
+  }
+  return { planar, rawW };
+}
+
+/**
+ * Remuestrea una pareja de arrays paralelos (wL, wR) a N muestras uniformes por longitud de arco.
+ * @param {Array<[number, number]>} planar - Puntos originales [x, z].
+ * @param {Array<[number, number]>} rawW - Anchos originales [wL, wR].
+ * @param {number} sampleCount - Número de muestras destino.
+ * @param {number} [padM=0] - Margen extra opcional por lado.
+ * @param {number} [minHw=5.5] - Semiancho mínimo de seguridad.
+ * @returns {{ roadL: Array<number>, roadR: Array<number> }}
+ */
+function resampleWidths(planar, rawW, sampleCount, padM = 0, minHw = 5.5) {
+  const cum = [0];
+  for (let i = 0; i < planar.length; i++) {
+    const a = planar[i];
+    const b = planar[(i + 1) % planar.length];
+    cum.push(cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const total = cum[cum.length - 1];
+  const roadL = new Array(sampleCount);
+  const roadR = new Array(sampleCount);
+  for (let i = 0; i < sampleCount; i++) {
+    const target = (i / sampleCount) * total;
+    let lo = 0;
+    let hi = cum.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cum[mid] <= target) lo = mid;
+      else hi = mid;
+    }
+    const span = cum[lo + 1] - cum[lo];
+    const t = span > 0 ? (target - cum[lo]) / span : 0;
+    const a = rawW[lo % rawW.length];
+    const b = rawW[(lo + 1) % rawW.length];
+    roadL[i] = Number(Math.max(minHw, a[0] + (b[0] - a[0]) * t + padM).toFixed(2));
+    roadR[i] = Number(Math.max(minHw, a[1] + (b[1] - a[1]) * t + padM).toFixed(2));
+  }
+  return { roadL, roadR };
+}
+
+/**
  * Ejecuta la Fase 1 sobre <trackDir>/source/centerline.json y escribe <trackDir>/01_centerline.json.
  * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/spa-francorchamps).
  * @returns {string} Ruta del archivo 01_centerline.json generado.
@@ -187,7 +250,19 @@ export function ingestCenterline(trackDir) {
   const targetLength = meta.targetLength;
 
   let rawLoop;
-  if (src.format === "geo" && Array.isArray(src.coordinates)) {
+  let tumWidths = null;
+  if (src.format === "tum_csv") {
+    const csvPath = path.join(trackDir, "source", src.csvFile || "track.csv");
+    const { planar, rawW } = parseTumCsv(csvPath);
+    const measuredCsvLen = planar.reduce((acc, p, i) => {
+      const nxt = planar[(i + 1) % planar.length];
+      return acc + Math.hypot(nxt[0] - p[0], nxt[1] - p[1]);
+    }, 0);
+    if (!meta.targetLength) meta.targetLength = Math.round(measuredCsvLen);
+    const nEst = Math.round((meta.targetLength || measuredCsvLen) / ds);
+    tumWidths = resampleWidths(planar, rawW, nEst, meta.widthPadM ?? 0.6, meta.minHalfWidth ?? 5.5);
+    rawLoop = closedSpline(planar, 4);
+  } else if (src.format === "geo" && Array.isArray(src.coordinates)) {
     const { planar } = projectGeoCoords(src.coordinates);
     // Remuestreo uniforme previo (~16 m) para evitar bucles/overshoot de Catmull-Rom en nodos OSM desiguales
     const preCount = Math.max(60, Math.round(targetLength / 16));
@@ -199,9 +274,10 @@ export function ingestCenterline(trackDir) {
     throw new Error(`Formato de trazado no soportado en ${srcPath}`);
   }
 
-  const N = Math.round(targetLength / ds);
+  const finalLen = meta.targetLength;
+  const N = Math.round(finalLen / ds);
   const { result: planar, length: measuredLength } = resampleClosed(rawLoop, N);
-  const scale = targetLength / measuredLength;
+  const scale = finalLen / measuredLength;
 
   const elevKnots = Array.isArray(src.elevKnots) && src.elevKnots.length >= 2
     ? src.elevKnots
@@ -241,6 +317,7 @@ export function ingestCenterline(trackDir) {
     poses,
     points,
     curvature,
+    ...(tumWidths ? { roadL: tumWidths.roadL, roadR: tumWidths.roadR } : {}),
   };
 
   const outPath = path.join(trackDir, "01_centerline.json");

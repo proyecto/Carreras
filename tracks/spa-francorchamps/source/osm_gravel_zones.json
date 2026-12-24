@@ -2,8 +2,8 @@
   "runoffZonesL": [
     {
       "name": "OSM Gravel 2480..2740",
-      "s0": 2480,
-      "s1": 2740,
+      "s0": 2612,
+      "s1": 2872,
       "ramp": 40,
       "extra": 22.0,
       "style": "gravel",
@@ -12,8 +12,8 @@
     },
     {
       "name": "OSM Gravel 4340..4480",
-      "s0": 4340,
-      "s1": 4480,
+      "s0": 4472,
+      "s1": 4612,
       "ramp": 40,
       "extra": 22.0,
       "style": "gravel",
@@ -22,8 +22,8 @@
     },
     {
       "name": "OSM Gravel 4820..5620",
-      "s0": 4820,
-      "s1": 5620,
+      "s0": 4952,
+      "s1": 5752,
       "ramp": 40,
       "extra": 22.0,
       "style": "gravel",
@@ -34,8 +34,8 @@
   "runoffZonesR": [
     {
       "name": "OSM Gravel 4480..4660",
-      "s0": 4480,
-      "s1": 4660,
+      "s0": 4612,
+      "s1": 4792,
       "ramp": 40,
       "extra": 10.0,
       "style": "gravel",
@@ -44,13 +44,14 @@
     },
     {
       "name": "OSM Gravel 5700..6360",
-      "s0": 5700,
-      "s1": 6360,
+      "s0": 5832,
+      "s1": 6492,
       "ramp": 40,
       "extra": 22.0,
       "style": "gravel",
       "barrier": "tecpro",
       "gravelOffset": 2.2
     }
-  ]
+  ],
+  "_shifted_tum": 132.0
 }
