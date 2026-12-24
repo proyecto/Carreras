@@ -100,12 +100,17 @@ def _prop_footprint(prop: dict[str, Any]) -> tuple[float, float]:
 
 
 def _iter_stands(trk: dict[str, Any]) -> list[dict[str, Any]]:
-    """Normaliza 'stands' (lista) y 'stand' (objeto singular) en una sola lista."""
+    """Normaliza 'stands' (lista) y 'stand' (objeto singular, relativo a startS) en una sola lista."""
     result: list[dict[str, Any]] = []
     if isinstance(trk.get("stands"), list):
         result.extend(s for s in trk["stands"] if isinstance(s, dict))
     if isinstance(trk.get("stand"), dict) and trk["stand"]:
-        result.append(trk["stand"])
+        st = dict(trk["stand"])
+        if not st.get("absoluteS") and "s0" in st and "s1" in st:
+            base_s = float(trk.get("startS") or 0.0)
+            st["s0"] = float(st["s0"]) + base_s
+            st["s1"] = float(st["s1"]) + base_s
+        result.append(st)
     return result
 
 

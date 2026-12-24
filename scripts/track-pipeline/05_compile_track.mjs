@@ -127,6 +127,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks") {
     meshCount: 0,
   };
 
+  if (Number.isFinite(c4?.startLightsS)) track.startLightsS = c4.startLightsS;
   if (c4?.pitBuildingModel) track.pitBuildingModel = c4.pitBuildingModel;
   if (c4?.crowdModels) track.crowdModels = c4.crowdModels;
   if (c4?.standModel) track.standModel = c4.standModel;

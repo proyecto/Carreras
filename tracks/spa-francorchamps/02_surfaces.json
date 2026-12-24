@@ -31,12 +31,13 @@
       "sExit": 1000,
       "entryWallD": 15.0,
       "exitWallD": 46.0,
-      "cornerRadius": 20,
-      "maxD": 72
+      "cornerRadius": 24,
+      "maxD": 56
     }
   ],
   "runoffZonesL": [
-    { "name": "Recta de Meta Césped T1", "s0": 450, "s1": 815, "ramp": 30, "extra": 2.4, "style": "grass", "barrier": "painted_wall", "offSurface": 2 },
+    { "name": "Recta de Meta Asfalto", "s0": 0, "s1": 455, "ramp": 25, "extra": 2.4, "style": "asphalt", "barrier": "painted_wall", "offSurface": 6 },
+    { "name": "Recta de Meta Césped T1", "s0": 465, "s1": 815, "ramp": 30, "extra": 2.4, "style": "grass", "barrier": "painted_wall", "offSurface": 2 },
     { "name": "T1 La Source Mitad Asfalto", "s0": 845, "s1": 912, "ramp": 25, "extra": 18.0, "style": "asphalt", "barrier": "tecpro", "offSurface": 6 },
     { "name": "T1 La Source Búnker Grava", "s0": 916, "s1": 1090, "ramp": 45, "extra": 33.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 1.4 },
     { "name": "Eau Rouge Base", "s0": 1320, "s1": 1575, "ramp": 55, "extra": 18.0, "style": "asphalt_striped", "barrier": "tecpro", "offSurface": 6 },
@@ -49,6 +50,7 @@
     { "name": "Bus Stop Salida", "s0": 6790, "s1": 6920, "ramp": 50, "extra": 11.0, "style": "asphalt_striped", "barrier": "painted_wall", "offSurface": 6 }
   ],
   "runoffZonesR": [
+    { "name": "Recta de Meta Muro Boxes", "s0": 40, "s1": 780, "ramp": 30, "extra": 0.0, "style": "asphalt", "barrier": "painted_wall", "offSurface": 6 },
     { "name": "T1 La Source Vértice Interior", "s0": 815, "s1": 950, "ramp": 45, "extra": 0.0, "style": "asphalt", "barrier": "tecpro", "offSurface": 6 },
     { "name": "Les Combes R", "s0": 2880, "s1": 3360, "ramp": 60, "extra": 15.5, "style": "gravel", "barrier": "tecpro", "gravelOffset": 1.8 },
     { "name": "Pouhon", "s0": 4380, "s1": 4880, "ramp": 90, "extra": 24.0, "style": "gravel", "barrier": "tecpro", "gravelOffset": 2.8 },
@@ -56,7 +58,6 @@
     { "name": "Blanchimont (Grava FIA 2022)", "s0": 5920, "s1": 6560, "ramp": 95, "extra": 24.0, "style": "gravel", "barrier": "tecpro", "gravelOffset": 2.5 }
   ],
   "astroturfZonesR": [
-    { "s0": 40, "s1": 740, "ramp": 70, "threshold": 0.35, "barrier": "painted_wall" },
     { "s0": 1340, "s1": 1820, "ramp": 85, "threshold": 0.22, "barrier": "armco" },
     { "s0": 6640, "s1": 6960, "ramp": 70, "threshold": 0.22, "barrier": "painted_wall" }
   ],
@@ -106,7 +107,7 @@
     [6715, 6805]
   ],
   "catchFences": [
-    { "name": "Valla Recta Principal y T1", "model": "fia_catch_fence", "s0": 180, "s1": 940, "side": -1 },
+    { "name": "Valla Recta Principal y T1", "model": "fia_catch_fence", "s0": 420, "s1": 1110, "side": -1 },
     { "name": "Valla Raidillon", "model": "fia_catch_fence", "s0": 1420, "s1": 1720, "side": -1 },
     { "name": "Valla Bus Stop", "model": "fia_catch_fence", "s0": 6640, "s1": 6860, "side": -1 }
   ],
@@ -133,27 +134,27 @@
     "entryS": 6640,
     "commitS": 6720,
     "commitD": 8.5,
-    "laneS0": 200,
-    "laneS1": 540,
-    "wallEndS": 725,
+    "laneS0": 420,
+    "laneS1": 740,
+    "wallEndS": 785,
     "exitS": 1115,
-    "wallD": 11.2,
+    "wallD": 12.6,
     "outerD": 28,
     "entryOuterProfile": [
       [6640, 13.5],
       [6710, 14.8],
       [6850, 15.2],
       [6960, 18.0],
-      [80, 26.0],
-      [200, 28.0]
+      [280, 26.0],
+      [420, 28.0]
     ],
     "exitOuterProfile": [
-      [540, 26.0],
-      [630, 17.5],
-      [725, 15.2],
-      [935, 15.2],
-      [1020, 15.0],
-      [1115, 11.2]
+      [740, 26.0],
+      [790, 19.0],
+      [840, 17.5],
+      [960, 17.5],
+      [1040, 16.0],
+      [1115, 12.6]
     ],
     "speedLimitKmh": 60,
     "speedLimitByClass": {

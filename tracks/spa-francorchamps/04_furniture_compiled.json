@@ -2,16 +2,17 @@
   "schemaVersion": 1,
   "phase": 3,
   "pit": {
-    "boxS": 270,
+    "boxS": 455,
     "boxD": 22,
     "boxCount": 10,
-    "boxStartS": 270,
+    "boxStartS": 455,
     "boxSpacing": 22,
-    "bldS0": 257,
-    "bldS1": 493,
+    "bldS0": 440,
+    "bldS1": 680,
     "bldD0": 31,
     "bldD1": 47
   },
+  "startLightsS": 644,
   "pitBuildingModel": "standard_pit_building",
   "crowdModels": [
     "pit_crew_gt3",
@@ -22,16 +23,49 @@
   "stand": {
     "name": "Tribuna Principal Recta de Meta",
     "side": -1,
-    "s0": -140,
-    "s1": 140,
-    "d0": 26,
-    "d1": 46,
+    "s0": -220,
+    "s1": 50,
+    "d0": 21,
+    "d1": 41,
     "rows": 22,
     "rowDepth": 0.95,
     "rowRise": 0.42,
     "baseY": 1.25
   },
   "stands": [
+    {
+      "name": "Grada Fondo La Source (Gold 1)",
+      "s0": 945,
+      "s1": 1105,
+      "d0": 50,
+      "d1": 68,
+      "side": -1,
+      "params": {
+        "nRows": 16,
+        "run": 0.95,
+        "rise": 0.42,
+        "yF": 1.4,
+        "nSec": 5,
+        "aisle": 1.8,
+        "withRoof": true,
+        "seatColors": [
+          [
+            0.14,
+            0.36,
+            0.78
+          ],
+          [
+            0.18,
+            0.44,
+            0.86
+          ]
+        ]
+      },
+      "rows": 16,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.4
+    },
     {
       "name": "Grada Bajada Eau Rouge (S1-S2)",
       "s0": 1135,
@@ -141,12 +175,6 @@
   ],
   "bridges": [
     {
-      "name": "Pasarela Recta de Meta",
-      "model": "fia_sponsor_gantry",
-      "s": 520,
-      "bannerSlot": 0
-    },
-    {
       "name": "Puente Bajada Eau Rouge",
       "model": "fia_pedestrian_bridge",
       "s": 1120,
@@ -185,6 +213,30 @@
   ],
   "paddockProps": [
     {
+      "name": "Chalet Ardenas La Source Talud",
+      "model": "ardennes_chalet",
+      "side": -1,
+      "d": 32,
+      "yOffset": 4.5,
+      "onEmbankment": true,
+      "s": 778
+    },
+    {
+      "name": "Casa SPA Grand Prix La Source",
+      "model": "ardennes_chalet",
+      "variant": "white",
+      "side": -1,
+      "d": 30,
+      "s": 852
+    },
+    {
+      "name": "Casa Fondo La Source",
+      "model": "ardennes_chalet",
+      "side": -1,
+      "d": 32,
+      "s": 868
+    },
+    {
       "name": "Boxes Antiguos de Resistencia (Bloque 1)",
       "model": "endurance_pit_building",
       "s": 1074,
@@ -217,21 +269,21 @@
     {
       "name": "Carpa Paddock 2",
       "model": "paddock_tent",
-      "s": 265,
+      "s": 450,
       "side": 1,
       "d": 55
     },
     {
       "name": "Carpa Paddock 1",
       "model": "paddock_tent",
-      "s": 295,
+      "s": 480,
       "side": 1,
       "d": 55
     },
     {
       "name": "Trailer Escudería Rojo",
       "model": "team_truck",
-      "s": 325,
+      "s": 510,
       "side": 1,
       "d": 56,
       "color": [
@@ -243,7 +295,7 @@
     {
       "name": "Trailer Escudería Plata",
       "model": "team_truck",
-      "s": 355,
+      "s": 540,
       "side": 1,
       "d": 56,
       "color": [
@@ -255,7 +307,7 @@
     {
       "name": "Trailer Escudería Azul",
       "model": "team_truck",
-      "s": 385,
+      "s": 570,
       "side": 1,
       "d": 56,
       "color": [
@@ -267,7 +319,7 @@
     {
       "name": "Trailer Escudería Blanco",
       "model": "team_truck",
-      "s": 415,
+      "s": 600,
       "side": 1,
       "d": 56,
       "color": [
@@ -279,7 +331,7 @@
     {
       "name": "Trailer Escudería Verde",
       "model": "team_truck",
-      "s": 445,
+      "s": 630,
       "side": 1,
       "d": 56,
       "color": [
@@ -291,7 +343,7 @@
     {
       "name": "Trailer Escudería Papaya",
       "model": "team_truck",
-      "s": 475,
+      "s": 660,
       "side": 1,
       "d": 56,
       "color": [
@@ -329,63 +381,56 @@
     {
       "name": "Puesto FIA Frenada T1 · La Source",
       "model": "fia_marshal_post",
-      "s": 760,
+      "s": 858,
       "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T5 · Les Combes",
       "model": "fia_marshal_post",
-      "s": 2920,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T7 · Malmedy",
-      "model": "fia_marshal_post",
-      "s": 3225,
+      "s": 3018,
       "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T8 · Bruxelles (Rivage)",
       "model": "fia_marshal_post",
-      "s": 3660,
+      "s": 3746,
       "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T9 · Speaker's Corner",
       "model": "fia_marshal_post",
-      "s": 4010,
+      "s": 4066,
       "side": 1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T10 · Pouhon 1",
       "model": "fia_marshal_post",
-      "s": 4380,
+      "s": 4494,
       "side": 1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T12 · Fagnes (Campus 1)",
       "model": "fia_marshal_post",
-      "s": 5090,
+      "s": 5146,
       "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T14 · Stavelot 1",
       "model": "fia_marshal_post",
-      "s": 5390,
+      "s": 5434,
       "side": -1,
       "led": "amber"
     },
     {
       "name": "Puesto FIA Frenada T18 · Chicane Bus Stop",
       "model": "fia_marshal_post",
-      "s": 6660,
+      "s": 6706,
       "side": -1,
       "led": "amber"
     },
@@ -401,6 +446,20 @@
       "model": "fia_marshal_post",
       "s": 1620,
       "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T7 · Malmedy",
+      "model": "fia_marshal_post",
+      "s": 3316,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T11 · Pouhon 2",
+      "model": "fia_marshal_post",
+      "s": 4816,
+      "side": 1,
       "led": "green"
     },
     {

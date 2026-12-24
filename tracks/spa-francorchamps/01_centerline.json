@@ -12,7 +12,7 @@
     "ds": 4,
     "hw": 7.25,
     "baseMarginM": 4.2,
-    "startS": 340,
+    "startS": 620,
     "startD": 0,
     "elevBlurRadius": 12,
     "elevBlurSigma": 4,
@@ -209,7 +209,7 @@
   "brakingZones": [
     {
       "name": "T1 · La Source",
-      "s": 760,
+      "s": 858,
       "side": -1,
       "distances": [
         150,
@@ -219,7 +219,7 @@
     },
     {
       "name": "T5 · Les Combes",
-      "s": 2920,
+      "s": 3018,
       "side": -1,
       "distances": [
         150,
@@ -229,7 +229,7 @@
     },
     {
       "name": "T6 · Les Combes",
-      "s": 3100,
+      "s": 3146,
       "side": 1,
       "distances": [
         150,
@@ -239,7 +239,7 @@
     },
     {
       "name": "T7 · Malmedy",
-      "s": 3225,
+      "s": 3266,
       "side": -1,
       "distances": [
         150,
@@ -249,7 +249,7 @@
     },
     {
       "name": "T8 · Bruxelles (Rivage)",
-      "s": 3660,
+      "s": 3746,
       "side": -1,
       "distances": [
         150,
@@ -259,7 +259,7 @@
     },
     {
       "name": "T9 · Speaker's Corner",
-      "s": 4010,
+      "s": 4066,
       "side": 1,
       "distances": [
         150,
@@ -269,7 +269,7 @@
     },
     {
       "name": "T10 · Pouhon 1",
-      "s": 4380,
+      "s": 4494,
       "side": 1,
       "distances": [
         150,
@@ -279,7 +279,7 @@
     },
     {
       "name": "T12 · Fagnes (Campus 1)",
-      "s": 5090,
+      "s": 5146,
       "side": -1,
       "distances": [
         150,
@@ -289,7 +289,7 @@
     },
     {
       "name": "T13 · Fagnes (Campus 2)",
-      "s": 5240,
+      "s": 5278,
       "side": 1,
       "distances": [
         150,
@@ -299,7 +299,7 @@
     },
     {
       "name": "T14 · Stavelot 1",
-      "s": 5390,
+      "s": 5434,
       "side": -1,
       "distances": [
         150,
@@ -309,7 +309,7 @@
     },
     {
       "name": "T15 · Stavelot 2",
-      "s": 5540,
+      "s": 5598,
       "side": -1,
       "distances": [
         150,
@@ -319,7 +319,7 @@
     },
     {
       "name": "T18 · Chicane Bus Stop",
-      "s": 6660,
+      "s": 6706,
       "side": -1,
       "distances": [
         150,
@@ -329,7 +329,7 @@
     },
     {
       "name": "T19 · Chicane Bus Stop",
-      "s": 6800,
+      "s": 6870,
       "side": 1,
       "distances": [
         150,
@@ -342,7 +342,7 @@
     {
       "nome": "Salida / Recta Principal",
       "tipo": "coche",
-      "s": 340,
+      "s": 620,
       "d": 0,
       "yaw": 0,
       "ojo": [
@@ -378,7 +378,7 @@
     {
       "nome": "Sector 2",
       "tipo": "coche",
-      "s": 3842,
+      "s": 4122,
       "d": 0,
       "yaw": 0,
       "ojo": [

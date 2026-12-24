@@ -147,7 +147,8 @@ function deriveBrakingZones(corners, totalLength) {
   const zones = [];
   for (const c of corners) {
     if (c.severity !== "hairpin" && c.severity !== "slow") continue;
-    const sBrake = Math.round((((c.s0 - 20) % totalLength) + totalLength) % totalLength);
+    const refS = Number.isFinite(c.sApex) ? c.sApex - 50 : c.s0;
+    const sBrake = Math.round(((refS % totalLength) + totalLength) % totalLength);
     // Carteles en el lado exterior de la curva (-1 si gira a derecha, +1 si gira a izquierda)
     const side = c.direction === "R" ? -1 : 1;
     zones.push({ name: c.name, s: sBrake, side, distances: [150, 100, 50] });

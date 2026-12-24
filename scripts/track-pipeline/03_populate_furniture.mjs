@@ -201,10 +201,10 @@ function resolvePaddockProps(rawProps, corners, c2, ds) {
  * @param {number} ds - Paso en metros.
  * @returns {object}
  */
-function normalizeStand(st, c2, ds) {
+function normalizeStand(st, c2, ds, baseS = 0) {
   const out = { ...st };
   const barArr = out.side < 0 ? c2.barL : c2.barR;
-  const maxBar = maxBarInSpan(barArr, ds, out.s0, out.s1);
+  const maxBar = maxBarInSpan(barArr, ds, out.s0 + baseS, out.s1 + baseS);
   const depth = Math.max(12, (out.d1 || out.d0 + 18) - out.d0);
   if (Math.abs(out.d0) < maxBar + 1.5) {
     out.d0 = round2(maxBar + 1.5);
@@ -271,14 +271,18 @@ export function populateFurniture(trackDir) {
         ? deriveAutoBillboards(c1.corners, totalL, signageBanners.length)
         : [];
 
-  const stand = fCfg.stand && Object.keys(fCfg.stand).length > 0 ? normalizeStand(fCfg.stand, c2, ds) : {};
-  const stands = (fCfg.stands || []).map((st) => normalizeStand(st, c2, ds));
+  const stand =
+    fCfg.stand && Object.keys(fCfg.stand).length > 0
+      ? normalizeStand(fCfg.stand, c2, ds, c1.meta.startS || 0)
+      : {};
+  const stands = (fCfg.stands || []).map((st) => normalizeStand(st, c2, ds, 0));
   const paddockProps = resolvePaddockProps(fCfg.paddockProps, c1.corners, c2, ds);
 
   const furnitureCompiled = {
     schemaVersion: 1,
     phase: 3,
     pit: fCfg.pit || null,
+    startLightsS: fCfg.startLightsS ?? null,
     pitBuildingModel: fCfg.pitBuildingModel || null,
     crowdModels: fCfg.crowdModels || [],
     standModel: fCfg.standModel || null,

@@ -5,33 +5,52 @@
     "billboards": true
   },
   "pitBuildingModel": "standard_pit_building",
+  "startLightsS": 644,
   "crowdModels": ["pit_crew_gt3", "track_spectators"],
   "standModel": "standard_grandstand",
   "streetLightModel": "fia_circuit_floodlight",
   "pit": {
-    "boxS": 270,
+    "boxS": 455,
     "boxD": 22,
     "boxCount": 10,
-    "boxStartS": 270,
+    "boxStartS": 455,
     "boxSpacing": 22,
-    "bldS0": 257,
-    "bldS1": 493,
+    "bldS0": 440,
+    "bldS1": 680,
     "bldD0": 31,
     "bldD1": 47
   },
   "stand": {
     "name": "Tribuna Principal Recta de Meta",
     "side": -1,
-    "s0": -140,
-    "s1": 140,
-    "d0": 26,
-    "d1": 46,
+    "s0": -220,
+    "s1": 50,
+    "d0": 21,
+    "d1": 41,
     "rows": 22,
     "rowDepth": 0.95,
     "rowRise": 0.42,
     "baseY": 1.25
   },
   "stands": [
+    {
+      "name": "Grada Fondo La Source (Gold 1)",
+      "s0": 945,
+      "s1": 1105,
+      "d0": 50,
+      "d1": 68,
+      "side": -1,
+      "params": {
+        "nRows": 16,
+        "run": 0.95,
+        "rise": 0.42,
+        "yF": 1.4,
+        "nSec": 5,
+        "aisle": 1.8,
+        "withRoof": true,
+        "seatColors": [[0.14, 0.36, 0.78], [0.18, 0.44, 0.86]]
+      }
+    },
     {
       "name": "Grada Bajada Eau Rouge (S1-S2)",
       "s0": 1135,
@@ -105,7 +124,6 @@
     }
   ],
   "bridges": [
-    { "name": "Pasarela Recta de Meta", "model": "fia_sponsor_gantry", "s": 520, "bannerSlot": 0 },
     { "name": "Puente Bajada Eau Rouge", "model": "fia_pedestrian_bridge", "s": 1120, "bannerSlot": 0 },
     { "name": "Pasarela Cima Raidillon", "model": "fia_pedestrian_bridge", "s": 1890, "bannerSlot": 1 },
     { "name": "Arco Sector Kemmel", "model": "fia_sponsor_gantry", "s": 2320, "bannerSlot": 1 },
@@ -128,18 +146,21 @@
     "tents": 48
   },
   "paddockProps": [
+    { "name": "Chalet Ardenas La Source Talud", "model": "ardennes_chalet", "corner": "T1 · La Source", "deltaS": -130, "side": -1, "d": 32, "yOffset": 4.5, "onEmbankment": true },
+    { "name": "Casa SPA Grand Prix La Source", "model": "ardennes_chalet", "variant": "white", "corner": "T1 · La Source", "deltaS": -56, "side": -1, "d": 30 },
+    { "name": "Casa Fondo La Source", "model": "ardennes_chalet", "corner": "T1 · La Source", "deltaS": -40, "side": -1, "d": 32 },
     { "name": "Boxes Antiguos de Resistencia (Bloque 1)", "model": "endurance_pit_building", "s": 1074, "side": 1, "d": 25, "bayCount": 14 },
     { "name": "Boxes Antiguos de Resistencia (Bloque 2)", "model": "endurance_pit_building", "s": 1226, "side": 1, "d": 25, "bayCount": 7 },
     { "name": "Chalet Ardenas Eau Rouge", "model": "ardennes_chalet", "s": 1285, "side": 1, "d": 34 },
     { "name": "Chalet Ardenas Pouhon", "model": "ardennes_chalet", "s": 4680, "side": -1, "d": 34 },
-    { "name": "Carpa Paddock 2", "model": "paddock_tent", "s": 265, "side": 1, "d": 55 },
-    { "name": "Carpa Paddock 1", "model": "paddock_tent", "s": 295, "side": 1, "d": 55 },
-    { "name": "Trailer Escudería Rojo", "model": "team_truck", "s": 325, "side": 1, "d": 56, "color": [0.85, 0.14, 0.14] },
-    { "name": "Trailer Escudería Plata", "model": "team_truck", "s": 355, "side": 1, "d": 56, "color": [0.84, 0.86, 0.89] },
-    { "name": "Trailer Escudería Azul", "model": "team_truck", "s": 385, "side": 1, "d": 56, "color": [0.16, 0.36, 0.78] },
-    { "name": "Trailer Escudería Blanco", "model": "team_truck", "s": 415, "side": 1, "d": 56, "color": [0.95, 0.96, 0.97] },
-    { "name": "Trailer Escudería Verde", "model": "team_truck", "s": 445, "side": 1, "d": 56, "color": [0.09, 0.44, 0.28] },
-    { "name": "Trailer Escudería Papaya", "model": "team_truck", "s": 475, "side": 1, "d": 56, "color": [0.95, 0.48, 0.1] },
+    { "name": "Carpa Paddock 2", "model": "paddock_tent", "s": 450, "side": 1, "d": 55 },
+    { "name": "Carpa Paddock 1", "model": "paddock_tent", "s": 480, "side": 1, "d": 55 },
+    { "name": "Trailer Escudería Rojo", "model": "team_truck", "s": 510, "side": 1, "d": 56, "color": [0.85, 0.14, 0.14] },
+    { "name": "Trailer Escudería Plata", "model": "team_truck", "s": 540, "side": 1, "d": 56, "color": [0.84, 0.86, 0.89] },
+    { "name": "Trailer Escudería Azul", "model": "team_truck", "s": 570, "side": 1, "d": 56, "color": [0.16, 0.36, 0.78] },
+    { "name": "Trailer Escudería Blanco", "model": "team_truck", "s": 600, "side": 1, "d": 56, "color": [0.95, 0.96, 0.97] },
+    { "name": "Trailer Escudería Verde", "model": "team_truck", "s": 630, "side": 1, "d": 56, "color": [0.09, 0.44, 0.28] },
+    { "name": "Trailer Escudería Papaya", "model": "team_truck", "s": 660, "side": 1, "d": 56, "color": [0.95, 0.48, 0.1] },
     { "name": "Trailer Endurance 1", "model": "team_truck", "s": 1090, "side": 1, "d": 38, "color": [0.88, 0.89, 0.92] },
     { "name": "Trailer Endurance 2", "model": "team_truck", "s": 1160, "side": 1, "d": 38, "color": [0.18, 0.32, 0.68] }
   ]

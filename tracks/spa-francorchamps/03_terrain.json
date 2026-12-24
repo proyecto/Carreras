@@ -13,13 +13,15 @@
     "baseL": 0.22,
     "baseR": 0.20,
     "addL": [
+      { "name": "Talud Arbolado La Source", "s0": 715, "s1": 840, "ramp": 18, "weight": 0.90 },
       { "name": "Raidillon", "s0": 1560, "s1": 1860, "ramp": 65, "weight": 0.82 },
       { "name": "Bosque Cerrado Kemmel L", "s0": 1840, "s1": 2945, "ramp": 55, "weight": 0.98 },
       { "name": "Campus", "s0": 4920, "s1": 5380, "ramp": 80, "weight": 0.78 },
       { "name": "Bosque Cerrado Blanchimont L", "s0": 5760, "s1": 6580, "ramp": 80, "weight": 0.96 }
     ],
     "clearL": [
-      { "name": "Tribuna Principal y T1 La Source", "s0": 0, "s1": 1120, "ramp": 35, "weight": 0.96 },
+      { "name": "Tribuna Principal", "s0": 0, "s1": 680, "ramp": 18, "weight": 0.98 },
+      { "name": "Gradas Fondo La Source", "s0": 855, "s1": 1125, "ramp": 25, "weight": 0.92 },
       { "name": "Tribuna Cima Raidillon", "s0": 1460, "s1": 1785, "ramp": 25, "weight": 0.88 },
       { "name": "Les Combes Bypass", "s0": 2985, "s1": 3355, "ramp": 24, "weight": 0.96 },
       { "name": "South Meadow", "s0": 3250, "s1": 4120, "ramp": 80, "weight": 0.90 },
@@ -40,5 +42,18 @@
       { "name": "Bus Stop y Pit Entry", "s0": 6590, "s1": 7004, "ramp": 75, "weight": 0.88 }
     ]
   },
-  "embankments": []
+  "embankments": [
+    {
+      "name": "Talud Arbolado La Source",
+      "s0": 715,
+      "s1": 835,
+      "side": -1,
+      "dStart": 17.5,
+      "dPeak": 34.0,
+      "dEnd": 66.0,
+      "height": 8.5,
+      "ramp": 22,
+      "barMargin": 1.5
+    }
+  ]
 }
