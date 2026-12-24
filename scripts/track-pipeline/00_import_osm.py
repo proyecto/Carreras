@@ -14,8 +14,8 @@ Responsabilidad Única (SRP):
 
 Uso:
     python3 scripts/track-pipeline/00_import_osm.py \
-        --id spa_ardennes_basic --name "Spa-Francorchamps" \
-        --dir tracks/spa-francorchamps --bbox 50.425,5.955,50.452,5.980
+        --id <track_id> --name "<Track Name>" \
+        --dir tracks/<track_slug> --bbox <lat_min>,<lon_min>,<lat_max>,<lon_max>
 """
 
 from __future__ import annotations
@@ -313,15 +313,15 @@ def _ensure_starter_configs(track_dir: str, foliage_path: str) -> None:
 def main() -> int:
     """Punto de entrada CLI único: importa OSM+DEM(+TUMFTM CSV), detecta todo y compila/valida."""
     parser = argparse.ArgumentParser(description="Orquestador único OSM + DEM + TUMFTM para Carreras WebGPU.")
-    parser.add_argument("--id", required=True, help="ID del circuito (ej. spa_ardennes_basic)")
+    parser.add_argument("--id", required=True, help="ID del circuito (ej. monza_gp)")
     parser.add_argument("--name", required=True, help="Nombre visible del circuito")
-    parser.add_argument("--dir", required=True, help="Carpeta de salida (ej. tracks/spa-francorchamps)")
+    parser.add_argument("--dir", required=True, help="Carpeta de salida (ej. tracks/monza)")
     parser.add_argument("--bbox", required=True, help="Bounding box south,west,north,east")
     parser.add_argument("--hw", type=float, default=7.25, help="Semiancho base en metros (default 7.25)")
     parser.add_argument("--start-lat", type=float, default=None, help="Latitud de línea de salida")
     parser.add_argument("--start-lon", type=float, default=None, help="Longitud de línea de salida")
     parser.add_argument("--reverse", action="store_true", help="Invertir sentido de giro")
-    parser.add_argument("--tum", default=None, help="Nombre en TUMFTM racetrack-database (ej. Spa, Monza); por defecto auto-detecta")
+    parser.add_argument("--tum", default=None, help="Nombre en TUMFTM racetrack-database (ej. Monza, Silverstone); por defecto auto-detecta")
     parser.add_argument("--no-tum", action="store_true", help="No descargar CSV de TUMFTM (usar solo trazado OSM)")
     parser.add_argument("--force", action="store_true", help="Ignorar caché local y re-descargar")
     parser.add_argument("--build", action="store_true", help="Compilar y validar automáticamente al terminar")

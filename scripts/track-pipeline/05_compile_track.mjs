@@ -9,10 +9,12 @@
  * - Generar un baseline limpio de Fase 1 (solo pista, elevación y muros suaves, sin props ni árboles)
  *   cuando las capas posteriores todavía no estén definidas.
  * - Escribir models/tracks/<meta.id>.json listo para validación y carga en el simulador.
+ * - Registrar o actualizar automáticamente el circuito en <outDir>/manifest.json.
  */
 
 import fs from "node:fs";
 import path from "node:path";
+import { upsertTrackManifest } from "../lib/tracks/manifest-utils.mjs";
 
 /**
  * Lee un JSON opcional si existe en disco; devuelve null si todavía no ha sido creado.
@@ -56,7 +58,7 @@ function buildPhase1BaselineSurfaces(n, hw, baseMargin = 4.2) {
 
 /**
  * Compila las capas presentes en <trackDir> al archivo final models/tracks/<id>.json.
- * @param {string} trackDir - Carpeta de capas del circuito (ej. tracks/spa-francorchamps).
+ * @param {string} trackDir - Carpeta de capas del circuito (ej. tracks/<circuito>).
  * @param {string} [outDir="models/tracks"] - Directorio de salida del JSON compilado.
  * @returns {string} Ruta del JSON compilado.
  */
@@ -155,9 +157,11 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${meta.id}.json`);
   fs.writeFileSync(outPath, `${JSON.stringify(track, null, 2)}\n`);
+  const manifestPath = upsertTrackManifest(outDir, track, outPath);
   console.log(
     `[Fase 5] Circuito compilado: ${outPath} (${n} muestras · Parte ${c4 ? "1 + 2 (completo)" : "1 (solo geografía, pista y vegetación)"})`,
   );
+  console.log(`[Fase 5] Manifest actualizado: ${manifestPath} (${meta.id})`);
   return outPath;
 }
 

@@ -219,7 +219,7 @@ function normalizeStand(st, c2, ds, baseS = 0) {
 
 /**
  * Ejecuta la Fase 3 sobre <trackDir> y escribe 03_terrain_compiled.json y 04_furniture_compiled.json.
- * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/spa-francorchamps).
+ * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/<circuito>).
  * @returns {{ terrainOut: string, furnitureOut: string }}
  */
 export function populateFurniture(trackDir) {

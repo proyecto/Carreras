@@ -9,6 +9,7 @@
 
 import fs from "fs";
 import path from "path";
+import { upsertTrackManifest } from "./manifest-utils.mjs";
 import {
   closedSpline,
   resampleClosed,
@@ -271,7 +272,9 @@ export function compileProceduralTrack(trackDir, outDir = "models/tracks") {
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${meta.id}.json`);
   fs.writeFileSync(outPath, `${JSON.stringify(track, null, 2)}\n`);
+  const manifestPath = upsertTrackManifest(outDir, track, outPath);
   console.log(`Circuito generado: ${outPath}`);
+  console.log(`Manifest actualizado: ${manifestPath} (${meta.id})`);
   console.log(
     `${N} muestras · ${meta.targetLength.toFixed(0)} m objetivo · ${((measuredLength * scale) / 1000).toFixed(3)} km spline`,
   );

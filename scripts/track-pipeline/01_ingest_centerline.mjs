@@ -239,7 +239,7 @@ function resampleWidths(planar, rawW, sampleCount, padM = 0, minHw = 5.5) {
 
 /**
  * Ejecuta la Fase 1 sobre <trackDir>/source/centerline.json y escribe <trackDir>/01_centerline.json.
- * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/spa-francorchamps).
+ * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/<circuito>).
  * @returns {string} Ruta del archivo 01_centerline.json generado.
  */
 export function ingestCenterline(trackDir) {

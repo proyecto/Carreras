@@ -248,7 +248,7 @@ function evalSideRunoffs(s, zones, baseMargin, initExtra) {
 
 /**
  * Ejecuta la Fase 2 sobre <trackDir> y escribe <trackDir>/02_surfaces_compiled.json.
- * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/spa-francorchamps).
+ * @param {string} trackDir - Ruta a la carpeta del circuito (ej. tracks/<circuito>).
  * @returns {string} Ruta del archivo 02_surfaces_compiled.json generado.
  */
 export function buildSurfaces(trackDir) {

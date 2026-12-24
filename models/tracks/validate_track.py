@@ -10,9 +10,9 @@ Responsabilidad Única (SRP):
   edificios y conflictos.
 
 Uso:
-    python3 models/tracks/validate_track.py models/tracks/spa_ardennes_basic.json
-    python3 models/tracks/validate_track.py models/tracks/spa_ardennes_basic.json --out track_check.png
-    python3 models/tracks/validate_track.py models/tracks/spa_ardennes_basic.json --strict --json
+    python3 models/tracks/validate_track.py models/tracks/<circuito>.json
+    python3 models/tracks/validate_track.py models/tracks/<circuito>.json --out track_check.png
+    python3 models/tracks/validate_track.py models/tracks/<circuito>.json --strict --json
 """
 
 from __future__ import annotations
