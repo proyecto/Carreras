@@ -51,17 +51,56 @@ function hasZoneOverlap(zones, s0, s1) {
 }
 
 /**
- * Genera zonas de escapatoria automáticas para curvas que no tengan override manual.
+ * Calcula waypoints [x, z] para una escapatoria recta de chicane de alta velocidad.
+ * @param {Array<[number, number, number]>} points - Muestras 3D del centerline.
+ * @param {number} ds - Paso en metros.
+ * @param {number} sEntry - Inicio de bifurcación (m).
+ * @param {number} sExit - Fin de reincorporación (m).
+ * @param {number} side - Lado exterior de la primera curva (-1 izq, +1 der).
+ * @param {number} hw - Semi-ancho base de la pista.
+ * @returns {Array<[number, number]>}
+ */
+function buildChicaneEscapeWaypoints(points, ds, sEntry, sExit, side, hw) {
+  const n = points.length;
+  const sampleAt = (s) => {
+    const idx = ((Math.round(s / ds) % n) + n) % n;
+    const p0 = points[idx];
+    const p1 = points[(idx + 1) % n];
+    const dx = p1[0] - p0[0], dz = p1[2] - p0[2];
+    const len = Math.hypot(dx, dz) || 1;
+    const tx = dx / len, tz = dz / len;
+    const nx = -tz * side, nz = tx * side;
+    return { x: p0[0], z: p0[2], tx, tz, nx, nz };
+  };
+  const a = sampleAt(sEntry);
+  const b = sampleAt(sExit);
+  const chord = Math.hypot(b.x - a.x, b.z - a.z);
+  const d0 = hw + 3.2;
+  const wp0 = [round2(a.x + a.nx * d0), round2(a.z + a.nz * d0)];
+  const wp1 = [round2(wp0[0] + a.tx * (chord * 0.30)), round2(wp0[1] + a.tz * (chord * 0.30))];
+  const wp2 = [round2(wp0[0] + a.tx * (chord * 0.62) + a.nx * 5.0), round2(wp0[1] + a.tz * (chord * 0.62) + a.nz * 5.0)];
+  const wp4 = [round2(b.x + b.nx * d0), round2(b.z + b.nz * d0)];
+  const wp3 = [round2(wp4[0] - b.tx * (chord * 0.28) + b.nx * 9.0), round2(wp4[1] - b.tz * (chord * 0.28) + b.nz * 9.0)];
+  return [wp0, wp1, wp2, wp3, wp4];
+}
+
+/**
+ * Genera zonas de escapatoria automáticas (y vías de bypass en chicanes rápidas) para curvas sin override manual.
  * @param {Array<object>} corners - Curvas analizadas en 01_centerline.json.
  * @param {Array<object>} manualL - Escapatorias manuales lado izquierdo.
  * @param {Array<object>} manualR - Escapatorias manuales lado derecho.
- * @returns {{ autoL: Array<object>, autoR: Array<object> }}
+ * @param {number} hw - Semi-ancho base de la pista.
+ * @param {number} baseMargin - Margen base de barrera.
+ * @param {Array<[number, number, number]>} points - Puntos del centerline.
+ * @param {number} ds - Paso de muestreo.
+ * @returns {{ autoL: Array<object>, autoR: Array<object>, autoAnglesL: Array<object>, autoAnglesR: Array<object>, autoEscapeIslands: Array<object> }}
  */
-function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin) {
+function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin, points, ds) {
   const autoL = [];
   const autoR = [];
   const autoAnglesL = [];
   const autoAnglesR = [];
+  const autoEscapeIslands = [];
   const baseWallD = Number((hw + baseMargin).toFixed(2));
   const list = corners || [];
   for (let idx = 0; idx < list.length; idx++) {
@@ -72,11 +111,40 @@ function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin) {
     if (hasZoneOverlap(manual, c.s0, c.s1)) continue;
     const prev = idx > 0 ? list[idx - 1] : null;
     const next = idx + 1 < list.length ? list[idx + 1] : null;
+    const approachStraight = prev ? c.s0 - prev.s1 : c.s0;
+    const isFastChicaneEntry =
+      c.severity === "slow" &&
+      approachStraight >= 450 &&
+      next &&
+      next.direction !== c.direction &&
+      next.s0 - c.s1 < 50;
     const inChicane =
       (prev && prev.direction !== c.direction && c.s0 - prev.s1 < 45) ||
       (next && next.direction !== c.direction && next.s0 - c.s1 < 45);
     const targetZones = isOuterLeft ? autoL : autoR;
-    if (inChicane) {
+    if (isFastChicaneEntry && Array.isArray(points) && points.length > 10) {
+      const side = isOuterLeft ? -1 : 1;
+      const sEntry = Math.max(0, c.s0 - 45);
+      const sExit = next.s1 + 40;
+      targetZones.push({
+        name: `Auto Chicane Bypass ${c.name}`,
+        s0: sEntry,
+        s1: sExit,
+        ramp: 20,
+        extra: 4.0,
+        style: "asphalt_bypass",
+        barrier: "none",
+        offSurface: 6,
+      });
+      autoEscapeIslands.push({
+        name: `Auto Escape ${c.name}-${next.name}`,
+        side,
+        sEntry,
+        sExit,
+        roadWidth: 11.0,
+        escapeWaypoints: buildChicaneEscapeWaypoints(points, ds, sEntry, sExit, side, hw),
+      });
+    } else if (inChicane) {
       targetZones.push({ name: `Auto Chicane ${c.name}`, s0: c.s0 - 15, s1: c.s1 + 20, ramp: 45, extra: 12.0, style: "asphalt_striped", barrier: "tecpro", offSurface: 6 });
     } else if (c.severity === "hairpin") {
       const sApex = c.sApex ?? Math.round((c.s0 + c.s1) * 0.5);
@@ -106,7 +174,7 @@ function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin) {
       targetZones.push({ name: `Auto ${c.name}`, s0: c.s0, s1: c.s1, ramp: 50, extra: 7.0, style: "asphalt", barrier: "armco", offSurface: 6 });
     }
   }
-  return { autoL, autoR, autoAnglesL, autoAnglesR };
+  return { autoL, autoR, autoAnglesL, autoAnglesR, autoEscapeIslands };
 }
 
 /**
@@ -198,13 +266,14 @@ export function buildSurfaces(trackDir) {
   const pit = cfg.pit === false ? null : osmPit ? { ...osmPit, ...(cfg.pit || {}) } : cfg.pit || null;
   const useAutoRunoffs = cfg.autoRules?.runoffs !== false;
   const useAutoKerbs = cfg.autoRules?.kerbs !== false && !cfg.kerbZones && !cfg.kerbZonesL && !cfg.kerbZonesR;
-  const { autoL, autoR, autoAnglesL, autoAnglesR } = useAutoRunoffs
-    ? deriveAutoRunoffs(c1.corners, [...(osmGravel.runoffZonesL || []), ...manualL], [...(osmGravel.runoffZonesR || []), ...manualR], hw, baseMargin)
-    : { autoL: [], autoR: [], autoAnglesL: [], autoAnglesR: [] };
+  const { autoL, autoR, autoAnglesL, autoAnglesR, autoEscapeIslands } = useAutoRunoffs
+    ? deriveAutoRunoffs(c1.corners, [...(osmGravel.runoffZonesL || []), ...manualL], [...(osmGravel.runoffZonesR || []), ...manualR], hw, baseMargin, c1.points, ds)
+    : { autoL: [], autoR: [], autoAnglesL: [], autoAnglesR: [], autoEscapeIslands: [] };
   const runoffsL = [...autoL, ...(osmGravel.runoffZonesL || []), ...manualL];
   const runoffsR = [...autoR, ...(osmGravel.runoffZonesR || []), ...manualR];
   const anglesL = [...autoAnglesL, ...(cfg.barrierAnglesL || [])];
   const anglesR = [...autoAnglesR, ...(cfg.barrierAnglesR || [])];
+  const escapeIslands = [...autoEscapeIslands, ...(cfg.escapeIslands || [])];
 
   const { autoKerbL, autoKerbR } = useAutoKerbs
     ? deriveAutoKerbs(c1.corners)
@@ -352,7 +421,7 @@ export function buildSurfaces(trackDir) {
     kerbL,
     kerbR,
     catchFences: cfg.catchFences || [],
-    escapeIslands: cfg.escapeIslands || [],
+    escapeIslands,
     pit,
   };
 

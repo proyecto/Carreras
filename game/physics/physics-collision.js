@@ -108,11 +108,15 @@ function vehicleCollide(veh = VEH) {
       f = _gq[5],
       i1 = (i0 + 1) % TRK.N;
     const bar = d < 0 ? TRK.barL : TRK.barR;
+    const bStyle = d < 0 ? TRK.barrierStyleL : TRK.barrierStyleR;
     let b0 = bar ? bar[i0] : TRK.hw + barFbM,
       b1 = bar ? bar[i1] : TRK.hw + barFbM;
     if (isNaN(b0) || b0 < 1.0) b0 = TRK.hw + barFbM;
     if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + barFbM;
     let lim = b0 + (b1 - b0) * f - barCornerInset;
+    if (bStyle && (bStyle[i0] === "none" || bStyle[i1] === "none")) {
+      lim = Math.max(lim, 42.0);
+    }
     const pq = hasPit ? PitSystem.query(cs, d, TRK) : null;
     if (pq && pq.inCorridor && d * pq.side > 0) {
       lim = Math.max(lim, pq.outerLimit - barCornerInset);
@@ -213,11 +217,15 @@ function vehicleCollide(veh = VEH) {
     cf = _gq[5],
     ci1 = (ci0 + 1) % TRK.N;
   const cbar = cd < 0 ? TRK.barL : TRK.barR;
+  const cbStyle = cd < 0 ? TRK.barrierStyleL : TRK.barrierStyleR;
   let cb0 = cbar ? cbar[ci0] : TRK.hw + 1.25,
     cb1 = cbar ? cbar[ci1] : TRK.hw + 1.25;
   if (isNaN(cb0) || cb0 < 1.0) cb0 = TRK.hw + 1.25;
   if (isNaN(cb1) || cb1 < 1.0) cb1 = TRK.hw + 1.25;
   let cLim = cb0 + (cb1 - cb0) * cf;
+  if (cbStyle && (cbStyle[ci0] === "none" || cbStyle[ci1] === "none")) {
+    cLim = Math.max(cLim, 42.0);
+  }
   if (hasPit) {
     const cpq2 = PitSystem.query(ccs, cd, TRK);
     if (cpq2.inCorridor && cd * cpq2.side > 0) {
