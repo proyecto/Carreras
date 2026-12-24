@@ -73,8 +73,15 @@ def _check_barrier_foldbacks(trk: dict[str, Any], errors: list[str]) -> None:
     ds = float(trk.get("ds") or 4.0)
     if n < 10:
         return
-    for label, key, side in (("barL", "barL", -1), ("barR", "barR", 1)):
+    length = n * ds
+    pit = trk.get("pit") if isinstance(trk.get("pit"), dict) else None
+    pit_side = -1 if (pit and float(pit.get("side", 1)) < 0) else 1
+    has_pit = bool(pit and isinstance(pit.get("entryS"), (int, float)) and isinstance(pit.get("exitS"), (int, float)))
+    pit_span = _circ_span(float(pit["entryS"]), float(pit["exitS"]), length) if has_pit else 0.0
+
+    for label, key, style_key, side in (("barL", "barL", "barrierStyleL", -1), ("barR", "barR", "barrierStyleR", 1)):
         bar = trk.get(key) or []
+        styles = trk.get(style_key) or []
         if len(bar) != n:
             continue
         bpts: list[tuple[float, float]] = []
@@ -89,6 +96,10 @@ def _check_barrier_foldbacks(trk: dict[str, Any], errors: list[str]) -> None:
             tangents.append((tx, tz))
         fold_s: list[float] = []
         for i in range(n):
+            if i < len(styles) and styles[i] == "none":
+                continue
+            if has_pit and side == pit_side and _circ_span(float(pit["entryS"]), i * ds, length) <= pit_span:
+                continue
             bx = bpts[(i + 1) % n][0] - bpts[i][0]
             bz = bpts[(i + 1) % n][1] - bpts[i][1]
             if bx * tangents[i][0] + bz * tangents[i][1] < -0.5:

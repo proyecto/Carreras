@@ -177,6 +177,20 @@ export function clampBarriersAgainstTrack(points, roadL, roadR, bar, side) {
     }
     if (limit < bar[i]) bar[i] = round2(limit);
   }
+  // Evitar pliegues invertidos en el interior de horquillas cerradas (d > radio interior local)
+  for (let i = 0; i < n; i++) {
+    const pPrev = samplePose2D(points, (i - 1 + n) % n);
+    const pCur = samplePose2D(points, i);
+    const pNext = samplePose2D(points, (i + 1) % n);
+    const segLen = Math.hypot(pNext.x - pCur.x, pNext.z - pCur.z) || 4.0;
+    const sinA = pPrev.tx * pCur.tz - pPrev.tz * pCur.tx;
+    if (sinA * side > 0.08) {
+      const rLoc = segLen / Math.abs(sinA);
+      const minBar = (side < 0 ? roadL[i] : roadR[i]) + 0.5;
+      const safeInside = Math.max(minBar, rLoc - 0.9);
+      if (bar[i] > safeInside) bar[i] = round2(safeInside);
+    }
+  }
 }
 
 /**
