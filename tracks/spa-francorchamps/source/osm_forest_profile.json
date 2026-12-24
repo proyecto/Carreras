@@ -1,0 +1,80 @@
+{
+  "baseL": 0.08,
+  "baseR": 0.08,
+  "addL": [
+    {
+      "name": "OSM Forest 1360..1760",
+      "s0": 1360,
+      "s1": 1760,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 3040..3120",
+      "s0": 3040,
+      "s1": 3120,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 3400..3880",
+      "s0": 3400,
+      "s1": 3880,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4240..4400",
+      "s0": 4240,
+      "s1": 4400,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4600..4680",
+      "s0": 4600,
+      "s1": 4680,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 5720..6080",
+      "s0": 5720,
+      "s1": 6080,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearL": [],
+  "addR": [
+    {
+      "name": "OSM Forest 1360..3200",
+      "s0": 1360,
+      "s1": 3200,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 3240..3640",
+      "s0": 3240,
+      "s1": 3640,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4600..4680",
+      "s0": 4600,
+      "s1": 4680,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 6360..6440",
+      "s0": 6360,
+      "s1": 6440,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearR": []
+}

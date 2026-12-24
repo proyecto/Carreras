@@ -22,3 +22,4 @@ ingestCenterline(TRACK_DIR);
 buildSurfaces(TRACK_DIR);
 populateFurniture(TRACK_DIR);
 compileTrackPipeline(TRACK_DIR, "models/tracks", { part: hasPart2 ? 2 : 1 });
+

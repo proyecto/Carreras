@@ -2,55 +2,118 @@
   "biome": "ardennes",
   "terrain": {
     "type": "ardennes",
-    "wave1": { "freqX": 0.0022, "ampX": 16, "freqZ": 0.0018, "ampZ": 21 },
-    "wave2": { "freqX": 0.007, "freqZ": 0.006, "amp": 5 }
+    "wave1": {
+      "freqX": 0.0022,
+      "ampX": 14,
+      "freqZ": 0.0018,
+      "ampZ": 18
+    },
+    "wave2": {
+      "freqX": 0.007,
+      "freqZ": 0.006,
+      "amp": 4
+    }
   },
   "ambient": {
     "sunYaw": 0.82,
     "sunElev": 0.58
   },
   "foliage": {
-    "baseL": 0.22,
-    "baseR": 0.20,
+    "baseL": 0.08,
+    "baseR": 0.08,
     "addL": [
-      { "name": "Talud Arbolado La Source", "s0": 715, "s1": 840, "ramp": 18, "weight": 0.90 },
-      { "name": "Raidillon", "s0": 1560, "s1": 1860, "ramp": 65, "weight": 0.82 },
-      { "name": "Bosque Cerrado Kemmel L", "s0": 1840, "s1": 2945, "ramp": 55, "weight": 0.98 },
-      { "name": "Campus", "s0": 4920, "s1": 5380, "ramp": 80, "weight": 0.78 },
-      { "name": "Bosque Cerrado Blanchimont L", "s0": 5760, "s1": 6580, "ramp": 80, "weight": 0.96 }
+      {
+        "name": "Talud Arbolado Recta T1",
+        "s0": 85,
+        "s1": 230,
+        "ramp": 18,
+        "weight": 0.92
+      },
+      {
+        "name": "OSM Forest 1360..1760",
+        "s0": 1360,
+        "s1": 1760,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 3040..3120",
+        "s0": 3040,
+        "s1": 3120,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 3400..3880",
+        "s0": 3400,
+        "s1": 3880,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 4240..4400",
+        "s0": 4240,
+        "s1": 4400,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 4600..4680",
+        "s0": 4600,
+        "s1": 4680,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 5720..6080",
+        "s0": 5720,
+        "s1": 6080,
+        "ramp": 40,
+        "weight": 0.9
+      }
     ],
-    "clearL": [
-      { "name": "Tribuna Principal", "s0": 0, "s1": 680, "ramp": 18, "weight": 0.98 },
-      { "name": "Gradas Fondo La Source", "s0": 855, "s1": 1125, "ramp": 25, "weight": 0.92 },
-      { "name": "Tribuna Cima Raidillon", "s0": 1460, "s1": 1785, "ramp": 25, "weight": 0.88 },
-      { "name": "Les Combes Bypass", "s0": 2985, "s1": 3355, "ramp": 24, "weight": 0.96 },
-      { "name": "South Meadow", "s0": 3250, "s1": 4120, "ramp": 80, "weight": 0.90 },
-      { "name": "Pouhon Hill", "s0": 4320, "s1": 4880, "ramp": 80, "weight": 0.78 },
-      { "name": "Stavelot Ext", "s0": 5400, "s1": 5740, "ramp": 75, "weight": 0.75 },
-      { "name": "Bus Stop", "s0": 6600, "s1": 7004, "ramp": 75, "weight": 0.88 }
-    ],
+    "clearL": [],
     "addR": [
-      { "name": "Raidillon", "s0": 1460, "s1": 1840, "ramp": 75, "weight": 0.78 },
-      { "name": "Bosque Cerrado Kemmel R", "s0": 1840, "s1": 2920, "ramp": 80, "weight": 0.98 },
-      { "name": "Combes-Bruxelles", "s0": 2940, "s1": 4120, "ramp": 95, "weight": 0.90 },
-      { "name": "Pouhon", "s0": 4280, "s1": 4960, "ramp": 90, "weight": 0.82 },
-      { "name": "Bosque Cerrado Blanchimont R", "s0": 5840, "s1": 6580, "ramp": 80, "weight": 0.96 }
+      {
+        "name": "OSM Forest 1360..3200",
+        "s0": 1360,
+        "s1": 3200,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 3240..3640",
+        "s0": 3240,
+        "s1": 3640,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 4600..4680",
+        "s0": 4600,
+        "s1": 4680,
+        "ramp": 40,
+        "weight": 0.9
+      },
+      {
+        "name": "OSM Forest 6360..6440",
+        "s0": 6360,
+        "s1": 6440,
+        "ramp": 40,
+        "weight": 0.9
+      }
     ],
-    "clearR": [
-      { "name": "Paddock y Boxes", "s0": 0, "s1": 1220, "ramp": 85, "weight": 0.96 },
-      { "name": "Karting Campus", "s0": 5020, "s1": 5820, "ramp": 85, "weight": 0.86 },
-      { "name": "Bus Stop y Pit Entry", "s0": 6590, "s1": 7004, "ramp": 75, "weight": 0.88 }
-    ]
+    "clearR": []
   },
   "embankments": [
     {
       "name": "Talud Arbolado La Source",
-      "s0": 715,
-      "s1": 835,
+      "s0": 85,
+      "s1": 225,
       "side": -1,
-      "dStart": 17.5,
-      "dPeak": 34.0,
-      "dEnd": 66.0,
+      "dStart": 14.5,
+      "dPeak": 30.0,
+      "dEnd": 62.0,
       "height": 8.5,
       "ramp": 22,
       "barMargin": 1.5

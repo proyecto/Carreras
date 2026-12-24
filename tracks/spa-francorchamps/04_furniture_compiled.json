@@ -13,94 +13,73 @@
   "paddockProps": [],
   "marshalPosts": [
     {
-      "name": "Puesto FIA Frenada T1 · La Source",
+      "name": "Puesto FIA Frenada T1",
       "model": "fia_marshal_post",
-      "s": 858,
+      "s": 222,
       "side": -1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T5 · Les Combes",
+      "name": "Puesto FIA Frenada T4",
       "model": "fia_marshal_post",
-      "s": 3018,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T8 · Bruxelles (Rivage)",
-      "model": "fia_marshal_post",
-      "s": 3746,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T9 · Speaker's Corner",
-      "model": "fia_marshal_post",
-      "s": 4066,
+      "s": 1118,
       "side": 1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T10 · Pouhon 1",
+      "name": "Puesto FIA Frenada T5",
       "model": "fia_marshal_post",
-      "s": 4494,
+      "s": 2350,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T7",
+      "model": "fia_marshal_post",
+      "s": 2830,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T8",
+      "model": "fia_marshal_post",
+      "s": 3118,
       "side": 1,
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T12 · Fagnes (Campus 1)",
+      "name": "Puesto FIA Frenada T9",
       "model": "fia_marshal_post",
-      "s": 5146,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T14 · Stavelot 1",
-      "model": "fia_marshal_post",
-      "s": 5434,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T18 · Chicane Bus Stop",
-      "model": "fia_marshal_post",
-      "s": 6706,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA T2 · Eau Rouge",
-      "model": "fia_marshal_post",
-      "s": 1324,
-      "side": -1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T3 · Raidillon",
-      "model": "fia_marshal_post",
-      "s": 1620,
-      "side": -1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T7 · Malmedy",
-      "model": "fia_marshal_post",
-      "s": 3316,
-      "side": -1,
-      "led": "green"
-    },
-    {
-      "name": "Puesto FIA T11 · Pouhon 2",
-      "model": "fia_marshal_post",
-      "s": 4816,
+      "s": 3714,
       "side": 1,
-      "led": "green"
+      "led": "amber"
     },
     {
-      "name": "Puesto FIA T16 · Courbe Paul Frère",
+      "name": "Puesto FIA Frenada T11",
       "model": "fia_marshal_post",
-      "s": 5860,
+      "s": 4370,
       "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T13",
+      "model": "fia_marshal_post",
+      "s": 4786,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T16",
+      "model": "fia_marshal_post",
+      "s": 6578,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA T15",
+      "model": "fia_marshal_post",
+      "s": 6100,
+      "side": 1,
       "led": "green"
     }
   ],
@@ -114,50 +93,50 @@
     },
     {
       "model": "trackside_billboard",
-      "s": 1116,
-      "side": -1,
+      "s": 1115,
+      "side": 1,
       "length": 14,
       "bannerSlot": 1
     },
     {
       "model": "trackside_billboard",
-      "s": 1992,
+      "s": 1990,
       "side": -1,
       "length": 14,
       "bannerSlot": 2
     },
     {
       "model": "trackside_billboard",
-      "s": 2868,
+      "s": 2865,
       "side": -1,
       "length": 14,
       "bannerSlot": 3
     },
     {
       "model": "trackside_billboard",
-      "s": 3744,
-      "side": -1,
+      "s": 3740,
+      "side": 1,
       "length": 14,
       "bannerSlot": 0
     },
     {
       "model": "trackside_billboard",
-      "s": 4620,
+      "s": 4615,
       "side": 1,
       "length": 14,
       "bannerSlot": 1
     },
     {
       "model": "trackside_billboard",
-      "s": 5496,
-      "side": 1,
+      "s": 5490,
+      "side": -1,
       "length": 14,
       "bannerSlot": 2
     },
     {
       "model": "trackside_billboard",
-      "s": 6372,
-      "side": 1,
+      "s": 6365,
+      "side": -1,
       "length": 14,
       "bannerSlot": 3
     }

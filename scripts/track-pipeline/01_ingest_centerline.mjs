@@ -189,7 +189,10 @@ export function ingestCenterline(trackDir) {
   let rawLoop;
   if (src.format === "geo" && Array.isArray(src.coordinates)) {
     const { planar } = projectGeoCoords(src.coordinates);
-    rawLoop = closedSpline(planar, 16);
+    // Remuestreo uniforme previo (~16 m) para evitar bucles/overshoot de Catmull-Rom en nodos OSM desiguales
+    const preCount = Math.max(60, Math.round(targetLength / 16));
+    const { result: uniformPlanar } = resampleClosed(planar, preCount);
+    rawLoop = closedSpline(uniformPlanar, 8);
   } else if (Array.isArray(src.controls)) {
     rawLoop = closedSpline(src.controls, 40);
   } else {
