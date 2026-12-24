@@ -398,10 +398,15 @@ def main() -> int:
     # Fase 1: generar 01_centerline.json para alinear todas las detecciones OSM al trazado real
     _run_cmd(["node", os.path.join(pipe_dir, "01_ingest_centerline.mjs"), args.dir])
 
-    # Detección automática completa en Python: bosques, grava, edificios, pit lane y taludes DEM laterales
+    # Detección automática en Python: bosques, grava, edificios, nombres de curva y pit lane
     stats = extract_all_osm_features(args.dir, osm, coords)
-    embankments = extract_lateral_embankments(args.dir, coords, force=args.force)
     _ensure_starter_configs(args.dir, os.path.join(src_dir, "osm_forest_profile.json"))
+
+    # Fase 2 antes del escaneo DEM lateral para que osm_terrain_dem conozca barL/barR reales desde la 1ª ejecución
+    if args.build:
+        _run_cmd(["node", os.path.join(pipe_dir, "02_build_surfaces.mjs"), args.dir])
+
+    embankments = extract_lateral_embankments(args.dir, coords, force=args.force)
 
     print(
         f"[Python Auto-Detect] {args.name} ({active_src['format']}): "
@@ -415,7 +420,6 @@ def main() -> int:
     if args.build:
         out_json = os.path.join(repo_root, "models", "tracks", f"{args.id}.json")
         has_part2 = os.path.exists(os.path.join(args.dir, "04_furniture.json"))
-        _run_cmd(["node", os.path.join(pipe_dir, "02_build_surfaces.mjs"), args.dir])
         _run_cmd(["node", os.path.join(pipe_dir, "03_populate_furniture.mjs"), args.dir])
         _run_cmd([
             "node", os.path.join(pipe_dir, "05_compile_track.mjs"),

@@ -29,7 +29,6 @@ Para detalles profundos de arquitectura, pipeline WebGPU y patrones existentes, 
 - `npm run typecheck` — comprobación de tipos (`tsc --noEmit`).
 - `npm test` — ejecuta toda la suite (`node tests/run_all.js`).
 - `npm run test:cars` / `npm run test:tracks` / `npm run test:physics` — suites específicas.
-- `npm run build:track:spa-ardennes` — recompila `models/tracks/spa_ardennes_basic.json` desde `scripts/lib/tracks/spa-ardennes/`.
 - `python3 models/tracks/validate_track.py models/tracks/<circuito>.json` — validación geométrica de muros, arcenes, props y taludes + mapa 2D cenital.
 
 ## Skills del proyecto

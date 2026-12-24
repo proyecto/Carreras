@@ -284,6 +284,9 @@ function buildProceduralPitLane(trk, set) {
 
   if (lane.ni > 0) set.add(lane.upload(), 0, 5);
   if (markings.ni > 0) set.add(markings.upload(), 0, 5);
+  if (typeof buildWorldPitEntry === "function") {
+    buildWorldPitEntry(pit, set, ctx);
+  }
 
   const wallStartS = Number.isFinite(pit.wallStartS)
     ? pit.wallStartS

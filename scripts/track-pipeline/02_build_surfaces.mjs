@@ -387,9 +387,14 @@ export function buildSurfaces(trackDir) {
     bank[i] = round4(bVal);
 
     // 4. Pianos independientes L/R (0=none, 1=escalonado 3D, 2=turquesa FIA, 3=sausage 3D)
-    // Limpiar pianos sobre apertura de entrada/salida de boxes
-    const inPitGapR = pit && pit.side > 0 && ((s >= pit.entryS - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
-    const inPitGapL = pit && pit.side < 0 && ((s >= pit.entryS - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
+    // Limpiar pianos sobre apertura de entrada/salida de boxes y abrir guardarraíl en bifurcación entrySplitS..entryS
+    const splitS0 = pit && Number.isFinite(pit.entrySplitS) ? pit.entrySplitS : pit ? pit.entryS : -1;
+    const inPitSplitR = pit && pit.side > 0 && splitS0 >= 0 && splitS0 < pit.entryS && s >= splitS0 - 6 && s <= pit.entryS + 6;
+    const inPitSplitL = pit && pit.side < 0 && splitS0 >= 0 && splitS0 < pit.entryS && s >= splitS0 - 6 && s <= pit.entryS + 6;
+    if (inPitSplitR) barrierStyleR[i] = "none";
+    if (inPitSplitL) barrierStyleL[i] = "none";
+    const inPitGapR = pit && pit.side > 0 && ((s >= splitS0 - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
+    const inPitGapL = pit && pit.side < 0 && ((s >= splitS0 - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));
     kerbL[i] = inPitGapL ? 0 : inRanges(s, sausageZonesL) ? 3 : inRanges(s, kerbZonesL) ? 1 : 0;
     kerbR[i] = inPitGapR ? 0 : inRanges(s, sausageZonesR) ? 3 : inRanges(s, tealZonesR) ? 2 : inRanges(s, kerbZonesR) ? 1 : 0;
   }

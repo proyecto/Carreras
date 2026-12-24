@@ -172,12 +172,12 @@ def _overlaps_other_track(pts: list[list[float]], idx: int, side: int) -> bool:
     tx, tz = p1[0] - p0[0], p1[2] - p0[2]
     tl = math.hypot(tx, tz) or 1.0
     nx, nz = (-tz / tl) * side, (tx / tl) * side
-    for d in (22.0, 42.0, 64.0):
+    for d in (22.0, 45.0, 68.0, 82.0):
         ex, ez = p0[0] + nx * d, p0[2] + nz * d
         for j in range(0, n, 2):
             if min(abs(j - idx), n - abs(j - idx)) < 22:
                 continue
-            if (pts[j][0] - ex) ** 2 + (pts[j][2] - ez) ** 2 < 28.0 * 28.0:
+            if (pts[j][0] - ex) ** 2 + (pts[j][2] - ez) ** 2 < 32.0 * 32.0:
                 return True
     return False
 

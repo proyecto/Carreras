@@ -55,10 +55,11 @@ def _in_pit_span(s: float, side: int, pit: dict[str, Any] | None, length: float)
     pit_side = -1 if pit.get("side", 1) < 0 else 1
     if side != pit_side:
         return False
-    entry_s, exit_s = pit.get("entryS"), pit.get("exitS")
+    entry_s = pit.get("entrySplitS") if pit.get("entrySplitS") is not None else pit.get("entryS")
+    exit_s = pit.get("exitS")
     if entry_s is None or exit_s is None:
         return False
-    return _wrap_dist(entry_s, s, length) <= _wrap_dist(entry_s, exit_s, length) + 12.0
+    return _wrap_dist(entry_s - 8.0, s, length) <= _wrap_dist(entry_s - 8.0, exit_s, length) + 12.0
 
 
 def _pt_xyz(p: list[float]) -> tuple[float, float, float]:

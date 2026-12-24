@@ -184,12 +184,14 @@ def extract_osm_pit_lane(track_dir):
     to_xz = _build_aligner(osm_cl["coordinates"], pts)
 
     projected = []
+    pit_world_pts = []
     for nid in way.get("nodes", []):
         if nid not in nodes:
             continue
         px, pz = to_xz(*nodes[nid])
         s, sd, idx = _project_point(px, pz, pts, ds)
         projected.append((s, sd, idx))
+        pit_world_pts.append((px, pz))
     if len(projected) < 6:
         return None
 
@@ -199,7 +201,8 @@ def extract_osm_pit_lane(track_dir):
 
     # Filtrar muestras válidas en el lado del pit
     proj_abs = [(s, d * side, idx) for (s, d, idx) in projected]
-    entry_s = round(proj_abs[0][0], 1)
+    entry_split_s = round(proj_abs[0][0], 1)
+    entry_s = entry_split_s
     exit_s = round(proj_abs[-1][0], 1)
 
     # Si entryS cae antes o dentro de una chicane/curva cerrada (R < 25 m), mover entryS a su salida
@@ -275,10 +278,38 @@ def extract_osm_pit_lane(track_dir):
         entry_prof.append([round(s_val, 1), round(min(outer_d, max(road_side[idx] + 6.5, d_target)), 1)])
     exit_prof = _sample_profile(proj_pairs, lane_s1, exit_s, length, pts, ds, road_side, side)
 
+    # Construir entrada en coordenadas de mundo (entryWaypoints + cono FIA + triángulo verde)
+    def _track_xz_at(s_val, d_val):
+        idx_p = int(round(s_val / ds)) % n
+        p0, p1 = pts[idx_p], pts[(idx_p + 1) % n]
+        tx, tz = p1[0] - p0[0], p1[2] - p0[2]
+        tl = math.hypot(tx, tz) or 1.0
+        nx, nz = (-tz / tl) * side, (tx / tl) * side
+        return [round(p0[0] + nx * d_val, 2), round(p0[2] + nz * d_val, 2)]
+
+    entry_world_span = _circ_span(entry_split_s, lane_s0, length)
+    raw_entry_wp = []
+    for (s_p, ad_p, _), (wx, wz) in zip(proj_abs, pit_world_pts):
+        off_p = _circ_span(entry_split_s, s_p, length)
+        if off_p <= entry_world_span:
+            if not raw_entry_wp or math.hypot(wx - raw_entry_wp[-1][0], wz - raw_entry_wp[-1][1]) >= 8.0:
+                raw_entry_wp.append([round(wx, 2), round(wz, 2)])
+    mid_pit_d = (wall_d + outer_d) * 0.5
+    raw_entry_wp.append(_track_xz_at(lane_s0, mid_pit_d))
+
+    # Cono naranja/blanco FIA justo en la punta de bifurcación entre pista y carril de entrada
+    bollard_s = (entry_split_s + 16.0) % length
+    b_idx = int(round(bollard_s / ds)) % n
+    bollard_pos = _track_xz_at(bollard_s, road_side[b_idx] + 1.1)
+    tri_track = _track_xz_at(wall_start_s, road_side[int(round(wall_start_s / ds)) % n] + 0.4)
+    tri_wall = _track_xz_at(wall_start_s, wall_d - 0.15)
+    green_triangle = [bollard_pos, tri_track, tri_wall]
+
     pit_obj = {
         "source": f"osm_way_{way['id']}",
         "name": way.get("tags", {}).get("name", "Pit Lane"),
         "side": side,
+        "entrySplitS": entry_split_s,
         "entryS": entry_s,
         "commitS": wall_start_s,
         "commitD": round(avg_road + 1.5, 1),
@@ -289,6 +320,10 @@ def extract_osm_pit_lane(track_dir):
         "exitS": exit_s,
         "wallD": wall_d,
         "outerD": outer_d,
+        "entryRoadWidth": 9.5,
+        "entryWaypoints": raw_entry_wp,
+        "bollardPos": bollard_pos,
+        "greenTriangle": green_triangle,
         "entryDividerStyle": "tecpro",
         "entryOuterProfile": entry_prof,
         "exitOuterProfile": exit_prof,

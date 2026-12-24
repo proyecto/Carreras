@@ -48,6 +48,7 @@
     "engine/procedural-track/kerbs-3d.js",
     "engine/procedural-track/road.js",
     "engine/procedural-track/foliage.js",
+    "engine/procedural-track/pit-entry-world.js",
     "engine/procedural-track/grid-and-pit.js",
     "engine/procedural-track/structures.js",
     "engine/procedural-track/chalet-textured.js",
