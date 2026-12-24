@@ -97,8 +97,8 @@ def _project_point(px, pz, pts, ds):
     return best_i * ds, signed_d, best_i
 
 
-def _curvature_radius_at(pts, idx, ds):
-    """Radio de curvatura local aproximado en metros en la muestra idx."""
+def _signed_curvature_radius_at(pts, idx, ds):
+    """Radio de curvatura con signo (+ derecha, - izquierda) en la muestra idx."""
     n = len(pts)
     a = pts[(idx - 2) % n]
     b = pts[idx]
@@ -107,14 +107,15 @@ def _curvature_radius_at(pts, idx, ds):
     v2x, v2z = c[0] - b[0], c[2] - b[2]
     l1 = math.hypot(v1x, v1z) or 1.0
     l2 = math.hypot(v2x, v2z) or 1.0
-    cross = abs(v1x * v2z - v1z * v2x) / (l1 * l2)
-    if cross < 1e-4:
-        return 9999.0
-    return (2.0 * ds) / cross
+    # En (X=Este, Z=-Norte): v1x*v2z - v1z*v2x > 0 implica giro a la DERECHA (+1)
+    signed_sin = (v1x * v2z - v1z * v2x) / (l1 * l2)
+    if abs(signed_sin) < 1e-4:
+        return 9999.0, 0
+    return (2.0 * ds) / abs(signed_sin), (1 if signed_sin > 0 else -1)
 
 
-def _sample_profile(proj, s_start, s_end, length, pts, ds, road_side, side):
-    """Construye un perfil [s, outerD] monotónico, sin huecos y seguro en horquillas."""
+def _sample_profile(proj, s_start, s_end, length, pts, ds, road_side, side, min_d_fn=None):
+    """Construye un perfil [s, outerD] monotónico, sin huecos y seguro solo en curvas interiores."""
     span = _circ_span(s_start, s_end, length)
     if span < 5.0:
         return []
@@ -141,15 +142,21 @@ def _sample_profile(proj, s_start, s_end, length, pts, ds, road_side, side):
         return raw_pts[-1][1]
 
     out = []
-    n_steps = max(2, int(math.ceil(span / 25.0)))
+    n_steps = max(2, int(math.ceil(span / 20.0)))
     for i in range(n_steps + 1):
         off = span * i / n_steps
         s_val = (s_start + off) % length
         idx = int(round(s_val / ds)) % len(pts)
-        r_loc = _curvature_radius_at(pts, idx, ds)
+        r_loc, turn_side = _signed_curvature_radius_at(pts, idx, ds)
         d_raw = interp_ad(off) + PIT_HALF_WIDTH_M
-        d_safe = min(d_raw, max(road_side[idx] + 2.0, r_loc - 1.2))
-        out.append([round(s_val, 1), round(min(32.0, max(road_side[idx] + 2.2, d_safe)), 1)])
+        if min_d_fn is not None:
+            d_raw = max(d_raw, min_d_fn(off / max(1.0, span), road_side[idx]))
+        # Solo limitar por radio de curvatura cuando el pit está en el INTERIOR de la curva
+        if turn_side == side and r_loc < 45.0:
+            d_safe = min(d_raw, max(road_side[idx] + 2.2, r_loc - 1.2))
+        else:
+            d_safe = d_raw
+        out.append([round(s_val, 1), round(min(32.0, max(road_side[idx] + 2.5, d_safe)), 1)])
     return out
 
 
@@ -195,12 +202,29 @@ def extract_osm_pit_lane(track_dir):
     entry_s = round(proj_abs[0][0], 1)
     exit_s = round(proj_abs[-1][0], 1)
 
+    # Si entryS cae antes o dentro de una chicane/curva cerrada (R < 25 m), mover entryS a su salida
+    # para que el carril (s, d) de entrada a boxes no se envuelva alrededor de un giro de 90°.
+    last_tight = -1
+    for off_m in range(0, 64, 4):
+        s_chk = (entry_s + off_m) % length
+        idx_chk = int(round(s_chk / ds)) % n
+        r_chk, _ = _signed_curvature_radius_at(pts, idx_chk, ds)
+        if r_chk < 25.0:
+            last_tight = off_m
+    if last_tight >= 0:
+        entry_s = round((entry_s + last_tight + 8.0) % length, 1)
+
     # Detectar dónde el borde interior del pit se despega de la pista -> wallStartS / wallEndS
     clear_pts = [p for p in proj_abs if p[1] >= road_side[p[2]] + WALL_CLEARANCE_M]
     if len(clear_pts) < 4:
         return None
     wall_start_s = round(clear_pts[0][0], 1)
     wall_end_s = round(clear_pts[-1][0], 1)
+
+    # Boca de entrada FIA navegable: mínimo 65 m abiertos desde entryS antes de empezar el muro TecPro
+    entry_to_wall = _circ_span(entry_s, wall_start_s, length)
+    if entry_to_wall < 65.0 or entry_to_wall > length * 0.5:
+        wall_start_s = round((entry_s + 65.0) % length, 1)
 
     # Tramo paralelo central (zona de garajes): nunca cruza una curva cerrada interior (R < 25 m)
     d_sorted = sorted(p[1] for p in clear_pts)
@@ -214,18 +238,20 @@ def extract_osm_pit_lane(track_dir):
         lane_s0 = round((wall_start_s + total_wall * 0.2) % length, 1)
         lane_s1 = round((wall_start_s + total_wall * 0.75) % length, 1)
 
+    # Asegurar al menos 65 m de barrera TecPro divisoria entre wallStartS y laneS0
+    if _circ_span(wall_start_s, lane_s0, length) < 65.0 or _circ_span(wall_start_s, lane_s0, length) > length * 0.5:
+        lane_s0 = round((wall_start_s + 70.0) % length, 1)
+
     # Si hay una horquilla cerrada hacia el mismo lado dentro de laneS0..laneS1, cerrar los garajes antes
     lane_span = _circ_span(lane_s0, lane_s1, length)
     for step_m in range(40, int(lane_span), 4):
         s_chk = (lane_s0 + step_m) % length
         idx_chk = int(round(s_chk / ds)) % n
-        if _curvature_radius_at(pts, idx_chk, ds) < 25.0:
+        r_chk, t_side = _signed_curvature_radius_at(pts, idx_chk, ds)
+        if t_side == side and r_chk < 25.0:
             lane_s1 = round((s_chk - 48.0) % length, 1)
             break
 
-    # Si laneS0 queda muy cerca de wallStartS, dejar al menos 60 m de rampa de entrada con TecPro
-    if _circ_span(wall_start_s, lane_s0, length) < 40.0:
-        lane_s0 = round((wall_start_s + 80.0) % length, 1)
     # El muro divisorio termina justo tras la salida de los garajes (sin invadir horquillas)
     if _circ_span(lane_s0, wall_end_s, length) > _circ_span(lane_s0, lane_s1, length) + 55.0:
         wall_end_s = round((lane_s1 + 35.0) % length, 1)
@@ -233,11 +259,20 @@ def extract_osm_pit_lane(track_dir):
         wall_end_s = round((lane_s1 + 35.0) % length, 1)
 
     avg_road = sum(road_side[p[2]] for p in clear_pts) / len(clear_pts)
-    wall_d = round(max(avg_road + 2.2, min(11.0, mid_d - PIT_HALF_WIDTH_M - 3.5)), 1)
-    outer_d = round(max(wall_d + 14.0, min(29.0, mid_d + PIT_HALF_WIDTH_M)), 1)
+    wall_d = round(max(avg_road + 2.2, min(10.0, mid_d - PIT_HALF_WIDTH_M - 3.5)), 1)
+    outer_d = round(max(wall_d + 15.0, min(27.0, mid_d + PIT_HALF_WIDTH_M)), 1)
 
     proj_pairs = [(s, ad) for (s, ad, _) in proj_abs]
-    entry_prof = _sample_profile(proj_pairs, entry_s, lane_s0, length, pts, ds, road_side, side)
+    # Canal de entrada limpio y proporcional: ~14 m en boca -> ~20 m al pasar el morro TecPro -> outer_d en laneS0
+    entry_prof = []
+    entry_span = _circ_span(entry_s, lane_s0, length)
+    n_en = max(3, int(math.ceil(entry_span / 22.0)))
+    for i in range(n_en + 1):
+        t = i / n_en
+        s_val = (entry_s + entry_span * t) % length
+        idx = int(round(s_val / ds)) % n
+        d_target = (road_side[idx] + 7.0) * (1.0 - t) + outer_d * t
+        entry_prof.append([round(s_val, 1), round(min(outer_d, max(road_side[idx] + 6.5, d_target)), 1)])
     exit_prof = _sample_profile(proj_pairs, lane_s1, exit_s, length, pts, ds, road_side, side)
 
     pit_obj = {

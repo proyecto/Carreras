@@ -95,20 +95,31 @@ function buildChicaneEscapeWaypoints(points, ds, sEntry, sExit, side, hw) {
  * @param {number} ds - Paso de muestreo.
  * @returns {{ autoL: Array<object>, autoR: Array<object>, autoAnglesL: Array<object>, autoAnglesR: Array<object>, autoEscapeIslands: Array<object> }}
  */
-function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin, points, ds) {
+function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin, points, ds, pit = null) {
   const autoL = [];
   const autoR = [];
   const autoAnglesL = [];
   const autoAnglesR = [];
   const autoEscapeIslands = [];
   const baseWallD = Number((hw + baseMargin).toFixed(2));
+  const totalL = Array.isArray(points) && points.length > 0 ? points.length * (ds || 4) : 7000;
+  const overlapsPit = (side, s0, s1) => {
+    if (!pit || pit.side !== side || !Number.isFinite(pit.entryS) || !Number.isFinite(pit.exitS)) return false;
+    const pSpan = (((pit.exitS - pit.entryS) % totalL) + totalL) % totalL;
+    for (const sTest of [s0, (s0 + s1) * 0.5, s1]) {
+      const off = (((sTest - pit.entryS) % totalL) + totalL) % totalL;
+      if (off <= pSpan + 30 || off >= totalL - 30) return true;
+    }
+    return false;
+  };
   const list = corners || [];
   for (let idx = 0; idx < list.length; idx++) {
     const c = list[idx];
     if (c.severity === "fast") continue;
     const isOuterLeft = c.direction === "R";
+    const outerSide = isOuterLeft ? -1 : 1;
     const manual = isOuterLeft ? manualL : manualR;
-    if (hasZoneOverlap(manual, c.s0, c.s1)) continue;
+    if (hasZoneOverlap(manual, c.s0, c.s1) || overlapsPit(outerSide, c.s0, c.s1)) continue;
     const prev = idx > 0 ? list[idx - 1] : null;
     const next = idx + 1 < list.length ? list[idx + 1] : null;
     const approachStraight = prev ? c.s0 - prev.s1 : c.s0;
@@ -267,7 +278,7 @@ export function buildSurfaces(trackDir) {
   const useAutoRunoffs = cfg.autoRules?.runoffs !== false;
   const useAutoKerbs = cfg.autoRules?.kerbs !== false && !cfg.kerbZones && !cfg.kerbZonesL && !cfg.kerbZonesR;
   const { autoL, autoR, autoAnglesL, autoAnglesR, autoEscapeIslands } = useAutoRunoffs
-    ? deriveAutoRunoffs(c1.corners, [...(osmGravel.runoffZonesL || []), ...manualL], [...(osmGravel.runoffZonesR || []), ...manualR], hw, baseMargin, c1.points, ds)
+    ? deriveAutoRunoffs(c1.corners, [...(osmGravel.runoffZonesL || []), ...manualL], [...(osmGravel.runoffZonesR || []), ...manualR], hw, baseMargin, c1.points, ds, pit)
     : { autoL: [], autoR: [], autoAnglesL: [], autoAnglesR: [], autoEscapeIslands: [] };
   const runoffsL = [...autoL, ...(osmGravel.runoffZonesL || []), ...manualL];
   const runoffsR = [...autoR, ...(osmGravel.runoffZonesR || []), ...manualR];

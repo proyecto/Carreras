@@ -1,5 +1,6 @@
 {
   "lang_name": "Español",
+  "hud_damage_pit": "🔧 DAÑO {pct}% (AERO/DIR) · REPARA EN BOXES",
   "loading": "cargando…",
   "loading_init_gpu": "Inicializando WebGPU…",
   "loading_build_track": "Generando trazado y relieve del circuito…",

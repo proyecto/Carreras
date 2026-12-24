@@ -1,5 +1,6 @@
 {
   "lang_name": "English",
+  "hud_damage_pit": "🔧 DAMAGE {pct}% (AERO/STEER) · REPAIR IN PITS",
   "loading": "loading…",
   "loading_init_gpu": "Initializing WebGPU…",
   "loading_build_track": "Generating track geometry and terrain…",

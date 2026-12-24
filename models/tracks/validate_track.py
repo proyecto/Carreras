@@ -26,6 +26,9 @@ import sys
 import zlib
 from typing import Any
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from validate_track_invariants import validate_global_invariants
+
 PER_SAMPLE_KEYS = (
     "roadL", "roadR", "barL", "barR", "offL", "offR", "gravL", "gravR",
     "bank", "runoffStyleL", "runoffStyleR", "barrierStyleL", "barrierStyleR",
@@ -293,6 +296,10 @@ def validate_track(trk: dict[str, Any]) -> tuple[list[str], list[str], set[int]]
         )
         if d0_f < max_bar - 0.2 and not _in_pit_span(float(s0), side, pit, length):
             errors.append(f"Grada '{name}' (s={s0}..{s1}, d0={d0_f:.1f}) invade la barrera (barMax={max_bar:.1f} m).")
+
+    inv_errors, inv_warnings = validate_global_invariants(trk)
+    errors.extend(inv_errors)
+    warnings.extend(inv_warnings)
 
     return errors, warnings, bad_prop_idx
 

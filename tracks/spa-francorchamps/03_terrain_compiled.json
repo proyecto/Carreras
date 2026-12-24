@@ -3567,14 +3567,14 @@
       "barMargin": 1.5
     },
     {
-      "name": "DEM Talud Izq 5776..6776",
+      "name": "DEM Talud Izq 5776..6756",
       "s0": 5777,
-      "s1": 6776,
+      "s1": 6756,
       "side": -1,
       "dStart": 21.21,
       "dPeak": 35.21,
       "dEnd": 68,
-      "height": 8.6,
+      "height": 8.7,
       "ramp": 24,
       "barMargin": 1.5
     },

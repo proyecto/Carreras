@@ -165,6 +165,23 @@ def _in_pit_span(s: float, side: int, pit: dict[str, Any] | None, length: float)
     return off <= span
 
 
+def _overlaps_other_track(pts: list[list[float]], idx: int, side: int) -> bool:
+    """Comprueba si un talud (d = 20..65 m) en (idx, side) invadiría otro tramo cercano de la pista."""
+    n = len(pts)
+    p0, p1 = pts[idx], pts[(idx + 1) % n]
+    tx, tz = p1[0] - p0[0], p1[2] - p0[2]
+    tl = math.hypot(tx, tz) or 1.0
+    nx, nz = (-tz / tl) * side, (tx / tl) * side
+    for d in (22.0, 42.0, 64.0):
+        ex, ez = p0[0] + nx * d, p0[2] + nz * d
+        for j in range(0, n, 2):
+            if min(abs(j - idx), n - abs(j - idx)) < 22:
+                continue
+            if (pts[j][0] - ex) ** 2 + (pts[j][2] - ez) ** 2 < 28.0 * 28.0:
+                return True
+    return False
+
+
 def _smooth_periodic(vals: list[float], radius: int = 2) -> list[float]:
     """Suavizado circular de ventana móvil para eliminar micro-ruido del DEM."""
     n = len(vals)
@@ -226,7 +243,8 @@ def extract_lateral_embankments(
         for k, s_val in enumerate(sample_s):
             idx = int(round(s_val / ds)) % n
             wide_runoff = bar_arr is not None and idx < len(bar_arr) and bar_arr[idx] > MAX_BAR_FOR_EMBANKMENT_M
-            blocked = _in_pit_span(s_val, side, pit, length) or wide_runoff
+            near_other_track = _overlaps_other_track(pts, idx, side)
+            blocked = _in_pit_span(s_val, side, pit, length) or wide_runoff or near_other_track
             if sm_vals[k] >= MIN_HILL_HEIGHT_M and not blocked:
                 if not in_run:
                     in_run, s_start, deltas = True, s_val, [sm_vals[k]]
