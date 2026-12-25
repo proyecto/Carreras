@@ -74,13 +74,33 @@ function buildChicaneEscapeWaypoints(points, ds, sEntry, sExit, side, hw) {
   };
   const a = sampleAt(sEntry);
   const b = sampleAt(sExit);
-  const chord = Math.hypot(b.x - a.x, b.z - a.z);
-  const d0 = hw + 3.2;
+  const d0 = hw + 2.6;
   const wp0 = [round2(a.x + a.nx * d0), round2(a.z + a.nz * d0)];
-  const wp1 = [round2(wp0[0] + a.tx * (chord * 0.30)), round2(wp0[1] + a.tz * (chord * 0.30))];
-  const wp2 = [round2(wp0[0] + a.tx * (chord * 0.62) + a.nx * 5.0), round2(wp0[1] + a.tz * (chord * 0.62) + a.nz * 5.0)];
   const wp4 = [round2(b.x + b.nx * d0), round2(b.z + b.nz * d0)];
-  const wp3 = [round2(wp4[0] - b.tx * (chord * 0.28) + b.nx * 9.0), round2(wp4[1] - b.tz * (chord * 0.28) + b.nz * 9.0)];
+  const cdx = wp4[0] - wp0[0];
+  const cdz = wp4[1] - wp0[1];
+  const chord = Math.hypot(cdx, cdz) || 1;
+  const ctx = cdx / chord;
+  const ctz = cdz / chord;
+  const cnx = -ctz * side;
+  const cnz = ctx * side;
+  // Continuación recta desde la frenada de entrada + arco exterior suave paralelo a la cuerda
+  const wp1 = [
+    round2(wp0[0] + a.tx * (chord * 0.24)),
+    round2(wp0[1] + a.tz * (chord * 0.24)),
+  ];
+  const midStraightX = wp0[0] + a.tx * (chord * 0.50);
+  const midStraightZ = wp0[1] + a.tz * (chord * 0.50);
+  const midChordX = wp0[0] + cdx * 0.50 + cnx * Math.min(30.0, chord * 0.13);
+  const midChordZ = wp0[1] + cdz * 0.50 + cnz * Math.min(30.0, chord * 0.13);
+  const wp2 = [
+    round2((midStraightX + midChordX) * 0.5),
+    round2((midStraightZ + midChordZ) * 0.5),
+  ];
+  const wp3 = [
+    round2(wp0[0] + cdx * 0.77 + cnx * Math.min(24.0, chord * 0.105)),
+    round2(wp0[1] + cdz * 0.77 + cnz * Math.min(24.0, chord * 0.105)),
+  ];
   return [wp0, wp1, wp2, wp3, wp4];
 }
 
@@ -269,22 +289,40 @@ export function buildSurfaces(trackDir) {
   const astroR = cfg.astroturfZonesR || [];
   const bankZones = cfg.bankZones || [];
 
-  // Combinar grava real de OSM (si existe) + reglas automáticas + overrides declarativos
+  // Combinar grava y escapatorias reales (OSM + Satélite Esri) + reglas automáticas + overrides declarativos
   const osmGravelPath = path.join(trackDir, "source", "osm_gravel_zones.json");
   const osmGravel = fs.existsSync(osmGravelPath) ? JSON.parse(fs.readFileSync(osmGravelPath, "utf8")) : { runoffZonesL: [], runoffZonesR: [] };
+  const osmEscapesPath = path.join(trackDir, "source", "osm_escapes.json");
+  const osmEscapes = fs.existsSync(osmEscapesPath) ? JSON.parse(fs.readFileSync(osmEscapesPath, "utf8")) : { escapeIslands: [], runoffZonesL: [], runoffZonesR: [] };
+  const extractedEscapes = Array.isArray(osmEscapes.escapeIslands) ? osmEscapes.escapeIslands : [];
+  const extractedBypassL = extractedEscapes
+    .filter((e) => e && e.side < 0)
+    .map((e) => ({ name: `Bypass ${e.name}`, s0: e.sEntry, s1: e.sExit, ramp: 20, extra: 4.0, style: "asphalt_bypass", barrier: "none", offSurface: 6 }));
+  const extractedBypassR = extractedEscapes
+    .filter((e) => e && e.side > 0)
+    .map((e) => ({ name: `Bypass ${e.name}`, s0: e.sEntry, s1: e.sExit, ramp: 20, extra: 4.0, style: "asphalt_bypass", barrier: "none", offSurface: 6 }));
   const osmPitPath = path.join(trackDir, "source", "osm_pit_lane.json");
   const osmPit = fs.existsSync(osmPitPath) ? JSON.parse(fs.readFileSync(osmPitPath, "utf8")) : null;
   const pit = cfg.pit === false ? null : osmPit ? { ...osmPit, ...(cfg.pit || {}) } : cfg.pit || null;
   const useAutoRunoffs = cfg.autoRules?.runoffs !== false;
   const useAutoKerbs = cfg.autoRules?.kerbs !== false && !cfg.kerbZones && !cfg.kerbZonesL && !cfg.kerbZonesR;
   const { autoL, autoR, autoAnglesL, autoAnglesR, autoEscapeIslands } = useAutoRunoffs
-    ? deriveAutoRunoffs(c1.corners, [...(osmGravel.runoffZonesL || []), ...manualL], [...(osmGravel.runoffZonesR || []), ...manualR], hw, baseMargin, c1.points, ds, pit)
+    ? deriveAutoRunoffs(
+        c1.corners,
+        [...(osmGravel.runoffZonesL || []), ...extractedBypassL, ...manualL],
+        [...(osmGravel.runoffZonesR || []), ...extractedBypassR, ...manualR],
+        hw,
+        baseMargin,
+        c1.points,
+        ds,
+        pit,
+      )
     : { autoL: [], autoR: [], autoAnglesL: [], autoAnglesR: [], autoEscapeIslands: [] };
-  const runoffsL = [...autoL, ...(osmGravel.runoffZonesL || []), ...manualL];
-  const runoffsR = [...autoR, ...(osmGravel.runoffZonesR || []), ...manualR];
+  const runoffsL = [...autoL, ...(osmGravel.runoffZonesL || []), ...extractedBypassL, ...manualL];
+  const runoffsR = [...autoR, ...(osmGravel.runoffZonesR || []), ...extractedBypassR, ...manualR];
   const anglesL = [...autoAnglesL, ...(cfg.barrierAnglesL || [])];
   const anglesR = [...autoAnglesR, ...(cfg.barrierAnglesR || [])];
-  const escapeIslands = [...autoEscapeIslands, ...(cfg.escapeIslands || [])];
+  const escapeIslands = [...extractedEscapes, ...autoEscapeIslands, ...(cfg.escapeIslands || [])];
 
   const { autoKerbL, autoKerbR } = useAutoKerbs
     ? deriveAutoKerbs(c1.corners)
@@ -389,8 +427,9 @@ export function buildSurfaces(trackDir) {
     // 4. Pianos independientes L/R (0=none, 1=escalonado 3D, 2=turquesa FIA, 3=sausage 3D)
     // Limpiar pianos sobre apertura de entrada/salida de boxes y abrir guardarraíl en bifurcación entrySplitS..entryS
     const splitS0 = pit && Number.isFinite(pit.entrySplitS) ? pit.entrySplitS : pit ? pit.entryS : -1;
-    const inPitSplitR = pit && pit.side > 0 && splitS0 >= 0 && splitS0 < pit.entryS && s >= splitS0 - 6 && s <= pit.entryS + 6;
-    const inPitSplitL = pit && pit.side < 0 && splitS0 >= 0 && splitS0 < pit.entryS && s >= splitS0 - 6 && s <= pit.entryS + 6;
+    const splitS1 = pit && Number.isFinite(pit.wallStartS) ? pit.wallStartS : pit ? pit.entryS : -1;
+    const inPitSplitR = pit && pit.side > 0 && splitS0 >= 0 && splitS0 < splitS1 && s >= splitS0 - 6 && s <= splitS1;
+    const inPitSplitL = pit && pit.side < 0 && splitS0 >= 0 && splitS0 < splitS1 && s >= splitS0 - 6 && s <= splitS1;
     if (inPitSplitR) barrierStyleR[i] = "none";
     if (inPitSplitL) barrierStyleL[i] = "none";
     const inPitGapR = pit && pit.side > 0 && ((s >= splitS0 - 12 && s <= pit.commitS + 20) || (s >= pit.exitS - 20 && s <= pit.exitS + 12));

@@ -1,0 +1,32 @@
+{
+  "id": "osm_architectural_building",
+  "name": "OSM Architectural Footprint Building",
+  "type": "osm_building",
+  "params": {
+    "defaultHeight": 7.5,
+    "foundationDepth": 2.2,
+    "parapetHeight": 0.45,
+    "styles": {
+      "modern_glass": {
+        "bandIndex": 0,
+        "roofTile": "flat_membrane"
+      },
+      "industrial_hall": {
+        "bandIndex": 1,
+        "roofTile": "flat_metal"
+      },
+      "paddock_garage": {
+        "bandIndex": 1,
+        "roofTile": "flat_metal"
+      },
+      "concrete_office": {
+        "bandIndex": 2,
+        "roofTile": "flat_membrane"
+      },
+      "brick_villa": {
+        "bandIndex": 3,
+        "roofTile": "pitched_slate"
+      }
+    }
+  }
+}

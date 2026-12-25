@@ -15,6 +15,8 @@ import math
 import os
 from typing import Any
 
+from osm_buildings_extractor import extract_osm_buildings_and_bridges
+from osm_escape_extractor import extract_osm_and_sat_escapes
 from osm_pit_extractor import _build_aligner, _project_point, extract_osm_pit_lane
 
 EARTH_R = 6371000.0
@@ -198,6 +200,7 @@ def extract_all_osm_features(
     track_dir: str,
     osm: dict[str, Any],
     osm_coords: list[tuple[float, float]],
+    force: bool = False,
 ) -> dict[str, Any]:
     """Extrae bosques, grava, edificios y pit lane alineados rígidamente a 01_centerline.json."""
     src_dir = os.path.join(track_dir, "source")
@@ -214,7 +217,6 @@ def extract_all_osm_features(
         lambda t: t.get("natural") == "wood" or t.get("landuse") == "forest",
     )
     gravel_polys: list[list[tuple[float, float]]] = []
-    buildings: list[dict[str, Any]] = []
 
     for el in osm["elements"]:
         if el["type"] != "way":
@@ -230,18 +232,6 @@ def extract_all_osm_features(
             forest_polys.append(poly)
         elif tags.get("surface") == "gravel" or tags.get("natural") == "sand":
             gravel_polys.append(poly)
-        elif "building" in tags:
-            cx = sum(p[0] for p in poly) / len(poly)
-            cz = sum(p[1] for p in poly) / len(poly)
-            s_val, sd, _ = _project_point(cx, cz, pts, ds)
-            if abs(sd) <= 95.0:
-                buildings.append({
-                    "name": tags.get("name") or tags.get("building") or "building",
-                    "building": tags.get("building"),
-                    "s": round(s_val, 1),
-                    "side": -1 if sd < 0 else 1,
-                    "d": round(abs(sd), 1),
-                })
 
     add_l, add_r = _sample_side_runs(
         pts, ds, forest_polys, 35.0, (24.0, 48.0, 80.0), 55.0,
@@ -261,14 +251,11 @@ def extract_all_osm_features(
         },
     )
 
-    buildings.sort(key=lambda b: b["s"])
     foliage = {"baseL": 0.14, "baseR": 0.14, "addL": add_l, "clearL": [], "addR": add_r, "clearR": []}
     gravel_zones = {"runoffZonesL": gravel_l, "runoffZonesR": gravel_r}
 
     with open(os.path.join(src_dir, "osm_forest_profile.json"), "w", encoding="utf-8") as f:
         json.dump(foliage, f, ensure_ascii=False, indent=2)
-    with open(os.path.join(src_dir, "osm_buildings.json"), "w", encoding="utf-8") as f:
-        json.dump(buildings, f, ensure_ascii=False, indent=2)
     with open(os.path.join(src_dir, "osm_gravel_zones.json"), "w", encoding="utf-8") as f:
         json.dump(gravel_zones, f, ensure_ascii=False, indent=2)
 
@@ -277,12 +264,20 @@ def extract_all_osm_features(
         json.dump(corner_names, f, ensure_ascii=False, indent=2)
 
     pit_path = extract_osm_pit_lane(track_dir)
+    escape_stats = extract_osm_and_sat_escapes(
+        track_dir, osm, nodes, to_xz, pts, ds, osm_coords, force=force,
+    )
+    buildings, bridges = extract_osm_buildings_and_bridges(
+        track_dir, osm, nodes, to_xz, pts, ds, _extract_relation_outer_polys,
+    )
     return {
         "forestsL": len(add_l),
         "forestsR": len(add_r),
         "gravelL": len(gravel_l),
         "gravelR": len(gravel_r),
         "buildings": len(buildings),
+        "bridges": len(bridges),
         "cornerNames": len(corner_names),
         "pitExtracted": pit_path is not None,
+        **escape_stats,
     }

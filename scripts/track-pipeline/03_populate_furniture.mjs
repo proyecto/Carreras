@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { windowS } from "../lib/tracks/spline.mjs";
+import { mapOsmBuildingsToFurniture } from "./lib/osm-buildings-mapper.mjs";
 
 const round2 = (v) => Number(v.toFixed(2));
 
@@ -239,7 +240,33 @@ export function populateFurniture(trackDir) {
   const { foliageDensityL, foliageDensityR } = evaluateFoliage(tCfg.foliage || {}, c2, n, ds);
 
   const osmEmbankments = readJsonOr(path.join(trackDir, "source", "osm_embankments.json"), []);
-  const embankments = [...(Array.isArray(osmEmbankments) ? osmEmbankments : []), ...(tCfg.embankments || [])].map((emb) => {
+  const escapeIslands = Array.isArray(c2.escapeIslands) ? c2.escapeIslands : [];
+  const rawEmbankments = [...(Array.isArray(osmEmbankments) ? osmEmbankments : []), ...(tCfg.embankments || [])];
+  // Recortar cualquier talud que invada la zona de una escapatoria de chicane (escapeIslands)
+  const trimmedEmbankments = [];
+  for (const emb of rawEmbankments) {
+    const rampM = emb.ramp ?? 24;
+    let spans = [[emb.s0, emb.s1]];
+    for (const isl of escapeIslands) {
+      if (!isl || (isl.side < 0 ? -1 : 1) !== (emb.side < 0 ? -1 : 1)) continue;
+      const cut0 = (isl.sEntry ?? 0) - rampM - 16;
+      const cut1 = (isl.sExit ?? 0) + rampM + 16;
+      const nextSpans = [];
+      for (const [a, b] of spans) {
+        if (b <= cut0 || a >= cut1) {
+          nextSpans.push([a, b]);
+        } else {
+          if (a < cut0 - 20) nextSpans.push([a, cut0]);
+          if (b > cut1 + 20) nextSpans.push([cut1, b]);
+        }
+      }
+      spans = nextSpans;
+    }
+    for (const [a, b] of spans) {
+      trimmedEmbankments.push({ ...emb, s0: round2(a), s1: round2(b) });
+    }
+  }
+  const embankments = trimmedEmbankments.map((emb) => {
     const barArr = emb.side < 0 ? c2.barL : c2.barR;
     const minStart = round2(maxBarInSpan(barArr, ds, emb.s0, emb.s1) + (emb.barMargin ?? 1.5));
     const dStart = Math.max(emb.dStart ?? 15, minStart);
@@ -267,7 +294,23 @@ export function populateFurniture(trackDir) {
   const signageBanners = fCfg.signageBanners || brandPack.signageBanners || [];
   const signageBoards = fCfg.signageBoards || brandPack.signageBoards || [];
 
-  // 3. Mobiliario automático + overrides
+  // 3. Edificios, gradas, boxes y puentes automáticos desde OSM + overrides de 04_furniture.json
+  const osmBuildingsRaw = readJsonOr(path.join(trackDir, "source", "osm_buildings.json"), []);
+  const osmBridgesRaw = readJsonOr(path.join(trackDir, "source", "osm_bridges.json"), []);
+  const osmMapped =
+    fCfg.autoRules?.buildings !== false
+      ? mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, ds, totalL)
+      : {
+          pitPatch: null,
+          pitBuildingModel: null,
+          standModel: null,
+          stands: [],
+          catchFences: [],
+          bridges: [],
+          paddockProps: [],
+          osmBuildings: [],
+        };
+
   const marshalPosts =
     Array.isArray(fCfg.marshalPosts) && fCfg.marshalPosts.length > 0
       ? fCfg.marshalPosts
@@ -285,22 +328,44 @@ export function populateFurniture(trackDir) {
     fCfg.stand && Object.keys(fCfg.stand).length > 0
       ? normalizeStand(fCfg.stand, c2, ds, c1.meta.startS || 0)
       : {};
-  const stands = (fCfg.stands || []).map((st) => normalizeStand(st, c2, ds, 0));
-  const paddockProps = resolvePaddockProps(fCfg.paddockProps, c1.corners, c2, ds);
+  const rawStands =
+    Array.isArray(fCfg.stands) && fCfg.stands.length > 0 ? fCfg.stands : osmMapped.stands;
+  const stands = rawStands.map((st) => normalizeStand(st, c2, ds, 0));
+  const rawProps =
+    Array.isArray(fCfg.paddockProps) && fCfg.paddockProps.length > 0
+      ? fCfg.paddockProps
+      : osmMapped.paddockProps;
+  const paddockProps = resolvePaddockProps(rawProps, c1.corners, c2, ds);
+  const bridges =
+    Array.isArray(fCfg.bridges) && fCfg.bridges.length > 0 ? fCfg.bridges : osmMapped.bridges;
+  const catchFences = [
+    ...(osmMapped.catchFences || []),
+    ...(Array.isArray(fCfg.catchFences) ? fCfg.catchFences : []),
+  ];
+  const osmBuildings =
+    Array.isArray(fCfg.osmBuildings) && fCfg.osmBuildings.length > 0
+      ? fCfg.osmBuildings
+      : osmMapped.osmBuildings;
+  const pitMerged =
+    osmMapped.pitPatch || fCfg.pit
+      ? { ...(osmMapped.pitPatch || {}), ...(fCfg.pit || {}) }
+      : null;
 
   const furnitureCompiled = {
     schemaVersion: 1,
     phase: 3,
-    pit: fCfg.pit || null,
+    pit: pitMerged,
     startLightsS: fCfg.startLightsS ?? null,
-    pitBuildingModel: fCfg.pitBuildingModel || null,
+    pitBuildingModel: fCfg.pitBuildingModel || osmMapped.pitBuildingModel || null,
     crowdModels: fCfg.crowdModels || [],
-    standModel: fCfg.standModel || null,
+    standModel: fCfg.standModel || osmMapped.standModel || null,
     streetLightModel: fCfg.streetLightModel || null,
     stand,
     stands,
-    bridges: fCfg.bridges || [],
+    bridges,
+    catchFences,
     paddockProps,
+    osmBuildings,
     marshalPosts,
     billboards,
     signageBanners,
@@ -312,7 +377,7 @@ export function populateFurniture(trackDir) {
   fs.writeFileSync(furnitureOut, `${JSON.stringify(furnitureCompiled, null, 2)}\n`);
 
   console.log(
-    `[Fase 3] Entorno y mobiliario generados: bioma=${tCfg.biome || "custom"} (${treeModels.length} especies) · branding=${packId} · comisarios=${marshalPosts.length} · vallas=${billboards.length} · gradas=${stands.length + (stand.s0 !== undefined ? 1 : 0)} · props=${paddockProps.length}`,
+    `[Fase 3] Entorno y mobiliario generados: bioma=${tCfg.biome || "custom"} (${treeModels.length} especies) · branding=${packId} · comisarios=${marshalPosts.length} · vallas=${billboards.length} · gradas=${stands.length + (stand.s0 !== undefined ? 1 : 0)} · puentes=${bridges.length} · props=${paddockProps.length} · edificiosOSM=${osmBuildings.length}`,
   );
   return { terrainOut, furnitureOut };
 }

@@ -55,6 +55,7 @@
     "engine/procedural-track/paddock-tex-utils.js",
     "engine/procedural-track/paddock-props-textured.js",
     "engine/procedural-track/paddock-tents-textured.js",
+    "engine/procedural-track/osm-buildings-3d.js",
     "engine/procedural-track/pit-building-3d.js",
     "engine/procedural-track/signage-textured.js",
     "engine/procedural-track/crowd.js",

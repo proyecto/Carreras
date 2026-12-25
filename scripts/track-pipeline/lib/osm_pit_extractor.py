@@ -266,16 +266,38 @@ def extract_osm_pit_lane(track_dir):
     outer_d = round(max(wall_d + 15.0, min(27.0, mid_d + PIT_HALF_WIDTH_M)), 1)
 
     proj_pairs = [(s, ad) for (s, ad, _) in proj_abs]
-    # Canal de entrada limpio y proporcional: ~14 m en boca -> ~20 m al pasar el morro TecPro -> outer_d en laneS0
+    # Perfil exterior real de entrada a boxes desde entrySplitS hasta laneS0 siguiendo la geometría OSM
     entry_prof = []
-    entry_span = _circ_span(entry_s, lane_s0, length)
-    n_en = max(3, int(math.ceil(entry_span / 22.0)))
+    entry_span = _circ_span(entry_split_s, lane_s0, length)
+    n_en = max(4, int(math.ceil(entry_span / 18.0)))
+    raw_en = []
+    for (s_p, ad_p, _) in proj_abs:
+        off_p = _circ_span(entry_split_s, s_p, length)
+        if off_p <= entry_span + 15.0:
+            raw_en.append((off_p, ad_p))
+    raw_en.sort(key=lambda it: it[0])
     for i in range(n_en + 1):
         t = i / n_en
-        s_val = (entry_s + entry_span * t) % length
+        off = entry_span * t
+        s_val = (entry_split_s + off) % length
         idx = int(round(s_val / ds)) % n
-        d_target = (road_side[idx] + 7.0) * (1.0 - t) + outer_d * t
-        entry_prof.append([round(s_val, 1), round(min(outer_d, max(road_side[idx] + 6.5, d_target)), 1)])
+        d_osm = outer_d
+        if raw_en:
+            if off <= raw_en[0][0]:
+                d_osm = raw_en[0][1] + PIT_HALF_WIDTH_M
+            elif off >= raw_en[-1][0]:
+                d_osm = raw_en[-1][1] + PIT_HALF_WIDTH_M
+            else:
+                for k in range(len(raw_en) - 1):
+                    o0, d0 = raw_en[k]
+                    o1, d1 = raw_en[k + 1]
+                    if o0 <= off <= o1:
+                        ft = (off - o0) / max(1e-3, o1 - o0)
+                        d_osm = d0 + (d1 - d0) * ft + PIT_HALF_WIDTH_M
+                        break
+        d_min = (road_side[idx] + 7.5) * (1.0 - t) + outer_d * t
+        d_target = max(d_min, min(46.0, d_osm + 1.2))
+        entry_prof.append([round(s_val, 1), round(d_target, 1)])
     exit_prof = _sample_profile(proj_pairs, lane_s1, exit_s, length, pts, ds, road_side, side)
 
     # Construir entrada en coordenadas de mundo (entryWaypoints + cono FIA + triángulo verde)
@@ -297,13 +319,15 @@ def extract_osm_pit_lane(track_dir):
     mid_pit_d = (wall_d + outer_d) * 0.5
     raw_entry_wp.append(_track_xz_at(lane_s0, mid_pit_d))
 
-    # Cono naranja/blanco FIA justo en la punta de bifurcación entre pista y carril de entrada
+    # Cono naranja/blanco FIA en la bifurcación y triángulo verde compacto justo delante del morro del muro TecPro
     bollard_s = (entry_split_s + 16.0) % length
     b_idx = int(round(bollard_s / ds)) % n
     bollard_pos = _track_xz_at(bollard_s, road_side[b_idx] + 1.1)
+    tri_nose_s = (wall_start_s - 20.0) % length
+    tri_nose = _track_xz_at(tri_nose_s, road_side[int(round(tri_nose_s / ds)) % n] + 0.8)
     tri_track = _track_xz_at(wall_start_s, road_side[int(round(wall_start_s / ds)) % n] + 0.4)
     tri_wall = _track_xz_at(wall_start_s, wall_d - 0.15)
-    green_triangle = [bollard_pos, tri_track, tri_wall]
+    green_triangle = [tri_nose, tri_track, tri_wall]
 
     pit_obj = {
         "source": f"osm_way_{way['id']}",

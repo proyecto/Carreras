@@ -531,8 +531,10 @@ function buildProceduralBrakingBoards(ctx, set) {
     for (const distM of distances) {
       const s = ((zone.s - distM) % trackLength + trackLength) % trackLength;
       const idx = ((Math.floor(s / dsVal) % n) + n) % n;
-      const rEdge = roadEdgeAt(idx, side);
-      const d = side * (rEdge + latOff);
+      const bArr = side < 0 ? trk.barrierStyleL : trk.barrierStyleR;
+      const useSide = bArr && bArr[idx] === "none" ? -side : side;
+      const rEdge = roadEdgeAt(idx, useSide);
+      const d = useSide * (rEdge + latOff);
       trackPos(s, d, pos);
 
       const cx = pos[0], cy = pos[1], cz = pos[2];

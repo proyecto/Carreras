@@ -115,7 +115,7 @@ function vehicleCollide(veh = VEH) {
     if (isNaN(b1) || b1 < 1.0) b1 = TRK.hw + barFbM;
     let lim = b0 + (b1 - b0) * f - barCornerInset;
     if (bStyle && (bStyle[i0] === "none" || bStyle[i1] === "none")) {
-      lim = Math.max(lim, 42.0);
+      lim = Math.max(lim, 85.0);
     }
     const pq = hasPit ? PitSystem.query(cs, d, TRK) : null;
     if (pq && pq.inCorridor && d * pq.side > 0) {
@@ -224,7 +224,7 @@ function vehicleCollide(veh = VEH) {
   if (isNaN(cb1) || cb1 < 1.0) cb1 = TRK.hw + 1.25;
   let cLim = cb0 + (cb1 - cb0) * cf;
   if (cbStyle && (cbStyle[ci0] === "none" || cbStyle[ci1] === "none")) {
-    cLim = Math.max(cLim, 42.0);
+    cLim = Math.max(cLim, 85.0);
   }
   if (hasPit) {
     const cpq2 = PitSystem.query(ccs, cd, TRK);
@@ -257,6 +257,36 @@ function vehicleCollide(veh = VEH) {
       V.vy = -wvx * s + wvz * c;
     }
     V.hits++;
+  }
+
+  // Colisión sólida contra el guardarraíl exterior Armco de las escapatorias (escapeIslands)
+  const eSegs = TRK.escapeWallSegs;
+  if (eSegs && cbStyle && (cbStyle[ci0] === "none" || cbStyle[ci1] === "none")) {
+    const rad = P.halfW + 0.25;
+    for (let j = 0; j < eSegs.length; j += 6) {
+      const ax = eSegs[j], az = eSegs[j + 1], sdx = eSegs[j + 2] - ax, sdz = eSegs[j + 3] - az;
+      const segSq = sdx * sdx + sdz * sdz || 1e-6;
+      const t = ((V.x - ax) * sdx + (V.z - az) * sdz) / segSq;
+      if (t < -0.15 || t > 1.15) continue;
+      const tc = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = V.x - (ax + sdx * tc), dz = V.z - (az + sdz * tc);
+      const inNx = eSegs[j + 4], inNz = eSegs[j + 5];
+      const signed = dx * inNx + dz * inNz;
+      if (signed < rad && signed > -4.5 && dx * dx + dz * dz < 16.0) {
+        const penE = rad - signed;
+        V.x += inNx * penE;
+        V.z += inNz * penE;
+        let wvx = V.vx * c - V.vy * s, wvz = V.vx * s + V.vy * c;
+        const vn = wvx * inNx + wvz * inNz;
+        if (vn < 0) {
+          wvx -= inNx * vn * 1.25;
+          wvz -= inNz * vn * 1.25;
+          V.vx = wvx * c + wvz * s;
+          V.vy = -wvx * s + wvz * c;
+          V.hits++;
+        }
+      }
+    }
   }
 
   // Colisión física sólida contra edificios y rascacielos (TRK.buildingColliders):

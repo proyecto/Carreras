@@ -259,6 +259,38 @@ function createProceduralTrackContext(trk) {
     }
     return addY;
   };
+  // Muestras de corredores de escapatoria (escapeIslands) para hundir el terreno bajo el asfalto
+  const escapeClearPts = [];
+  if (Array.isArray(trk.escapeIslands)) {
+    for (const isl of trk.escapeIslands) {
+      const wps = isl && isl.escapeWaypoints;
+      if (!Array.isArray(wps) || wps.length < 2) continue;
+      const halfRW = (isl.roadWidth ?? 11.0) * 0.5;
+      const clearR = halfRW + 14.0;
+      for (let i = 0; i < wps.length - 1; i++) {
+        const a = wps[i], b = wps[i + 1];
+        for (let k = 0; k < 6; k++) {
+          const t = k / 6;
+          escapeClearPts.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, clearR);
+        }
+      }
+      const last = wps[wps.length - 1];
+      escapeClearPts.push(last[0], last[1], clearR);
+    }
+  }
+  if (trk.pit && Array.isArray(trk.pit.entryWaypoints) && trk.pit.entryWaypoints.length >= 2) {
+    const pwps = trk.pit.entryWaypoints;
+    const clearR = (trk.pit.entryRoadWidth || 9.5) * 0.5 + 10.0;
+    for (let i = 0; i < pwps.length - 1; i++) {
+      const a = pwps[i], b = pwps[i + 1];
+      for (let k = 0; k < 4; k++) {
+        const t = k / 4;
+        escapeClearPts.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, clearR);
+      }
+    }
+    const lastP = pwps[pwps.length - 1];
+    escapeClearPts.push(lastP[0], lastP[1], clearR);
+  }
   const sampleBaseTerrain = (x, z) => {
     let bestD2 = Infinity;
     let bestY = minY;
@@ -288,11 +320,19 @@ function createProceduralTrackContext(trk) {
     const baseY = bestY + (yWeighted - bestY) * farBlend;
     // Bajo la calzada y escapatorias peraltadas/en compresión (ej. Eau Rouge) se hunde
     // teniendo en cuenta el desnivel del peralte para que ningún triángulo verde atraviese el asfalto.
+    let effDist = dist;
+    for (let e = 0; e < escapeClearPts.length; e += 3) {
+      const ed = Math.hypot(x - escapeClearPts[e], z - escapeClearPts[e + 1]);
+      if (ed < escapeClearPts[e + 2]) {
+        const mapped = Math.max(0, ed - 6.0);
+        if (mapped < effDist) effDist = mapped;
+      }
+    }
     const clearEdge = Math.max(14, bestBar + 6);
     const deepClear = Math.max(1.45, bestBankDrop + 1.15);
     const roadClearance =
-      deepClear * (1 - smoothstep01(clearEdge, clearEdge + 22, dist)) + 0.08;
-    const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, dist);
+      deepClear * (1 - smoothstep01(clearEdge, clearEdge + 22, effDist)) + 0.08;
+    const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, effDist);
     return {
       y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
       dist,

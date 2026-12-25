@@ -1,0 +1,86 @@
+[
+  {
+    "name": "DEM Talud Izq 0..379",
+    "s0": 0,
+    "s1": 380,
+    "side": -1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 4.7,
+    "ramp": 24,
+    "barMargin": 1.5
+  },
+  {
+    "name": "DEM Talud Izq 639..859",
+    "s0": 640,
+    "s1": 860,
+    "side": -1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 4.4,
+    "ramp": 24,
+    "barMargin": 1.5
+  },
+  {
+    "name": "DEM Talud Izq 1259..2418",
+    "s0": 1259,
+    "s1": 2419,
+    "side": -1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 4.8,
+    "ramp": 24,
+    "barMargin": 1.5
+  },
+  {
+    "name": "DEM Talud Izq 4857..4937",
+    "s0": 4857,
+    "s1": 4937,
+    "side": -1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 3.9,
+    "ramp": 24,
+    "barMargin": 1.5
+  },
+  {
+    "name": "DEM Talud Izq 5776..6756",
+    "s0": 5777,
+    "s1": 6756,
+    "side": -1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 8.7,
+    "ramp": 24,
+    "barMargin": 1.5
+  },
+  {
+    "name": "DEM Talud Der 3378..3458",
+    "s0": 3378,
+    "s1": 3458,
+    "side": 1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 3.6,
+    "ramp": 24,
+    "barMargin": 1.5
+  },
+  {
+    "name": "DEM Talud Der 3637..3777",
+    "s0": 3638,
+    "s1": 3778,
+    "side": 1,
+    "dStart": 15.0,
+    "dPeak": 34.0,
+    "dEnd": 68.0,
+    "height": 5.4,
+    "ramp": 24,
+    "barMargin": 1.5
+  }
+]

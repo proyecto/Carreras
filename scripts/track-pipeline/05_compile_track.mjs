@@ -123,6 +123,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
     brakingZones: c1.brakingZones || [],
     bridges: c4?.bridges || [],
     paddockProps: c4?.paddockProps || [],
+    osmBuildings: c4?.osmBuildings || [],
     catchFences: [...(c2?.catchFences || []), ...(c4?.catchFences || [])],
     embankments: c3?.embankments || [],
     billboards: c4?.billboards || [],
@@ -166,11 +167,24 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const dir = process.argv[2];
-  const partArg = process.argv.includes("--part1") ? 1 : 2;
+  const args = process.argv.slice(2);
+  const positional = [];
+  let partArg = 2;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--part1") {
+      partArg = 1;
+    } else if (args[i] === "--part" && args[i + 1]) {
+      partArg = Number(args[++i]) || 2;
+    } else if (!args[i].startsWith("--")) {
+      positional.push(args[i]);
+    }
+  }
+  const dir = positional[0];
+  const rawOut = positional[1] || "models/tracks";
+  const outDir = rawOut.endsWith(".json") ? path.dirname(rawOut) : rawOut;
   if (!dir) {
-    console.error("Uso: node scripts/track-pipeline/05_compile_track.mjs <trackDir> [--part1]");
+    console.error("Uso: node scripts/track-pipeline/05_compile_track.mjs <trackDir> [outDir] [--part 1|2]");
     process.exit(1);
   }
-  compileTrackPipeline(dir, "models/tracks", { part: partArg });
+  compileTrackPipeline(dir, outDir, { part: partArg });
 }

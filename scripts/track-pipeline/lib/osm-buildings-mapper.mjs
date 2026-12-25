@@ -1,0 +1,260 @@
+"use strict";
+/**
+ * scripts/track-pipeline/lib/osm-buildings-mapper.mjs
+ * Traduce los edificios y puentes extraídos de OpenStreetMap (source/osm_buildings.json y
+ * source/osm_bridges.json) a estructuras 3D del motor WebGPU respetando TRACK_RULES.md.
+ *
+ * Responsabilidad Única (SRP):
+ * - Mapear el edificio de boxes principal al bloque `pit` (bldS0, bldS1, bldD0, bldD1, nBays).
+ * - Mapear gradas OSM a `stands` + `catchFences` con márgenes seguros sobre barL/barR.
+ * - Mapear torres de control, chalets, carpas y boxes antiguos a `paddockProps`.
+ * - Emitir el resto de edificios reales con su huella poligonal exacta en `osmBuildings`.
+ */
+
+const round2 = (v) => Number(v.toFixed(2));
+
+/**
+ * Calcula el rango unwrapped [s0, s1] con s0 < s1 soportando cruce por meta (s0 > s1).
+ * @param {number} s0 - Inicio del tramo en [0, totalL).
+ * @param {number} s1 - Fin del tramo en [0, totalL).
+ * @param {number} totalL - Longitud total del circuito en metros.
+ * @returns {{ s0: number, s1: number, span: number }}
+ */
+function unwrapSpan(s0, s1, totalL) {
+  const span = (((s1 - s0) % totalL) + totalL) % totalL;
+  if (s0 > s1 && span < totalL * 0.5) {
+    return { s0: round2(s0 - totalL), s1: round2(s1), span: round2(span) };
+  }
+  return { s0: round2(s0), s1: round2(s0 + span), span: round2(span) };
+}
+
+/**
+ * Devuelve el máximo de barL o barR en el rango [s0, s1].
+ * @param {Array<number>} barArr - Array de distancias de barrera.
+ * @param {number} ds - Paso en metros.
+ * @param {number} s0 - Inicio en metros.
+ * @param {number} s1 - Fin en metros.
+ * @returns {number}
+ */
+function maxBarBetween(barArr, ds, s0, s1) {
+  const n = barArr.length;
+  const totalL = n * ds;
+  const span = Math.max(ds, (((s1 - s0) % totalL) + totalL) % totalL);
+  const steps = Math.max(1, Math.ceil(span / ds));
+  let maxB = 0;
+  for (let k = 0; k <= steps; k++) {
+    const idx = ((Math.round((s0 + k * ds) / ds) % n) + n) % n;
+    if (barArr[idx] > maxB) maxB = barArr[idx];
+  }
+  return maxB;
+}
+
+/**
+ * Comprueba si un edificio arquitectónico OSM está libre de la calzada y barreras.
+ * @param {object} b - Edificio extraído de source/osm_buildings.json.
+ * @param {object} c2 - Superficies compiladas (barL, barR).
+ * @param {number} ds - Paso longitudinal en metros.
+ * @returns {boolean} True si el edificio está fuera de las barreras con margen seguro.
+ */
+function isOutsideBarriers(b, c2, ds) {
+  const barArr = b.side < 0 ? c2.barL : c2.barR;
+  const maxBar = maxBarBetween(barArr, ds, b.s0, b.s1);
+  return Number.isFinite(b.d0) && b.d0 >= maxBar + 1.2;
+}
+
+/**
+ * Mapea los edificios y puentes OSM a las colecciones de mobiliario de Fase 3.
+ * @param {Array<object>} osmBuildingsRaw - Lista de edificios de source/osm_buildings.json.
+ * @param {Array<object>} osmBridgesRaw - Lista de puentes de source/osm_bridges.json.
+ * @param {object} c2 - Superficies compiladas (barL, barR, pit).
+ * @param {number} ds - Paso longitudinal en metros.
+ * @param {number} totalL - Longitud total del circuito en metros.
+ * @returns {{
+ *   pitPatch: object | null,
+ *   pitBuildingModel: string | null,
+ *   standModel: string | null,
+ *   stands: Array<object>,
+ *   catchFences: Array<object>,
+ *   bridges: Array<object>,
+ *   paddockProps: Array<object>,
+ *   osmBuildings: Array<object>,
+ * }}
+ */
+export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, ds, totalL) {
+  const stands = [];
+  const catchFences = [];
+  const paddockProps = [];
+  const osmBuildings = [];
+  let pitPatch = null;
+  let pitBuildingModel = null;
+  let bestPitCand = null;
+
+  const list = Array.isArray(osmBuildingsRaw) ? osmBuildingsRaw : [];
+  for (const b of list) {
+    if (!b || !Number.isFinite(b.s)) continue;
+    const kind = b.kind || "circuit_building";
+
+    if (kind === "pit_building") {
+      if (!bestPitCand || (b.length || 0) > (bestPitCand.length || 0)) {
+        bestPitCand = b;
+      }
+      continue;
+    }
+
+    if (kind === "grandstand") {
+      const { s0, s1, span } = unwrapSpan(b.s0, b.s1, totalL);
+      if (span < 12 || span > 420) continue;
+      const barArr = b.side < 0 ? c2.barL : c2.barR;
+      const maxBar = maxBarBetween(barArr, ds, s0, s1);
+      const d0 = round2(Math.max(b.d0 || maxBar + 2.0, maxBar + 1.8));
+      const depth = Math.max(10, Math.min(28, (b.d1 || d0 + 14) - d0));
+      const d1 = round2(d0 + depth);
+      const isCovered = b.style === "covered_grandstand";
+      const rows = Math.max(8, Math.min(24, Math.round(depth / 0.95)));
+      stands.push({
+        name: b.name || "Grandstand",
+        model: isCovered ? "modular_tent_grandstand" : "modular_open_grandstand",
+        s0,
+        s1,
+        d0,
+        d1,
+        side: b.side < 0 ? -1 : 1,
+        straight: true,
+        yawOffset: Number.isFinite(b.yawOffset) ? b.yawOffset : 0,
+        rows,
+        rowDepth: 0.95,
+        rowRise: 0.42,
+        baseY: 1.2,
+      });
+      if (d0 < maxBar + 14) {
+        catchFences.push({
+          model: "fia_catch_fence",
+          s0: round2(s0 - 6),
+          s1: round2(s1 + 6),
+          side: b.side < 0 ? -1 : 1,
+        });
+      }
+      continue;
+    }
+
+    if (kind === "control_tower") {
+      paddockProps.push({
+        name: b.name || "Race Control Tower",
+        model: "fia_control_tower",
+        s: b.s,
+        side: b.side < 0 ? -1 : 1,
+        d: round2(Math.max(b.d || 30, b.d0 + 5.0)),
+      });
+      continue;
+    }
+
+    if (kind === "endurance_pit_building") {
+      const bayCount = Math.max(4, Math.min(18, Math.round((b.length || 80) / 14)));
+      paddockProps.push({
+        name: b.name || "Endurance Pit Building",
+        model: "endurance_pit_building",
+        s: b.s,
+        side: b.side < 0 ? -1 : 1,
+        d: round2(Math.max(b.d || 28, b.d0 + 5.5)),
+        bayCount,
+      });
+      continue;
+    }
+
+    if (kind === "chalet") {
+      paddockProps.push({
+        name: b.name || "Trackside Chalet",
+        model: "ardennes_chalet",
+        s: b.s,
+        side: b.side < 0 ? -1 : 1,
+        d: round2(Math.max(b.d || 32, b.d0 + 4.5)),
+        followTerrain: true,
+        onEmbankment: true,
+      });
+      continue;
+    }
+
+    if (kind === "tent") {
+      paddockProps.push({
+        name: b.name || "Hospitality Pavilion",
+        model: "paddock_tent",
+        s: b.s,
+        side: b.side < 0 ? -1 : 1,
+        d: round2(Math.max(b.d || 32, b.d0 + 4.5)),
+      });
+      continue;
+    }
+
+    // Edificio arquitectónico con huella poligonal exacta de OpenStreetMap
+    if (Array.isArray(b.footprint) && b.footprint.length >= 3 && isOutsideBarriers(b, c2, ds)) {
+      osmBuildings.push({
+        name: b.name || "Circuit Building",
+        style: b.style || "concrete_office",
+        height: Number.isFinite(b.height) ? b.height : 7.5,
+        roofShape: b.roofShape || "flat",
+        wallColor: b.wallColor || null,
+        roofColor: b.roofColor || null,
+        cx: b.cx,
+        cz: b.cz,
+        length: b.length,
+        width: b.width,
+        ux: b.ux,
+        uz: b.uz,
+        s: b.s,
+        side: b.side < 0 ? -1 : 1,
+        d0: b.d0,
+        footprint: b.footprint,
+      });
+    }
+  }
+
+  // Configurar edificio de boxes principal desde OSM o desde el pit lane detectado
+  const pit = c2?.pit || null;
+  if (bestPitCand && pit && Number.isFinite(pit.outerD)) {
+    const { s0, s1, span } = unwrapSpan(bestPitCand.s0, bestPitCand.s1, totalL);
+    const bldD0 = round2(Math.max(bestPitCand.d0 || 0, Math.abs(pit.outerD) + 1.0));
+    const depth = Math.max(13, Math.min(24, (bestPitCand.d1 || bldD0 + 15) - bldD0));
+    pitPatch = {
+      bldS0: s0,
+      bldS1: s1,
+      bldD0,
+      bldD1: round2(bldD0 + depth),
+      nBays: Math.max(10, Math.min(36, Math.round(span / 12))),
+    };
+    pitBuildingModel = "standard_pit_building";
+  } else if (pit && Number.isFinite(pit.laneS0) && Number.isFinite(pit.laneS1) && Number.isFinite(pit.outerD)) {
+    const { s0, s1, span } = unwrapSpan(pit.laneS0, pit.laneS1, totalL);
+    if (span >= 80 && span <= 900) {
+      const marginS = Math.min(25, span * 0.08);
+      const bldS0 = round2(s0 + marginS);
+      const bldS1 = round2(s1 - marginS);
+      const bldD0 = round2(Math.abs(pit.outerD) + 1.2);
+      pitPatch = {
+        bldS0,
+        bldS1,
+        bldD0,
+        bldD1: round2(bldD0 + 15.0),
+        nBays: Math.max(10, Math.min(32, Math.round((bldS1 - bldS0) / 13))),
+      };
+      pitBuildingModel = "standard_pit_building";
+    }
+  }
+
+  const bridges = (Array.isArray(osmBridgesRaw) ? osmBridgesRaw : []).map((br, idx) => ({
+    name: br.name || `Bridge ${idx + 1}`,
+    model: br.model || "fia_pedestrian_bridge",
+    s: br.s,
+    bannerSlot: idx,
+  }));
+
+  return {
+    pitPatch,
+    pitBuildingModel,
+    standModel: stands.length > 0 ? "modular_tent_grandstand" : null,
+    stands,
+    catchFences,
+    bridges,
+    paddockProps,
+    osmBuildings,
+  };
+}

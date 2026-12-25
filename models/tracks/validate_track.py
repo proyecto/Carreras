@@ -446,6 +446,18 @@ def render_track_map(
             canvas.disc(*pt, 8, (255, 45, 45))
         canvas.disc(*pt, 4, (235, 72, 220))
 
+    for isl in trk.get("escapeIslands") or []:
+        wps = isl.get("escapeWaypoints") if isinstance(isl, dict) else None
+        if wps and len(wps) >= 2:
+            for k in range(len(wps) - 1):
+                canvas.line(*to_px(float(wps[k][0]), float(wps[k][1])), *to_px(float(wps[k + 1][0]), float(wps[k + 1][1])), (255, 165, 40), radius=2)
+    for b in trk.get("osmBuildings") or []:
+        fp = b.get("footprint") if isinstance(b, dict) else None
+        if fp and len(fp) >= 3:
+            for k in range(len(fp)):
+                a, c = fp[k], fp[(k + 1) % len(fp)]
+                canvas.line(*to_px(float(a[0]), float(a[1])), *to_px(float(c[0]), float(c[1])), (120, 175, 245), radius=1)
+
     canvas.save_png(out_path)
 
 

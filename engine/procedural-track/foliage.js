@@ -114,6 +114,13 @@ function buildProceduralFoliage(ctx, set) {
       exclusionDiscs.push(exPos[0], exPos[2], 11.5 * 11.5);
     }
   }
+  if (Array.isArray(trk.osmBuildings)) {
+    for (const b of trk.osmBuildings) {
+      if (!b || !Number.isFinite(b.cx) || !Number.isFinite(b.cz)) continue;
+      const r = Math.max(8, Math.hypot(b.length || 12, b.width || 10) * 0.52 + 3);
+      exclusionDiscs.push(b.cx, b.cz, r * r);
+    }
+  }
   if (trk.pit && Number.isFinite(trk.pit.entryS) && Number.isFinite(trk.pit.exitS)) {
     const pSide = trk.pit.side < 0 ? -1 : 1;
     const bldD1 = Math.abs(trk.pit.bldD1 || trk.pit.outerD || 47);

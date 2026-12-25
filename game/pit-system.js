@@ -76,10 +76,12 @@
     const wallEndS =
       typeof pit.wallEndS === "number" ? pit.wallEndS : pit.laneS1;
 
-    const pCorr = circProgress(s, pit.entryS, pit.exitS, L);
+    const entryStartS =
+      typeof pit.entrySplitS === "number" ? pit.entrySplitS : pit.entryS;
+    const pCorr = circProgress(s, entryStartS, pit.exitS, L);
     if (pCorr < 0) return _EMPTY;
 
-    const pEntry = circProgress(s, pit.entryS, pit.laneS0, L);
+    const pEntry = circProgress(s, entryStartS, pit.laneS0, L);
     const pLane = circProgress(s, pit.laneS0, pit.laneS1, L);
     const pWall = circProgress(s, wallStartS, wallEndS, L);
     const pExit = circProgress(s, pit.laneS1, pit.exitS, L);
@@ -114,7 +116,7 @@
       Array.isArray(pit.exitOuterProfile) &&
       pit.exitOuterProfile.length >= 2;
     if (hasEntryProf) {
-      outerLimit = sampleProfile(pit.entryOuterProfile, pit.entryS);
+      outerLimit = sampleProfile(pit.entryOuterProfile, entryStartS);
     } else if (hasExitProf) {
       outerLimit = sampleProfile(pit.exitOuterProfile, pit.laneS1);
     }

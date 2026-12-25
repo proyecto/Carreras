@@ -1,0 +1,36 @@
+{
+  "escapeIslands": [
+    {
+      "name": "OSM Escape T5-T6",
+      "source": "osm_vector",
+      "side": -1,
+      "sEntry": 2343.0,
+      "sExit": 2580.0,
+      "roadWidth": 11.0,
+      "escapeWaypoints": [
+        [
+          860.42,
+          1191.23
+        ],
+        [
+          865.65,
+          1251.11
+        ],
+        [
+          884.39,
+          1304.3
+        ],
+        [
+          881.48,
+          1362.39
+        ],
+        [
+          834.88,
+          1400.36
+        ]
+      ]
+    }
+  ],
+  "runoffZonesL": [],
+  "runoffZonesR": []
+}

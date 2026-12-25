@@ -191,15 +191,34 @@ class RaceDirector {
         if (z !== ZONE.ASPHALT && z !== ZONE.KERB && z !== ZONE.PIT) offWheels++;
       }
       if (offWheels === 4) {
-        playerVeh.offTrackCooldown = tlCooldown;
+        let inEscapeCut = false;
+        const escs = TRK.escapeIslands;
+        if (Array.isArray(escs) && escs.length > 0) {
+          const ps = playerVeh.s || 0;
+          const pd = playerVeh.d || 0;
+          for (let e = 0; e < escs.length; e++) {
+            const isl = escs[e];
+            if (isl && ps >= isl.sEntry + 22 && ps <= isl.sExit - 10 && pd * isl.side > (TRK.hw || 6.0) + 1.5) {
+              inEscapeCut = true;
+              break;
+            }
+          }
+        }
         playerVeh.lapInvalid = true;
-        playerVeh.trackLimitWarnings = (playerVeh.trackLimitWarnings || 0) + 1;
-        if (playerVeh.trackLimitWarnings >= tlWarnLimit) {
+        if (inEscapeCut) {
+          playerVeh.offTrackCooldown = 6.5;
           playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + tlPenalty;
-          playerVeh.trackLimitWarnings = 0;
-          playerVeh.trackLimitToast = `PENALIZACIÓN +${Math.round(tlPenalty)}s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
+          playerVeh.trackLimitToast = `ESCAPATORIA · PENALIZACIÓN +${Math.round(tlPenalty)}s · VUELTA ANULADA`;
         } else {
-          playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/${tlWarnLimit} · VUELTA ANULADA`;
+          playerVeh.offTrackCooldown = tlCooldown;
+          playerVeh.trackLimitWarnings = (playerVeh.trackLimitWarnings || 0) + 1;
+          if (playerVeh.trackLimitWarnings >= tlWarnLimit) {
+            playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + tlPenalty;
+            playerVeh.trackLimitWarnings = 0;
+            playerVeh.trackLimitToast = `PENALIZACIÓN +${Math.round(tlPenalty)}s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
+          } else {
+            playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/${tlWarnLimit} · VUELTA ANULADA`;
+          }
         }
         playerVeh.trackLimitToastTimer = tlToastDur;
       }

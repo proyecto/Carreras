@@ -516,13 +516,17 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
       const yEntry = pos[1];
       trackPos(sExit, 0, pos);
       const yExit = pos[1];
-      const yAt = (x, z) => {
-        if (typeof hfAt === "function") {
-          const hy = hfAt(x, z);
-          if (Number.isFinite(hy)) return hy;
-        }
-        return (yEntry + yExit) * 0.5;
+      const w0 = isl.escapeWaypoints[0];
+      const wLast = isl.escapeWaypoints[isl.escapeWaypoints.length - 1];
+      const chDx = wLast[0] - w0[0];
+      const chDz = wLast[1] - w0[1];
+      const chSq = chDx * chDx + chDz * chDz || 1;
+      // Pendiente gradual y uniforme de entrada a salida (sin escalón por salto de proyección en la chicane)
+      const yPlaneAt = (x, z) => {
+        const t = Math.max(0, Math.min(1, ((x - w0[0]) * chDx + (z - w0[1]) * chDz) / chSq));
+        return yEntry + (yExit - yEntry) * t;
       };
+      const yAt = (x, z) => yPlaneAt(x, z);
 
       // 2a. Curva suave del carril de escapatoria (recta + curva a la derecha)
       const ePts2D = catmull(isl.escapeWaypoints, 7);
@@ -581,183 +585,163 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
         addArmcoSpan(eLX, yAt(eLX, eLZ), eLZ, eNorms[eN - 1][0], eNorms[eN - 1][1], oX, oY, oZ, onX, onZ, true);
       }
 
-      // Cinta asfaltada del carril de escapatoria + línea blanca exterior + arcén verde + guardarraíl Armco
+      // 2a-bis. Manto asfaltado ÚNICO y continuo (cero solapes, cero Z-fighting) desde el borde de la chicane
+      // hasta el borde izquierdo del carril de escapatoria, subdividido transversalmente para seguir la rasante.
+      const M = 44;
+      const sampleEscape = (frac) => {
+        const ef = Math.max(0, Math.min(eN - 1, frac * (eN - 1)));
+        const i0 = Math.floor(ef);
+        const i1 = Math.min(eN - 1, i0 + 1);
+        const t = ef - i0;
+        const ex = ePts2D[i0][0] * (1 - t) + ePts2D[i1][0] * t;
+        const ez = ePts2D[i0][1] * (1 - t) + ePts2D[i1][1] * t;
+        const enx = eNorms[i0][0] * (1 - t) + eNorms[i1][0] * t;
+        const enz = eNorms[i0][1] * (1 - t) + eNorms[i1][1] * t;
+        return { ex, ez, enx, enz };
+      };
+
+      const ribRows = [];
+      const transCols = 4;
+      for (let m = 0; m <= M; m++) {
+        const f = m / M;
+        const sCur = sEntry + f * (sExit - sEntry);
+        trackPos(sCur, side * (hw + 0.35), pos);
+        const tx0 = pos[0], ty0 = pos[1], tz0 = pos[2];
+        const es = sampleEscape(f);
+        const ox = es.ex + es.enx * halfRW;
+        const oz = es.ez + es.enz * halfRW;
+        const oy = yPlaneAt(ox, oz);
+        const row = [];
+        for (let c = 0; c <= transCols; c++) {
+          const u = c / transCols;
+          const px = tx0 + (ox - tx0) * u;
+          const pz = tz0 + (oz - tz0) * u;
+          const py = ty0 + (oy - ty0) * u;
+          row.push([px, py + 0.032, pz]);
+        }
+        ribRows.push(row);
+      }
+
       mbBypassAsphalt.mat(useBypassTex ? 1 : 5, 244, 0, 0).color(0.185, 0.192, 0.200, 1);
-      for (let i = 0; i < eN - 1; i++) {
-        const [ax, az] = ePts2D[i], [bx, bz] = ePts2D[i + 1];
-        const [anx, anz] = eNorms[i], [bnx, bnz] = eNorms[i + 1];
-        const aIn = [ax - anx * (halfRW + 2.5), yAt(ax - anx * (halfRW + 2.5), az - anz * (halfRW + 2.5)) + 0.030, az - anz * (halfRW + 2.5)];
-        const bIn = [bx - bnx * (halfRW + 2.5), yAt(bx - bnx * (halfRW + 2.5), bz - bnz * (halfRW + 2.5)) + 0.030, bz - bnz * (halfRW + 2.5)];
-        const aOut = [ax + anx * halfRW, yAt(ax + anx * halfRW, az + anz * halfRW) + 0.030, az + anz * halfRW];
-        const bOut = [bx + bnx * halfRW, yAt(bx + bnx * halfRW, bz + bnz * halfRW) + 0.030, bz + bnz * halfRW];
-        addUpQuad(mbBypassAsphalt, aIn, bIn, bOut, aOut, 4.2);
-
-        // Línea blanca exterior del carril de escapatoria
-        mb.mat(5, 230, 0, 0).color(0.88, 0.88, 0.84, 1);
-        const aW0 = [ax + anx * (halfRW - 0.28), aOut[1] + 0.015, az + anz * (halfRW - 0.28)];
-        const bW0 = [bx + bnx * (halfRW - 0.28), bOut[1] + 0.015, bz + bnz * (halfRW - 0.28)];
-        const aW1 = [ax + anx * halfRW, aOut[1] + 0.015, az + anz * halfRW];
-        const bW1 = [bx + bnx * halfRW, bOut[1] + 0.015, bz + bnz * halfRW];
-        addUpQuad(mb, aW0, bW0, bW1, aW1, 0);
-
-        // Franja de césped exterior hasta el guardarraíl Armco (+4.5 m)
-        mb.mat(5, 235, 0, 0).color(0.14, 0.25, 0.08, 1);
-        const aG1 = [ax + anx * (halfRW + 5.0), yAt(ax + anx * (halfRW + 5.0), az + anz * (halfRW + 5.0)) - 0.02, az + anz * (halfRW + 5.0)];
-        const bG1 = [bx + bnx * (halfRW + 5.0), yAt(bx + bnx * (halfRW + 5.0), bz + bnz * (halfRW + 5.0)) - 0.02, bz + bnz * (halfRW + 5.0)];
-        addUpQuad(mb, aOut, bOut, bG1, aG1, 0);
-
-        // Guardarraíl Armco exterior continuo (acero galvanizado brillante igual que road.js) + valla FIA detrás
-        if (i >= 0 && i <= eN - 2) {
-          const rxA = ax + anx * (halfRW + 2.2), rzA = az + anz * (halfRW + 2.2), ryA = yAt(rxA, rzA);
-          const rxB = bx + bnx * (halfRW + 2.2), rzB = bz + bnz * (halfRW + 2.2), ryB = yAt(rxB, rzB);
-          addArmcoSpan(rxA, ryA, rzA, anx, anz, rxB, ryB, rzB, bnx, bnz, i % 2 === 0);
-          // Valla FIA (postes metálicos + cables tensores) justo detrás del guardarraíl exterior
-          const fxA = ax + anx * (halfRW + 3.4), fzA = az + anz * (halfRW + 3.4), fyA = yAt(fxA, fzA);
-          const fxB = bx + bnx * (halfRW + 3.4), fzB = bz + bnz * (halfRW + 3.4), fyB = yAt(fxB, fzB);
-          if (i % 2 === 0) {
-            mb.mat(5).color(0.56, 0.59, 0.63, 1);
-            mb.cyl(fxA, fyA, fzA, 0.055, fyA + 3.6, 0.055, 5, true, true);
-          }
-          for (const hWire of [1.4, 2.3, 3.2]) {
-            mb.mat(5).color(0.58, 0.61, 0.65, 1);
-            mb.quad(fxA, fyA + hWire, fzA, fxA, fyA + hWire + 0.04, fzA, fxB, fyB + hWire + 0.04, fzB, fxB, fyB + hWire, fzB);
-          }
+      for (let m = 0; m < M; m++) {
+        for (let c = 0; c < transCols; c++) {
+          addUpQuad(
+            mbBypassAsphalt,
+            ribRows[m][c],
+            ribRows[m + 1][c],
+            ribRows[m + 1][c + 1],
+            ribRows[m][c + 1],
+            4.2,
+          );
         }
       }
 
-      // 2b. Isleta / rotonda central construida por franjas transversales limpias entre la chicane (derecha)
-      // y el carril de escapatoria (izquierda), empezando DESPUÉS de la bifurcación y acabando ANTES de la salida.
-      // Cero auto-intersecciones y cortes limpios (verde menta FIA -> banda asfalto gris -> césped natural).
-      const K = 24;
-      const sChic0 = sEntry + 58; // s ≈ 3076 (ya separada de la escapatoria)
-      const sChic1 = sExit - 30;  // s ≈ 3290 (antes de reincorporarse)
-      const eIdxStart = Math.min(eN - 6, 10);
-      const eIdxEnd = Math.max(eIdxStart + 4, eN - 10);
+      // Línea blanca exterior + arcén de césped izquierdo + guardarraíl Armco + valla FIA a la izquierda
+      for (let i = 0; i < eN - 1; i++) {
+        const [ax, az] = ePts2D[i], [bx, bz] = ePts2D[i + 1];
+        const [anx, anz] = eNorms[i], [bnx, bnz] = eNorms[i + 1];
+        const aOut = [ax + anx * halfRW, yAt(ax + anx * halfRW, az + anz * halfRW) + 0.032, az + anz * halfRW];
+        const bOut = [bx + bnx * halfRW, yAt(bx + bnx * halfRW, bz + bnz * halfRW) + 0.032, bz + bnz * halfRW];
 
-      const rightEdge = []; // lado chicane (exterior del piano)
-      const leftEdge = [];  // lado escapatoria (exterior del piano)
-      const rightIn = [];   // lado chicane (interior del piano)
-      const leftIn = [];    // lado escapatoria (interior del piano)
-      const curbW = 1.45;
+        // Línea blanca exterior del carril de escapatoria
+        mb.mat(5, 230, 0, 0).color(0.88, 0.88, 0.84, 1);
+        const aW0 = [ax + anx * (halfRW - 0.26), aOut[1] + 0.024, az + anz * (halfRW - 0.26)];
+        const bW0 = [bx + bnx * (halfRW - 0.26), bOut[1] + 0.024, bz + bnz * (halfRW - 0.26)];
+        const aW1 = [ax + anx * halfRW, aOut[1] + 0.024, az + anz * halfRW];
+        const bW1 = [bx + bnx * halfRW, bOut[1] + 0.024, bz + bnz * halfRW];
+        addUpQuad(mb, aW0, bW0, bW1, aW1, 0);
+
+        // Franja de césped exterior plana hasta detrás de la valla (+6.0 m) + faldón suave (+14 m) al terreno
+        mb.mat(5, 235, 0, 0).color(0.14, 0.26, 0.08, 1);
+        const aG1 = [ax + anx * (halfRW + 6.5), yAt(ax + anx * (halfRW + 6.5), az + anz * (halfRW + 6.5)) - 0.02, az + anz * (halfRW + 6.5)];
+        const bG1 = [bx + bnx * (halfRW + 6.5), yAt(bx + bnx * (halfRW + 6.5), bz + bnz * (halfRW + 6.5)) - 0.02, bz + bnz * (halfRW + 6.5)];
+        addUpQuad(mb, aOut, bOut, bG1, aG1, 0);
+        const aG2 = [ax + anx * (halfRW + 14.0), yAt(ax + anx * (halfRW + 14.0), az + anz * (halfRW + 14.0)) - 1.25, az + anz * (halfRW + 14.0)];
+        const bG2 = [bx + bnx * (halfRW + 14.0), yAt(bx + bnx * (halfRW + 14.0), bz + bnz * (halfRW + 14.0)) - 1.25, bz + bnz * (halfRW + 14.0)];
+        addUpQuad(mb, aG1, bG1, bG2, aG2, 0);
+
+        // Guardarraíl Armco exterior continuo + valla FIA detrás (a la izquierda del carril)
+        const rxA = ax + anx * (halfRW + 2.2), rzA = az + anz * (halfRW + 2.2), ryA = yAt(rxA, rzA);
+        const rxB = bx + bnx * (halfRW + 2.2), rzB = bz + bnz * (halfRW + 2.2), ryB = yAt(rxB, rzB);
+        addArmcoSpan(rxA, ryA, rzA, anx, anz, rxB, ryB, rzB, bnx, bnz, i % 2 === 0);
+        const fxA = ax + anx * (halfRW + 3.4), fzA = az + anz * (halfRW + 3.4), fyA = yAt(fxA, fzA);
+        const fxB = bx + bnx * (halfRW + 3.4), fzB = bz + bnz * (halfRW + 3.4), fyB = yAt(fxB, fzB);
+        if (i % 2 === 0) {
+          mb.mat(5).color(0.56, 0.59, 0.63, 1);
+          mb.cyl(fxA, fyA, fzA, 0.055, fyA + 3.6, 0.055, 5, true, true);
+        }
+        for (const hWire of [1.4, 2.3, 3.2]) {
+          mb.mat(5).color(0.58, 0.61, 0.65, 1);
+          mb.quad(fxA, fyA + hWire, fzA, fxA, fyA + hWire + 0.04, fzA, fxB, fyB + hWire + 0.04, fzB, fxB, fyB + hWire, fzB);
+        }
+      }
+
+      // 2b. Isleta central compacta entre la chicane (derecha) y el cemento a la derecha de la escapatoria (izquierda).
+      // Deja la boca de entrada abierta (como en Street View) y un margen limpio de 6 m a la derecha del carril.
+      const K = 24;
+      const rightApronW = 6.0;
+      const spanS = Math.max(120, sExit - sEntry);
+      const sChic0 = sEntry + spanS * 0.38;
+      const sChic1 = sExit - spanS * 0.18;
+      const eFrac0 = 0.36;
+      const eFrac1 = 0.80;
+
+      const rightEdge = [];
+      const leftEdge = [];
+      const rightIn = [];
+      const leftIn = [];
+      const curbW = 1.35;
 
       for (let k = 0; k <= K; k++) {
         const f = k / K;
         const sCur = sChic0 + f * (sChic1 - sChic0);
-        trackPos(sCur, side * (hw + 3.2), pos);
-        const rx = pos[0], rz = pos[2];
+        trackPos(sCur, side * (hw + 3.6), pos);
+        const rx = pos[0], ryTrk = pos[1], rz = pos[2];
 
-        const ef = eIdxStart + f * (eIdxEnd - eIdxStart);
-        const ei0 = Math.floor(ef);
-        const ei1 = Math.min(eN - 1, ei0 + 1);
-        const et = ef - ei0;
-        const ex = ePts2D[ei0][0] * (1 - et) + ePts2D[ei1][0] * et;
-        const ez = ePts2D[ei0][1] * (1 - et) + ePts2D[ei1][1] * et;
-        const enx = eNorms[ei0][0] * (1 - et) + eNorms[ei1][0] * et;
-        const enz = eNorms[ei0][1] * (1 - et) + eNorms[ei1][1] * et;
-        const lx = ex - enx * (halfRW + 1.2);
-        const lz = ez - enz * (halfRW + 1.2);
+        const es = sampleEscape(eFrac0 + f * (eFrac1 - eFrac0));
+        const lx = es.ex - es.enx * (halfRW + rightApronW);
+        const lz = es.ez - es.enz * (halfRW + rightApronW);
+        const lyEsc = yPlaneAt(lx, lz);
+        const ySurf = (px, pz) => {
+          const dR = Math.hypot(px - rx, pz - rz);
+          const dL = Math.hypot(px - lx, pz - lz);
+          const u = dR / ((dR + dL) || 1);
+          return ryTrk + (lyEsc - ryTrk) * u;
+        };
 
-        // Redondear ligeramente las puntas norte (f=0) y sur (f=1) para forma de lágrima/rotonda
-        const endPinch = k === 0 || k === K ? 0.36 : k === 1 || k === K - 1 ? 0.12 : 0.0;
+        // Redondear suavemente las puntas norte (f=0) y sur (f=1)
+        const endPinch = k === 0 || k === K ? 0.42 : k === 1 || k === K - 1 ? 0.16 : 0.0;
         const mx = (rx + lx) * 0.5, mz = (rz + lz) * 0.5;
         const rpx = rx + (mx - rx) * endPinch, rpz = rz + (mz - rz) * endPinch;
         const lpx = lx + (mx - lx) * endPinch, lpz = lz + (mz - lz) * endPinch;
 
-        rightEdge.push([rpx, yAt(rpx, rpz) + 0.055, rpz]);
-        leftEdge.push([lpx, yAt(lpx, lpz) + 0.055, lpz]);
+        rightEdge.push([rpx, ySurf(rpx, rpz) + 0.080, rpz]);
+        leftEdge.push([lpx, ySurf(lpx, lpz) + 0.080, lpz]);
 
         const spanX = lpx - rpx, spanZ = lpz - rpz;
         const spanD = Math.hypot(spanX, spanZ) || 1;
-        const inset = Math.min(curbW, spanD * 0.35);
+        const inset = Math.min(curbW, spanD * 0.28);
         const rix = rpx + (spanX / spanD) * inset, riz = rpz + (spanZ / spanD) * inset;
         const lix = lpx - (spanX / spanD) * inset, liz = lpz - (spanZ / spanD) * inset;
-        rightIn.push([rix, yAt(rix, riz) + 0.072, riz]);
-        leftIn.push([lix, yAt(lix, liz) + 0.072, liz]);
+        rightIn.push([rix, ySurf(rix, riz) + 0.100, riz]);
+        leftIn.push([lix, ySurf(lix, liz) + 0.100, liz]);
       }
 
-      // Base asfaltada continua entre la chicane y el carril de escapatoria (sin huecos ni triángulos verdes)
-      mbBypassAsphalt.mat(useBypassTex ? 1 : 5, 244, 0, 0).color(0.185, 0.192, 0.200, 1);
-      for (let k = 0; k < K; k++) {
-        const a0 = [rightEdge[k][0], rightEdge[k][1] - 0.025, rightEdge[k][2]];
-        const b0 = [rightEdge[k + 1][0], rightEdge[k + 1][1] - 0.025, rightEdge[k + 1][2]];
-        const b1 = [leftEdge[k + 1][0], leftEdge[k + 1][1] - 0.025, leftEdge[k + 1][2]];
-        const a1 = [leftEdge[k][0], leftEdge[k][1] - 0.025, leftEdge[k][2]];
-        addUpQuad(mbBypassAsphalt, a0, b0, b1, a1, 4.2);
-      }
-      // Relleno asfaltado limpio en la boca de entrada (bifurcación) y en la boca de salida (reincorporación)
-      const addMouthFill = (sA, sB, eA, eB, steps) => {
-        for (let m = 0; m < steps; m++) {
-          const f0 = m / steps, f1 = (m + 1) / steps;
-          trackPos(sA + f0 * (sB - sA), side * (hw + 0.6), pos);
-          const t0 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
-          trackPos(sA + f1 * (sB - sA), side * (hw + 0.6), pos);
-          const t1 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
-          const sampleE = (ef) => {
-            const i0 = Math.min(eN - 1, Math.max(0, Math.floor(ef)));
-            const i1 = Math.min(eN - 1, i0 + 1);
-            const t = ef - i0;
-            const ex = ePts2D[i0][0] * (1 - t) + ePts2D[i1][0] * t;
-            const ez = ePts2D[i0][1] * (1 - t) + ePts2D[i1][1] * t;
-            return [ex, yAt(ex, ez) + 0.026, ez];
-          };
-          const p0 = sampleE(eA + f0 * (eB - eA));
-          const p1 = sampleE(eA + f1 * (eB - eA));
-          addUpQuad(mbBypassAsphalt, t0, t1, p1, p0, 4.2);
-        }
-      };
-      addMouthFill(sEntry, sChic0 + 8, 0, eIdxStart + 1, 6);
-      addMouthFill(sChic1 - 8, sExit + 6, eIdxEnd - 1, eN - 1, 6);
-      // Cierre exacto de las esquinas de asfalto entre las puntas retraídas de la rotonda y el carril de pista
-      for (const kIdx of [0, 1, K - 1, K]) {
-        const sNear = sChic0 + (kIdx / K) * (sChic1 - sChic0);
-        const sNext = sChic0 + (Math.min(K, kIdx + 1) / K) * (sChic1 - sChic0);
-        if (kIdx < K) {
-          trackPos(sNear, side * (hw + 0.6), pos);
-          const tr0 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
-          trackPos(sNext, side * (hw + 0.6), pos);
-          const tr1 = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
-          const re0 = [rightEdge[kIdx][0], rightEdge[kIdx][1] - 0.028, rightEdge[kIdx][2]];
-          const re1 = [rightEdge[kIdx + 1][0], rightEdge[kIdx + 1][1] - 0.028, rightEdge[kIdx + 1][2]];
-          addUpQuad(mbBypassAsphalt, tr0, tr1, re1, re0, 4.2);
-        }
-      }
-      // Triángulo exacto de cierre tras la punta sur y norte del piano de la rotonda
-      trackPos(sExit, side * (hw + 0.6), pos);
-      const pExitTrk = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
-      addUpQuad(
-        mbBypassAsphalt,
-        [rightEdge[K - 1][0], rightEdge[K - 1][1] - 0.028, rightEdge[K - 1][2]],
-        [rightEdge[K][0], rightEdge[K][1] - 0.028, rightEdge[K][2]],
-        [leftEdge[K][0], leftEdge[K][1] - 0.028, leftEdge[K][2]],
-        pExitTrk,
-        4.2,
-      );
-      trackPos(sEntry, side * (hw + 0.6), pos);
-      const pEntTrk = [pos[0], yAt(pos[0], pos[2]) + 0.026, pos[2]];
-      addUpQuad(
-        mbBypassAsphalt,
-        pEntTrk,
-        [rightEdge[0][0], rightEdge[0][1] - 0.028, rightEdge[0][2]],
-        [leftEdge[0][0], leftEdge[0][1] - 0.028, leftEdge[0][2]],
-        [leftEdge[1][0], leftEdge[1][1] - 0.028, leftEdge[1][2]],
-        4.2,
-      );
-
-      // Superficie interior de la rotonda en 3 franjas limpias (como en satélite y Street View):
-      // Norte (0..42%): verde menta FIA | Centro (42..54%): banda gris de asfalto | Sur (54..100%): césped natural
+      // Superficie interior de la isleta (satélite + Street View):
+      // Punta norte (0..15%): verde FIA compacto | Centro (15..62%): plataforma asfalto/cemento | Sur (62..100%): césped natural
       for (let k = 0; k < K; k++) {
         const fMid = (k + 0.5) / K;
-        if (fMid < 0.42) {
-          mb.mat(5, 226, 0, 0).color(0.20, 0.74, 0.46, 1);
-        } else if (fMid < 0.54) {
-          mb.mat(5, 238, 0, 0).color(0.26, 0.27, 0.28, 1);
+        if (fMid < 0.15) {
+          mb.mat(5, 226, 0, 0).color(0.16, 0.58, 0.34, 1);
+        } else if (fMid < 0.62) {
+          mb.mat(5, 240, 0, 0).color(0.21, 0.22, 0.24, 1);
         } else {
-          mb.mat(5, 236, 0, 0).color(0.14, 0.34, 0.12, 1);
+          mb.mat(5, 236, 0, 0).color(0.14, 0.30, 0.10, 1);
         }
         addUpQuad(mb, rightIn[k], rightIn[k + 1], leftIn[k + 1], leftIn[k], 0);
       }
 
-      // Piano belga rojo/amarillo alterno bordeando ambos lados + puntas norte y sur (cero cruces)
+      // Piano belga rojo/amarillo alterno bordeando la isleta + puntas norte y sur
       for (let k = 0; k < K; k++) {
         const isRed = k % 2 === 0;
         mb.mat(5, 220, 0, 0).color(
@@ -766,25 +750,13 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
           isRed ? 0.12 : 0.12,
           1,
         );
-        // Lado derecho (junto a la chicane)
         addUpQuad(mb, rightEdge[k], rightEdge[k + 1], rightIn[k + 1], rightIn[k], 0);
-        // Lado izquierdo (junto al carril de escapatoria)
         addUpQuad(mb, leftIn[k], leftIn[k + 1], leftEdge[k + 1], leftEdge[k], 0);
       }
-      // Puntas norte y sur del piano
       mb.mat(5, 220, 0, 0).color(0.84, 0.14, 0.12, 1);
       addUpQuad(mb, rightEdge[0], leftEdge[0], leftIn[0], rightIn[0], 0);
       mb.mat(5, 220, 0, 0).color(0.94, 0.78, 0.12, 1);
       addUpQuad(mb, rightIn[K], leftIn[K], leftEdge[K], rightEdge[K], 0);
-
-      // Bolardos FIA naranja/blanco en la bifurcación de entrada (separando trazado bueno vs escapatoria)
-      for (const bIdx of [0, 1, 2]) {
-        const sBol = sEntry + 28 + bIdx * 10;
-        trackPos(sBol, side * (hw + 2.6), pos);
-        const yawB = Math.atan2(pos[4], pos[3]);
-        addSimpleBox(pos[0], yAt(pos[0], pos[2]) + 0.04, pos[2], yawB, 0.24, 0.78, 0.24, [0.95, 0.32, 0.06]);
-        addSimpleBox(pos[0], yAt(pos[0], pos[2]) + 0.52, pos[2], yawB, 0.26, 0.18, 0.26, [0.96, 0.96, 0.96]);
-      }
 
       // Paneles FIA rojo/blanco en la curva a la derecha del carril de escapatoria
       for (const frac of [0.56, 0.68]) {

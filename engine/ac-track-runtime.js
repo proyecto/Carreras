@@ -359,6 +359,64 @@ fn surf(in: V2F, ff: bool) -> Surface {
         Array.isArray(spec.kerbR) && spec.kerbR.length === N
           ? new Uint8Array(spec.kerbR)
           : null,
+      barrierStyleL:
+        Array.isArray(spec.barrierStyleL) && spec.barrierStyleL.length === N
+          ? spec.barrierStyleL
+          : null,
+      barrierStyleR:
+        Array.isArray(spec.barrierStyleR) && spec.barrierStyleR.length === N
+          ? spec.barrierStyleR
+          : null,
+      escapeIslands: Array.isArray(spec.escapeIslands) ? spec.escapeIslands : [],
+      escapeWallSegs: (() => {
+        if (!Array.isArray(spec.escapeIslands) || !spec.escapeIslands.length) return null;
+        const segs = [];
+        for (const isl of spec.escapeIslands) {
+          const wps = isl && isl.escapeWaypoints;
+          if (!Array.isArray(wps) || wps.length < 3) continue;
+          const halfRW = (isl.roadWidth ?? 11.0) * 0.5;
+          const railOff = halfRW + 2.2;
+          const pts = [];
+          for (let i = 0; i < wps.length - 1; i++) {
+            const p0 = wps[Math.max(0, i - 1)], p1 = wps[i], p2 = wps[i + 1], p3 = wps[Math.min(wps.length - 1, i + 2)];
+            for (let k = 0; k < 7; k++) {
+              const t = k / 7, t2 = t * t, t3 = t2 * t;
+              pts.push([
+                0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+                0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+              ]);
+            }
+          }
+          pts.push([wps[wps.length - 1][0], wps[wps.length - 1][1]]);
+          const rail = pts.map((p, idx) => {
+            const a = pts[Math.max(0, idx - 1)], b = pts[Math.min(pts.length - 1, idx + 1)];
+            const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+            return [p[0] + (dz / l) * railOff, p[1] + (-dx / l) * railOff];
+          });
+          for (let i = 0; i < rail.length - 1; i++) {
+            const ax = rail[i][0], az = rail[i][1], bx = rail[i + 1][0], bz = rail[i + 1][1];
+            const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
+            segs.push(ax, az, bx, bz, -dz / l, dx / l);
+          }
+        }
+        return segs.length ? new Float32Array(segs) : null;
+      })(),
+      escapeElevPlanes: (() => {
+        if (!Array.isArray(spec.escapeIslands) || !spec.escapeIslands.length) return null;
+        const planes = [];
+        for (const isl of spec.escapeIslands) {
+          const wps = isl && isl.escapeWaypoints;
+          if (!Array.isArray(wps) || wps.length < 3) continue;
+          const s0 = isl.sEntry ?? 0;
+          const s1 = isl.sExit ?? 0;
+          const i0 = ((Math.round(s0 / ds) % N) + N) % N;
+          const i1 = ((Math.round(s1 / ds) % N) + N) % N;
+          const ax = wps[0][0], az = wps[0][1];
+          const bx = wps[wps.length - 1][0], bz = wps[wps.length - 1][1];
+          planes.push(s0, s1, isl.side < 0 ? -1 : 1, ax, az, bx - ax, bz - az, y[i0], y[i1]);
+        }
+        return planes.length ? new Float32Array(planes) : null;
+      })(),
       aiLine:
         Array.isArray(spec.aiLine) && spec.aiLine.length === N
           ? new Float32Array(spec.aiLine)
@@ -523,7 +581,30 @@ fn surf(in: V2F, ff: bool) -> Surface {
       const b = bank[i0] + (bank[i1] - bank[i0]) * f;
       const clampedD = d < -hw ? -hw : d > hw ? hw : d;
       let gy = y[i0] + (y[i1] - y[i0]) * f - clampedD * b;
-      if (trkObj.groundGrid) {
+      const ePlanes = trkObj.escapeElevPlanes;
+      let usedEscapePlane = false;
+      if (ePlanes) {
+        const sPos = _tmpQ[2];
+        const rEdge = d < 0 ? roadL[i0] : roadR[i0];
+        for (let p = 0; p < ePlanes.length; p += 9) {
+          const es0 = ePlanes[p], es1 = ePlanes[p + 1], eSide = ePlanes[p + 2];
+          if (sPos >= es0 - 10 && sPos <= es1 + 10 && d * eSide > rEdge - 0.5) {
+            const cdx = ePlanes[p + 5], cdz = ePlanes[p + 6];
+            const cSq = cdx * cdx + cdz * cdz || 1;
+            let ct = ((q[0] - ePlanes[p + 3]) * cdx + (q[1] - ePlanes[p + 4]) * cdz) / cSq;
+            if (ct < 0) ct = 0;
+            else if (ct > 1) ct = 1;
+            const yPlane = ePlanes[p + 7] + (ePlanes[p + 8] - ePlanes[p + 7]) * ct;
+            let blend = (d * eSide - rEdge) / 8.0;
+            if (blend < 0) blend = 0;
+            else if (blend > 1) blend = 1;
+            gy = gy + (yPlane - gy) * blend;
+            usedEscapePlane = true;
+            break;
+          }
+        }
+      }
+      if (!usedEscapePlane && trkObj.groundGrid) {
         gy = sampleGroundGrid(
           trkObj.groundGrid,
           q[0],

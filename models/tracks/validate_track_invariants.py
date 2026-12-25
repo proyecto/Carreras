@@ -167,11 +167,70 @@ def _check_pit_navigability(trk: dict[str, Any], errors: list[str], warnings: li
             )
 
 
+def _check_escape_islands(
+    trk: dict[str, Any], errors: list[str], warnings: list[str]
+) -> None:
+    """Valida geometría, ausencia de taludes invasores y apertura de barrera en escapeIslands."""
+    islands = trk.get("escapeIslands") or []
+    if not islands:
+        return
+    points = trk.get("points") or []
+    n = len(points)
+    ds = float(trk.get("ds", 4.0))
+    embankments = trk.get("embankments") or []
+    bstyle_l = trk.get("barrierStyleL") or []
+    bstyle_r = trk.get("barrierStyleR") or []
+
+    for isl in islands:
+        if not isinstance(isl, dict):
+            continue
+        name = isl.get("name") or "escapeIsland"
+        wps = isl.get("escapeWaypoints") or []
+        if len(wps) < 3:
+            errors.append(f"Escapatoria '{name}' tiene menos de 3 waypoints.")
+            continue
+        side = -1 if isl.get("side", -1) < 0 else 1
+        s_en = float(isl.get("sEntry", 0.0))
+        s_ex = float(isl.get("sExit", 0.0))
+
+        # 1. Sin quiebros bruscos (> 70°) en los waypoints de la escapatoria
+        for k in range(1, len(wps) - 1):
+            v0x, v0z = wps[k][0] - wps[k - 1][0], wps[k][1] - wps[k - 1][1]
+            v1x, v1z = wps[k + 1][0] - wps[k][0], wps[k + 1][1] - wps[k][1]
+            l0, l1 = math.hypot(v0x, v0z), math.hypot(v1x, v1z)
+            if l0 > 1e-3 and l1 > 1e-3:
+                cos_a = max(-1.0, min(1.0, (v0x * v1x + v0z * v1z) / (l0 * l1)))
+                deg = math.degrees(math.acos(cos_a))
+                if deg > 70.0:
+                    warnings.append(f"Escapatoria '{name}' tiene un quiebro brusco de {deg:.1f}° en wp{k}.")
+
+        # 2. Ningún talud en el mismo lado puede invadir [sEntry, sExit]
+        for emb in embankments:
+            if not isinstance(emb, dict):
+                continue
+            if (-1 if emb.get("side", -1) < 0 else 1) != side:
+                continue
+            e0 = float(emb.get("s0", 0.0))
+            e1 = float(emb.get("s1", 0.0))
+            if min(e1, s_ex) - max(e0, s_en) > 4.0:
+                errors.append(
+                    f"Talud '{emb.get('name', 'talud')}' ({e0:.0f}..{e1:.0f}) invade la escapatoria '{name}' ({s_en:.0f}..{s_ex:.0f})."
+                )
+
+        # 3. Barrera abierta ('none') en el tramo central de la escapatoria
+        b_arr = bstyle_l if side < 0 else bstyle_r
+        if len(b_arr) == n and s_ex > s_en + 30.0:
+            i_mid = int(round(((s_en + s_ex) * 0.5) / ds)) % n
+            if b_arr[i_mid] != "none":
+                warnings.append(f"Escapatoria '{name}' no tiene barrierStyle='none' en su centro (s={(s_en + s_ex) * 0.5:.0f}).")
+
+
 def validate_global_invariants(trk: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """Ejecuta las 4 invariantes globales sobre un circuito compilado."""
+    """Ejecuta las invariantes globales sobre un circuito compilado."""
     errors: list[str] = []
     warnings: list[str] = []
     _check_embankment_track_overlaps(trk, errors)
     _check_barrier_foldbacks(trk, errors)
     _check_pit_navigability(trk, errors, warnings)
+    _check_escape_islands(trk, errors, warnings)
     return errors, warnings

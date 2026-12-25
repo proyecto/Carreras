@@ -99,11 +99,19 @@ def fetch_osm_data(bbox: str, cache_path: str, force: bool = False) -> dict[str,
 [out:json][timeout:45];
 (
   way["highway"="raceway"]({bbox});
+  way["highway"="service"]({bbox});
+  way["surface"="asphalt"]({bbox});
+  way["surface"="concrete"]({bbox});
+  way["barrier"="guard_rail"]({bbox});
   way["natural"="wood"]({bbox});
   way["landuse"="forest"]({bbox});
   relation["natural"="wood"]({bbox});
   relation["landuse"="forest"]({bbox});
   way["building"]({bbox});
+  relation["building"]({bbox});
+  way["leisure"="grandstand"]({bbox});
+  way["man_made"="tower"]({bbox});
+  way["bridge"="yes"]({bbox});
   way["surface"="gravel"]({bbox});
   way["natural"="sand"]({bbox});
 );
@@ -398,8 +406,8 @@ def main() -> int:
     # Fase 1: generar 01_centerline.json para alinear todas las detecciones OSM al trazado real
     _run_cmd(["node", os.path.join(pipe_dir, "01_ingest_centerline.mjs"), args.dir])
 
-    # Detección automática en Python: bosques, grava, edificios, nombres de curva y pit lane
-    stats = extract_all_osm_features(args.dir, osm, coords)
+    # Detección automática en Python: bosques, grava, edificios, nombres de curva, pit lane y escapatorias (OSM + Satélite)
+    stats = extract_all_osm_features(args.dir, osm, coords, force=args.force)
     _ensure_starter_configs(args.dir, os.path.join(src_dir, "osm_forest_profile.json"))
 
     # Fase 2 antes del escaneo DEM lateral para que osm_terrain_dem conozca barL/barR reales desde la 1ª ejecución
@@ -414,16 +422,17 @@ def main() -> int:
         f"bosques L:{stats['forestsL']} R:{stats['forestsR']} · "
         f"grava L:{stats['gravelL']} R:{stats['gravelR']} · "
         f"taludes DEM:{len(embankments)} · "
-        f"pit:{'sí' if stats['pitExtracted'] else 'no'} · edificios:{stats['buildings']}",
+        f"escapatorias:{stats.get('escapesTotal', 0)}(OSM:{stats.get('escapesOsm', 0)}/Sat:{stats.get('escapesSat', 0)}) · "
+        f"pit:{'sí' if stats['pitExtracted'] else 'no'} · edificios:{stats['buildings']} · puentes:{stats.get('bridges', 0)}",
     )
 
     if args.build:
-        out_json = os.path.join(repo_root, "models", "tracks", f"{args.id}.json")
-        has_part2 = os.path.exists(os.path.join(args.dir, "04_furniture.json"))
+        out_dir = os.path.join(repo_root, "models", "tracks")
+        out_json = os.path.join(out_dir, f"{args.id}.json")
         _run_cmd(["node", os.path.join(pipe_dir, "03_populate_furniture.mjs"), args.dir])
         _run_cmd([
             "node", os.path.join(pipe_dir, "05_compile_track.mjs"),
-            args.dir, out_json, "--part", "2" if has_part2 else "1",
+            args.dir, out_dir, "--part", "2",
         ])
         _run_cmd([
             "python3", os.path.join(repo_root, "models", "tracks", "validate_track.py"),

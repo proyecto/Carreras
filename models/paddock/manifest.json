@@ -28,5 +28,11 @@
     "name": "GT3 / F1 Team Transporter Semi-Truck",
     "json": "models/paddock/team_truck.json",
     "active": true
+  },
+  {
+    "id": "osm_architectural_building",
+    "name": "OSM Architectural Footprint Building",
+    "json": "models/paddock/osm_architectural_building.json",
+    "active": true
   }
 ]

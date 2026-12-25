@@ -84,7 +84,7 @@ function buildWorldPitEntry(pit, set, ctx) {
     const yLerp = yStart + (yEnd - yStart) * tHint;
     if (typeof hfAt === "function") {
       const hy = hfAt(x, z);
-      if (Number.isFinite(hy) && Math.abs(hy - yLerp) < 2.2) return hy;
+      if (Number.isFinite(hy) && Math.abs(hy - yLerp) < 0.75) return yLerp + (hy - yLerp) * 0.35;
     }
     return yLerp;
   };

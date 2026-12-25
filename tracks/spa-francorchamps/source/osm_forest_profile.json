@@ -1,0 +1,108 @@
+{
+  "baseL": 0.14,
+  "baseR": 0.14,
+  "addL": [
+    {
+      "name": "OSM Forest 1050..1120",
+      "s0": 1050,
+      "s1": 1120,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 1365..1995",
+      "s0": 1365,
+      "s1": 1995,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 2310..2450",
+      "s0": 2310,
+      "s1": 2450,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 3080..4060",
+      "s0": 3080,
+      "s1": 4060,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4235..4515",
+      "s0": 4235,
+      "s1": 4515,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4550..4830",
+      "s0": 4550,
+      "s1": 4830,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 5040..5180",
+      "s0": 5040,
+      "s1": 5180,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 5250..6755",
+      "s0": 5250,
+      "s1": 6755,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearL": [],
+  "addR": [
+    {
+      "name": "OSM Forest 1155..2800",
+      "s0": 1155,
+      "s1": 2800,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 2870..3815",
+      "s0": 2870,
+      "s1": 3815,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4305..4445",
+      "s0": 4305,
+      "s1": 4445,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 4620..4725",
+      "s0": 4620,
+      "s1": 4725,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 5705..6020",
+      "s0": 5705,
+      "s1": 6020,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 6335..6545",
+      "s0": 6335,
+      "s1": 6545,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearR": []
+}
