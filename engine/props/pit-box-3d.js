@@ -96,48 +96,95 @@
       mb.pop();
     }
 
-    // 2) Cajón de parada del jugador pintado en el asfalto en (boxS, side * boxD)
-    mb.push(frameAt(pit.boxS, side * boxD));
+    // 2) Cajones de parada pintados en el asfalto para CADA coche/box del pit lane
     const halfL = pbV("boxHalfLengthM", 3.2);
     const halfW = pbV("boxHalfWidthM", 1.65);
     const t = pbV("lineThicknessM", 0.22);
     const frontT = pbV("frontLineThicknessM", 0.32);
-    const boxCol = pbV("boxColor", [1.0, 0.78, 0.08]);
-    // Marco amarillo brillante plano sobre el asfalto
-    mb.mat(4, 40, 0, 130);
-    mb.color(boxCol[0], boxCol[1], boxCol[2], 1);
-    // Línea de parada delantera (más gruesa)
-    addBounds(halfL - frontT, 0.025, -halfW, halfL, 0.055, halfW);
-    // Línea trasera y laterales
-    addBounds(-halfL, 0.025, -halfW, -halfL + t, 0.055, halfW);
-    addBounds(-halfL, 0.025, -halfW, halfL, 0.055, -halfW + t);
-    addBounds(-halfL, 0.025, halfW - t, halfL, 0.055, halfW);
+    const playerBoxCol = pbV("boxColor", [1.0, 0.78, 0.08]);
+    const rivalBoxCol = pbV("rivalBoxColor", [0.88, 0.88, 0.84]);
+    const trkLen = TRK.L || (TRK.N && TRK.ds ? TRK.N * TRK.ds : 4000);
+    const normS = (sVal) => ((sVal % trkLen) + trkLen) % trkLen;
+    const circDist = (a, b) => {
+      let d = normS(b) - normS(a);
+      if (d > trkLen * 0.5) d -= trkLen;
+      if (d < -trkLen * 0.5) d += trkLen;
+      return Math.abs(d);
+    };
 
-    // Poste lateral y señal luminosa "BOX" elevada en el lado del garaje (fuera de la trayectoria)
-    const zSign = side * (halfW + 1.15);
-    mb.mat(0, 140, 90, 0);
-    mb.color(0.12, 0.13, 0.16, 1);
-    addBounds(halfL - 0.07, 0.0, zSign - 0.07, halfL + 0.07, 3.1, zSign + 0.07);
-    addBounds(
-      halfL - 0.06,
-      2.95,
-      Math.min(zSign, zSign - side * 1.15),
-      halfL + 0.06,
-      3.1,
-      Math.max(zSign, zSign - side * 1.15),
-    );
-    // Placa luminosa verde elevada a 2.55–2.98 m (muy por encima del coche)
-    mb.mat(4, 25, 0, 235);
-    mb.color(0.18, 0.95, 0.45, 1);
-    addBounds(
-      halfL - 0.1,
-      2.55,
-      Math.min(zSign - side * 0.15, zSign - side * 1.1),
-      halfL + 0.1,
-      2.98,
-      Math.max(zSign - side * 0.15, zSign - side * 1.1),
-    );
-    mb.pop();
+    const drawStallBox = (sStall, dStallSigned, isPlayer) => {
+      mb.push(frameAt(sStall, dStallSigned));
+      const col = isPlayer ? playerBoxCol : rivalBoxCol;
+      mb.mat(4, isPlayer ? 40 : 120, 0, isPlayer ? 130 : 35);
+      mb.color(col[0], col[1], col[2], 1);
+      // Línea de parada delantera (más gruesa) + marcas laterales de rueda delantera
+      addBounds(halfL - frontT, 0.035, -halfW, halfL, 0.065, halfW);
+      addBounds(halfL - 1.35, 0.035, -halfW - 0.28, halfL - 1.05, 0.065, -halfW);
+      addBounds(halfL - 1.35, 0.035, halfW, halfL - 1.05, 0.065, halfW + 0.28);
+      // Línea trasera y laterales
+      addBounds(-halfL, 0.035, -halfW, -halfL + t, 0.065, halfW);
+      addBounds(-halfL, 0.035, -halfW, halfL, 0.065, -halfW + t);
+      addBounds(-halfL, 0.035, halfW - t, halfL, 0.065, halfW);
+
+      // Poste lateral en el lado del garaje (señal verde luminosa para el jugador; placa discreta para rivales)
+      const zSign = side * (halfW + 1.15);
+      mb.mat(0, 140, 90, 0);
+      mb.color(0.12, 0.13, 0.16, 1);
+      addBounds(halfL - 0.07, 0.0, zSign - 0.07, halfL + 0.07, isPlayer ? 3.1 : 2.65, zSign + 0.07);
+      if (isPlayer) {
+        addBounds(
+          halfL - 0.06,
+          2.95,
+          Math.min(zSign, zSign - side * 1.15),
+          halfL + 0.06,
+          3.1,
+          Math.max(zSign, zSign - side * 1.15),
+        );
+        mb.mat(4, 25, 0, 235);
+        mb.color(0.18, 0.95, 0.45, 1);
+        addBounds(
+          halfL - 0.1,
+          2.55,
+          Math.min(zSign - side * 0.15, zSign - side * 1.1),
+          halfL + 0.1,
+          2.98,
+          Math.max(zSign - side * 0.15, zSign - side * 1.1),
+        );
+      } else {
+        mb.mat(0, 160, 20, 0);
+        mb.color(0.86, 0.86, 0.84, 1);
+        addBounds(
+          halfL - 0.06,
+          2.25,
+          Math.min(zSign - side * 0.1, zSign - side * 0.65),
+          halfL + 0.06,
+          2.62,
+          Math.max(zSign - side * 0.1, zSign - side * 0.65),
+        );
+      }
+      mb.pop();
+    };
+
+    // Dibujar primero la plaza del jugador y después todas las plazas de equipo/rivales
+    drawStallBox(pit.boxS, side * boxD, true);
+    const totalBoxes =
+      typeof pit.boxCount === "number" && pit.boxCount > 0 ? Math.min(24, pit.boxCount) : 15;
+    for (let b = 0; b < totalBoxes; b++) {
+      let sStall;
+      let dStall = side * boxD;
+      if (typeof PitGeometry !== "undefined" && typeof PitGeometry.getTeamStall === "function") {
+        const st = PitGeometry.getTeamStall(b, TRK);
+        if (!st) continue;
+        sStall = st.s;
+        dStall = st.d;
+      } else if (typeof pit.boxStartS === "number" && typeof pit.boxSpacing === "number") {
+        sStall = normS(pit.boxStartS + b * pit.boxSpacing);
+      } else {
+        continue;
+      }
+      if (circDist(sStall, pit.boxS) < 4.5) continue;
+      drawStallBox(sStall, dStall, false);
+    }
 
     if (!mb.ni) return;
     const fam =

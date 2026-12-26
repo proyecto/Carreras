@@ -265,6 +265,16 @@ def extract_osm_pit_lane(track_dir):
     wall_d = round(max(avg_road + 2.2, min(10.0, mid_d - PIT_HALF_WIDTH_M - 3.5)), 1)
     outer_d = round(max(wall_d + 15.0, min(27.0, mid_d + PIT_HALF_WIDTH_M)), 1)
 
+    # Calcular plazas individuales de parada en boxes (1 por coche, hasta 20 plazas FIA)
+    final_lane_span = _circ_span(lane_s0, lane_s1, length)
+    margin_s = min(18.0, final_lane_span * 0.08)
+    usable_span = max(24.0, final_lane_span - 2.0 * margin_s)
+    box_count = max(6, min(20, int(usable_span // 15.0)))
+    box_spacing = round(usable_span / box_count, 2)
+    box_start_s = round((lane_s0 + margin_s + box_spacing * 0.5) % length, 1)
+    box_s = box_start_s
+    box_d = round(max(wall_d + 4.8, outer_d - 3.6), 1)
+
     proj_pairs = [(s, ad) for (s, ad, _) in proj_abs]
     # Perfil exterior real de entrada a boxes desde entrySplitS hasta laneS0 siguiendo la geometría OSM
     entry_prof = []
@@ -359,6 +369,11 @@ def extract_osm_pit_lane(track_dir):
         "exitS": exit_s,
         "wallD": wall_d,
         "outerD": outer_d,
+        "boxS": box_s,
+        "boxD": box_d,
+        "boxStartS": box_start_s,
+        "boxSpacing": box_spacing,
+        "boxCount": box_count,
         "entryRoadWidth": 9.5,
         "entryWaypoints": raw_entry_wp,
         "bollardPos": bollard_pos,

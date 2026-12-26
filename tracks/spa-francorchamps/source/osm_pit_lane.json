@@ -13,6 +13,11 @@
   "exitS": 556.0,
   "wallD": 10.0,
   "outerD": 27.0,
+  "boxS": 6989.2,
+  "boxD": 23.4,
+  "boxStartS": 6989.2,
+  "boxSpacing": 16.4,
+  "boxCount": 20,
   "entryRoadWidth": 9.5,
   "entryWaypoints": [
     [
