@@ -333,15 +333,17 @@ function createProceduralTrackContext(trk) {
     // Bajo la calzada y escapatorias peraltadas/en compresión (ej. Eau Rouge) se hunde
     // teniendo en cuenta el desnivel del peralte para que ningún triángulo verde atraviese el asfalto.
     let effDist = dist;
+    let inCorridor = false;
     for (let e = 0; e < escapeClearPts.length; e += 3) {
       const ed = Math.hypot(x - escapeClearPts[e], z - escapeClearPts[e + 1]);
       if (ed < escapeClearPts[e + 2]) {
+        inCorridor = true;
         const mapped = Math.max(0, ed - 6.0);
         if (mapped < effDist) effDist = mapped;
       }
     }
     const clearEdge = Math.max(14, bestBar + 6);
-    const deepClear = Math.max(1.45, bestBankDrop + 1.15);
+    const deepClear = Math.max(inCorridor ? 2.6 : 1.45, bestBankDrop + 1.15);
     const roadClearance =
       deepClear * (1 - smoothstep01(clearEdge, clearEdge + 22, effDist)) + 0.08;
     const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, effDist);
@@ -349,12 +351,13 @@ function createProceduralTrackContext(trk) {
       y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
       dist,
       barMax: bestBar,
+      embMask: inCorridor ? smoothstep01(4, 16, effDist) : 1,
     };
   };
   const sampleTerrain = (x, z) => {
     const base = sampleBaseTerrain(x, z);
     return {
-      y: base.y + embankmentOffsetAt(x, z),
+      y: base.y + embankmentOffsetAt(x, z) * base.embMask,
       dist: base.dist,
       barMax: base.barMax,
     };

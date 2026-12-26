@@ -16,6 +16,8 @@ import math
 import os
 import sys
 
+from osm_pit_corridor import build_osm_corridor
+
 EARTH_R = 6371000.0
 PIT_HALF_WIDTH_M = 7.0
 WALL_CLEARANCE_M = 3.0
@@ -326,23 +328,40 @@ def extract_osm_pit_lane(track_dir):
         nx, nz = (-tz / tl) * side, (tx / tl) * side
         return [round(p0[0] + nx * d_val, 2), round(p0[2] + nz * d_val, 2), round(_track_y_at(s_val), 2)]
 
+    # Extraer nodos OSM reales de entrada (node[0]..laneS0) y salida (laneS1..node[-1]) sin inventar geometría
     entry_world_span = _circ_span(entry_split_s, lane_s0, length)
-    raw_entry_wp = []
-    for (s_p, ad_p, _), (wx, wz) in zip(proj_abs, pit_world_pts):
-        off_p = _circ_span(entry_split_s, s_p, length)
-        if off_p <= entry_world_span:
-            if not raw_entry_wp or math.hypot(wx - raw_entry_wp[-1][0], wz - raw_entry_wp[-1][1]) >= 8.0:
-                raw_entry_wp.append([round(wx, 2), round(wz, 2), round(_track_y_at(s_p), 2)])
-    mid_pit_d = (wall_d + outer_d) * 0.5
-    raw_entry_wp.append(_track_xzy_at(lane_s0, mid_pit_d))
+    exit_world_span = _circ_span(lane_s1, exit_s, length)
 
-    # Suavizar ligeramente la cota Y de los waypoints intermedios preservando extremos
-    if len(raw_entry_wp) >= 3:
-        ys = [wp[2] for wp in raw_entry_wp]
-        for _ in range(2):
-            ys = [ys[0]] + [0.25 * ys[k - 1] + 0.5 * ys[k] + 0.25 * ys[k + 1] for k in range(1, len(ys) - 1)] + [ys[-1]]
-        for k, y_sm in enumerate(ys):
-            raw_entry_wp[k][2] = round(y_sm, 2)
+    entry_osm_pts = []
+    for (s_p, _, _), (wx, wz) in zip(proj_abs, pit_world_pts):
+        if _circ_span(entry_split_s, s_p, length) <= entry_world_span + 6.0:
+            if not entry_osm_pts or math.hypot(wx - entry_osm_pts[-1][0], wz - entry_osm_pts[-1][1]) >= 2.5:
+                entry_osm_pts.append((wx, wz))
+    raw_entry_wp = build_osm_corridor(
+        entry_osm_pts, pts, ds, road_side, side, wall_d, outer_d, 4.75, True, _project_point,
+    )
+
+    # Salida real siguiendo los nodos OSM desde el final de la recta de boxes hasta la intersección con pista
+    exit_osm_pts = []
+    started_exit = False
+    for (s_p, _, _), (wx, wz) in zip(proj_abs, pit_world_pts):
+        off_from_lane1 = _circ_span(lane_s1, s_p, length)
+        if not started_exit:
+            if off_from_lane1 <= exit_world_span and (off_from_lane1 <= 20.0 or off_from_lane1 >= length - 12.0):
+                started_exit = True
+        if started_exit and (off_from_lane1 <= exit_world_span + 8.0 or off_from_lane1 >= length - 12.0):
+            if not exit_osm_pts or math.hypot(wx - exit_osm_pts[-1][0], wz - exit_osm_pts[-1][1]) >= 2.5:
+                exit_osm_pts.append((wx, wz))
+    # Incluir siempre el último nodo real OSM (intersección exacta con la pista)
+    if pit_world_pts and (not exit_osm_pts or math.hypot(pit_world_pts[-1][0] - exit_osm_pts[-1][0], pit_world_pts[-1][1] - exit_osm_pts[-1][1]) >= 1.0):
+        exit_osm_pts.append(pit_world_pts[-1])
+
+    raw_exit_wp = []
+    if len(exit_osm_pts) >= 3:
+        wall_end_s = round(lane_s1, 1)
+        raw_exit_wp = build_osm_corridor(
+            exit_osm_pts, pts, ds, road_side, side, wall_d, outer_d, 4.5, False, _project_point,
+        )
 
     # Cono naranja/blanco FIA en la bifurcación y triángulo verde compacto justo delante del morro del muro TecPro
     bollard_s = (entry_split_s + 16.0) % length
@@ -353,38 +372,6 @@ def extract_osm_pit_lane(track_dir):
     tri_track = _track_xzy_at(wall_start_s, road_side[int(round(wall_start_s / ds)) % n] + 0.4)
     tri_wall = _track_xzy_at(wall_start_s, wall_d - 0.15)
     green_triangle = [tri_nose, tri_track, tri_wall]
-
-    # Construir salida en coordenadas 3D de mundo (exitWaypoints) cuando la salida cruza una horquilla
-    exit_world_span = _circ_span(lane_s1, exit_s, length)
-    has_tight_exit = False
-    for step_m in range(0, int(exit_world_span), 4):
-        s_chk = (lane_s1 + step_m) % length
-        idx_chk = int(round(s_chk / ds)) % n
-        r_chk, t_side = _signed_curvature_radius_at(pts, idx_chk, ds)
-        if t_side == side and r_chk < 30.0:
-            has_tight_exit = True
-            break
-
-    raw_exit_wp = []
-    if has_tight_exit and exit_world_span > 20.0:
-        # El muro divisorio termina al salir de los garajes para no invadir la horquilla
-        wall_end_s = round((lane_s1 + 6.0) % length, 1)
-        raw_exit_wp.append(_track_xzy_at(lane_s1, mid_pit_d))
-        for (s_p, ad_p, _), (wx, wz) in zip(proj_abs, pit_world_pts):
-            off_p = _circ_span(lane_s1, s_p, length)
-            if 2.0 <= off_p <= exit_world_span:
-                if math.hypot(wx - raw_exit_wp[-1][0], wz - raw_exit_wp[-1][1]) >= 6.0:
-                    raw_exit_wp.append([round(wx, 2), round(wz, 2), round(_track_y_at(s_p), 2)])
-        end_wp = _track_xzy_at(exit_s, road_side[int(round(exit_s / ds)) % n] * 0.4)
-        if math.hypot(end_wp[0] - raw_exit_wp[-1][0], end_wp[1] - raw_exit_wp[-1][1]) >= 4.0:
-            raw_exit_wp.append(end_wp)
-        # Suavizar elevación Y a lo largo de la salida preservando extremos
-        if len(raw_exit_wp) >= 3:
-            ys = [wp[2] for wp in raw_exit_wp]
-            for _ in range(3):
-                ys = [ys[0]] + [0.25 * ys[k - 1] + 0.5 * ys[k] + 0.25 * ys[k + 1] for k in range(1, len(ys) - 1)] + [ys[-1]]
-            for k, y_sm in enumerate(ys):
-                raw_exit_wp[k][2] = round(y_sm, 2)
 
     pit_obj = {
         "source": f"osm_way_{way['id']}",
@@ -408,7 +395,7 @@ def extract_osm_pit_lane(track_dir):
         "boxCount": box_count,
         "entryRoadWidth": 9.5,
         "entryWaypoints": raw_entry_wp,
-        "exitRoadWidth": 8.5,
+        "exitRoadWidth": 9.0,
         "exitWaypoints": raw_exit_wp,
         "bollardPos": bollard_pos,
         "greenTriangle": green_triangle,

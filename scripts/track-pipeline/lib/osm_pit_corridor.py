@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""
+scripts/track-pipeline/lib/osm_pit_corridor.py
+
+Responsabilidad Única (SRP):
+- Remuestrear las polilíneas reales de entrada y salida de boxes de OpenStreetMap
+  (sin inventar desvíos ni perder nodos en curvas) mediante Catmull-Rom 2D.
+- Calcular para cada punto la geometría 3D exacta [x, z, y, inW, outW, innerWall, outerWall]
+  respetando intersecciones con pista, unión con el pit lane y muros reales.
+"""
+
+from __future__ import annotations
+
+import math
+
+
+def resample_catmull_2d(pts_2d: list[tuple[float, float]], step_m: float = 4.0) -> list[tuple[float, float]]:
+    """Remuestrea una polilínea 2D siguiendo los nodos OSM reales mediante Catmull-Rom."""
+    if len(pts_2d) < 2:
+        return list(pts_2d)
+    out: list[tuple[float, float]] = []
+    n = len(pts_2d)
+    for i in range(n - 1):
+        p0 = pts_2d[max(0, i - 1)]
+        p1 = pts_2d[i]
+        p2 = pts_2d[i + 1]
+        p3 = pts_2d[min(n - 1, i + 2)]
+        seg_len = math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+        steps = max(1, int(math.ceil(seg_len / step_m)))
+        for k in range(steps):
+            t = k / steps
+            t2, t3 = t * t, t * t * t
+            x = 0.5 * (
+                2 * p1[0]
+                + (-p0[0] + p2[0]) * t
+                + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2
+                + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+            )
+            z = 0.5 * (
+                2 * p1[1]
+                + (-p0[1] + p2[1]) * t
+                + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2
+                + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+            )
+            out.append((x, z))
+    out.append(pts_2d[-1])
+    return out
+
+
+def build_osm_corridor(
+    osm_pts_2d: list[tuple[float, float]],
+    pts: list[list[float]],
+    ds: float,
+    road_side: list[float],
+    side: int,
+    wall_d: float,
+    outer_d: float,
+    road_half_w: float,
+    join_at_end: bool,
+    project_fn,
+) -> list[list[float | int]]:
+    """Construye geometría 3D exacta [x, z, y, inW, outW, innerWall, outerWall] desde nodos OSM reales."""
+    n_cl = len(pts)
+    dense = resample_catmull_2d(osm_pts_2d, 4.0)
+    m = len(dense)
+    if m < 2:
+        return []
+
+    def track_y(s_val: float) -> float:
+        f = (s_val / ds) % n_cl
+        i0 = int(math.floor(f)) % n_cl
+        i1 = (i0 + 1) % n_cl
+        return pts[i0][1] + (pts[i1][1] - pts[i0][1]) * (f - math.floor(f))
+
+    samples = []
+    for wx, wz in dense:
+        s_p, sd_p, idx_p = project_fn(wx, wz, pts, ds)
+        samples.append([wx, wz, track_y(s_p), sd_p * side, road_side[idx_p]])
+
+    if m >= 3:
+        ys = [it[2] for it in samples]
+        for _ in range(4):
+            ys = [ys[0]] + [
+                0.25 * ys[k - 1] + 0.5 * ys[k] + 0.25 * ys[k + 1]
+                for k in range(1, m - 1)
+            ] + [ys[-1]]
+        for k in range(m):
+            samples[k][2] = ys[k]
+
+    cum = [0.0]
+    for k in range(1, m):
+        cum.append(cum[-1] + math.hypot(samples[k][0] - samples[k - 1][0], samples[k][1] - samples[k - 1][1]))
+    total_len = max(1.0, cum[-1])
+    taper_len = min(32.0, total_len * 0.35)
+
+    join_sd = samples[-1][3] if join_at_end else samples[0][3]
+    join_in_w = max(road_half_w, join_sd - wall_d)
+    join_out_w = max(road_half_w, outer_d - join_sd)
+
+    corridor: list[list[float | int]] = []
+    for k, (wx, wz, wy, sd_side, r_edge) in enumerate(samples):
+        dist_join = (total_len - cum[k]) if join_at_end else cum[k]
+        u = max(0.0, min(1.0, dist_join / max(1.0, taper_len)))
+        sm = u * u * (3.0 - 2.0 * u)
+        in_w = join_in_w * (1.0 - sm) + road_half_w * sm
+        out_w = join_out_w * (1.0 - sm) + road_half_w * sm
+        if dist_join > 6.0 and sd_side > r_edge + 1.0:
+            in_w = min(in_w, max(2.2, sd_side - r_edge))
+        inner_wall = 1 if (sd_side - in_w >= r_edge + 1.6 and dist_join > 2.0) else 0
+        outer_wall = 1 if (sd_side + out_w >= r_edge + 1.8) else 0
+        corridor.append([
+            round(wx, 2),
+            round(wz, 2),
+            round(wy, 2),
+            round(in_w, 2),
+            round(out_w, 2),
+            inner_wall,
+            outer_wall,
+        ])
+    return corridor
