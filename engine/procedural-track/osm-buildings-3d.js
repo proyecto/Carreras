@@ -222,20 +222,25 @@ function buildProceduralOsmBuildings(ctx, set) {
     const poly = _signedAreaXZ(rawPoly) < 0 ? rawPoly.slice().reverse() : rawPoly;
 
     let minY = Infinity;
+    let maxY = -Infinity;
     let sumY = 0;
     for (const p of poly) {
       const y = typeof sampleTerrain === "function" ? sampleTerrain(p[0], p[1]).y : 0;
       if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
       sumY += y;
     }
     const baseY = Number.isFinite(minY) ? minY - 1.8 : -1.8;
     const avgY = sumY / poly.length;
     const height = Math.max(3.5, Math.min(30, Number(b.height) || 7.5));
-    const topY = avgY + height;
+    const topY = Math.max(avgY + height, (Number.isFinite(maxY) ? maxY : avgY) + 2.0);
     const [vTop, vBot] = _facadeBandV(b.style);
     const isDarkRoof = b.roofShape === "gabled" || b.style === "brick_villa";
     const roofU0 = isDarkRoof ? 0.52 : 0.02;
     const roofU1 = isDarkRoof ? 0.98 : 0.48;
+    const wallRough = b.style === "modern_glass" ? 115 : 212;
+    const wallMetal = b.style === "modern_glass" ? 28 : 6;
+    mb.mat(0, wallRough, wallMetal, 0).color(1, 1, 1, 1);
 
     // 1. Muros exteriores con normal verificada hacia fuera del polígono (área > 0 en XZ -> normal = (dz, -dx))
     for (let i = 0; i < poly.length; i++) {

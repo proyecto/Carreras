@@ -181,16 +181,19 @@ function buildProceduralCrowd(ctx) {
         : 1.4;
     const stepS = st.seatStep || defaultSeatStep;
     const cols = Math.max(4, Math.floor((len - 4) / stepS));
-    const yOff = st.yOffset || 0;
     const bankLift = !!st.bankOuterLift;
     const isStraight = !!st.straight;
     const midS = (st.s0 + st.s1) * 0.5;
     let stOx = 0, stOy = 0, stOz = 0, stTx = 1, stTz = 0, stRx = 0, stRz = 1;
+    trackPos(midS, 0, pos);
+    stOx = pos[0];
+    stOy = pos[1];
+    stOz = pos[2];
+    const yOff =
+      typeof resolveProceduralStandYOffset === "function"
+        ? resolveProceduralStandYOffset(st, midS, stOy, sampleTerrain)
+        : st.yOffset || 0;
     if (isStraight) {
-      trackPos(midS, 0, pos);
-      stOx = pos[0];
-      stOy = pos[1];
-      stOz = pos[2];
       stTx = pos[3];
       stTz = pos[4];
       const yawOff = Number.isFinite(st.yawOffset) ? st.yawOffset : 0;

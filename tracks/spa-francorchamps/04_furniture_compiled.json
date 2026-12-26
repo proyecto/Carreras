@@ -3,10 +3,10 @@
   "phase": 3,
   "pit": {
     "bldS0": -28,
-    "bldS1": 548,
+    "bldS1": 284,
     "bldD0": 28,
     "bldD1": 52,
-    "nBays": 36
+    "nBays": 26
   },
   "startLightsS": null,
   "pitBuildingModel": "standard_pit_building",
@@ -21,11 +21,56 @@
       "s0": 8,
       "s1": 100,
       "d0": 15.7,
-      "d1": 38.2,
+      "d1": 37.77,
       "side": -1,
       "straight": true,
       "yawOffset": 0.004,
-      "rows": 24,
+      "rows": 23,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_tent_grandstand",
+      "s0": 385.35,
+      "s1": 418.65,
+      "d0": 59.9,
+      "d1": 80.26,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.4979,
+      "rows": 21,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_tent_grandstand",
+      "s0": 397.73,
+      "s1": 414.27,
+      "d0": 55.8,
+      "d1": 66.55,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.144,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_tent_grandstand",
+      "s0": 400.21,
+      "s1": 419.79,
+      "d0": 55.8,
+      "d1": 74.39,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.2968,
+      "rows": 20,
       "rowDepth": 0.95,
       "rowRise": 0.42,
       "baseY": 1.2
@@ -36,11 +81,11 @@
       "s0": 596,
       "s1": 712,
       "d0": 38.7,
-      "d1": 56.7,
+      "d1": 57.23,
       "side": -1,
       "straight": true,
       "yawOffset": 0.006,
-      "rows": 19,
+      "rows": 20,
       "rowDepth": 0.95,
       "rowRise": 0.42,
       "baseY": 1.2
@@ -66,11 +111,11 @@
       "s0": 1208,
       "s1": 1360,
       "d0": 40.2,
-      "d1": 68.2,
+      "d1": 60.83,
       "side": -1,
       "straight": true,
       "yawOffset": 0.0625,
-      "rows": 24,
+      "rows": 22,
       "rowDepth": 0.95,
       "rowRise": 0.42,
       "baseY": 1.2
@@ -82,6 +127,24 @@
       "model": "fia_catch_fence",
       "s0": 2,
       "s1": 106,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 379.35,
+      "s1": 424.65,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 391.73,
+      "s1": 420.27,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 394.21,
+      "s1": 425.79,
       "side": -1
     }
   ],
@@ -211,7 +274,7 @@
       "uz": 0.8012,
       "s": 386,
       "side": -1,
-      "d0": 44.9,
+      "d0": 45.3,
       "footprint": [
         [
           -240.74,
@@ -647,7 +710,7 @@
       "uz": -0.9088,
       "s": 1034,
       "side": -1,
-      "d0": 74.1,
+      "d0": 74,
       "footprint": [
         [
           368.64,
@@ -682,7 +745,7 @@
       "uz": 0.2633,
       "s": 1044,
       "side": 1,
-      "d0": 27.1,
+      "d0": 27.2,
       "footprint": [
         [
           284.35,
@@ -941,7 +1004,7 @@
       "width": 23.38,
       "ux": -0.9902,
       "uz": 0.1399,
-      "s": 4958,
+      "s": 4994,
       "side": 1,
       "d0": 40.2,
       "footprint": [
@@ -1000,6 +1063,41 @@
       ]
     },
     {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -278.47,
+      "cz": 1547.96,
+      "length": 12.79,
+      "width": 8.46,
+      "ux": 0.7418,
+      "uz": 0.6706,
+      "s": 5038,
+      "side": 1,
+      "d0": 23.3,
+      "footprint": [
+        [
+          -280.38,
+          1540.53
+        ],
+        [
+          -270.91,
+          1549.1
+        ],
+        [
+          -276.57,
+          1555.39
+        ],
+        [
+          -286.05,
+          1546.82
+        ]
+      ]
+    },
+    {
       "name": "Campus Automobile (Forem)",
       "style": "concrete_office",
       "height": 8,
@@ -1012,7 +1110,7 @@
       "width": 35.58,
       "ux": -0.8801,
       "uz": 0.4748,
-      "s": 4962,
+      "s": 5048,
       "side": 1,
       "d0": 40.8,
       "footprint": [
@@ -1079,41 +1177,6 @@
         [
           -228.87,
           1477.06
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -278.47,
-      "cz": 1547.96,
-      "length": 12.79,
-      "width": 8.46,
-      "ux": 0.7418,
-      "uz": 0.6706,
-      "s": 5038,
-      "side": 1,
-      "d0": 23.3,
-      "footprint": [
-        [
-          -280.38,
-          1540.53
-        ],
-        [
-          -270.91,
-          1549.1
-        ],
-        [
-          -276.57,
-          1555.39
-        ],
-        [
-          -286.05,
-          1546.82
         ]
       ]
     },
@@ -1496,7 +1559,7 @@
       "uz": 0.5881,
       "s": 6746,
       "side": -1,
-      "d0": 55.1,
+      "d0": 58,
       "footprint": [
         [
           -6.17,

@@ -39,7 +39,7 @@ function buildProceduralTrackWorld(trk) {
 
   buildProceduralStartGrid(trk, set);
   buildProceduralPitLane(trk, set);
-  buildProceduralGrandstand(trk, set);
+  buildProceduralGrandstand(trk, set, ctx.sampleTerrain);
   buildProceduralPitBuilding(trk, set);
   buildProceduralStreetLights(trk, set, ctx.sampleTerrain, ctx.railDistanceAt);
   buildProceduralBrakingBoards(ctx, set);

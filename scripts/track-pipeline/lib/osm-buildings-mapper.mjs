@@ -102,12 +102,19 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
     }
 
     if (kind === "grandstand") {
-      const { s0, s1, span } = unwrapSpan(b.s0, b.s1, totalL);
+      let { s0, s1, span } = unwrapSpan(b.s0, b.s1, totalL);
+      // En horquillas cerradas los vértices colapsan en un arco mínimo; usar la longitud real OBB.
+      if (Number.isFinite(b.length) && b.length >= 12 && span < b.length * 0.55) {
+        s0 = round2(b.s - b.length * 0.5);
+        s1 = round2(b.s + b.length * 0.5);
+        span = round2(b.length);
+      }
       if (span < 12 || span > 420) continue;
       const barArr = b.side < 0 ? c2.barL : c2.barR;
       const maxBar = maxBarBetween(barArr, ds, s0, s1);
       const d0 = round2(Math.max(b.d0 || maxBar + 2.0, maxBar + 1.8));
-      const depth = Math.max(10, Math.min(28, (b.d1 || d0 + 14) - d0));
+      const rawDepth = Number.isFinite(b.width) ? b.width : (b.d1 || d0 + 14) - d0;
+      const depth = Math.max(10, Math.min(28, rawDepth));
       const d1 = round2(d0 + depth);
       const isCovered = b.style === "covered_grandstand";
       const rows = Math.max(8, Math.min(24, Math.round(depth / 0.95)));

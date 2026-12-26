@@ -145,6 +145,42 @@ def _compute_obb(poly: list[tuple[float, float]]) -> dict[str, float]:
     return best
 
 
+def _project_point_local(
+    x: float,
+    z: float,
+    pts: list[list[float]],
+    ds: float,
+    center_s: float,
+    window_m: float,
+) -> tuple[float, float, float]:
+    """Proyecta (x, z) sobre la línea central restringido a una ventana [center_s ± window_m]."""
+    n = len(pts)
+    total_l = n * ds
+    c_idx = int(round(center_s / ds)) % n
+    half_steps = min(n // 2, max(4, int(math.ceil(window_m / ds))))
+    best_d2 = float("inf")
+    best_i = c_idx
+    for off in range(-half_steps, half_steps + 1):
+        i = (c_idx + off) % n
+        dx = x - pts[i][0]
+        dz = z - pts[i][2]
+        d2 = dx * dx + dz * dz
+        if d2 < best_d2:
+            best_d2 = d2
+            best_i = i
+    p_prev = pts[(best_i - 1) % n]
+    p_next = pts[(best_i + 1) % n]
+    tx, tz = p_next[0] - p_prev[0], p_next[2] - p_prev[2]
+    tl = math.hypot(tx, tz) or 1.0
+    tx, tz = tx / tl, tz / tl
+    rx, rz = -tz, tx
+    dx = x - pts[best_i][0]
+    dz = z - pts[best_i][2]
+    sd = dx * rx + dz * rz
+    s_val = (best_i * ds) % total_l
+    return s_val, sd, math.sqrt(best_d2)
+
+
 def _wrap_span(s_vals: list[float], total_l: float) -> tuple[float, float, float]:
     """Calcula (s0, s1, s_mid) mínimo en circuito cerrado soportando cruce por meta."""
     if not s_vals:
@@ -382,7 +418,10 @@ def extract_osm_buildings_and_bridges(
         if abs(sd_c) > 135.0:
             continue
 
-        v_proj = [_project_point(p[0], p[1], pts, ds) for p in poly]
+        # Proyectar vértices en una ventana local alrededor del centroide para evitar
+        # saltos al tramo opuesto en horquillas cerradas (ej. Stand F1 junto a La Source).
+        local_win = obb["length"] * 0.65 + 25.0
+        v_proj = [_project_point_local(p[0], p[1], pts, ds, s_c, local_win) for p in poly]
         s0, s1, s_mid = _wrap_span([vp[0] for vp in v_proj], total_l)
         abs_ds = [abs(vp[1]) for vp in v_proj]
         d0 = min(abs_ds)

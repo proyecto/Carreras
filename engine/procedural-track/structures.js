@@ -114,13 +114,42 @@ function transformProceduralPropStraight(
   }
 }
 
-function buildProceduralGrandstand(trk, set) {
-  const stand = trk && trk.stand;
+/**
+ * Calcula el desplazamiento vertical de una grada respecto a la calzada para apoyarla en el terreno.
+ * @param {object} stand - Definición de grada (d0, side, yOffset).
+ * @param {number} midS - Coordenada longitudinal central de la grada en metros.
+ * @param {number} trackY - Elevación de la línea central del circuito en midS.
+ * @param {function | null} [sampleTerrain] - Función opcional sampleTerrain(x, z) -> { y }.
+ * @returns {number} Desplazamiento vertical Y en metros.
+ */
+function resolveProceduralStandYOffset(stand, midS, trackY, sampleTerrain) {
+  if (stand && Number.isFinite(stand.yOffset)) return stand.yOffset;
   if (
     !stand ||
-    !Number.isFinite(stand.s0) ||
-    !Number.isFinite(stand.s1) ||
-    !Number.isFinite(stand.d0) ||
+    typeof sampleTerrain !== "function" ||
+    typeof trackPos !== "function" ||
+    !Number.isFinite(stand.d0)
+  ) {
+    return 0;
+  }
+  const side = stand.side === -1 ? -1 : 1;
+  const probe = new Float64Array(5);
+  trackPos(midS, side * Math.abs(stand.d0), probe);
+  const terr = sampleTerrain(probe[0], probe[2]);
+  if (!terr || !Number.isFinite(terr.y)) return 0;
+  return Math.max(0, terr.y - trackY);
+}
+
+/**
+ * Construye la grada principal (trk.stand) y todas las gradas adicionales (trk.stands).
+ * @param {object} trk - Especificación hidratada del circuito.
+ * @param {object} set - MeshSet donde registrar la geometría generada.
+ * @param {function | null} [sampleTerrain] - Muestreador opcional de elevación del terreno.
+ * @returns {void}
+ */
+function buildProceduralGrandstand(trk, set, sampleTerrain = null) {
+  if (
+    !trk ||
     typeof trackPos !== "function" ||
     typeof GrandstandProps === "undefined" ||
     typeof MeshBuilder === "undefined"
@@ -128,12 +157,33 @@ function buildProceduralGrandstand(trk, set) {
     return;
   }
 
+  const stand = trk.stand;
+  const hasMainStand =
+    !!stand &&
+    Number.isFinite(stand.s0) &&
+    Number.isFinite(stand.s1) &&
+    Number.isFinite(stand.d0);
+  const extraStands = Array.isArray(trk.stands)
+    ? trk.stands.filter(
+        (extra) =>
+          extra &&
+          Number.isFinite(extra.s0) &&
+          Number.isFinite(extra.s1) &&
+          Number.isFinite(extra.d0),
+      )
+    : [];
+
+  if (!hasMainStand && extraStands.length === 0) {
+    return;
+  }
+
   const standModels =
     typeof window !== "undefined" && Array.isArray(window.STAND_MODELS)
       ? window.STAND_MODELS
       : [];
-  const model = standModels.find((item) => item.id === trk.standModel);
-  if (!model) {
+  const defaultModel =
+    standModels.find((item) => item.id === trk.standModel) || standModels[0] || null;
+  if (!defaultModel) {
     globalThis.Logger?.warn(
       `[track] Falta el modelo de grada ${trk.standModel} para ${trk.id}`,
     );
@@ -143,84 +193,114 @@ function buildProceduralGrandstand(trk, set) {
   const mb = new MeshBuilder();
   const md = new MeshBuilder();
   const baseS = Number.isFinite(trk.startS) ? trk.startS : 0;
-  const mainLateralSign = stand.side === -1 ? 1 : -1;
-  const toTrackMain = (builder, startVertex) => {
-    transformProceduralPropToTrack(builder, startVertex, baseS, mainLateralSign);
-  };
 
-  GrandstandProps.createGrandstand(
-    { mb, md, toStraight: toTrackMain },
-    {
-      ...model.params,
-      s0: stand.s0,
-      s1: stand.s1,
-      d0: -Math.abs(stand.d0),
-    },
-  );
+  if (hasMainStand) {
+    const mainLateralSign = stand.side === -1 ? 1 : -1;
+    const toTrackMain = (builder, startVertex) => {
+      transformProceduralPropToTrack(builder, startVertex, baseS, mainLateralSign);
+    };
+    const mainRise = Number.isFinite(stand.rowRise)
+      ? stand.rowRise
+      : defaultModel.params.rise;
+    const mainYF = Number.isFinite(stand.params?.yF)
+      ? stand.params.yF
+      : Number.isFinite(stand.baseY)
+        ? Math.max(0.4, stand.baseY - mainRise)
+        : defaultModel.params.yF;
 
-  // Gradas adicionales en chicanes y horquillas (coordenadas absolutas s0..s1)
-  if (Array.isArray(trk.stands)) {
-    for (const extra of trk.stands) {
-      if (
-        !extra ||
-        !Number.isFinite(extra.s0) ||
-        !Number.isFinite(extra.s1) ||
-        !Number.isFinite(extra.d0)
-      ) {
-        continue;
-      }
-      const extraModel =
-        (extra.model && standModels.find((item) => item.id === extra.model)) ||
-        model;
-      const lateralSign = extra.side === -1 ? 1 : -1;
-      const yOff = Number.isFinite(extra.yOffset) ? extra.yOffset : 0;
-      const useStraight =
-        extra.straight === true || extraModel.generator === "modular";
-      const midS = (extra.s0 + extra.s1) * 0.5;
-      const yawOff = Number.isFinite(extra.yawOffset) ? extra.yawOffset : 0;
-      const toExtra = (builder, startVertex) => {
-        if (useStraight) {
-          transformProceduralPropStraight(
-            builder,
-            startVertex,
-            midS,
-            lateralSign,
-            yawOff,
-          );
-        } else {
-          transformProceduralPropToTrack(builder, startVertex, 0, lateralSign);
-        }
-        if (yOff !== 0) {
-          for (let i = startVertex; i < builder.nv; i++) {
-            builder.f32[i * 9 + 1] += yOff;
-          }
-        }
-      };
-      GrandstandProps.createGrandstand(
-        { mb, md, toStraight: toExtra },
-        {
-          ...extraModel.params,
-          ...(extra.params || {}),
-          s0: -extra.s1,
-          s1: -extra.s0,
-          d0: -Math.abs(extra.d0),
-        },
-      );
-      // Podio/muro de hormigón bajo gradas elevadas (ej. Raidillon Gold 3 sobre la ladera)
-      if (yOff > 0.5) {
-        const podStart = mb.nv;
-        const pLen = extra.s1 - extra.s0;
-        const pDep = Math.max(8, (extra.d1 || extra.d0 + 16) - extra.d0);
-        mb.mat(5, 220, 0, 0);
-        mb.color(0.24, 0.25, 0.27);
-        mb.box(
-          -(extra.s0 + extra.s1) * 0.5,
-          yOff * 0.5 - 1.0,
-          -(Math.abs(extra.d0) + pDep * 0.5),
-          pLen,
-          yOff + 2.0,
-          pDep,
+    GrandstandProps.createGrandstand(
+      { mb, md, toStraight: toTrackMain },
+      {
+        ...defaultModel.params,
+        ...(Number.isFinite(stand.rows) ? { nRows: stand.rows } : {}),
+        ...(Number.isFinite(stand.rowDepth) ? { run: stand.rowDepth } : {}),
+        ...(Number.isFinite(stand.rowRise) ? { rise: stand.rowRise } : {}),
+        yF: mainYF,
+        ...(stand.params || {}),
+        s0: stand.s0,
+        s1: stand.s1,
+        d0: -Math.abs(stand.d0),
+      },
+    );
+  }
+
+  // Gradas adicionales en chicanes, rectas y horquillas (coordenadas absolutas s0..s1)
+  const originProbe = new Float64Array(5);
+  for (const extra of extraStands) {
+    const extraModel =
+      (extra.model && standModels.find((item) => item.id === extra.model)) ||
+      defaultModel;
+    const lateralSign = extra.side === -1 ? 1 : -1;
+    const useStraight =
+      extra.straight === true || extraModel.generator === "modular";
+    const midS = (extra.s0 + extra.s1) * 0.5;
+    trackPos(midS, 0, originProbe);
+    const yOff = resolveProceduralStandYOffset(
+      extra,
+      midS,
+      originProbe[1],
+      sampleTerrain,
+    );
+    const yawOff = Number.isFinite(extra.yawOffset) ? extra.yawOffset : 0;
+    const toExtra = (builder, startVertex) => {
+      if (useStraight) {
+        transformProceduralPropStraight(
+          builder,
+          startVertex,
+          midS,
+          lateralSign,
+          yawOff,
         );
+      } else {
+        transformProceduralPropToTrack(builder, startVertex, 0, lateralSign);
+      }
+      if (yOff !== 0) {
+        for (let i = startVertex; i < builder.nv; i++) {
+          builder.f32[i * 9 + 1] += yOff;
+        }
+      }
+    };
+    const extraRise = Number.isFinite(extra.rowRise)
+      ? extra.rowRise
+      : extraModel.params.rise;
+    const extraYF = Number.isFinite(extra.params?.yF)
+      ? extra.params.yF
+      : Number.isFinite(extra.baseY)
+        ? Math.max(0.4, extra.baseY - extraRise)
+        : extraModel.params.yF;
+
+    GrandstandProps.createGrandstand(
+      { mb, md, toStraight: toExtra },
+      {
+        ...extraModel.params,
+        ...(Number.isFinite(extra.rows) ? { nRows: extra.rows } : {}),
+        ...(Number.isFinite(extra.rowDepth) ? { run: extra.rowDepth } : {}),
+        ...(Number.isFinite(extra.rowRise) ? { rise: extra.rowRise } : {}),
+        yF: extraYF,
+        ...(extra.params || {}),
+        s0: -extra.s1,
+        s1: -extra.s0,
+        d0: -Math.abs(extra.d0),
+      },
+    );
+    // Podio/muro de hormigón bajo gradas elevadas (ej. Raidillon sobre la ladera)
+    if (yOff > 0.5) {
+      const podStart = mb.nv;
+      const pLen = extra.s1 - extra.s0;
+      const pDep = Math.max(8, (extra.d1 || extra.d0 + 16) - extra.d0);
+      mb.mat(5, 220, 0, 0);
+      mb.color(0.24, 0.25, 0.27);
+      mb.box(
+        -(extra.s0 + extra.s1) * 0.5,
+        yOff * 0.5 - 1.0,
+        -(Math.abs(extra.d0) + pDep * 0.5),
+        pLen,
+        yOff + 2.0,
+        pDep,
+      );
+      if (useStraight) {
+        transformProceduralPropStraight(mb, podStart, midS, lateralSign, yawOff);
+      } else {
         transformProceduralPropToTrack(mb, podStart, 0, lateralSign);
       }
     }
