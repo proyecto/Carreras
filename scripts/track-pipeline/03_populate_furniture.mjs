@@ -298,8 +298,8 @@ export function populateFurniture(trackDir) {
   const osmBuildingsRaw = readJsonOr(path.join(trackDir, "source", "osm_buildings.json"), []);
   const osmBridgesRaw = readJsonOr(path.join(trackDir, "source", "osm_bridges.json"), []);
   const osmCaravanParksRaw = readJsonOr(path.join(trackDir, "source", "osm_caravan_parks.json"), []);
-  const autoCaravanPark =
-    Array.isArray(osmCaravanParksRaw) && osmCaravanParksRaw.length > 0 ? osmCaravanParksRaw[0] : null;
+  const autoCaravanParks = Array.isArray(osmCaravanParksRaw) ? osmCaravanParksRaw : [];
+  const autoCaravanPark = autoCaravanParks.length > 0 ? autoCaravanParks[0] : null;
   const osmMapped =
     fCfg.autoRules?.buildings !== false
       ? mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, ds, totalL)
@@ -375,6 +375,12 @@ export function populateFurniture(trackDir) {
     signageBoards,
     standingCrowds: fCfg.standingCrowds || [],
     caravanPark: fCfg.caravanPark || autoCaravanPark || null,
+    caravanParks:
+      Array.isArray(fCfg.caravanParks) && fCfg.caravanParks.length > 0
+        ? fCfg.caravanParks
+        : fCfg.caravanPark
+          ? [fCfg.caravanPark]
+          : autoCaravanParks,
   };
   const furnitureOut = path.join(trackDir, "04_furniture_compiled.json");
   fs.writeFileSync(furnitureOut, `${JSON.stringify(furnitureCompiled, null, 2)}\n`);

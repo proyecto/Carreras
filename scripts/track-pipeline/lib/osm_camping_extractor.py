@@ -162,7 +162,7 @@ def extract_osm_caravan_parks(
             if el["type"] != "way":
                 continue
             tags = el.get("tags") or {}
-            if tags.get("highway") != "service":
+            if tags.get("highway") != "service" or tags.get("access") == "private":
                 continue
             nds = el.get("nodes") or []
             if len(nds) < 12:
@@ -179,16 +179,20 @@ def extract_osm_caravan_parks(
             proj = [_project_point_local(p[0], p[1], pts, ds, s_c, 260.0) for p in poly]
             s0, s1, _ = _wrap_span([vp[0] for vp in proj], total_l)
             span = (s1 - s0) % total_l
-            if span < 180.0 or span > 460.0:
+            if span < 140.0 or span > 460.0:
                 continue
-            has_toilet = any(
-                t_side == side and ((t_s - s0) % total_l) <= span
+            has_nearby_toilet = any(
+                t_side == side
+                and (
+                    ((t_s - s0) % total_l) <= span + 260.0
+                    or ((s0 - t_s) % total_l) <= 260.0
+                )
                 for t_s, t_side, _ in toilets
             )
-            if not has_toilet:
+            if not has_nearby_toilet:
                 continue
             # Recortar extremos de acceso del bucle para ceñirse a la terraza útil de aparcamiento
-            trim_s = min(45.0, span * 0.14)
+            trim_s = min(40.0, span * 0.12)
             entry = _build_park_entry(
                 "Trackside Caravan Park",
                 f"osm_way_{el['id']}",
@@ -202,8 +206,19 @@ def extract_osm_caravan_parks(
             if entry:
                 candidates.append((1, entry))
 
+    # Deduplicar candidatos solapados en el mismo lado y emitir hasta 4 zonas detectadas
     candidates.sort(key=lambda item: (item[0], item[1]["s1"] - item[1]["s0"]), reverse=True)
-    parks = [item[1] for item in candidates[:2]]
+    parks: list[dict[str, Any]] = []
+    for _, cand in candidates:
+        overlaps = any(
+            p["side"] == cand["side"] and not (cand["s1"] < p["s0"] - 10 or cand["s0"] > p["s1"] + 10)
+            for p in parks
+        )
+        if not overlaps:
+            parks.append(cand)
+        if len(parks) >= 4:
+            break
+    parks.sort(key=lambda p: p["s0"])
     out_path = os.path.join(src_dir, "osm_caravan_parks.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(parks, f, ensure_ascii=False, indent=2)

@@ -176,9 +176,15 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
     }
   };
 
-  // 1. Parking de autocaravanas texturizadas
-  const cp = trk.caravanPark;
-  if (cp && Number.isFinite(cp.s0) && Number.isFinite(cp.s1)) {
+  // 1. Parkings de autocaravanas texturizadas (soporta múltiples zonas en trk.caravanParks)
+  const caravanList =
+    Array.isArray(trk.caravanParks) && trk.caravanParks.length > 0
+      ? trk.caravanParks
+      : trk.caravanPark
+        ? [trk.caravanPark]
+        : [];
+  for (const cp of caravanList) {
+    if (!cp || !Number.isFinite(cp.s0) || !Number.isFinite(cp.s1)) continue;
     const side = cp.side < 0 ? -1 : 1;
     const d0 = Math.abs(cp.d0 || 25);
     const rows = Math.max(1, cp.rows || 2);

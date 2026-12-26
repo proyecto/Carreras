@@ -40046,13 +40046,41 @@
     "name": "Trackside Caravan Park",
     "source": "osm_way_175199000",
     "side": -1,
-    "s0": 2677,
-    "s1": 2995,
+    "s0": 2672,
+    "s1": 3000,
     "d0": 16,
     "rows": 2,
     "rowSpacing": 11.5,
-    "countPerRow": 42,
+    "countPerRow": 44,
     "perpendicular": true,
     "tents": 0
-  }
+  },
+  "caravanParks": [
+    {
+      "name": "Trackside Caravan Park",
+      "source": "osm_way_175199000",
+      "side": -1,
+      "s0": 2672,
+      "s1": 3000,
+      "d0": 16,
+      "rows": 2,
+      "rowSpacing": 11.5,
+      "countPerRow": 44,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Trackside Caravan Park",
+      "source": "osm_way_175370752",
+      "side": -1,
+      "s0": 3072.5,
+      "s1": 3227.5,
+      "d0": 16,
+      "rows": 2,
+      "rowSpacing": 11.5,
+      "countPerRow": 21,
+      "perpendicular": true,
+      "tents": 0
+    }
+  ]
 }

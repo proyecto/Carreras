@@ -154,6 +154,9 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   if (c4?.standModel) track.standModel = c4.standModel;
   if (c4?.streetLightModel) track.streetLightModel = c4.streetLightModel;
   if (c4?.caravanPark) track.caravanPark = c4.caravanPark;
+  if (Array.isArray(c4?.caravanParks) && c4.caravanParks.length > 0) {
+    track.caravanParks = c4.caravanParks;
+  }
 
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${meta.id}.json`);
