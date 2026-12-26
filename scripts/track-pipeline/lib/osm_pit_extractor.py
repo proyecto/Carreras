@@ -300,14 +300,21 @@ def extract_osm_pit_lane(track_dir):
         entry_prof.append([round(s_val, 1), round(d_target, 1)])
     exit_prof = _sample_profile(proj_pairs, lane_s1, exit_s, length, pts, ds, road_side, side)
 
-    # Construir entrada en coordenadas de mundo (entryWaypoints + cono FIA + triángulo verde)
-    def _track_xz_at(s_val, d_val):
+    # Construir entrada en coordenadas 3D de mundo ([x, z, y] + cono FIA + triángulo verde)
+    def _track_y_at(s_val):
+        f_idx = (s_val / ds) % n
+        i0 = int(math.floor(f_idx)) % n
+        i1 = (i0 + 1) % n
+        frac = f_idx - math.floor(f_idx)
+        return pts[i0][1] + (pts[i1][1] - pts[i0][1]) * frac
+
+    def _track_xzy_at(s_val, d_val):
         idx_p = int(round(s_val / ds)) % n
         p0, p1 = pts[idx_p], pts[(idx_p + 1) % n]
         tx, tz = p1[0] - p0[0], p1[2] - p0[2]
         tl = math.hypot(tx, tz) or 1.0
         nx, nz = (-tz / tl) * side, (tx / tl) * side
-        return [round(p0[0] + nx * d_val, 2), round(p0[2] + nz * d_val, 2)]
+        return [round(p0[0] + nx * d_val, 2), round(p0[2] + nz * d_val, 2), round(_track_y_at(s_val), 2)]
 
     entry_world_span = _circ_span(entry_split_s, lane_s0, length)
     raw_entry_wp = []
@@ -315,18 +322,26 @@ def extract_osm_pit_lane(track_dir):
         off_p = _circ_span(entry_split_s, s_p, length)
         if off_p <= entry_world_span:
             if not raw_entry_wp or math.hypot(wx - raw_entry_wp[-1][0], wz - raw_entry_wp[-1][1]) >= 8.0:
-                raw_entry_wp.append([round(wx, 2), round(wz, 2)])
+                raw_entry_wp.append([round(wx, 2), round(wz, 2), round(_track_y_at(s_p), 2)])
     mid_pit_d = (wall_d + outer_d) * 0.5
-    raw_entry_wp.append(_track_xz_at(lane_s0, mid_pit_d))
+    raw_entry_wp.append(_track_xzy_at(lane_s0, mid_pit_d))
+
+    # Suavizar ligeramente la cota Y de los waypoints intermedios preservando extremos
+    if len(raw_entry_wp) >= 3:
+        ys = [wp[2] for wp in raw_entry_wp]
+        for _ in range(2):
+            ys = [ys[0]] + [0.25 * ys[k - 1] + 0.5 * ys[k] + 0.25 * ys[k + 1] for k in range(1, len(ys) - 1)] + [ys[-1]]
+        for k, y_sm in enumerate(ys):
+            raw_entry_wp[k][2] = round(y_sm, 2)
 
     # Cono naranja/blanco FIA en la bifurcación y triángulo verde compacto justo delante del morro del muro TecPro
     bollard_s = (entry_split_s + 16.0) % length
     b_idx = int(round(bollard_s / ds)) % n
-    bollard_pos = _track_xz_at(bollard_s, road_side[b_idx] + 1.1)
+    bollard_pos = _track_xzy_at(bollard_s, road_side[b_idx] + 1.1)
     tri_nose_s = (wall_start_s - 20.0) % length
-    tri_nose = _track_xz_at(tri_nose_s, road_side[int(round(tri_nose_s / ds)) % n] + 0.8)
-    tri_track = _track_xz_at(wall_start_s, road_side[int(round(wall_start_s / ds)) % n] + 0.4)
-    tri_wall = _track_xz_at(wall_start_s, wall_d - 0.15)
+    tri_nose = _track_xzy_at(tri_nose_s, road_side[int(round(tri_nose_s / ds)) % n] + 0.8)
+    tri_track = _track_xzy_at(wall_start_s, road_side[int(round(wall_start_s / ds)) % n] + 0.4)
+    tri_wall = _track_xzy_at(wall_start_s, wall_d - 0.15)
     green_triangle = [tri_nose, tri_track, tri_wall]
 
     pit_obj = {
