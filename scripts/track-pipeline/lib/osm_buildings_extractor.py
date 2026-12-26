@@ -272,8 +272,9 @@ def _classify_building(
             h = tag_h or (levels * 3.8 if levels else 10.5)
             return "pit_building", "modern_glass", round(h, 1), roof or "flat"
 
-    if any(k in text for k in ("pit building", "boxes", "pit garage", "f1 pit", "endurance pit")) and length >= 35.0:
-        if "endurance" in text or "old pit" in text or "24h" in text:
+    pit_keys = ("pit building", "boxes", "pit garage", "f1 pit", "endurance pit", "stand endurance", "old pit", "support pit")
+    if any(k in text for k in pit_keys) and length >= 35.0:
+        if any(k in text for k in ("endurance", "old pit", "support pit", "24h")):
             return "endurance_pit_building", "paddock_garage", round(tag_h or 6.5, 1), "flat"
         return "pit_building", "modern_glass", round(tag_h or 10.5, 1), "flat"
 
@@ -282,7 +283,8 @@ def _classify_building(
         h = tag_h or 5.5
         return "tent", "modern_glass", round(h, 1), roof or "pyramidal"
 
-    # 5. Casas / chalets residenciales pequeños
+    # 5. Casas / chalets residenciales pequeños (incluyendo casas con dirección postal real)
+    has_address = bool(tags.get("addr:housenumber") and tags.get("addr:street"))
     if (
         btag in ("house", "detached", "residential", "cabin", "chalet", "bungalow", "farm")
         and length <= 24.0
@@ -290,6 +292,9 @@ def _classify_building(
     ):
         h = tag_h or (levels * 3.1 if levels else 6.2)
         return "chalet", "brick_villa", round(h, 1), roof or "gabled"
+    if has_address and btag == "yes" and length <= 30.0 and width <= 24.0:
+        h = tag_h or (levels * 3.2 if levels else 6.8)
+        return "circuit_building", "brick_villa", round(h, 1), roof or "gabled"
 
     # 6. Edificio arquitectónico de circuito con huella real (media center, medical, hangares, oficinas...)
     if btag in ("industrial", "warehouse", "garages", "garage", "hangar", "service", "shed"):
@@ -474,6 +479,8 @@ def extract_osm_buildings_and_bridges(
             b_entry["wallColor"] = wall_col
         if roof_col:
             b_entry["roofColor"] = roof_col
+        if tags.get("addr:housenumber") and tags.get("addr:street"):
+            b_entry["hasAddress"] = True
         buildings.append(b_entry)
 
     buildings.sort(key=lambda b: b["s"])

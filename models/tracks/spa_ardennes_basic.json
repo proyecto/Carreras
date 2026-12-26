@@ -29904,6 +29904,23 @@
   "bridges": [],
   "paddockProps": [
     {
+      "name": "Trackside House",
+      "model": "ardennes_chalet",
+      "s": 386,
+      "side": -1,
+      "d": 42.6,
+      "followTerrain": true,
+      "onEmbankment": true
+    },
+    {
+      "name": "Stand Endurance",
+      "model": "endurance_pit_building",
+      "s": 844,
+      "side": 1,
+      "d": 19.1,
+      "bayCount": 22
+    },
+    {
       "name": "house",
       "model": "ardennes_chalet",
       "s": 1022,
@@ -29923,6 +29940,61 @@
     }
   ],
   "osmBuildings": [
+    {
+      "name": "yes",
+      "style": "brick_villa",
+      "height": 6.8,
+      "roofShape": "gabled",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -215.15,
+      "cz": -282.99,
+      "length": 13.45,
+      "width": 12.03,
+      "ux": 0.7675,
+      "uz": -0.641,
+      "s": 352,
+      "side": -1,
+      "d0": 26,
+      "footprint": [
+        [
+          -207.32,
+          -284.03
+        ],
+        [
+          -210.69,
+          -281.29
+        ],
+        [
+          -213.32,
+          -278.43
+        ],
+        [
+          -212.59,
+          -277.31
+        ],
+        [
+          -216.46,
+          -274.06
+        ],
+        [
+          -224.17,
+          -283.3
+        ],
+        [
+          -220.36,
+          -286.4
+        ],
+        [
+          -219.35,
+          -285.5
+        ],
+        [
+          -212.89,
+          -290.77
+        ]
+      ]
+    },
     {
       "name": "Fan Shop",
       "style": "modern_glass",

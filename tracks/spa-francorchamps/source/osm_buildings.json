@@ -262,7 +262,7 @@
     "name": "yes",
     "building": "yes",
     "kind": "circuit_building",
-    "style": "paddock_garage",
+    "style": "brick_villa",
     "s": 352.0,
     "s0": 344.0,
     "s1": 360.0,
@@ -277,8 +277,8 @@
     "ux": 0.7675,
     "uz": -0.641,
     "yawOffset": 1.4445,
-    "height": 5.5,
-    "roofShape": "flat",
+    "height": 6.8,
+    "roofShape": "gabled",
     "area": 136.0,
     "footprint": [
       [
@@ -317,14 +317,15 @@
         -212.89,
         -290.77
       ]
-    ]
+    ],
+    "hasAddress": true
   },
   {
     "source": "osm_way_77352259",
     "name": "yes",
     "building": "yes",
     "kind": "circuit_building",
-    "style": "concrete_office",
+    "style": "brick_villa",
     "s": 386.0,
     "s0": 380.0,
     "s1": 392.0,
@@ -339,8 +340,8 @@
     "ux": -0.6004,
     "uz": -0.7997,
     "yawOffset": -0.8193,
-    "height": 5.5,
-    "roofShape": "flat",
+    "height": 6.8,
+    "roofShape": "gabled",
     "area": 315.7,
     "footprint": [
       [
@@ -391,7 +392,8 @@
         -232.12,
         -354.15
       ]
-    ]
+    ],
+    "hasAddress": true
   },
   {
     "source": "osm_way_1509741663",
@@ -831,8 +833,8 @@
     "source": "osm_way_77352249",
     "name": "Stand Endurance",
     "building": "yes",
-    "kind": "circuit_building",
-    "style": "concrete_office",
+    "kind": "endurance_pit_building",
+    "style": "paddock_garage",
     "s": 844.0,
     "s0": 688.0,
     "s1": 1000.0,
@@ -847,7 +849,7 @@
     "ux": 0.6737,
     "uz": 0.739,
     "yawOffset": 0.0038,
-    "height": 8.0,
+    "height": 6.5,
     "roofShape": "flat",
     "area": 2687.8,
     "footprint": [
@@ -2529,7 +2531,8 @@
         -228.87,
         1477.06
       ]
-    ]
+    ],
+    "hasAddress": true
   },
   {
     "source": "osm_way_1509741668",
@@ -2865,7 +2868,8 @@
         -288.54,
         1263.46
       ]
-    ]
+    ],
+    "hasAddress": true
   },
   {
     "source": "osm_way_175688517",

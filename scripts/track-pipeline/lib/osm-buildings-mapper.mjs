@@ -97,7 +97,7 @@ function isNotableCircuitBuilding(b) {
   const hasRealName = nameL.length > 0 && !["yes", "building", "house", "roof", "shed", "garage", "toilets"].includes(nameL);
   const area = Number.isFinite(b.area) ? b.area : (b.length || 0) * (b.width || 0);
   if (!Number.isFinite(b.d0) || b.d0 > 85) return false;
-  if (hasRealName) return area >= 95;
+  if (hasRealName || b.hasAddress) return area >= 95;
   return area >= 180;
 }
 
@@ -195,7 +195,7 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
     }
 
     if (kind === "endurance_pit_building") {
-      const bayCount = Math.max(4, Math.min(18, Math.round((b.length || 80) / 14)));
+      const bayCount = Math.max(4, Math.min(22, Math.round((b.length || 80) / 14)));
       paddockProps.push({
         name: b.name || "Endurance Pit Building",
         model: "endurance_pit_building",
@@ -232,31 +232,39 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
     }
 
     // Edificio arquitectónico con huella poligonal exacta de OpenStreetMap (solo edificios relevantes)
-    if (
-      Array.isArray(b.footprint) &&
-      b.footprint.length >= 3 &&
-      isOutsideBarriers(b, c2, ds) &&
-      isNotableCircuitBuilding(b)
-    ) {
-      const arch = resolveRealBuildingStyle(b);
-      osmBuildings.push({
-        name: b.name || "Circuit Building",
-        style: arch.style,
-        height: arch.height,
-        roofShape: arch.roofShape,
-        wallColor: b.wallColor || null,
-        roofColor: b.roofColor || null,
-        cx: b.cx,
-        cz: b.cz,
-        length: b.length,
-        width: b.width,
-        ux: b.ux,
-        uz: b.uz,
-        s: b.s,
-        side: b.side < 0 ? -1 : 1,
-        d0: b.d0,
-        footprint: b.footprint,
-      });
+    if (Array.isArray(b.footprint) && b.footprint.length >= 3 && isNotableCircuitBuilding(b)) {
+      if (isOutsideBarriers(b, c2, ds)) {
+        const arch = resolveRealBuildingStyle(b);
+        osmBuildings.push({
+          name: b.name || "Circuit Building",
+          style: arch.style,
+          height: arch.height,
+          roofShape: arch.roofShape,
+          wallColor: b.wallColor || null,
+          roofColor: b.roofColor || null,
+          cx: b.cx,
+          cz: b.cz,
+          length: b.length,
+          width: b.width,
+          ux: b.ux,
+          uz: b.uz,
+          s: b.s,
+          side: b.side < 0 ? -1 : 1,
+          d0: b.d0,
+          footprint: b.footprint,
+        });
+      } else if (b.hasAddress && b.style === "brick_villa") {
+        // Casa con dirección postal real rozando una escapatoria de curva -> colocar como chalet fuera del muro
+        paddockProps.push({
+          name: b.name && b.name !== "yes" ? b.name : "Trackside House",
+          model: "ardennes_chalet",
+          s: b.s,
+          side: b.side < 0 ? -1 : 1,
+          d: round2(Math.max(b.d || 34, b.d0 + 5.0)),
+          followTerrain: true,
+          onEmbankment: true,
+        });
+      }
     }
   }
 
