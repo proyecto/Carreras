@@ -15,6 +15,7 @@ const BARRIER_COLORS = {
   painted_wall: "#f8fafc",
   wall: "#cbd5e1",
   tecpro: "#ef4444",
+  catch_fence: "#38bdf8",
   none: "#475569",
 };
 
@@ -154,9 +155,10 @@ function drawPitCorridor(ctx, view, wps, side, kind, sel) {
  * @param {object} trk - Circuito JSON cargado.
  * @param {Record<string, boolean>} layers - Visibilidad por capa.
  * @param {object | null} sel - Objeto seleccionado actualmente.
+ * @param {object | null} [overlay] - Superposición opcional (muro en dibujo, tramo activo).
  * @returns {void}
  */
-export function renderTrack2D(ctx, view, trk, layers, sel) {
+export function renderTrack2D(ctx, view, trk, layers, sel, overlay = null) {
   ctx.clearRect(0, 0, view.w, view.h);
   drawGrid(ctx, view);
   if (!trk || !Array.isArray(trk.points) || trk.points.length < 3) return;
@@ -164,6 +166,43 @@ export function renderTrack2D(ctx, view, trk, layers, sel) {
   const pts = trk.points;
   const n = pts.length;
   const ds = trk.ds || 4;
+
+  // 0a. Mapa de densidad forestal (foliageDensityL / R)
+  if (layers.foliage) {
+    for (const side of [-1, 1]) {
+      const fArr = side < 0 ? trk.foliageDensityL : trk.foliageDensityR;
+      const bArr = side < 0 ? trk.barL : trk.barR;
+      if (!Array.isArray(fArr)) continue;
+      for (let i = 0; i < n; i += 3) {
+        const dens = fArr[i] || 0;
+        if (dens < 0.12) continue;
+        const j = (i + 3) % n;
+        const b0 = (bArr ? bArr[i] : 14) + 3;
+        const b1 = (bArr ? bArr[j] : 14) + 3;
+        const p0In = trackPos(trk, i * ds, side * b0);
+        const p0Out = trackPos(trk, i * ds, side * (b0 + 18 + dens * 24));
+        const p1Out = trackPos(trk, j * ds, side * (b1 + 18 + dens * 24));
+        const p1In = trackPos(trk, j * ds, side * b1);
+        traceWorldPoly(ctx, view, [[p0In.x, p0In.z], [p0Out.x, p0Out.z], [p1Out.x, p1Out.z], [p1In.x, p1In.z]]);
+        ctx.fillStyle = `rgba(34, 197, 94, ${(0.08 + dens * 0.22).toFixed(2)})`;
+        ctx.fill();
+      }
+    }
+  }
+
+  // 0b. Taludes / Embankments
+  if (layers.embankments && Array.isArray(trk.embankments)) {
+    trk.embankments.forEach((emb, idx) => {
+      const rect = standRectWorld(trk, emb.s0, emb.s1, emb.dStart || 16, emb.dEnd || 55, emb.side < 0 ? -1 : 1);
+      traceWorldPoly(ctx, view, rect, true);
+      const isSel = sel && sel.type === "embankment" && sel.index === idx;
+      ctx.fillStyle = isSel ? "rgba(250, 204, 21, 0.25)" : "rgba(132, 204, 22, 0.14)";
+      ctx.fill();
+      ctx.strokeStyle = isSel ? "#facc15" : "rgba(163, 230, 53, 0.45)";
+      ctx.lineWidth = isSel ? 2 : 1;
+      ctx.stroke();
+    });
+  }
 
   // 1. Escapatorias y grava (runoffs)
   if (layers.runoffs) {
@@ -313,18 +352,69 @@ export function renderTrack2D(ctx, view, trk, layers, sel) {
     });
   }
 
-  // 6. Edificios OSM poligonales
+  // 6. Edificios OSM poligonales (con vértices arrastrables al seleccionar)
   if (layers.buildings && Array.isArray(trk.osmBuildings)) {
     trk.osmBuildings.forEach((b, idx) => {
       if (!Array.isArray(b.footprint) || b.footprint.length < 3) return;
       traceWorldPoly(ctx, view, b.footprint, true);
-      const isSel = sel && sel.type === "osmBuilding" && sel.index === idx;
+      const isSel = sel && (sel.type === "osmBuilding" || sel.type === "osmBuildingVertex") && sel.index === idx;
       ctx.fillStyle = isSel ? "rgba(250, 204, 21, 0.42)" : "rgba(249, 115, 22, 0.34)";
       ctx.fill();
       ctx.strokeStyle = isSel ? "#facc15" : "#fb923c";
       ctx.lineWidth = isSel ? 2.5 : 1.3;
       ctx.stroke();
+      if (isSel) {
+        b.footprint.forEach((vp, vi) => {
+          const [vx, vy] = worldToScreen(view, vp[0], vp[1]);
+          const isV = sel.type === "osmBuildingVertex" && sel.vertexIndex === vi;
+          ctx.beginPath();
+          ctx.arc(vx, vy, isV ? 6 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = isV ? "#facc15" : "#fb923c";
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+      }
     });
+  }
+
+  // 6b. Muros libres personalizados (trk.customWalls) y vallas FIA (catchFences)
+  if (layers.customWalls && Array.isArray(trk.customWalls)) {
+    trk.customWalls.forEach((cw, idx) => {
+      if (!cw || !Array.isArray(cw.points) || cw.points.length < 2) return;
+      const isSel = sel && (sel.type === "customWall" || sel.type === "customWallWp") && sel.index === idx;
+      traceWorldPoly(ctx, view, cw.points, false);
+      ctx.strokeStyle = isSel ? "#facc15" : BARRIER_COLORS[cw.style] || "#f8fafc";
+      ctx.lineWidth = Math.max(2.5, view.scale * (cw.style === "tecpro" ? 0.85 : 0.45));
+      ctx.stroke();
+      if (isSel || view.scale >= 0.7) {
+        cw.points.forEach((wp, wi) => {
+          const [wx, wy] = worldToScreen(view, wp[0], wp[1]);
+          const isNode = sel && sel.type === "customWallWp" && sel.index === idx && sel.vertexIndex === wi;
+          ctx.beginPath();
+          ctx.arc(wx, wy, isNode ? 6 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = isNode ? "#facc15" : BARRIER_COLORS[cw.style] || "#fff";
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+      }
+    });
+  }
+  if (layers.barriers && Array.isArray(trk.catchFences)) {
+    ctx.setLineDash([5, 4]);
+    trk.catchFences.forEach((cf, idx) => {
+      const p0 = trackPos(trk, cf.s0, (cf.side < 0 ? -1 : 1) * 14);
+      const p1 = trackPos(trk, cf.s1, (cf.side < 0 ? -1 : 1) * 14);
+      const isSel = sel && sel.type === "catchFence" && sel.index === idx;
+      traceWorldPoly(ctx, view, [[p0.x, p0.z], [p1.x, p1.z]], false);
+      ctx.strokeStyle = isSel ? "#facc15" : "#38bdf8";
+      ctx.lineWidth = isSel ? 3 : 2;
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
   }
 
   // 7. Parkings de autocaravanas
@@ -386,7 +476,7 @@ export function renderTrack2D(ctx, view, trk, layers, sel) {
     });
   }
 
-  // 10. Etiquetas de curvas (T1..T18)
+  // 10. Etiquetas de curvas (T1..T18) y superposición de herramienta activa
   if (layers.labels && Array.isArray(trk.corners)) {
     ctx.font = "600 11px -apple-system, sans-serif";
     ctx.textAlign = "center";
@@ -398,5 +488,13 @@ export function renderTrack2D(ctx, view, trk, layers, sel) {
       ctx.fillStyle = "#e2e8f0";
       ctx.fillText(c.name || "T", sx, sy + 2);
     }
+  }
+  if (overlay && Array.isArray(overlay.draftWall) && overlay.draftWall.length >= 1) {
+    traceWorldPoly(ctx, view, overlay.draftWall, false);
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 }

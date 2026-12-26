@@ -8,6 +8,8 @@
  *   comisarios, vallas, tramos de barrera/escapatoria y modelos globales del circuito.
  */
 
+import { buildElevationProfileWidget } from "./elevation-profile.js";
+
 /**
  * Crea un campo numérico o de texto con enlace reactivo.
  * @param {string} label - Etiqueta visible.
@@ -83,15 +85,27 @@ function makeCheckbox(label, checked, onChange) {
  * @param {function(): void} onMutate - Callback tras modificar.
  * @returns {void}
  */
-export function renderSurfaceEditor(body, trk, onMutate) {
+export function renderSurfaceEditor(body, trk, onMutate, initSpan = null) {
   body.innerHTML = "";
-  const state = { s0: 0, s1: 120, side: -1, barDist: "", barrierStyle: "", runoffStyle: "", kerb: "" };
+  const state = {
+    s0: initSpan?.s0 ?? 0,
+    s1: initSpan?.s1 ?? 120,
+    side: initSpan?.side ?? -1,
+    barDist: "",
+    barrierStyle: "",
+    runoffStyle: "",
+    kerb: "",
+    foliage: "",
+  };
+  const hint = document.createElement("p");
+  hint.className = "muted";
+  hint.textContent = "Haz clic en el mapa para fijar s0, s1 y lado automáticamente, o escríbelos abajo.";
   const grid = document.createElement("div");
   grid.className = "field-grid";
   grid.append(
     makeInputField("s0 (m)", state.s0, "number", (v) => { state.s0 = Number(v); }),
     makeInputField("s1 (m)", state.s1, "number", (v) => { state.s1 = Number(v); }),
-    makeSelectField("Lado", "-1", [{ value: "-1", label: "Izquierda (-1)" }, { value: "1", label: "Derecha (+1)" }], (v) => { state.side = Number(v); }),
+    makeSelectField("Lado", String(state.side), [{ value: "-1", label: "Izquierda (-1)" }, { value: "1", label: "Derecha (+1)" }], (v) => { state.side = Number(v); }),
     makeInputField("Distancia muro barL/R (m)", "", "number", (v) => { state.barDist = v; }, { step: "0.5", full: true }),
     makeSelectField("Estilo de barrera", "", [
       { value: "", label: "(Sin cambios)" },
@@ -115,6 +129,7 @@ export function renderSurfaceEditor(body, trk, onMutate) {
       { value: "2", label: "Piano + apéndice turquesa (2)" },
       { value: "3", label: "Piano + sausage kerb 3D (3)" },
     ], (v) => { state.kerb = v; }),
+    makeInputField("Densidad bosque (0.0 .. 1.0)", "", "number", (v) => { state.foliage = v; }, { step: "0.1", full: true }),
   );
   const btn = document.createElement("button");
   btn.className = "btn-primary";
@@ -122,21 +137,23 @@ export function renderSurfaceEditor(body, trk, onMutate) {
   btn.addEventListener("click", () => {
     const ds = trk.ds || 4;
     const n = trk.points.length;
-    const i0 = Math.max(0, Math.round(state.s0 / ds));
-    const i1 = Math.min(n - 1, Math.round(state.s1 / ds));
+    const i0 = Math.max(0, Math.round(Math.min(state.s0, state.s1) / ds));
+    const i1 = Math.min(n - 1, Math.round(Math.max(state.s0, state.s1) / ds));
     const barArr = state.side < 0 ? trk.barL : trk.barR;
     const bStArr = state.side < 0 ? trk.barrierStyleL : trk.barrierStyleR;
     const rStArr = state.side < 0 ? trk.runoffStyleL : trk.runoffStyleR;
     const kArr = state.side < 0 ? trk.kerbL : trk.kerbR;
+    const fArr = state.side < 0 ? trk.foliageDensityL : trk.foliageDensityR;
     for (let i = i0; i <= i1; i++) {
       if (state.barDist !== "" && Array.isArray(barArr)) barArr[i] = Number(state.barDist);
       if (state.barrierStyle && Array.isArray(bStArr)) bStArr[i] = state.barrierStyle;
       if (state.runoffStyle && Array.isArray(rStArr)) rStArr[i] = state.runoffStyle;
       if (state.kerb !== "" && Array.isArray(kArr)) kArr[i] = Number(state.kerb);
+      if (state.foliage !== "" && Array.isArray(fArr)) fArr[i] = Math.max(0, Math.min(1, Number(state.foliage)));
     }
     onMutate();
   });
-  body.append(grid, btn);
+  body.append(hint, grid, btn);
 }
 
 /**
@@ -209,7 +226,7 @@ export function renderSelectionInspector(body, titleEl, delBtn, trk, catData, se
   if (sel.type === "pitEntryWp" || sel.type === "pitExitWp") {
     const arr = sel.type === "pitEntryWp" ? trk.pit.entryWaypoints : trk.pit.exitWaypoints;
     const wp = arr[sel.index];
-    titleEl.textContent = `${sel.type === "pitEntryWp" ? "Nodo Entrada Boxes" : "Nodo Salida Boxes"} #${sel.index}`;
+    titleEl.textContent = `${sel.type === "pitEntryWp" ? "Entrada Boxes" : "Salida Boxes"} #${sel.index}`;
     grid.append(
       makeInputField("X (m)", wp[0], "number", (v) => { wp[0] = Number(v); onMutate(); }, { step: "0.2" }),
       makeInputField("Z (m)", wp[1], "number", (v) => { wp[1] = Number(v); onMutate(); }, { step: "0.2" }),
@@ -217,10 +234,11 @@ export function renderSelectionInspector(body, titleEl, delBtn, trk, catData, se
       makeInputField("Ancho interior (m)", wp[3] ?? 4.5, "number", (v) => { wp[3] = Number(v); onMutate(); }, { step: "0.2" }),
       makeInputField("Ancho exterior (m)", wp[4] ?? 4.5, "number", (v) => { wp[4] = Number(v); onMutate(); }, { step: "0.2" }),
     );
-    body.append(
-      grid,
-      makeCheckbox("Muro interior (lado pista)", !!wp[5], (c) => { wp[5] = c ? 1 : 0; onMutate(); }),
-      makeCheckbox("Muro exterior (lado paddock)", wp[6] !== 0, (c) => { wp[6] = c ? 1 : 0; onMutate(); }),
+    const elevWidget = buildElevationProfileWidget(
+      trk, arr, sel.index,
+      (nextIdx) => actions.onSelect({ type: sel.type, index: nextIdx }),
+      () => { onMutate(); actions.onSelect(sel); },
+      { isPitCorridor: true },
     );
     const btnRow = document.createElement("div");
     btnRow.className = "btn-row";
@@ -228,7 +246,66 @@ export function renderSelectionInspector(body, titleEl, delBtn, trk, catData, se
     addAfter.textContent = "+ Insertar nodo después";
     addAfter.addEventListener("click", () => onInsertPitWp(sel.type, sel.index));
     btnRow.append(addAfter);
-    body.append(btnRow);
+    body.append(
+      grid,
+      makeCheckbox("Muro interior (lado pista)", !!wp[5], (c) => { wp[5] = c ? 1 : 0; onMutate(); }),
+      makeCheckbox("Muro exterior (lado paddock)", wp[6] !== 0, (c) => { wp[6] = c ? 1 : 0; onMutate(); }),
+      btnRow,
+      elevWidget,
+    );
+    return;
+  }
+
+  if (sel.type === "customWallWp" || sel.type === "customWall") {
+    const cw = trk.customWalls[sel.index];
+    const vi = sel.vertexIndex ?? 0;
+    const wp = cw.points[vi];
+    titleEl.textContent = `Muro Libre #${sel.index + 1} (nodo ${vi})`;
+    grid.append(
+      makeSelectField("Tipo de muro", cw.style || "painted_wall", [
+        { value: "painted_wall", label: "Muro hormigón blanco FIA" },
+        { value: "wall", label: "Muro hormigón gris" },
+        { value: "armco", label: "Guardarraíl Armco metálico" },
+        { value: "tecpro", label: "Barrera TecPro roja/amarilla" },
+        { value: "catch_fence", label: "Muro + Valla FIA metálica" },
+      ], (v) => { cw.style = v; onMutate(); }),
+      makeInputField("Altura (m)", cw.height ?? 1.12, "number", (v) => { cw.height = Number(v); onMutate(); }, { step: "0.1" }),
+      makeInputField("Semigrosor (m)", cw.halfThick ?? 0.22, "number", (v) => { cw.halfThick = Number(v); onMutate(); }, { step: "0.05" }),
+      makeInputField("Nodo X (m)", wp[0], "number", (v) => { wp[0] = Number(v); onMutate(); }, { step: "0.2" }),
+      makeInputField("Nodo Z (m)", wp[1], "number", (v) => { wp[1] = Number(v); onMutate(); }, { step: "0.2" }),
+      makeInputField("Nodo Y (m)", wp[2] ?? 0, "number", (v) => { wp[2] = Number(v); onMutate(); }, { step: "0.1" }),
+    );
+    const addBtn = document.createElement("button");
+    addBtn.textContent = "+ Insertar vértice";
+    addBtn.addEventListener("click", () => {
+      const a = cw.points[vi];
+      const b = cw.points[Math.min(cw.points.length - 1, vi + 1)];
+      cw.points.splice(vi + 1, 0, [Number(((a[0] + b[0]) * 0.5).toFixed(2)), Number(((a[1] + b[1]) * 0.5).toFixed(2)), a[2] ?? b[2] ?? 0]);
+      onMutate();
+      actions.onSelect({ type: "customWallWp", index: sel.index, vertexIndex: vi + 1 });
+    });
+    const elevWidget = buildElevationProfileWidget(
+      trk, cw.points, vi,
+      (nextIdx) => actions.onSelect({ type: "customWallWp", index: sel.index, vertexIndex: nextIdx }),
+      () => { onMutate(); actions.onSelect(sel); },
+    );
+    body.append(grid, addBtn, elevWidget);
+    return;
+  }
+
+  if (sel.type === "embankment") {
+    const emb = trk.embankments[sel.index];
+    titleEl.textContent = `Talud / Ladera #${sel.index + 1}`;
+    grid.append(
+      makeInputField("s0 (m)", emb.s0, "number", (v) => { emb.s0 = Number(v); onMutate(); }),
+      makeInputField("s1 (m)", emb.s1, "number", (v) => { emb.s1 = Number(v); onMutate(); }),
+      makeInputField("Altura (m)", emb.height ?? 4.5, "number", (v) => { emb.height = Number(v); onMutate(); }, { step: "0.5" }),
+      makeInputField("dStart (m)", emb.dStart ?? 16, "number", (v) => { emb.dStart = Number(v); onMutate(); }),
+      makeInputField("dPeak (m)", emb.dPeak ?? 34, "number", (v) => { emb.dPeak = Number(v); onMutate(); }),
+      makeInputField("dEnd (m)", emb.dEnd ?? 68, "number", (v) => { emb.dEnd = Number(v); onMutate(); }),
+      makeSelectField("Lado", String(emb.side ?? -1), [{ value: "-1", label: "Izquierda (-1)" }, { value: "1", label: "Derecha (+1)" }], (v) => { emb.side = Number(v); onMutate(); }),
+    );
+    body.append(grid);
     return;
   }
 
@@ -251,7 +328,7 @@ export function renderSelectionInspector(body, titleEl, delBtn, trk, catData, se
     return;
   }
 
-  if (sel.type === "osmBuilding") {
+  if (sel.type === "osmBuilding" || sel.type === "osmBuildingVertex") {
     const b = trk.osmBuildings[sel.index];
     titleEl.textContent = `Edificio OSM: ${b.name || "#" + sel.index}`;
     grid.append(

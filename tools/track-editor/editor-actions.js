@@ -41,6 +41,26 @@ export function hitTestTrack(trk, view, layers, sx, sy) {
     }
   }
 
+  if (layers.customWalls && Array.isArray(trk.customWalls)) {
+    for (let i = 0; i < trk.customWalls.length; i++) {
+      const pts = trk.customWalls[i].points || [];
+      for (let k = 0; k < pts.length; k++) {
+        const [px, py] = worldToScreen(view, pts[k][0], pts[k][1]);
+        if (Math.hypot(px - sx, py - sy) <= hitPx) return { type: "customWallWp", index: i, vertexIndex: k };
+      }
+    }
+  }
+
+  if (layers.buildings && Array.isArray(trk.osmBuildings)) {
+    for (let i = 0; i < trk.osmBuildings.length; i++) {
+      const fp = trk.osmBuildings[i].footprint || [];
+      for (let k = 0; k < fp.length; k++) {
+        const [px, py] = worldToScreen(view, fp[k][0], fp[k][1]);
+        if (Math.hypot(px - sx, py - sy) <= 7) return { type: "osmBuildingVertex", index: i, vertexIndex: k };
+      }
+    }
+  }
+
   if (layers.props && Array.isArray(trk.paddockProps)) {
     for (let i = 0; i < trk.paddockProps.length; i++) {
       const pr = trk.paddockProps[i];
@@ -92,6 +112,13 @@ export function hitTestTrack(trk, view, layers, sx, sy) {
       const depth = (cp.rows || 2) * (cp.rowSpacing || 11.5) + 4;
       const rect = standRectWorld(trk, cp.s0, cp.s1, Math.abs(cp.d0 || 16), Math.abs(cp.d0 || 16) + depth, cp.side < 0 ? -1 : 1);
       if (pointInPoly(wx, wz, rect)) return { type: "caravanPark", index: i };
+    }
+  }
+  if (layers.embankments && Array.isArray(trk.embankments)) {
+    for (let i = 0; i < trk.embankments.length; i++) {
+      const emb = trk.embankments[i];
+      const rect = standRectWorld(trk, emb.s0, emb.s1, emb.dStart || 16, emb.dEnd || 55, emb.side < 0 ? -1 : 1);
+      if (pointInPoly(wx, wz, rect)) return { type: "embankment", index: i };
     }
   }
   return null;
@@ -205,6 +232,15 @@ export function applyEntityDrag(trk, dragState, wx, wz) {
     st.d0 = Number(Math.max(12, pr.dist - dep * 0.5).toFixed(1));
     st.d1 = Number((st.d0 + dep).toFixed(1));
     st.side = pr.side;
+  } else if (type === "customWallWp") {
+    const wp = trk.customWalls[index].points[dragState.hit.vertexIndex];
+    wp[0] = Number(wx.toFixed(2));
+    wp[1] = Number(wz.toFixed(2));
+  } else if (type === "osmBuildingVertex") {
+    const b = trk.osmBuildings[index];
+    b.footprint[dragState.hit.vertexIndex] = [Number(wx.toFixed(2)), Number(wz.toFixed(2))];
+    b.cx = Number((b.footprint.reduce((a, p) => a + p[0], 0) / b.footprint.length).toFixed(2));
+    b.cz = Number((b.footprint.reduce((a, p) => a + p[1], 0) / b.footprint.length).toFixed(2));
   } else if (type === "osmBuilding") {
     const b = trk.osmBuildings[index];
     const dx = wx - dragState.startWx;
@@ -233,7 +269,16 @@ export function removeSelectedEntity(trk, sel) {
   else if (type === "bridge") trk.bridges.splice(index, 1);
   else if (type === "marshal") trk.marshalPosts.splice(index, 1);
   else if (type === "billboard") trk.billboards.splice(index, 1);
-  else if (type === "caravanPark") {
+  else if (type === "customWallWp") {
+    const pts = trk.customWalls[index].points;
+    if (pts.length <= 2) trk.customWalls.splice(index, 1);
+    else pts.splice(sel.vertexIndex, 1);
+  } else if (type === "customWall") trk.customWalls.splice(index, 1);
+  else if (type === "embankment") trk.embankments.splice(index, 1);
+  else if (type === "osmBuildingVertex") {
+    const fp = trk.osmBuildings[index].footprint;
+    if (fp.length > 3) fp.splice(sel.vertexIndex, 1);
+  } else if (type === "caravanPark") {
     if (Array.isArray(trk.caravanParks)) {
       trk.caravanParks.splice(index, 1);
       trk.caravanPark = trk.caravanParks[0] || null;

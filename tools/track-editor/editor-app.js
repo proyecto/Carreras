@@ -29,13 +29,14 @@ const toastEl = document.getElementById("toast");
 
 const view = { cx: 0, cz: 0, scale: 1, w: 800, h: 600 };
 const layers = {
-  road: true, runoffs: true, barriers: true, pit: true,
-  stands: true, buildings: true, caravans: true, props: true, signage: true, labels: true,
+  road: true, runoffs: true, barriers: true, customWalls: true, pit: true,
+  stands: true, buildings: true, caravans: true, props: true, signage: true,
+  embankments: false, foliage: false, labels: true,
 };
 const LAYER_LABELS = [
-  ["road", "Calzada"], ["runoffs", "Escapatorias"], ["barriers", "Barreras"], ["pit", "Boxes / Pit"],
-  ["stands", "Gradas"], ["buildings", "Edificios OSM"], ["caravans", "Autocaravanas"],
-  ["props", "Props Paddock"], ["signage", "Puentes / Señales"], ["labels", "Curvas T1.."],
+  ["road", "Calzada"], ["runoffs", "Escapatorias"], ["barriers", "Barreras"], ["customWalls", "Muros Libres"],
+  ["pit", "Boxes / Pit"], ["stands", "Gradas"], ["buildings", "Edificios OSM"], ["caravans", "Autocaravanas"],
+  ["props", "Props Paddock"], ["signage", "Puentes / Señales"], ["embankments", "Taludes"], ["foliage", "Bosque"], ["labels", "Curvas T1.."],
 ];
 
 let catData = { catalogs: {}, biomes: {}, branding: [] };
@@ -49,6 +50,9 @@ let redoStack = [];
 let dragState = null;
 let spaceDown = false;
 let toastTimer = null;
+let draftWall = [];
+let draftWallStyle = "painted_wall";
+let surfaceSpan = { s0: 0, s1: 120, side: -1, pickingEnd: false };
 
 /**
  * Muestra una notificación temporal en pantalla.
@@ -116,7 +120,7 @@ function fitToTrack() {
  * @returns {void}
  */
 function draw() {
-  renderTrack2D(ctx, view, trk, layers, selected);
+  renderTrack2D(ctx, view, trk, layers, selected, draftWall.length ? { draftWall } : null);
 }
 
 /**
@@ -126,9 +130,30 @@ function draw() {
 function refreshInspector() {
   if (!trk) return;
   if (tool === "surface") {
-    inspectorTitle.textContent = "Barreras / Escapatorias / Pianos";
+    inspectorTitle.textContent = "Barreras / Escapatorias / Bosque";
     btnDeleteSelected.classList.add("hidden");
-    renderSurfaceEditor(inspectorBody, trk, () => { draw(); showToast("Tramo actualizado", "ok"); });
+    renderSurfaceEditor(inspectorBody, trk, () => { draw(); showToast("Tramo actualizado", "ok"); }, surfaceSpan);
+    return;
+  }
+  if (tool === "wall") {
+    inspectorTitle.textContent = "Dibujar Muro Libre [W]";
+    btnDeleteSelected.classList.add("hidden");
+    inspectorBody.innerHTML = `<p class="muted">Clic punto a punto (${draftWall.length} nodos). <b>Enter</b> para terminar.</p>`;
+    const selEl = document.createElement("select");
+    for (const [val, lbl] of [["painted_wall", "Muro blanco FIA"], ["wall", "Muro hormigón gris"], ["armco", "Armco metálico"], ["tecpro", "TecPro rojo/amarillo"], ["catch_fence", "Muro + Valla FIA"]]) {
+      const o = document.createElement("option");
+      o.value = val; o.textContent = lbl;
+      if (val === draftWallStyle) o.selected = true;
+      selEl.appendChild(o);
+    }
+    selEl.addEventListener("change", () => { draftWallStyle = selEl.value; });
+    const btnDone = document.createElement("button");
+    btnDone.className = "btn-primary"; btnDone.textContent = "Terminar muro [Enter]";
+    btnDone.addEventListener("click", finishDraftWall);
+    const btnCancel = document.createElement("button");
+    btnCancel.textContent = "Cancelar [Esc]";
+    btnCancel.addEventListener("click", () => { draftWall = []; draw(); refreshInspector(); });
+    inspectorBody.append(selEl, btnDone, btnCancel);
     return;
   }
   renderSelectionInspector(inspectorBody, inspectorTitle, btnDeleteSelected, trk, catData, selected, {
@@ -271,6 +296,27 @@ async function loadTrack(id) {
   showToast(`Cargado ${trk.name || id}`, "ok");
 }
 
+function finishDraftWall() {
+  if (!trk || draftWall.length < 2) {
+    draftWall = [];
+    draw();
+    return;
+  }
+  pushUndo();
+  trk.customWalls = trk.customWalls || [];
+  trk.customWalls.push({
+    style: draftWallStyle,
+    height: draftWallStyle === "armco" ? 0.88 : 1.12,
+    halfThick: draftWallStyle === "tecpro" ? 0.42 : draftWallStyle === "armco" ? 0.06 : 0.22,
+    points: draftWall.slice(),
+  });
+  draftWall = [];
+  selected = { type: "customWallWp", index: trk.customWalls.length - 1, vertexIndex: 0 };
+  setTool("select");
+  draw();
+  showToast("Muro libre añadido. Puedes arrastrar sus nodos o cambiar su tipo/altura.", "ok");
+}
+
 // Eventos de ratón sobre el canvas
 canvas.addEventListener("mousedown", (e) => {
   const rect = canvas.getBoundingClientRect();
@@ -281,6 +327,26 @@ canvas.addEventListener("mousedown", (e) => {
     return;
   }
   const [wx, wz] = screenToWorld(view, sx, sy);
+  if (tool === "wall" && trk) {
+    const pr = projectXZ(trk, wx, wz);
+    draftWall.push([Number(wx.toFixed(2)), Number(wz.toFixed(2)), Number(pr.y.toFixed(2))]);
+    draw();
+    refreshInspector();
+    return;
+  }
+  if (tool === "surface" && trk) {
+    const pr = projectXZ(trk, wx, wz);
+    if (!surfaceSpan.pickingEnd) {
+      surfaceSpan = { s0: Math.round(pr.s), s1: Math.round(pr.s + 60), side: pr.side, pickingEnd: true };
+      showToast(`Inicio fijado en s=${surfaceSpan.s0} m (${pr.side < 0 ? "izq" : "der"}). Haz clic en el final del tramo.`);
+    } else {
+      surfaceSpan.s1 = Math.round(pr.s);
+      surfaceSpan.pickingEnd = false;
+      showToast(`Tramo seleccionado: s=${Math.min(surfaceSpan.s0, surfaceSpan.s1)}..${Math.max(surfaceSpan.s0, surfaceSpan.s1)} m`, "ok");
+    }
+    refreshInspector();
+    return;
+  }
   if (tool === "place") {
     placeActiveModelAt(wx, wz);
     return;
@@ -389,7 +455,10 @@ window.addEventListener("keydown", (e) => {
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); document.getElementById(e.shiftKey ? "btnRedo" : "btnUndo").click(); }
   else if (e.key.toLowerCase() === "v") setTool("select");
   else if (e.key.toLowerCase() === "p") setTool("place");
+  else if (e.key.toLowerCase() === "w") setTool("wall");
   else if (e.key.toLowerCase() === "b") setTool("surface");
+  else if (e.key === "Enter" && tool === "wall") finishDraftWall();
+  else if (e.key === "Escape" && tool === "wall") { draftWall = []; draw(); refreshInspector(); }
   else if (e.key.toLowerCase() === "f") fitToTrack();
   else if (e.key === "Backspace" || e.key === "Delete") deleteSelected();
 });

@@ -272,6 +272,47 @@ function buildProceduralBarriers(ctx, mb, set = null) {
     }
   }
 
+  // Muros libres personalizados colocados desde el Editor 2D (trk.customWalls)
+  if (Array.isArray(trk.customWalls)) {
+    const sampleY = typeof ctx.sampleTerrain === "function" ? ctx.sampleTerrain : null;
+    for (const cw of trk.customWalls) {
+      const pts = cw && Array.isArray(cw.points) ? cw.points : null;
+      if (!pts || pts.length < 2) continue;
+      const st = cw.style || "painted_wall";
+      const h = Number.isFinite(cw.height) ? cw.height : st === "armco" ? 0.88 : 1.12;
+      const ht = Number.isFinite(cw.halfThick) ? cw.halfThick : st === "tecpro" ? 0.42 : st === "armco" ? 0.06 : 0.22;
+      let cumU = 0;
+      for (let k = 0; k < pts.length - 1; k++) {
+        const a = pts[k], b = pts[k + 1];
+        const segL = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (segL < 0.2) continue;
+        const anX = -(b[1] - a[1]) / segL;
+        const anZ = (b[0] - a[0]) / segL;
+        const ay = Number.isFinite(a[2]) ? a[2] : (typeof hfAt === "function" ? hfAt(a[0], a[1]) : sampleY ? sampleY(a[0], a[1]).y : 0);
+        const by = Number.isFinite(b[2]) ? b[2] : (typeof hfAt === "function" ? hfAt(b[0], b[1]) : sampleY ? sampleY(b[0], b[1]).y : 0);
+        const u0 = cumU / 8.0, u1 = (cumU + segL) / 8.0;
+        cumU += segL;
+        if (st === "armco") {
+          addBarSegment(armcoMb, a[0], ay, a[1], anX, anZ, b[0], by, b[1], anX, anZ, 0.38, 0.60, 0.06, [0.78, 0.80, 0.83], 132, 165, u0, u1, 0, 1);
+          addBarSegment(armcoMb, a[0], ay, a[1], anX, anZ, b[0], by, b[1], anX, anZ, 0.66, h, 0.06, [0.82, 0.84, 0.87], 126, 170, u0, u1, 0, 1);
+          mb.mat(5).color(0.28, 0.30, 0.32);
+          mb.cyl(a[0], ay, a[1], 0.055, ay + h + 0.04, 0.055, 6, true, true);
+        } else if (st === "tecpro") {
+          const isRed = k % 2 === 0;
+          const col = isRed ? [0.78, 0.12, 0.11] : [0.88, 0.70, 0.08];
+          addBarSegment(tecproMb, a[0], ay, a[1], anX, anZ, b[0], by, b[1], anX, anZ, 0.0, h, ht, col, 205, 8, u0 * 1.6, u1 * 1.6, 0, 1);
+        } else {
+          const col = st === "wall" ? [0.64, 0.65, 0.66] : [0.88, 0.88, 0.86];
+          addBarSegment(wallMb, a[0], ay, a[1], anX, anZ, b[0], by, b[1], anX, anZ, 0.0, h, ht, col, 230, 0, u0, u1, 0, 1);
+          if (st === "catch_fence") {
+            mb.mat(5).color(0.56, 0.59, 0.64);
+            mb.cyl(a[0], ay + h, a[1], 0.045, ay + h + 1.8, 0.040, 6, true, true);
+          }
+        }
+      }
+    }
+  }
+
   if (useTex) {
     addTexturedProceduralBatch(wallMb, "concrete_wall", 7, 1e9, set);
     addTexturedProceduralBatch(armcoMb, "armco", 7, 1e9, set);
