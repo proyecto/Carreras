@@ -32,6 +32,7 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
   const gravelMb = useSurfTex ? new MeshBuilder(n * 6) : mb;
   const grassMb = useSurfTex ? new MeshBuilder(n * 10) : mb;
   const kerbMb = useSurfTex ? new MeshBuilder(n * 4) : mb;
+  const lineMb = useSurfTex ? new MeshBuilder(n * 4) : mb;
   const bankLim = trk.hw || 6.0;
   const bankDy = (d, b) => {
     const cd = d < -bankLim ? -bankLim : d > bankLim ? bankLim : d;
@@ -186,25 +187,41 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
       }
     }
 
-    const lineCol = useSurfTex ? [0.97, 0.97, 0.92] : [0.88, 0.88, 0.82];
+    // Líneas blancas laterales de límite de pista con textura desgastada (u=0..1 en ancho)
     for (const side of [-1, 1]) {
       const rI = side < 0 ? roadLi : roadRi;
       const rJ = side < 0 ? roadLj : roadRj;
-      addRunoffBand(
-        xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
-        rI - 0.22, rI - 0.06, rJ - 0.22, rJ - 0.06,
-        lineCol,
-        0.055,
-        0.055,
-        bankI,
-        bankJ,
-        asphaltMb,
-        useSurfTex ? 1 : 5,
-        232,
-        useSurfTex ? 3.2 : 0,
-        segS,
-        nextS,
-      );
+      const hasKerb = kerbAt(i, side) >= 1;
+      const lineWave = 0.88 + 0.08 * Math.sin(i * 0.61 + side * 1.7) + 0.04 * Math.cos(i * 1.73);
+      const wearDark = 1.0 - brkW * 0.14 - (hasKerb ? 0.12 : 0.0);
+      const lTone = (useSurfTex ? 0.94 : 0.84) * lineWave * wearDark;
+      const dInI = rI - 0.24, dOutI = rI - 0.05;
+      const dInJ = rJ - 0.24, dOutJ = rJ - 0.05;
+      if (useSurfTex) {
+        const ax = xi + nxi * side * dInI, az = zi + nzi * side * dInI;
+        const bx = xj + nxj * side * dInJ, bz = zj + nzj * side * dInJ;
+        const cx = xj + nxj * side * dOutJ, cz = zj + nzj * side * dOutJ;
+        const dx = xi + nxi * side * dOutI, dz = zi + nzi * side * dOutI;
+        const ayIn = yi + bankDy(side * dInI, bankI) + 0.055;
+        const ayOut = yi + bankDy(side * dOutI, bankI) + 0.055;
+        const byIn = yj + bankDy(side * dInJ, bankJ) + 0.055;
+        const byOut = yj + bankDy(side * dOutJ, bankJ) + 0.055;
+        const vI = segS / 5.5, vJ = nextS / 5.5;
+        lineMb.mat(1, 238, 0, 0).color(lTone, lTone, lTone * 0.95);
+        if (side > 0) {
+          addTexturedQuad(lineMb, ax, ayIn, az, dx, ayOut, dz, cx, byOut, cz, bx, byIn, bz, 0, vI, 1, vI, 1, vJ, 0, vJ);
+        } else {
+          addTexturedQuad(lineMb, ax, ayIn, az, bx, byIn, bz, cx, byOut, cz, dx, ayOut, dz, 0, vI, 0, vJ, 1, vJ, 1, vI);
+        }
+      } else {
+        addRunoffBand(
+          xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
+          dInI, dOutI, dInJ, dOutJ,
+          [lTone, lTone, lTone * 0.95],
+          0.055, 0.055, bankI, bankJ,
+          mb, 5, 232, 0, segS, nextS,
+        );
+      }
     }
 
     const kerbWidth = 1.25;
@@ -246,16 +263,17 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
       const style = runoffStyleAt(i, side);
 
       if (style === "asphalt_striped") {
-        // Escapatoria asfaltada estilo Eau Rouge / Raidillon / Bus Stop con franjas rojas y amarillas
+        // Escapatoria asfaltada estilo Eau Rouge / Raidillon / Bus Stop con textura de asfalto desgastado
         const spanI = barI - outerI;
         const spanJ = barJ - outerJ;
+        const wTone = 0.90 + 0.08 * Math.sin(i * 0.51 + side);
         const stripes = [
-          [0.0, 0.12, [0.18, 0.19, 0.20]],
-          [0.12, 0.34, [0.76, 0.11, 0.11]],
-          [0.34, 0.50, [0.18, 0.19, 0.20]],
-          [0.50, 0.72, [0.88, 0.70, 0.08]],
-          [0.72, 0.88, [0.76, 0.11, 0.11]],
-          [0.88, 1.0, [0.14, 0.26, 0.11]],
+          [0.0, 0.12, [0.19 * wTone, 0.20 * wTone, 0.21 * wTone]],
+          [0.12, 0.34, [0.70 * wTone, 0.14 * wTone, 0.13 * wTone]],
+          [0.34, 0.50, [0.19 * wTone, 0.20 * wTone, 0.21 * wTone]],
+          [0.50, 0.72, [0.80 * wTone, 0.64 * wTone, 0.12 * wTone]],
+          [0.72, 0.88, [0.70 * wTone, 0.14 * wTone, 0.13 * wTone]],
+          [0.88, 1.0, [0.15 * wTone, 0.25 * wTone, 0.12 * wTone]],
         ];
         for (const [f0, f1, col] of stripes) {
           addRunoffBand(
@@ -267,6 +285,12 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
             0.03,
             bankI,
             bankJ,
+            asphaltMb,
+            useSurfTex ? 1 : 5,
+            242,
+            useSurfTex ? 4.2 : 0,
+            segS,
+            nextS,
           );
         }
       } else if (style === "asphalt_bypass") {
@@ -423,5 +447,6 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
     addTexturedProceduralBatch(gravelMb, "gravel", 7, 1e9, set);
     addTexturedProceduralBatch(grassMb, "grass", 7, 1e9, set);
     addTexturedProceduralBatch(kerbMb, "kerb", 7, 1e9, set);
+    addTexturedProceduralBatch(lineMb, "track_line", 7, 1e9, set);
   }
 }

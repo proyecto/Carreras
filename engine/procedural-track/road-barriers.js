@@ -22,6 +22,7 @@ function addProceduralRunoffBand(
   liftInner = 0.03, liftOuter = 0.03,
   bankI = 0, bankJ = 0,
   targetMb = mb, matKind = 5, matRough = 0, uvScale = 0, sI = 0, sJ = 0,
+  uOriginI = 0, uOriginJ = 0, vScale = 0,
 ) {
   const ax = xi + nxi * side * innerI;
   const az = zi + nzi * side * innerI;
@@ -37,9 +38,10 @@ function addProceduralRunoffBand(
   const byOut = yj + bankDy(side * outerJ, bankJ) + liftOuter;
   targetMb.mat(matKind, matRough, 0, 0).color(color[0], color[1], color[2]);
   if (uvScale > 0 && targetMb !== mb) {
-    const uInI = innerI / uvScale, uOutI = outerI / uvScale;
-    const uInJ = innerJ / uvScale, uOutJ = outerJ / uvScale;
-    const vI = sI / uvScale, vJ = sJ / uvScale;
+    const uInI = (innerI - uOriginI) / uvScale, uOutI = (outerI - uOriginI) / uvScale;
+    const uInJ = (innerJ - uOriginJ) / uvScale, uOutJ = (outerJ - uOriginJ) / uvScale;
+    const vDiv = vScale > 0 ? vScale : uvScale;
+    const vI = sI / vDiv, vJ = sJ / vDiv;
     if (side > 0) {
       addTexturedQuad(targetMb, ax, ayIn, az, dx, ayOut, dz, cx, byOut, cz, bx, byIn, bz, uInI, vI, uOutI, vI, uOutJ, vJ, uInJ, vJ);
     } else {
@@ -55,12 +57,58 @@ function addProceduralRunoffBand(
 }
 
 /**
- * Construye los guardarraíles y muros perimetrales continuos a ambos lados de la pista.
- * @param {any} ctx Contexto geométrico del circuito procedural.
- * @param {any} mb MeshBuilder donde se añaden las barreras.
+ * Emite un quad UV con normal calculada automáticamente para caras de barreras y muros.
+ * @param {object} targetMb - MeshBuilder destino.
+ * @param {number} ax - Coordenada X de A.
+ * @param {number} ay - Coordenada Y de A.
+ * @param {number} az - Coordenada Z de A.
+ * @param {number} bx - Coordenada X de B.
+ * @param {number} by - Coordenada Y de B.
+ * @param {number} bz - Coordenada Z de B.
+ * @param {number} cx - Coordenada X de C.
+ * @param {number} cy - Coordenada Y de C.
+ * @param {number} cz - Coordenada Z de C.
+ * @param {number} dx - Coordenada X de D.
+ * @param {number} dy - Coordenada Y de D.
+ * @param {number} dz - Coordenada Z de D.
+ * @param {number} ua - Coordenada U de A.
+ * @param {number} va - Coordenada V de A.
+ * @param {number} ub - Coordenada U de B.
+ * @param {number} vb - Coordenada V de B.
+ * @param {number} uc - Coordenada U de C.
+ * @param {number} vc - Coordenada V de C.
+ * @param {number} ud - Coordenada U de D.
+ * @param {number} vd - Coordenada V de D.
  * @returns {void}
  */
-function buildProceduralBarriers(ctx, mb) {
+function _addBarrierUvQuad(
+  targetMb,
+  ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz,
+  ua, va, ub, vb, uc, vc, ud, vd,
+) {
+  const ux = bx - ax, uy = by - ay, uz = bz - az;
+  const vx = dx - ax, vy = dy - ay, vz = dz - az;
+  let nx = uy * vz - uz * vy;
+  let ny = uz * vx - ux * vz;
+  let nz = ux * vy - uy * vx;
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  nx /= nl; ny /= nl; nz /= nl;
+  const i0 = targetMb.v(ax, ay, az, nx, ny, nz, ua, va);
+  const i1 = targetMb.v(bx, by, bz, nx, ny, nz, ub, vb);
+  const i2 = targetMb.v(cx, cy, cz, nx, ny, nz, uc, vc);
+  const i3 = targetMb.v(dx, dy, dz, nx, ny, nz, ud, vd);
+  targetMb.tri(i0, i1, i2);
+  targetMb.tri(i0, i2, i3);
+}
+
+/**
+ * Construye los guardarraíles y muros perimetrales continuos con texturas de desgaste.
+ * @param {any} ctx Contexto geométrico del circuito procedural.
+ * @param {any} mb MeshBuilder de respaldo para postes y geometría sin textura dedicada.
+ * @param {any} [set] MeshSet destino para los lotes texturizados de muros/Armco/Tecpro.
+ * @returns {void}
+ */
+function buildProceduralBarriers(ctx, mb, set = null) {
   const {
     trk,
     n,
@@ -72,23 +120,48 @@ function buildProceduralBarriers(ctx, mb) {
     railDistanceAt,
   } = ctx;
 
-  // Construye un prisma continuo entre dos puntos consecutivos de la barrera (con caras exteriores limpias)
-  const addBarSegment = (ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, y0, y1, halfThick, col) => {
+  const useTex = typeof addTexturedProceduralBatch === "function" && !!set;
+  const wallMb = useTex ? new MeshBuilder(4096) : mb;
+  const armcoMb = useTex ? new MeshBuilder(4096) : mb;
+  const tecproMb = useTex ? new MeshBuilder(4096) : mb;
+
+  // Construye un prisma continuo entre dos puntos consecutivos de la barrera (con UVs de desgaste)
+  const addBarSegment = (
+    targetMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+    y0, y1, halfThick, col, matRough, matMetal, u0, u1, vTop, vBot,
+  ) => {
     const aInX = ax - anX * halfThick, aInZ = az - anZ * halfThick;
     const aOutX = ax + anX * halfThick, aOutZ = az + anZ * halfThick;
     const bInX = bx - bnX * halfThick, bInZ = bz - bnZ * halfThick;
     const bOutX = bx + bnX * halfThick, bOutZ = bz + bnZ * halfThick;
     const ay0 = ay + y0, ay1 = ay + y1;
     const by0 = by + y0, by1 = by + y1;
-    mb.mat(5).color(col[0], col[1], col[2]);
-    // Tapa superior (+Y): (+n) × (+u) = +Y
-    mb.quad(aInX, ay1, aInZ, aOutX, ay1, aOutZ, bOutX, by1, bOutZ, bInX, by1, bInZ);
-    // Tapa inferior (-Y): (+u) × (+n) = -Y
-    mb.quad(aInX, ay0, aInZ, bInX, by0, bInZ, bOutX, by0, bOutZ, aOutX, ay0, aOutZ);
-    // Cara -n (normal exterior -n): (+Y) × (+u) = -n
-    mb.quad(aInX, ay0, aInZ, aInX, ay1, aInZ, bInX, by1, bInZ, bInX, by0, bInZ);
-    // Cara +n (normal exterior +n): (+u) × (+Y) = +n
-    mb.quad(aOutX, ay0, aOutZ, bOutX, by0, bOutZ, bOutX, by1, bOutZ, aOutX, ay1, aOutZ);
+    targetMb.mat(useTex ? 0 : 5, matRough, matMetal, 0).color(col[0], col[1], col[2]);
+    if (useTex && targetMb !== mb) {
+      // Tapa superior (+Y)
+      _addBarrierUvQuad(
+        targetMb,
+        aInX, ay1, aInZ, aOutX, ay1, aOutZ, bOutX, by1, bOutZ, bInX, by1, bInZ,
+        u0, 0.04, u0, 0.14, u1, 0.14, u1, 0.04,
+      );
+      // Cara -n (normal exterior -n): vTop arriba (lluvia), vBot abajo (suciedad)
+      _addBarrierUvQuad(
+        targetMb,
+        aInX, ay0, aInZ, aInX, ay1, aInZ, bInX, by1, bInZ, bInX, by0, bInZ,
+        u0, vBot, u0, vTop, u1, vTop, u1, vBot,
+      );
+      // Cara +n (normal exterior +n)
+      _addBarrierUvQuad(
+        targetMb,
+        aOutX, ay0, aOutZ, bOutX, by0, bOutZ, bOutX, by1, bOutZ, aOutX, ay1, aOutZ,
+        u0, vBot, u1, vBot, u1, vTop, u0, vTop,
+      );
+      return;
+    }
+    targetMb.quad(aInX, ay1, aInZ, aOutX, ay1, aOutZ, bOutX, by1, bOutZ, bInX, by1, bInZ);
+    targetMb.quad(aInX, ay0, aInZ, bInX, by0, bInZ, bOutX, by0, bOutZ, aOutX, ay0, aOutZ);
+    targetMb.quad(aInX, ay0, aInZ, aInX, ay1, aInZ, bInX, by1, bInZ, bInX, by0, bInZ);
+    targetMb.quad(aOutX, ay0, aOutZ, bOutX, by0, bOutZ, bOutX, by1, bOutZ, aOutX, ay1, aOutZ);
   };
 
   const posA = new Float64Array(5);
@@ -113,8 +186,6 @@ function buildProceduralBarriers(ctx, mb) {
 
       const idx = ((Math.floor(sA / dsVal) % n) + n) % n;
       const inPit = hasPitLane && side === pitSide && isInPitSpan(sA);
-      // Delante del edificio de boxes la contención física sigue activa en physics-collision.js (outerLimit),
-      // pero omitimos el murito visual entre pit lane y garajes para ver los boxes completos de suelo a techo
       if (inPit && trk.pit && Number.isFinite(trk.pit.bldS0) && Number.isFinite(trk.pit.bldS1)) {
         const b0 = Math.min(trk.pit.bldS0, trk.pit.bldS1) - 2;
         const b1 = Math.max(trk.pit.bldS0, trk.pit.bldS1) + 2;
@@ -124,31 +195,72 @@ function buildProceduralBarriers(ctx, mb) {
       const style = inPit ? "wall" : barrierStyleAt(idx, side);
       if (style === "none") continue;
 
+      // Modulación orgánica de suciedad/envejecimiento por tramo de 8 m
+      const dirtWave = 0.90 + 0.08 * Math.sin(i * 0.57 + side * 1.9) + 0.04 * Math.cos(i * 1.43);
+
       if (style === "painted_wall") {
-        // Muro continuo de hormigón blanco FIA (recta principal y salidas de chicane)
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.0, 0.24, 0.24, [0.72, 0.74, 0.75]);
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.24, 1.12, 0.22, [0.89, 0.90, 0.91]);
+        // Muro continuo de hormigón blanco FIA con zócalo sucio y rozaduras
+        const u0 = sA / 10.0, u1 = sB / 10.0;
+        addBarSegment(
+          wallMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+          0.0, 0.24, 0.24, [0.68 * dirtWave, 0.69 * dirtWave, 0.68 * dirtWave],
+          236, 0, u0, u1, 0.72, 1.0,
+        );
+        addBarSegment(
+          wallMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+          0.24, 1.12, 0.22, [0.88 * dirtWave, 0.88 * dirtWave, 0.86 * dirtWave],
+          228, 0, u0, u1, 0.0, 0.82,
+        );
       } else if (style === "tecpro") {
-        // Respaldo metálico + bloques Tecpro / neumáticos rojos y amarillos delante
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.40, 0.96, 0.12, [0.60, 0.64, 0.67]);
+        // Respaldo metálico Armco + bloques Tecpro rojos/amarillos texturizados con rozaduras
+        const uArm0 = sA / 6.0, uArm1 = sB / 6.0;
+        addBarSegment(
+          armcoMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+          0.40, 0.96, 0.12, [0.64 * dirtWave, 0.67 * dirtWave, 0.70 * dirtWave],
+          140, 150, uArm0, uArm1, 0.0, 1.0,
+        );
         const shift = -side * 0.55;
         const isRed = i % 2 === 0;
-        const tecCol = isRed ? [0.78, 0.10, 0.10] : [0.90, 0.72, 0.06];
+        const tecCol = isRed
+          ? [0.76 * dirtWave, 0.12 * dirtWave, 0.11 * dirtWave]
+          : [0.88 * dirtWave, 0.69 * dirtWave, 0.08 * dirtWave];
         addBarSegment(
+          tecproMb,
           ax + anX * shift, ay, az + anZ * shift, anX, anZ,
           bx + bnX * shift, by, bz + bnZ * shift, bnX, bnZ,
           0.0, 1.14, 0.45, tecCol,
+          205, 8, sA / 5.0, sB / 5.0, 0.0, 1.0,
         );
       } else if (style === "wall") {
-        // Muro liso de hormigón gris (perímetro exterior de boxes)
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.0, 1.08, 0.22, [0.62, 0.64, 0.66]);
+        // Muro de hormigón gris envejecido (perímetro exterior de boxes)
+        const u0 = sA / 10.0, u1 = sB / 10.0;
+        addBarSegment(
+          wallMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+          0.0, 1.08, 0.22, [0.64 * dirtWave, 0.65 * dirtWave, 0.65 * dirtWave],
+          234, 0, u0, u1, 0.0, 1.0,
+        );
       } else {
-        // Guardarraíl metálico clásico de carretera (Armco: doble viga de acero galvanizado + postes cada 8 m)
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.40, 0.58, 0.06, [0.72, 0.75, 0.79]);
-        addBarSegment(ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ, 0.66, 0.84, 0.06, [0.76, 0.79, 0.83]);
-        mb.mat(5).color(0.30, 0.32, 0.35);
+        // Guardarraíl metálico galvanizado Armco (doble viga W-beam ondulada + postes cada 8 m)
+        const u0 = sA / 5.5, u1 = sB / 5.5;
+        addBarSegment(
+          armcoMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+          0.38, 0.60, 0.06, [0.78 * dirtWave, 0.80 * dirtWave, 0.83 * dirtWave],
+          132, 165, u0, u1, 0.0, 1.0,
+        );
+        addBarSegment(
+          armcoMb, ax, ay, az, anX, anZ, bx, by, bz, bnX, bnZ,
+          0.66, 0.88, 0.06, [0.82 * dirtWave, 0.84 * dirtWave, 0.87 * dirtWave],
+          126, 170, u0, u1, 0.0, 1.0,
+        );
+        mb.mat(5).color(0.28 * dirtWave, 0.30 * dirtWave, 0.32 * dirtWave);
         mb.cyl(ax, ay, az, 0.055, ay + 0.90, 0.055, 6, true, true);
       }
     }
+  }
+
+  if (useTex) {
+    addTexturedProceduralBatch(wallMb, "concrete_wall", 7, 1e9, set);
+    addTexturedProceduralBatch(armcoMb, "armco", 7, 1e9, set);
+    addTexturedProceduralBatch(tecproMb, "tecpro", 7, 1e9, set);
   }
 }

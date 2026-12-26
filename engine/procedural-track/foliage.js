@@ -176,49 +176,11 @@ function buildProceduralFoliage(ctx, set) {
       [1.18, 0.88, 0.56],
     ];
 
-  const addBushCluster = (targetMb, x, y, z, radius, height, seedVal, tint) => {
-    // 2 matas bajas de sotobosque/helecho (~16 tris totales) para romper la linde entre pradera y tronco
-    for (let b = 0; b < 2; b++) {
-      const ang = seedVal * 6.28 + b * 2.4;
-      const dist = b === 0 ? 0 : radius * 0.55;
-      const bx = x + Math.cos(ang) * dist;
-      const bz = z + Math.sin(ang) * dist;
-      const br = radius * (b === 0 ? 1.0 : 0.72);
-      const bh = height * (b === 0 ? 1.0 : 0.78);
-      const col = [
-        Math.min(1, 0.13 * tint[0] * (0.85 + 0.25 * b)),
-        Math.min(1, 0.27 * tint[1] * (0.88 + 0.22 * b)),
-        Math.min(1, 0.09 * tint[2] * (0.85 + 0.20 * b)),
-      ];
-      targetMb.mat(5).color(col[0], col[1], col[2], 1);
-      const segs = 5;
-      const yMid = y + bh * 0.52;
-      const yTop = y + bh;
-      const topIdx = targetMb.v(bx, yTop, bz, 0, 1, 0, 0.5, 0.5);
-      const ring = [];
-      for (let k = 0; k < segs; k++) {
-        const a = ang + (k / segs) * Math.PI * 2;
-        const jr = br * (0.82 + 0.32 * hash01(seedVal * 31, k, b));
-        const ca = Math.cos(a),
-          sa = Math.sin(a);
-        ring.push(targetMb.v(bx + ca * jr, yMid, bz + sa * jr, ca * 0.85, 0.5, sa * 0.85, 0, 0));
-      }
-      const botRing = [];
-      for (let k = 0; k < segs; k++) {
-        const a = ang + (k / segs) * Math.PI * 2;
-        const jr = br * 0.68;
-        const ca = Math.cos(a),
-          sa = Math.sin(a);
-        botRing.push(targetMb.v(bx + ca * jr, y - 0.12, bz + sa * jr, ca, -0.2, sa, 0, 0));
-      }
-      for (let k = 0; k < segs; k++) {
-        const kn = (k + 1) % segs;
-        targetMb.tri(topIdx, ring[kn], ring[k]);
-        targetMb.tri(ring[k], ring[kn], botRing[kn]);
-        targetMb.tri(ring[k], botRing[kn], botRing[k]);
-      }
-    }
-  };
+  const chunkCount = 20;
+  const bushBuilder =
+    typeof createProceduralBushBuilder === "function"
+      ? createProceduralBushBuilder(chunkCount)
+      : null;
 
   const addTreeInstance = (targetMb, source, model, x, y, z, scale, rotation, tint, lumMult) => {
     const base = targetMb.nv;
@@ -272,7 +234,6 @@ function buildProceduralFoliage(ctx, set) {
   // Dividimos el bosque en 20 bloques espaciales (~350 m cada uno) para frustum culling + maxDist:
   // - Primera línea con sombra (row === 0, pasos pares): flags = 3 (principal + sombras, sin cubemap), maxDist = 900 m
   // - Resto de primera línea y filas profundas 2..4: flags = 1 (solo cámara principal), maxDist = 800 m
-  const chunkCount = 20;
   const frontChunks = Array.from({ length: chunkCount }, () => null);
   const backChunks = Array.from({ length: chunkCount }, () => null);
   const getChunkMb = (arr, ci) => {
@@ -415,16 +376,18 @@ function buildProceduralFoliage(ctx, set) {
                 sampleTerrain(bx, bz - bFoot).y,
               );
               const bushBaseY = Math.max(wallPlaneY, bushGroundY - 0.25);
-              addBushCluster(
-                getChunkMb(backChunks, chunkIdx),
-                bx,
-                bushBaseY,
-                bz,
-                bushRadius,
-                bushHeight,
-                shadeSeed,
-                tint,
-              );
+              if (bushBuilder) {
+                bushBuilder.addCluster(
+                  chunkIdx,
+                  bx,
+                  bushBaseY,
+                  bz,
+                  bushRadius,
+                  bushHeight,
+                  shadeSeed,
+                  tint,
+                );
+              }
             }
           }
         }
@@ -477,11 +440,11 @@ function buildProceduralFoliage(ctx, set) {
             ? getChunkMb(frontChunks, bypassChunk)
             : getChunkMb(backChunks, bypassChunk);
           addTreeInstance(targetMb, mesh, model, tx, tHit.y - 0.35, tz, scale, rot, tint, lumMult);
-          if (row === 0) {
+          if (row === 0 && bushBuilder) {
             const bx = ePts[i][0] + enx * (halfRW + 5.6);
             const bz = ePts[i][1] + enz * (halfRW + 5.6);
             const bHit = sampleTerrain(bx, bz);
-            addBushCluster(getChunkMb(backChunks, bypassChunk), bx, bHit.y, bz, 2.2, 2.0, shadeSeed, tint);
+            bushBuilder.addCluster(bypassChunk, bx, bHit.y, bz, 2.2, 2.0, shadeSeed, tint);
           }
         }
       }
@@ -496,4 +459,5 @@ function buildProceduralFoliage(ctx, set) {
       set.add(backChunks[c].upload(), 0, 1, 800);
     }
   }
+  if (bushBuilder) bushBuilder.upload();
 }

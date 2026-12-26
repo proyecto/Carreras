@@ -33,7 +33,7 @@ function buildProceduralTrackWorld(trk) {
   const ctx = createProceduralTrackContext(trk);
   buildProceduralTerrain(ctx, set);
   buildProceduralRoadAndRunoffs(ctx, mb, set);
-  buildProceduralBarriers(ctx, mb);
+  buildProceduralBarriers(ctx, mb, set);
   set.add(mb.upload(), 0, 7);
   buildProceduralFoliage(ctx, set);
 

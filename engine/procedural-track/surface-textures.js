@@ -165,58 +165,84 @@ function _buildKerbCanvas(size) {
   const g = cvs.getContext("2d");
   if (!g) return null;
 
-  // Base hormigón pintado luminoso (~0.92) para multiplicar limpiamente por los colores rojo/amarillo/blanco
-  g.fillStyle = "#ebebea";
+  // Base hormigón pintado envejecido (~0.86) para multiplicar por los colores rojo/amarillo/blanco
+  g.fillStyle = "#dcdbd6";
   g.fillRect(0, 0, size, size);
 
   const rnd = _makeSeamlessRand(9091);
 
-  // Acanalado transversal tipo piano FIA (ondas de relieve suaves en V)
+  // Gradiente transversal u=[0..1]: goma acumulada en el borde interior (u~0) y polvo/tierra en el exterior (u~1)
+  const wearGrad = g.createLinearGradient(0, 0, size, 0);
+  wearGrad.addColorStop(0.0, "rgba(32,34,38,0.42)");
+  wearGrad.addColorStop(0.22, "rgba(42,44,48,0.18)");
+  wearGrad.addColorStop(0.68, "rgba(255,255,255,0.03)");
+  wearGrad.addColorStop(0.88, "rgba(72,66,54,0.16)");
+  wearGrad.addColorStop(1.0, "rgba(58,52,42,0.34)");
+  g.fillStyle = wearGrad;
+  g.fillRect(0, 0, size, size);
+
+  // Acanalado transversal tipo piano FIA (ondas de relieve marcadas en V)
   const ribPitch = 32;
   for (let y = 0; y < size; y += ribPitch) {
     const grad = g.createLinearGradient(0, y, 0, y + ribPitch);
-    grad.addColorStop(0.0, "rgba(40,42,46,0.22)");
-    grad.addColorStop(0.18, "rgba(255,255,255,0.16)");
-    grad.addColorStop(0.55, "rgba(210,210,210,0.04)");
-    grad.addColorStop(0.88, "rgba(35,38,42,0.18)");
-    grad.addColorStop(1.0, "rgba(40,42,46,0.24)");
+    grad.addColorStop(0.0, "rgba(26,28,32,0.34)");
+    grad.addColorStop(0.18, "rgba(255,255,255,0.18)");
+    grad.addColorStop(0.55, "rgba(210,210,206,0.04)");
+    grad.addColorStop(0.86, "rgba(28,30,34,0.26)");
+    grad.addColorStop(1.0, "rgba(26,28,32,0.34)");
     g.fillStyle = grad;
     g.fillRect(0, y, size, ribPitch);
   }
 
-  // Juntas de dilatación entre bloques de hormigón (cada 128 px en V)
+  // Juntas de dilatación sucias entre bloques de hormigón (cada 128 px en V)
   for (let y = 0; y < size; y += 128) {
-    g.fillStyle = "rgba(30,32,36,0.34)";
-    g.fillRect(0, y, size, 3);
+    g.fillStyle = "rgba(22,24,26,0.52)";
+    g.fillRect(0, y, size, 4);
     g.fillStyle = "rgba(255,255,255,0.14)";
-    g.fillRect(0, y + 3, size, 2);
+    g.fillRect(0, y + 4, size, 2);
+    // Desconchones de pintura exponiendo hormigón gris en los bordes de la junta
+    for (let k = 0; k < 10; k++) {
+      const cx = rnd() * size;
+      g.fillStyle = `rgba(115,114,110,${(0.28 + rnd() * 0.30).toFixed(3)})`;
+      g.fillRect(cx, y - 4 + rnd() * 10, 6 + rnd() * 18, 3 + rnd() * 7);
+    }
   }
 
-  // Grano de hormigón y desgaste de pintura
-  const img = g.getImageData(0, 0, size, size);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (rnd() - 0.5) * 44 + (rnd() > 0.92 ? 24 : rnd() < 0.08 ? -30 : 0);
-    d[i] = Math.max(70, Math.min(255, d[i] + n));
-    d[i + 1] = Math.max(70, Math.min(255, d[i + 1] + n));
-    d[i + 2] = Math.max(70, Math.min(255, d[i + 2] + n));
-  }
-  g.putImageData(img, 0, 0);
-
-  // Marcas diagonales de goma de neumáticos pisando el piano
-  for (let i = 0; i < 48; i++) {
-    const x = rnd() * size;
+  // Pintura saltada / desconchada en el borde interior y cresta del piano
+  for (let i = 0; i < 85; i++) {
+    const x = Math.pow(rnd(), 1.4) * size;
     const y = rnd() * size;
-    const w = 14 + rnd() * 34;
-    const h = 4 + rnd() * 10;
-    const alpha = 0.08 + rnd() * 0.14;
-    g.fillStyle = `rgba(38,40,44,${alpha.toFixed(3)})`;
+    const w = 6 + rnd() * 26;
+    const h = 4 + rnd() * 16;
+    g.fillStyle = `rgba(118,116,112,${(0.22 + rnd() * 0.28).toFixed(3)})`;
+    g.fillRect(x, y, w, h);
+  }
+
+  // Bandas diagonales intensas de goma de neumáticos pisando el piano desde el borde interior
+  for (let i = 0; i < 110; i++) {
+    const x = Math.pow(rnd(), 1.25) * size * 0.85;
+    const y = rnd() * size;
+    const w = 26 + rnd() * 72;
+    const h = 5 + rnd() * 14;
+    const alpha = 0.14 + rnd() * 0.26;
+    g.fillStyle = `rgba(26,28,32,${alpha.toFixed(3)})`;
     g.save();
     g.translate(x, y);
-    g.rotate((rnd() - 0.5) * 0.45);
+    g.rotate((rnd() - 0.5) * 0.55);
     g.fillRect(-w * 0.5, -h * 0.5, w, h);
     g.restore();
   }
+
+  // Grano de hormigón, poros y micro-fisuras
+  const img = g.getImageData(0, 0, size, size);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * 62 + (rnd() > 0.91 ? 26 : rnd() < 0.10 ? -44 : 0);
+    d[i] = Math.max(48, Math.min(248, d[i] + n));
+    d[i + 1] = Math.max(48, Math.min(248, d[i + 1] + n));
+    d[i + 2] = Math.max(48, Math.min(246, d[i + 2] + n));
+  }
+  g.putImageData(img, 0, 0);
 
   return cvs;
 }
@@ -241,7 +267,11 @@ function getProceduralSurfaceTexture(kind) {
         ? _buildGravelCanvas(size)
         : kind === "kerb"
           ? _buildKerbCanvas(size)
-          : _buildGrassCanvas(size);
+          : kind === "grass"
+            ? _buildGrassCanvas(size)
+            : typeof buildProceduralWearCanvas === "function"
+              ? buildProceduralWearCanvas(kind, size)
+              : null;
   if (!cvs) return null;
 
   try {
