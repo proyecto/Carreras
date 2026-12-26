@@ -224,11 +224,14 @@ function buildProceduralPitLane(trk, set) {
     }
   };
 
+  const hasWorldExit =
+    Array.isArray(pit.exitWaypoints) && pit.exitWaypoints.length >= 2;
+  const stripEndSpan = hasWorldExit ? span(pit.entryS, pit.laneS1) : laneSpan;
   const sampleStep = 6;
-  const sampleCount = Math.ceil(laneSpan / sampleStep);
+  const sampleCount = Math.max(2, Math.ceil(stripEndSpan / sampleStep));
   for (let i = 0; i < sampleCount; i++) {
-    const progress0 = (laneSpan * i) / sampleCount;
-    const progress1 = (laneSpan * (i + 1)) / sampleCount;
+    const progress0 = (stripEndSpan * i) / sampleCount;
+    const progress1 = (stripEndSpan * (i + 1)) / sampleCount;
     const s0 = pit.entryS + progress0;
     const s1 = pit.entryS + progress1;
     const inner0 = innerAt(s0);
@@ -286,6 +289,12 @@ function buildProceduralPitLane(trk, set) {
   if (markings.ni > 0) set.add(markings.upload(), 0, 5);
   if (typeof buildWorldPitEntry === "function") {
     buildWorldPitEntry(pit, set, {
+      trackPos,
+      hfAt: typeof hfAt === "function" ? hfAt : null,
+    });
+  }
+  if (hasWorldExit && typeof buildWorldPitExit === "function") {
+    buildWorldPitExit(pit, set, {
       trackPos,
       hfAt: typeof hfAt === "function" ? hfAt : null,
     });

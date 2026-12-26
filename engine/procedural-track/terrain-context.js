@@ -285,18 +285,23 @@ function createProceduralTrackContext(trk) {
       escapeClearPts.push(last[0], last[1], clearR);
     }
   }
-  if (trk.pit && Array.isArray(trk.pit.entryWaypoints) && trk.pit.entryWaypoints.length >= 2) {
-    const pwps = trk.pit.entryWaypoints;
-    const clearR = (trk.pit.entryRoadWidth || 9.5) * 0.5 + 10.0;
-    for (let i = 0; i < pwps.length - 1; i++) {
-      const a = pwps[i], b = pwps[i + 1];
-      for (let k = 0; k < 4; k++) {
-        const t = k / 4;
-        escapeClearPts.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, clearR);
+  if (trk.pit) {
+    for (const [pwps, wM] of [
+      [trk.pit.entryWaypoints, trk.pit.entryRoadWidth || 9.5],
+      [trk.pit.exitWaypoints, trk.pit.exitRoadWidth || 8.5],
+    ]) {
+      if (!Array.isArray(pwps) || pwps.length < 2) continue;
+      const clearR = wM * 0.5 + 10.0;
+      for (let i = 0; i < pwps.length - 1; i++) {
+        const a = pwps[i], b = pwps[i + 1];
+        for (let k = 0; k < 4; k++) {
+          const t = k / 4;
+          escapeClearPts.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, clearR);
+        }
       }
+      const lastP = pwps[pwps.length - 1];
+      escapeClearPts.push(lastP[0], lastP[1], clearR);
     }
-    const lastP = pwps[pwps.length - 1];
-    escapeClearPts.push(lastP[0], lastP[1], clearR);
   }
   const sampleBaseTerrain = (x, z) => {
     let bestD2 = Infinity;

@@ -208,3 +208,130 @@ function buildWorldPitEntry(pit, set, ctx) {
   }
   if (mbDet.ni > 0) set.add(mbDet.upload(), 0, 5);
 }
+
+/**
+ * Renderiza la salida de boxes en coordenadas reales de mundo (pit.exitWaypoints) sin pliegues
+ * cuando la salida rodea por el interior una horquilla cerrada (ej. La Source en Spa).
+ * @param {object} pit - Bloque trk.pit con exitWaypoints y exitRoadWidth.
+ * @param {object} set - RenderSet destino.
+ * @param {object} ctx - Contexto del circuito (trackPos, hfAt).
+ * @returns {void}
+ */
+function buildWorldPitExit(pit, set, ctx) {
+  if (!pit || !Array.isArray(pit.exitWaypoints) || pit.exitWaypoints.length < 2) return;
+  const { trackPos, hfAt } = ctx;
+  const pos = new Float64Array(5);
+  trackPos(pit.laneS1 ?? 0, 0, pos);
+  const yStart = pos[1];
+  trackPos(pit.exitS ?? 0, 0, pos);
+  const yEnd = pos[1];
+
+  const yAt = (x, z, tHint = 0.5, wpY = null) => {
+    if (Number.isFinite(wpY)) return wpY;
+    if (typeof hfAt === "function") {
+      const hy = hfAt(x, z);
+      if (Number.isFinite(hy)) return hy;
+    }
+    return yStart + (yEnd - yStart) * tHint;
+  };
+
+  const wPts = samplePitEntrySpline(pit.exitWaypoints, 5);
+  const n = wPts.length;
+  const halfW = (pit.exitRoadWidth || 8.5) * 0.5;
+  const side = pit.side < 0 ? -1 : 1;
+  const useSurfTex = typeof addTexturedProceduralBatch === "function" && !!set;
+
+  const mbAsph = new MeshBuilder(1024);
+  const mbDet = new MeshBuilder(1024);
+  mbAsph.mat(useSurfTex ? 1 : 5, 242, 0, 0).color(
+    useSurfTex ? 0.185 : 0.16,
+    useSurfTex ? 0.192 : 0.168,
+    useSurfTex ? 0.200 : 0.18,
+    1,
+  );
+
+  const outerWallPath = [];
+  let cumDist = 0;
+  for (let i = 0; i < n; i++) {
+    const pPrev = wPts[Math.max(0, i - 1)];
+    const pNext = wPts[Math.min(n - 1, i + 1)];
+    const dx = pNext[0] - pPrev[0];
+    const dz = pNext[1] - pPrev[1];
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = (-dz / len) * side;
+    const nz = (dx / len) * side;
+    const t = i / Math.max(1, n - 1);
+
+    // Muro exterior limpio acompañando la salida hasta antes de la incorporación (t <= 0.86)
+    if (t <= 0.86) {
+      const ox = wPts[i][0] + nx * (halfW + 0.55);
+      const oz = wPts[i][1] + nz * (halfW + 0.55);
+      outerWallPath.push([ox, yAt(ox, oz, t, wPts[i][2]) + 0.45, oz]);
+    }
+
+    if (i < n - 1) {
+      const segLen = Math.hypot(wPts[i + 1][0] - wPts[i][0], wPts[i + 1][1] - wPts[i][1]);
+      const v0 = cumDist / 4.2;
+      const v1 = (cumDist + segLen) / 4.2;
+      cumDist += segLen;
+
+      const pNext2 = wPts[Math.min(n - 1, i + 2)];
+      const dx1 = pNext2[0] - wPts[i][0];
+      const dz1 = pNext2[1] - wPts[i][1];
+      const l1 = Math.hypot(dx1, dz1) || 1;
+      const nx1 = (-dz1 / l1) * side;
+      const nz1 = (dx1 / l1) * side;
+      const t1 = (i + 1) / Math.max(1, n - 1);
+
+      const axIn = wPts[i][0] - nx * halfW, azIn = wPts[i][1] - nz * halfW;
+      const axOut = wPts[i][0] + nx * halfW, azOut = wPts[i][1] + nz * halfW;
+      const bxIn = wPts[i + 1][0] - nx1 * halfW, bzIn = wPts[i + 1][1] - nz1 * halfW;
+      const bxOut = wPts[i + 1][0] + nx1 * halfW, bzOut = wPts[i + 1][1] + nz1 * halfW;
+
+      const aIn = [axIn, yAt(axIn, azIn, t, wPts[i][2]) + 0.055, azIn];
+      const aOut = [axOut, yAt(axOut, azOut, t, wPts[i][2]) + 0.055, azOut];
+      const bIn = [bxIn, yAt(bxIn, bzIn, t1, wPts[i + 1][2]) + 0.055, bzIn];
+      const bOut = [bxOut, yAt(bxOut, bzOut, t1, wPts[i + 1][2]) + 0.055, bzOut];
+      const uW = (halfW * 2) / 4.2;
+      addUpTriWorld(mbAsph, aIn, bIn, bOut, [0, v0], [0, v1], [uW, v1]);
+      addUpTriWorld(mbAsph, aIn, bOut, aOut, [0, v0], [uW, v1], [uW, v0]);
+
+      // Líneas laterales de salida (blanca exterior + línea continua de incorporación interior)
+      mbDet.mat(5, 228, 0, 0).color(0.86, 0.86, 0.82, 1);
+      for (const sgn of [-1, 1]) {
+        const w0 = halfW - 0.34;
+        const w1 = halfW - 0.10;
+        const lx00 = wPts[i][0] + nx * sgn * w0, lz00 = wPts[i][1] + nz * sgn * w0;
+        const lx01 = wPts[i][0] + nx * sgn * w1, lz01 = wPts[i][1] + nz * sgn * w1;
+        const lx10 = wPts[i + 1][0] + nx1 * sgn * w0, lz10 = wPts[i + 1][1] + nz1 * sgn * w0;
+        const lx11 = wPts[i + 1][0] + nx1 * sgn * w1, lz11 = wPts[i + 1][1] + nz1 * sgn * w1;
+        const p00 = [lx00, yAt(lx00, lz00, t, wPts[i][2]) + 0.072, lz00];
+        const p01 = [lx01, yAt(lx01, lz01, t, wPts[i][2]) + 0.072, lz01];
+        const p10 = [lx10, yAt(lx10, lz10, t1, wPts[i + 1][2]) + 0.072, lz10];
+        const p11 = [lx11, yAt(lx11, lz11, t1, wPts[i + 1][2]) + 0.072, lz11];
+        addUpTriWorld(mbDet, p00, p10, p11);
+        addUpTriWorld(mbDet, p00, p11, p01);
+      }
+    }
+  }
+
+  if (outerWallPath.length >= 2) {
+    mbDet.mat(5).color(0.76, 0.77, 0.78).sweep(
+      outerWallPath,
+      [
+        [-0.24, -0.45],
+        [0.24, -0.45],
+        [0.24, 0.48],
+        [-0.24, 0.48],
+      ],
+      { closedProfile: true },
+    );
+  }
+
+  if (useSurfTex && mbAsph.ni > 0) {
+    addTexturedProceduralBatch(mbAsph, "asphalt", 7, 1e9, set);
+  } else if (mbAsph.ni > 0) {
+    set.add(mbAsph.upload(), 0, 5);
+  }
+  if (mbDet.ni > 0) set.add(mbDet.upload(), 0, 5);
+}

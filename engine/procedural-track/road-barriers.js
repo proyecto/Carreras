@@ -186,11 +186,25 @@ function buildProceduralBarriers(ctx, mb, set = null) {
 
       const idx = ((Math.floor(sA / dsVal) % n) + n) % n;
       const inPit = hasPitLane && side === pitSide && isInPitSpan(sA);
-      if (inPit && trk.pit && Number.isFinite(trk.pit.bldS0) && Number.isFinite(trk.pit.bldS1)) {
-        const b0 = Math.min(trk.pit.bldS0, trk.pit.bldS1) - 2;
-        const b1 = Math.max(trk.pit.bldS0, trk.pit.bldS1) + 2;
+      if (inPit && trk.pit) {
         const sMid = (sA + sB) * 0.5;
-        if (sMid >= b0 && sMid <= b1) continue;
+        if (Number.isFinite(trk.pit.bldS0) && Number.isFinite(trk.pit.bldS1)) {
+          const b0 = Math.min(trk.pit.bldS0, trk.pit.bldS1) - 2;
+          const b1 = Math.max(trk.pit.bldS0, trk.pit.bldS1) + 2;
+          if (sMid >= b0 && sMid <= b1) continue;
+        }
+        // Si la salida de boxes usa exitWaypoints en coordenadas de mundo, omitir el muro (s, d)
+        // en la horquilla para evitar pliegues (buildWorldPitExit construye el muro exterior real).
+        if (
+          Array.isArray(trk.pit.exitWaypoints) &&
+          trk.pit.exitWaypoints.length >= 2 &&
+          Number.isFinite(trk.pit.laneS1) &&
+          Number.isFinite(trk.pit.exitS)
+        ) {
+          const exSpan = (((trk.pit.exitS - trk.pit.laneS1) % trackLength) + trackLength) % trackLength;
+          const exOff = (((sMid - trk.pit.laneS1) % trackLength) + trackLength) % trackLength;
+          if (exOff <= exSpan + 2) continue;
+        }
       }
       const style = inPit ? "wall" : barrierStyleAt(idx, side);
       if (style === "none") continue;

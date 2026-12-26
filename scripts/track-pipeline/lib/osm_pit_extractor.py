@@ -354,6 +354,38 @@ def extract_osm_pit_lane(track_dir):
     tri_wall = _track_xzy_at(wall_start_s, wall_d - 0.15)
     green_triangle = [tri_nose, tri_track, tri_wall]
 
+    # Construir salida en coordenadas 3D de mundo (exitWaypoints) cuando la salida cruza una horquilla
+    exit_world_span = _circ_span(lane_s1, exit_s, length)
+    has_tight_exit = False
+    for step_m in range(0, int(exit_world_span), 4):
+        s_chk = (lane_s1 + step_m) % length
+        idx_chk = int(round(s_chk / ds)) % n
+        r_chk, t_side = _signed_curvature_radius_at(pts, idx_chk, ds)
+        if t_side == side and r_chk < 30.0:
+            has_tight_exit = True
+            break
+
+    raw_exit_wp = []
+    if has_tight_exit and exit_world_span > 20.0:
+        # El muro divisorio termina al salir de los garajes para no invadir la horquilla
+        wall_end_s = round((lane_s1 + 6.0) % length, 1)
+        raw_exit_wp.append(_track_xzy_at(lane_s1, mid_pit_d))
+        for (s_p, ad_p, _), (wx, wz) in zip(proj_abs, pit_world_pts):
+            off_p = _circ_span(lane_s1, s_p, length)
+            if 2.0 <= off_p <= exit_world_span:
+                if math.hypot(wx - raw_exit_wp[-1][0], wz - raw_exit_wp[-1][1]) >= 6.0:
+                    raw_exit_wp.append([round(wx, 2), round(wz, 2), round(_track_y_at(s_p), 2)])
+        end_wp = _track_xzy_at(exit_s, road_side[int(round(exit_s / ds)) % n] * 0.4)
+        if math.hypot(end_wp[0] - raw_exit_wp[-1][0], end_wp[1] - raw_exit_wp[-1][1]) >= 4.0:
+            raw_exit_wp.append(end_wp)
+        # Suavizar elevación Y a lo largo de la salida preservando extremos
+        if len(raw_exit_wp) >= 3:
+            ys = [wp[2] for wp in raw_exit_wp]
+            for _ in range(3):
+                ys = [ys[0]] + [0.25 * ys[k - 1] + 0.5 * ys[k] + 0.25 * ys[k + 1] for k in range(1, len(ys) - 1)] + [ys[-1]]
+            for k, y_sm in enumerate(ys):
+                raw_exit_wp[k][2] = round(y_sm, 2)
+
     pit_obj = {
         "source": f"osm_way_{way['id']}",
         "name": way.get("tags", {}).get("name", "Pit Lane"),
@@ -376,6 +408,8 @@ def extract_osm_pit_lane(track_dir):
         "boxCount": box_count,
         "entryRoadWidth": 9.5,
         "entryWaypoints": raw_entry_wp,
+        "exitRoadWidth": 8.5,
+        "exitWaypoints": raw_exit_wp,
         "bollardPos": bollard_pos,
         "greenTriangle": green_triangle,
         "entryDividerStyle": "tecpro",
