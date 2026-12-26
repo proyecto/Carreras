@@ -29,6 +29,8 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
   const pos = new Float64Array(5);
   const mb = new MeshBuilder(1 << 13);
   const mbCaravans = new MeshBuilder(4096);
+  const useSurfTex = typeof addTexturedProceduralBatch === "function";
+  const mbPad = useSurfTex ? new MeshBuilder(512) : mb;
 
   const groundY = (x, z, fallbackY) => {
     const hit = typeof sampleTerrain === "function" ? sampleTerrain(x, z) : null;
@@ -180,51 +182,95 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
     const side = cp.side < 0 ? -1 : 1;
     const d0 = Math.abs(cp.d0 || 25);
     const rows = Math.max(1, cp.rows || 2);
+    const rowSpacing = Number.isFinite(cp.rowSpacing) ? cp.rowSpacing : 10.5;
     const countPerRow = Math.max(2, cp.countPerRow || 8);
+    const isPerp = cp.perpendicular === true;
     const span = cp.s1 - cp.s0;
+    const hash01 = (a, b, c) => {
+      const h = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
+      return h - Math.floor(h);
+    };
     const tints = [
       [1.0, 1.0, 1.0],
       [0.96, 0.95, 0.91],
       [0.93, 0.96, 1.0],
       [0.98, 0.94, 0.92],
+      [0.92, 0.93, 0.95],
     ];
+    const osmBlds = Array.isArray(trk.osmBuildings) ? trk.osmBuildings : [];
+    const hitsBuilding = (x, z) => {
+      for (let i = 0; i < osmBlds.length; i++) {
+        const b = osmBlds[i];
+        if (!b || !Number.isFinite(b.cx) || !Number.isFinite(b.cz)) continue;
+        const r = Math.max(6, Math.hypot(b.length || 10, b.width || 8) * 0.55 + 4);
+        const dx = x - b.cx;
+        const dz = z - b.cz;
+        if (dx * dx + dz * dz < r * r) return true;
+      }
+      return false;
+    };
 
-    // Explanada de tierra/grava discreta del parking de autocaravanas
-    const padSegs = 20;
-    const dInner = side * (d0 - 3);
-    const dOuter = side * (d0 + rows * 10.5 + 3);
-    mb.mat(5, 240, 0, 0).color(0.28, 0.27, 0.24, 1);
+    // Explanada de grava compactada adaptada al perfil real de la barrera (forma trapezoidal en Malmedy)
+    const padSegs = 36;
+    const padLen = span + 16;
+    const padDepth = rows * rowSpacing + 6;
+    mbPad.mat(useSurfTex ? 0 : 5, 240, 0, 0).color(
+      useSurfTex ? 0.56 : 0.28,
+      useSurfTex ? 0.53 : 0.27,
+      useSurfTex ? 0.48 : 0.24,
+      1,
+    );
     const pVerts = [];
     for (let i = 0; i <= padSegs; i++) {
-      const sCur = cp.s0 - 12 + (i / padSegs) * (span + 24);
-      trackPos(sCur, dInner, pos);
-      const yA = groundY(pos[0], pos[2], pos[1]) + 0.08;
-      const vA = mb.v(pos[0], yA, pos[2], 0, 1, 0, i, 0);
-      trackPos(sCur, dOuter, pos);
-      const yB = groundY(pos[0], pos[2], pos[1]) + 0.08;
-      const vB = mb.v(pos[0], yB, pos[2], 0, 1, 0, i, 1);
+      const frac = i / padSegs;
+      const sCur = cp.s0 - 8 + frac * padLen;
+      const vCoord = (frac * padLen) / 5.5;
+      const railD = typeof ctx.railDistanceAt === "function" ? ctx.railDistanceAt(sCur, side) : d0 - 4;
+      const dInAbs = Math.max(d0 - 2, railD + 3.0);
+      const dOutAbs = dInAbs + padDepth;
+      trackPos(sCur, side * dInAbs, pos);
+      const yA = groundY(pos[0], pos[2], pos[1]) + 0.14;
+      const vA = mbPad.v(pos[0], yA, pos[2], 0, 1, 0, 0, vCoord);
+      trackPos(sCur, side * dOutAbs, pos);
+      const yB = groundY(pos[0], pos[2], pos[1]) + 0.14;
+      const vB = mbPad.v(pos[0], yB, pos[2], 0, 1, 0, padDepth / 5.5, vCoord);
       pVerts.push([vA, vB]);
     }
     for (let i = 0; i < padSegs; i++) {
-      mb.tri(pVerts[i][0], pVerts[i][1], pVerts[i + 1][1]);
-      mb.tri(pVerts[i][0], pVerts[i + 1][1], pVerts[i + 1][0]);
+      mbPad.tri(pVerts[i][0], pVerts[i][1], pVerts[i + 1][1]);
+      mbPad.tri(pVerts[i][0], pVerts[i + 1][1], pVerts[i + 1][0]);
     }
 
     for (let r = 0; r < rows; r++) {
-      const dRow = side * (d0 + 2 + r * 10.5);
       for (let c = 0; c < countPerRow; c++) {
-        const sCar = cp.s0 + ((c + 0.5) / countPerRow) * span;
-        const minSafeD = typeof ctx.railDistanceAt === "function" ? ctx.railDistanceAt(sCar, side) + 8.0 : 24;
-        const dAbs = Math.max(Math.abs(dRow), minSafeD + r * 10.5);
+        // Huecos orgánicos (~14% de plazas libres) para evitar aspecto de rejilla rígida
+        if (hash01(r + 1, c + 1, 7) < 0.14) continue;
+        const jitterS = (hash01(c, r, 13) - 0.5) * (span / countPerRow) * 0.24;
+        const sCar = cp.s0 + ((c + 0.5) / countPerRow) * span + jitterS;
+        const railD = typeof ctx.railDistanceAt === "function" ? ctx.railDistanceAt(sCar, side) : 16;
+        const baseD = Math.max(d0, railD + (isPerp ? 7.2 : 6.0));
+        const jitterD = (hash01(c, r, 19) - 0.5) * 1.4;
+        const dAbs = baseD + r * rowSpacing + jitterD;
         trackPos(sCar, side * dAbs, pos);
-        const y0 = groundY(pos[0], pos[2], pos[1]) + 0.08;
+        if (hitsBuilding(pos[0], pos[2])) continue;
+
         const trackYaw = Math.atan2(pos[4], pos[3]);
-        const flipDir = (c + r) % 2 === 1 ? Math.PI : 0;
-        const yaw = trackYaw + flipDir + ((c + r) % 3 === 0 ? 0.05 : -0.04);
-        const len = 6.6 + ((c * 7 + r * 3) % 3) * 0.55;
-        const wid = 2.38;
-        const h = 2.85 + ((c + r) % 2) * 0.18;
-        const tint = tints[(c + r * 2) % tints.length];
+        const flipDir = hash01(c, r, 23) > 0.72 ? Math.PI : 0;
+        const yawJitter = (hash01(c, r, 29) - 0.5) * 0.18;
+        const yaw = isPerp
+          ? trackYaw - side * Math.PI * 0.5 + flipDir + yawJitter
+          : trackYaw + flipDir + yawJitter * 0.5;
+        const len = 6.2 + hash01(c, r, 31) * 1.6;
+        const wid = 2.34;
+        const h = 2.78 + hash01(c, r, 37) * 0.26;
+        // Asentar las 4 ruedas sobre la cota mínima del terreno bajo eje delantero/trasero
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const halfL = len * 0.42;
+        const yMid = groundY(pos[0], pos[2], pos[1]);
+        const yFront = groundY(pos[0] + cy * halfL, pos[2] + sy * halfL, yMid);
+        const yBack = groundY(pos[0] - cy * halfL, pos[2] - sy * halfL, yMid);
+        const y0 = Math.min(yMid, yFront, yBack) + 0.04;
+        const tint = tints[Math.floor(hash01(c, r, 41) * tints.length) % tints.length];
         addTexturedCaravan(pos[0], y0, pos[2], yaw, len, h, wid, tint);
       }
     }
@@ -303,6 +349,9 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
 
   if (useBypassTex && mbBypassAsphalt.ni > 0) {
     addTexturedProceduralBatch(mbBypassAsphalt, "asphalt", 7, 1e9, set);
+  }
+  if (useSurfTex && mbPad.ni > 0) {
+    addTexturedProceduralBatch(mbPad, "gravel", 7, 900, set);
   }
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);

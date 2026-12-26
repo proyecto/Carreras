@@ -40931,5 +40931,18 @@
   "meshCount": 0,
   "pitBuildingModel": "standard_pit_building",
   "crowdModels": [],
-  "standModel": "modular_tent_grandstand"
+  "standModel": "modular_tent_grandstand",
+  "caravanPark": {
+    "name": "Camping - Les Combes / Malmedy",
+    "source": "osm_way_175199000",
+    "side": -1,
+    "s0": 2710,
+    "s1": 2995,
+    "d0": 16,
+    "rows": 2,
+    "rowSpacing": 11.5,
+    "countPerRow": 38,
+    "perpendicular": true,
+    "tents": 0
+  }
 }

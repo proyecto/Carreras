@@ -132,6 +132,19 @@ function buildProceduralFoliage(ctx, set) {
       bldD1 * 0.55 + 18,
     );
   }
+  if (trk.caravanPark && Number.isFinite(trk.caravanPark.s0) && Number.isFinite(trk.caravanPark.s1)) {
+    const cp = trk.caravanPark;
+    const cpSide = cp.side < 0 ? -1 : 1;
+    const cpD0 = Math.abs(cp.d0 || 18);
+    const cpDepth = Math.max(1, cp.rows || 2) * 10.5 + 8;
+    addExclusionSpan(
+      cp.s0 - 10,
+      cp.s1 + 10,
+      cpSide,
+      cpD0 + cpDepth * 0.5,
+      cpDepth * 0.5 + 6,
+    );
+  }
   const isExcluded = (x, z) => {
     for (let k = 0; k < exclusionDiscs.length; k += 3) {
       const dx = x - exclusionDiscs[k];
