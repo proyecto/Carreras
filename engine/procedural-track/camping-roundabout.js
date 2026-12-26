@@ -1,176 +1,18 @@
 "use strict";
-/*
- * engine/procedural-track/camping-roundabout.js
- * Parking de autocaravanas texturizadas (1 caja texturizada por vehículo en 1 draw call)
- * y rotonda de acceso exterior (Rte de Spa) adaptados al relieve real del terreno.
+/**
+ * camping-roundabout.js - Parking de autocaravanas, camping y coordinación de escapatorias.
+ * Responsabilidad Única (SRP):
+ * - Construir el parking de autocaravanas texturizadas y tiendas de campaña del recinto.
+ * - Delegar la generación de escapatorias con isleta en escape-islands.js.
+ * - Registrar el lote texturizado de autocaravanas en el pipeline de renderizado.
  */
 
-let _caravanAtlasTex = null;
-let _caravanAtlasLoading = false;
-
-function _loadCaravanAtlas() {
-  if (_caravanAtlasTex || _caravanAtlasLoading) return;
-  if (
-    typeof fetch !== "function" ||
-    typeof document === "undefined" ||
-    typeof G === "undefined" ||
-    !G ||
-    !G.dev
-  ) {
-    return;
-  }
-  _caravanAtlasLoading = true;
-  const ver =
-    typeof window !== "undefined" && window.CACHE_VERSION
-      ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
-      : "";
-  fetch("models/paddock/caravan_side.jpg" + ver)
-    .then((r) => (r.ok ? r.blob() : null))
-    .then((blob) =>
-      blob && typeof createImageBitmap === "function" ? createImageBitmap(blob) : null,
-    )
-    .then((bmp) => {
-      if (!bmp) return;
-      const sw = bmp.width,
-        sh = bmp.height;
-      const tmp = document.createElement("canvas");
-      tmp.width = sw;
-      tmp.height = sh;
-      const tctx = tmp.getContext("2d");
-      tctx.drawImage(bmp, 0, 0);
-      if (bmp.close) bmp.close();
-
-      // Recortar automáticamente el margen blanco puro alrededor de la autocaravana
-      const img = tctx.getImageData(0, 0, sw, sh).data;
-      let minX = sw,
-        maxX = 0,
-        minY = sh,
-        maxY = 0;
-      for (let y = 0; y < sh; y += 2) {
-        const row = y * sw;
-        for (let x = 0; x < sw; x += 2) {
-          const i = (row + x) * 4;
-          if (img[i] < 244 || img[i + 1] < 244 || img[i + 2] < 244) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-      }
-      if (maxX <= minX || maxY <= minY) {
-        minX = 0;
-        minY = 0;
-        maxX = sw - 1;
-        maxY = sh - 1;
-      }
-
-      const W = 1024,
-        H = 512;
-      const cv = document.createElement("canvas");
-      cv.width = W;
-      cv.height = H;
-      const g = cv.getContext("2d");
-
-      // Fondo blanco limpio
-      g.fillStyle = "#eef0f2";
-      g.fillRect(0, 0, W, H);
-
-      // 1. Mitad superior (v: 0..0.52): lateral fotorrealista recortado a sangre
-      const sideH = 266;
-      g.drawImage(tmp, minX, minY, maxX - minX + 1, maxY - minY + 1, 0, 0, W, sideH);
-
-      // 2. Mitad inferior izquierda (u: 0..0.34, v: 0.52..1.0): Frontal de autocaravana
-      const yB = sideH,
-        hB = H - sideH;
-      const wF = 348;
-      g.fillStyle = "#f1f3f5";
-      g.fillRect(0, yB, wF, hB);
-      // Techo perfilado + parabrisas panorámico
-      g.fillStyle = "#182230";
-      g.fillRect(26, yB + 42, wF - 52, 84);
-      g.fillStyle = "rgba(180,210,240,0.22)";
-      g.fillRect(34, yB + 48, wF - 68, 22);
-      // Parrilla y faros LED
-      g.fillStyle = "#22262c";
-      g.fillRect(88, yB + 150, wF - 176, 36);
-      g.fillStyle = "#dce6f2";
-      g.fillRect(24, yB + 148, 52, 26);
-      g.fillRect(wF - 76, yB + 148, 52, 26);
-      // Parachoques gris oscuro
-      g.fillStyle = "#3a3f47";
-      g.fillRect(0, yB + 196, wF, hB - 196);
-
-      // 3. Mitad inferior centro (u: 0.34..0.68, v: 0.52..1.0): Trasera de autocaravana
-      const xR = 348,
-        wR = 348;
-      g.fillStyle = "#eff1f3";
-      g.fillRect(xR, yB, wR, hB);
-      // Franja azul/gris deportiva
-      g.fillStyle = "#2b3b54";
-      g.fillRect(xR, yB + 74, wR, 18);
-      g.fillStyle = "#4b525c";
-      g.fillRect(xR, yB + 92, wR, 12);
-      // Ventana trasera tintada
-      g.fillStyle = "#1b2430";
-      g.fillRect(xR + 74, yB + 32, wR - 148, 52);
-      // Portabicis metálico + matrícula
-      g.strokeStyle = "#8a929c";
-      g.lineWidth = 4;
-      g.strokeRect(xR + 76, yB + 114, wR - 152, 62);
-      g.fillStyle = "#ffffff";
-      g.fillRect(xR + 132, yB + 202, 84, 20);
-      // Pilotos traseros rojos + parachoques
-      g.fillStyle = "#3a3f47";
-      g.fillRect(xR, yB + 192, wR, hB - 192);
-      g.fillStyle = "#c81e1e";
-      g.fillRect(xR + 16, yB + 168, 42, 42);
-      g.fillRect(xR + wR - 58, yB + 168, 42, 42);
-
-      // 4. Mitad inferior derecha (u: 0.68..1.0, v: 0.52..1.0): Techo con claraboyas y placa solar
-      const xT = 696,
-        wT = W - xT;
-      g.fillStyle = "#eaedf0";
-      g.fillRect(xT, yB, wT, hB);
-      g.fillStyle = "#cfd5dc";
-      g.fillRect(xT + 38, yB + 32, 92, 68); // Aire acondicionado
-      g.fillStyle = "#1b2c4a";
-      g.fillRect(xT + 158, yB + 36, 126, 84); // Placa solar
-      g.strokeStyle = "#94a3b8";
-      g.lineWidth = 2;
-      g.strokeRect(xT + 158, yB + 36, 126, 84);
-      g.fillStyle = "#d8dee6";
-      g.fillRect(xT + 68, yB + 136, 78, 72); // Claraboya
-
-      const data = g.getImageData(0, 0, W, H).data;
-      const mips = typeof mipCount === "function" ? mipCount(W, H) : 1;
-      const tex =
-        typeof mkTex === "function"
-          ? mkTex(W, H, "rgba8unorm-srgb", TU.RT | TU.TB | TU.CD, {
-              mipLevelCount: mips,
-            })
-          : G.dev.createTexture({
-              size: [W, H, 1],
-              format: "rgba8unorm-srgb",
-              usage:
-                GPUTextureUsage.TEXTURE_BINDING |
-                GPUTextureUsage.COPY_DST |
-                GPUTextureUsage.RENDER_ATTACHMENT,
-            });
-      G.dev.queue.writeTexture(
-        { texture: tex },
-        data,
-        { bytesPerRow: W * 4, rowsPerImage: H },
-        [W, H, 1],
-      );
-      if (mips > 1 && typeof genMips === "function") genMips(tex, "rgba8unorm-srgb");
-      _caravanAtlasTex = tex;
-    })
-    .catch((e) => {
-      globalThis.Logger?.warn("[camping] Error cargando caravan_side.jpg:", e);
-    });
-}
-
+/**
+ * Construye el camping de autocaravanas, tiendas y escapatorias del circuito procedural.
+ * @param {any} ctx Contexto geométrico del circuito procedural.
+ * @param {any} set MeshSet principal donde se añaden las mallas del escenario.
+ * @returns {void}
+ */
 function buildProceduralCampingAndRoundabout(ctx, set) {
   const { trk, sampleTerrain } = ctx;
   if (
@@ -182,7 +24,7 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
     return;
   }
 
-  _loadCaravanAtlas();
+  if (typeof loadCaravanAtlas === "function") loadCaravanAtlas();
 
   const pos = new Float64Array(5);
   const mb = new MeshBuilder(1 << 13);
@@ -452,325 +294,11 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
     }
   }
 
-  // 2. Escapatoria de Les Combes en coordenadas reales de mundo:
-  // Trazado bueno = chicane a la derecha; trazado malo = recta + curva a la derecha asfaltada
-  // con la isleta/rotonda central (norte verde menta FIA + sur césped natural + piano rojo/amarillo)
-  // y guardarraíl Armco exterior cerrando el perímetro de la escapatoria.
+  // 2. Escapatorias con isleta central (delegado en escape-islands.js)
   const useBypassTex = typeof addTexturedProceduralBatch === "function";
   const mbBypassAsphalt = useBypassTex ? new MeshBuilder(2048) : mb;
-  if (Array.isArray(trk.escapeIslands)) {
-    const addUpTri = (targetMb, a, b, c, ua, va, ub, vb, uc, vc) => {
-      const crossY = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
-      if (crossY >= 0) {
-        const i0 = targetMb.v(a[0], a[1], a[2], 0, 1, 0, ua, va);
-        const i1 = targetMb.v(b[0], b[1], b[2], 0, 1, 0, ub, vb);
-        const i2 = targetMb.v(c[0], c[1], c[2], 0, 1, 0, uc, vc);
-        targetMb.tri(i0, i1, i2);
-      } else {
-        const i0 = targetMb.v(a[0], a[1], a[2], 0, 1, 0, ua, va);
-        const i1 = targetMb.v(c[0], c[1], c[2], 0, 1, 0, uc, vc);
-        const i2 = targetMb.v(b[0], b[1], b[2], 0, 1, 0, ub, vb);
-        targetMb.tri(i0, i1, i2);
-      }
-    };
-    const addUpQuad = (targetMb, a, b, c, d, uvScale = 0) => {
-      const ua = uvScale ? a[0] / uvScale : 0, va = uvScale ? a[2] / uvScale : 0;
-      const ub = uvScale ? b[0] / uvScale : 1, vb = uvScale ? b[2] / uvScale : 0;
-      const uc = uvScale ? c[0] / uvScale : 1, vc = uvScale ? c[2] / uvScale : 1;
-      const ud = uvScale ? d[0] / uvScale : 0, vd = uvScale ? d[2] / uvScale : 1;
-      addUpTri(targetMb, a, b, c, ua, va, ub, vb, uc, vc);
-      addUpTri(targetMb, a, c, d, ua, va, uc, vc, ud, vd);
-    };
-    const catmull = (pts, stepsPerSeg) => {
-      const out = [];
-      const nP = pts.length;
-      for (let i = 0; i < nP - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[Math.min(nP - 1, i + 2)];
-        const steps = i === nP - 2 ? stepsPerSeg : stepsPerSeg;
-        for (let k = 0; k < steps; k++) {
-          const t = k / steps;
-          const t2 = t * t, t3 = t2 * t;
-          const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
-          const z = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
-          out.push([x, z]);
-        }
-      }
-      out.push([pts[nP - 1][0], pts[nP - 1][1]]);
-      return out;
-    };
-
-    for (const isl of trk.escapeIslands) {
-      if (!isl || !Array.isArray(isl.escapeWaypoints) || isl.escapeWaypoints.length < 3) continue;
-      const side = isl.side < 0 ? -1 : 1;
-      const sEntry = isl.sEntry ?? 3015;
-      const sExit = isl.sExit ?? 3320;
-      const roadW = isl.roadWidth ?? 11.0;
-      const halfRW = roadW * 0.5;
-      const splitZ = isl.islandSplitZ ?? 822;
-      const hw = trk.hw || 6.0;
-
-      trackPos(sEntry, 0, pos);
-      const yEntry = pos[1];
-      trackPos(sExit, 0, pos);
-      const yExit = pos[1];
-      const w0 = isl.escapeWaypoints[0];
-      const wLast = isl.escapeWaypoints[isl.escapeWaypoints.length - 1];
-      const chDx = wLast[0] - w0[0];
-      const chDz = wLast[1] - w0[1];
-      const chSq = chDx * chDx + chDz * chDz || 1;
-      // Pendiente gradual y uniforme de entrada a salida (sin escalón por salto de proyección en la chicane)
-      const yPlaneAt = (x, z) => {
-        const t = Math.max(0, Math.min(1, ((x - w0[0]) * chDx + (z - w0[1]) * chDz) / chSq));
-        return yEntry + (yExit - yEntry) * t;
-      };
-      const yAt = (x, z) => yPlaneAt(x, z);
-
-      // 2a. Curva suave del carril de escapatoria (recta + curva a la derecha)
-      const ePts2D = catmull(isl.escapeWaypoints, 7);
-      const eN = ePts2D.length;
-      const eNorms = [];
-      for (let i = 0; i < eN; i++) {
-        const pPrev = ePts2D[Math.max(0, i - 1)];
-        const pNext = ePts2D[Math.min(eN - 1, i + 1)];
-        const dx = pNext[0] - pPrev[0];
-        const dz = pNext[1] - pPrev[1];
-        const len = Math.hypot(dx, dz) || 1;
-        // Normal hacia la izquierda (exterior del carril de escapatoria)
-        eNorms.push([dz / len, -dx / len]);
-      }
-
-      // Helper de barra Armco galvanizada brillante (misma iluminación y normales exteriores que road.js)
-      // Nota: (nxA, nzA) apunta hacia la IZQUIERDA (+exterior), así que la cara interior (hacia pista) tiene normal (-nx, -nz)
-      const addArmcoSpan = (xA, yA, zA, nxA, nzA, xB, yB, zB, nxB, nzB, withPost) => {
-        const addBar = (y0, y1, ht, col) => {
-          mb.mat(5).color(col[0], col[1], col[2]);
-          const aInX = xA - nxA * ht, aInZ = zA - nzA * ht;
-          const aOutX = xA + nxA * ht, aOutZ = zA + nzA * ht;
-          const bInX = xB - nxB * ht, bInZ = zB - nzB * ht;
-          const bOutX = xB + nxB * ht, bOutZ = zB + nzB * ht;
-          // Tapa superior (+Y)
-          mb.quad(aOutX, yA + y1, aOutZ, aInX, yA + y1, aInZ, bInX, yB + y1, bInZ, bOutX, yB + y1, bOutZ);
-          // Cara interior mirando hacia la pista (-nx, -nz)
-          mb.quad(aInX, yA + y0, aInZ, bInX, yB + y0, bInZ, bInX, yB + y1, bInZ, aInX, yA + y1, aInZ);
-          // Cara exterior mirando hacia el bosque (+nx, +nz)
-          mb.quad(aOutX, yA + y0, aOutZ, aOutX, yA + y1, aOutZ, bOutX, yB + y1, bOutZ, bOutX, yB + y0, bOutZ);
-        };
-        addBar(0.40, 0.58, 0.06, [0.72, 0.75, 0.79]);
-        addBar(0.66, 0.84, 0.06, [0.76, 0.79, 0.83]);
-        if (withPost) {
-          mb.mat(5).color(0.30, 0.32, 0.35);
-          mb.cyl(xA, yA, zA, 0.055, yA + 0.90, 0.055, 6, true, true);
-        }
-      };
-
-      // Conectores Armco solapados con el guardarraíl de road.js en entrada (sEntry - 18) y salida (sExit + 18)
-      if (typeof ctx.railDistanceAt === "function") {
-        const sIn = sEntry - 18;
-        trackPos(sIn, side * ctx.railDistanceAt(sIn, side), pos);
-        const kX = pos[0], kY = pos[1], kZ = pos[2];
-        const knX = side < 0 ? pos[4] : -pos[4], knZ = side < 0 ? -pos[3] : pos[3];
-        const e0X = ePts2D[0][0] + eNorms[0][0] * (halfRW + 2.2);
-        const e0Z = ePts2D[0][1] + eNorms[0][1] * (halfRW + 2.2);
-        addArmcoSpan(kX, kY, kZ, knX, knZ, e0X, yAt(e0X, e0Z), e0Z, eNorms[0][0], eNorms[0][1], true);
-
-        const sOut = sExit + 18;
-        trackPos(sOut, side * ctx.railDistanceAt(sOut, side), pos);
-        const oX = pos[0], oY = pos[1], oZ = pos[2];
-        const onX = side < 0 ? pos[4] : -pos[4], onZ = side < 0 ? -pos[3] : pos[3];
-        const eLX = ePts2D[eN - 1][0] + eNorms[eN - 1][0] * (halfRW + 2.2);
-        const eLZ = ePts2D[eN - 1][1] + eNorms[eN - 1][1] * (halfRW + 2.2);
-        addArmcoSpan(eLX, yAt(eLX, eLZ), eLZ, eNorms[eN - 1][0], eNorms[eN - 1][1], oX, oY, oZ, onX, onZ, true);
-      }
-
-      // 2a-bis. Manto asfaltado ÚNICO y continuo (cero solapes, cero Z-fighting) desde el borde de la chicane
-      // hasta el borde izquierdo del carril de escapatoria, subdividido transversalmente para seguir la rasante.
-      const M = 44;
-      const sampleEscape = (frac) => {
-        const ef = Math.max(0, Math.min(eN - 1, frac * (eN - 1)));
-        const i0 = Math.floor(ef);
-        const i1 = Math.min(eN - 1, i0 + 1);
-        const t = ef - i0;
-        const ex = ePts2D[i0][0] * (1 - t) + ePts2D[i1][0] * t;
-        const ez = ePts2D[i0][1] * (1 - t) + ePts2D[i1][1] * t;
-        const enx = eNorms[i0][0] * (1 - t) + eNorms[i1][0] * t;
-        const enz = eNorms[i0][1] * (1 - t) + eNorms[i1][1] * t;
-        return { ex, ez, enx, enz };
-      };
-
-      const ribRows = [];
-      const transCols = 4;
-      for (let m = 0; m <= M; m++) {
-        const f = m / M;
-        const sCur = sEntry + f * (sExit - sEntry);
-        trackPos(sCur, side * (hw + 0.35), pos);
-        const tx0 = pos[0], ty0 = pos[1], tz0 = pos[2];
-        const es = sampleEscape(f);
-        const ox = es.ex + es.enx * halfRW;
-        const oz = es.ez + es.enz * halfRW;
-        const oy = yPlaneAt(ox, oz);
-        const row = [];
-        for (let c = 0; c <= transCols; c++) {
-          const u = c / transCols;
-          const px = tx0 + (ox - tx0) * u;
-          const pz = tz0 + (oz - tz0) * u;
-          const py = ty0 + (oy - ty0) * u;
-          row.push([px, py + 0.032, pz]);
-        }
-        ribRows.push(row);
-      }
-
-      mbBypassAsphalt.mat(useBypassTex ? 1 : 5, 244, 0, 0).color(0.185, 0.192, 0.200, 1);
-      for (let m = 0; m < M; m++) {
-        for (let c = 0; c < transCols; c++) {
-          addUpQuad(
-            mbBypassAsphalt,
-            ribRows[m][c],
-            ribRows[m + 1][c],
-            ribRows[m + 1][c + 1],
-            ribRows[m][c + 1],
-            4.2,
-          );
-        }
-      }
-
-      // Línea blanca exterior + arcén de césped izquierdo + guardarraíl Armco + valla FIA a la izquierda
-      for (let i = 0; i < eN - 1; i++) {
-        const [ax, az] = ePts2D[i], [bx, bz] = ePts2D[i + 1];
-        const [anx, anz] = eNorms[i], [bnx, bnz] = eNorms[i + 1];
-        const aOut = [ax + anx * halfRW, yAt(ax + anx * halfRW, az + anz * halfRW) + 0.032, az + anz * halfRW];
-        const bOut = [bx + bnx * halfRW, yAt(bx + bnx * halfRW, bz + bnz * halfRW) + 0.032, bz + bnz * halfRW];
-
-        // Línea blanca exterior del carril de escapatoria
-        mb.mat(5, 230, 0, 0).color(0.88, 0.88, 0.84, 1);
-        const aW0 = [ax + anx * (halfRW - 0.26), aOut[1] + 0.024, az + anz * (halfRW - 0.26)];
-        const bW0 = [bx + bnx * (halfRW - 0.26), bOut[1] + 0.024, bz + bnz * (halfRW - 0.26)];
-        const aW1 = [ax + anx * halfRW, aOut[1] + 0.024, az + anz * halfRW];
-        const bW1 = [bx + bnx * halfRW, bOut[1] + 0.024, bz + bnz * halfRW];
-        addUpQuad(mb, aW0, bW0, bW1, aW1, 0);
-
-        // Franja de césped exterior plana hasta detrás de la valla (+6.0 m) + faldón suave (+14 m) al terreno
-        mb.mat(5, 235, 0, 0).color(0.14, 0.26, 0.08, 1);
-        const aG1 = [ax + anx * (halfRW + 6.5), yAt(ax + anx * (halfRW + 6.5), az + anz * (halfRW + 6.5)) - 0.02, az + anz * (halfRW + 6.5)];
-        const bG1 = [bx + bnx * (halfRW + 6.5), yAt(bx + bnx * (halfRW + 6.5), bz + bnz * (halfRW + 6.5)) - 0.02, bz + bnz * (halfRW + 6.5)];
-        addUpQuad(mb, aOut, bOut, bG1, aG1, 0);
-        const aG2 = [ax + anx * (halfRW + 14.0), yAt(ax + anx * (halfRW + 14.0), az + anz * (halfRW + 14.0)) - 1.25, az + anz * (halfRW + 14.0)];
-        const bG2 = [bx + bnx * (halfRW + 14.0), yAt(bx + bnx * (halfRW + 14.0), bz + bnz * (halfRW + 14.0)) - 1.25, bz + bnz * (halfRW + 14.0)];
-        addUpQuad(mb, aG1, bG1, bG2, aG2, 0);
-
-        // Guardarraíl Armco exterior continuo + valla FIA detrás (a la izquierda del carril)
-        const rxA = ax + anx * (halfRW + 2.2), rzA = az + anz * (halfRW + 2.2), ryA = yAt(rxA, rzA);
-        const rxB = bx + bnx * (halfRW + 2.2), rzB = bz + bnz * (halfRW + 2.2), ryB = yAt(rxB, rzB);
-        addArmcoSpan(rxA, ryA, rzA, anx, anz, rxB, ryB, rzB, bnx, bnz, i % 2 === 0);
-        const fxA = ax + anx * (halfRW + 3.4), fzA = az + anz * (halfRW + 3.4), fyA = yAt(fxA, fzA);
-        const fxB = bx + bnx * (halfRW + 3.4), fzB = bz + bnz * (halfRW + 3.4), fyB = yAt(fxB, fzB);
-        if (i % 2 === 0) {
-          mb.mat(5).color(0.56, 0.59, 0.63, 1);
-          mb.cyl(fxA, fyA, fzA, 0.055, fyA + 3.6, 0.055, 5, true, true);
-        }
-        for (const hWire of [1.4, 2.3, 3.2]) {
-          mb.mat(5).color(0.58, 0.61, 0.65, 1);
-          mb.quad(fxA, fyA + hWire, fzA, fxA, fyA + hWire + 0.04, fzA, fxB, fyB + hWire + 0.04, fzB, fxB, fyB + hWire, fzB);
-        }
-      }
-
-      // 2b. Isleta central compacta entre la chicane (derecha) y el cemento a la derecha de la escapatoria (izquierda).
-      // Deja la boca de entrada abierta (como en Street View) y un margen limpio de 6 m a la derecha del carril.
-      const K = 24;
-      const rightApronW = 6.0;
-      const spanS = Math.max(120, sExit - sEntry);
-      const sChic0 = sEntry + spanS * 0.38;
-      const sChic1 = sExit - spanS * 0.18;
-      const eFrac0 = 0.36;
-      const eFrac1 = 0.80;
-
-      const rightEdge = [];
-      const leftEdge = [];
-      const rightIn = [];
-      const leftIn = [];
-      const curbW = 1.35;
-
-      for (let k = 0; k <= K; k++) {
-        const f = k / K;
-        const sCur = sChic0 + f * (sChic1 - sChic0);
-        trackPos(sCur, side * (hw + 3.6), pos);
-        const rx = pos[0], ryTrk = pos[1], rz = pos[2];
-
-        const es = sampleEscape(eFrac0 + f * (eFrac1 - eFrac0));
-        const lx = es.ex - es.enx * (halfRW + rightApronW);
-        const lz = es.ez - es.enz * (halfRW + rightApronW);
-        const lyEsc = yPlaneAt(lx, lz);
-        const ySurf = (px, pz) => {
-          const dR = Math.hypot(px - rx, pz - rz);
-          const dL = Math.hypot(px - lx, pz - lz);
-          const u = dR / ((dR + dL) || 1);
-          return ryTrk + (lyEsc - ryTrk) * u;
-        };
-
-        // Redondear suavemente las puntas norte (f=0) y sur (f=1)
-        const endPinch = k === 0 || k === K ? 0.42 : k === 1 || k === K - 1 ? 0.16 : 0.0;
-        const mx = (rx + lx) * 0.5, mz = (rz + lz) * 0.5;
-        const rpx = rx + (mx - rx) * endPinch, rpz = rz + (mz - rz) * endPinch;
-        const lpx = lx + (mx - lx) * endPinch, lpz = lz + (mz - lz) * endPinch;
-
-        rightEdge.push([rpx, ySurf(rpx, rpz) + 0.080, rpz]);
-        leftEdge.push([lpx, ySurf(lpx, lpz) + 0.080, lpz]);
-
-        const spanX = lpx - rpx, spanZ = lpz - rpz;
-        const spanD = Math.hypot(spanX, spanZ) || 1;
-        const inset = Math.min(curbW, spanD * 0.28);
-        const rix = rpx + (spanX / spanD) * inset, riz = rpz + (spanZ / spanD) * inset;
-        const lix = lpx - (spanX / spanD) * inset, liz = lpz - (spanZ / spanD) * inset;
-        rightIn.push([rix, ySurf(rix, riz) + 0.100, riz]);
-        leftIn.push([lix, ySurf(lix, liz) + 0.100, liz]);
-      }
-
-      // Superficie interior de la isleta (satélite + Street View):
-      // Punta norte (0..15%): verde FIA compacto | Centro (15..62%): plataforma asfalto/cemento | Sur (62..100%): césped natural
-      for (let k = 0; k < K; k++) {
-        const fMid = (k + 0.5) / K;
-        if (fMid < 0.15) {
-          mb.mat(5, 226, 0, 0).color(0.16, 0.58, 0.34, 1);
-        } else if (fMid < 0.62) {
-          mb.mat(5, 240, 0, 0).color(0.21, 0.22, 0.24, 1);
-        } else {
-          mb.mat(5, 236, 0, 0).color(0.14, 0.30, 0.10, 1);
-        }
-        addUpQuad(mb, rightIn[k], rightIn[k + 1], leftIn[k + 1], leftIn[k], 0);
-      }
-
-      // Piano belga rojo/amarillo alterno bordeando la isleta + puntas norte y sur
-      for (let k = 0; k < K; k++) {
-        const isRed = k % 2 === 0;
-        mb.mat(5, 220, 0, 0).color(
-          isRed ? 0.84 : 0.94,
-          isRed ? 0.14 : 0.78,
-          isRed ? 0.12 : 0.12,
-          1,
-        );
-        addUpQuad(mb, rightEdge[k], rightEdge[k + 1], rightIn[k + 1], rightIn[k], 0);
-        addUpQuad(mb, leftIn[k], leftIn[k + 1], leftEdge[k + 1], leftEdge[k], 0);
-      }
-      mb.mat(5, 220, 0, 0).color(0.84, 0.14, 0.12, 1);
-      addUpQuad(mb, rightEdge[0], leftEdge[0], leftIn[0], rightIn[0], 0);
-      mb.mat(5, 220, 0, 0).color(0.94, 0.78, 0.12, 1);
-      addUpQuad(mb, rightIn[K], leftIn[K], leftEdge[K], rightEdge[K], 0);
-
-      // Paneles FIA rojo/blanco en la curva a la derecha del carril de escapatoria
-      for (const frac of [0.56, 0.68]) {
-        const k = Math.min(eN - 2, Math.max(1, Math.round(eN * frac)));
-        const [ex, ez] = ePts2D[k];
-        const [enx, enz] = eNorms[k];
-        const px = ex + enx * (halfRW + 1.2);
-        const pz = ez + enz * (halfRW + 1.2);
-        const py = yAt(px, pz);
-        const yawP = Math.atan2(ePts2D[k + 1][1] - ePts2D[k - 1][1], ePts2D[k + 1][0] - ePts2D[k - 1][0]) + Math.PI * 0.5;
-        addSimpleBox(px, py + 0.04, pz, yawP, 0.25, 1.35, 2.4, [0.94, 0.95, 0.96]);
-        addSimpleBox(px, py + 0.48, pz, yawP, 0.28, 0.42, 2.0, [0.88, 0.14, 0.12]);
-      }
-    }
+  if (typeof buildProceduralEscapeIslands === "function") {
+    buildProceduralEscapeIslands(ctx, mb, mbBypassAsphalt, useBypassTex, pos, addSimpleBox);
   }
 
   if (useBypassTex && mbBypassAsphalt.ni > 0) {
@@ -779,7 +307,7 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
 
   if (mb.ni > 0) set.add(mb.upload(), 0, 5);
 
-  // Subir las 16 autocaravanas texturizadas en 1 solo draw call (mat_ac_track con bindGroup 3 en todos los pases)
+  // Subir las autocaravanas texturizadas en 1 solo draw call (mat_ac_track con bindGroup 3 en todos los pases)
   if (
     mbCaravans.ni > 0 &&
     typeof R !== "undefined" &&
@@ -797,11 +325,12 @@ function buildProceduralCampingAndRoundabout(ctx, set) {
     let bg3 = null;
     R.drawables.push({
       draw(pass, ctxPass) {
-        if (!fam.bgl3 || !_caravanAtlasTex) return;
+        const tex = typeof getCaravanAtlasTex === "function" ? getCaravanAtlasTex() : null;
+        if (!fam.bgl3 || !tex) return;
         if (!bg3) {
           bg3 = G.dev.createBindGroup({
             layout: fam.bgl3,
-            entries: [{ binding: 0, resource: _caravanAtlasTex.createView() }],
+            entries: [{ binding: 0, resource: tex.createView() }],
           });
         }
         pass.setBindGroup(3, bg3);

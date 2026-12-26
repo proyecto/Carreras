@@ -60,6 +60,7 @@ function runShaderTests() {
     "engine/mesh.js",
     "engine/mesh-primitives.js",
     "engine/renderer/renderer.js",
+    "engine/renderer/mesh-set.js",
     "engine/renderer/renderer-init.js",
     "engine/renderer/renderer-camera.js",
     "engine/renderer/renderer-frame.js",
@@ -71,8 +72,11 @@ function runShaderTests() {
     "engine/car/car-io.js",
     "engine/track-factory.js",
     "engine/track-props-builder.js",
+    "engine/ac-track-ground.js",
+    "engine/ac-track-queries.js",
     "engine/ac-track-runtime.js",
     "engine/ac-dds-loader.js",
+    "engine/textured-mesh-set.js",
     "engine/scene-glb.js",
   ];
 

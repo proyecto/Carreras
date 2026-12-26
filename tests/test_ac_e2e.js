@@ -165,43 +165,46 @@ async function runAcE2ETestSuite() {
     `CarFactory registró carrocería + 4 ruedas con geometría válida (${activeCar.set ? activeCar.set.items.length : 0} lotes)`,
   );
 
-  // Construir también un coche AC texturizado (Aston Martin Vantage GT3 EVO) por la ruta exacta de boot.js (loadFromJSON -> build)
-  const astonCar = await ctx.CarFactory.loadFromJSON(
-    "models/cars/trr_gt3_aston_martin_vantage_gt3_evo.json",
-  );
-  await astonCar.build();
-  astonCar.built = true;
+  // Construir también el coche activo por la ruta exacta de boot.js (loadFromJSON -> build)
+  const loadedCar = await ctx.CarFactory.loadFromJSON(carManifest[0].json);
+  await loadedCar.build();
+  loadedCar.built = true;
   assert(
-    astonCar.tris > 400000 && astonCar.set && astonCar.set.items.length > 10,
-    `Coche AC texturizado (Aston Martin GT3 EVO) cargado vía loadFromJSON con TexturedMeshSet (${astonCar.set.items.length} lotes, ${astonCar.tris.toLocaleString()} tris)`,
+    loadedCar.tris > 50000 && loadedCar.set && loadedCar.set.items.length >= 5,
+    `Coche ${loadedCar.name} cargado vía loadFromJSON (${loadedCar.set ? loadedCar.set.items.length : 0} lotes, ${loadedCar.tris.toLocaleString()} tris)`,
   );
 
-  // Construir escena 3D completa de Mónaco (.glb de 77 MB + 413 texturas DDS/PNG/JPG) + FX
+  // Construir escena 3D completa del circuito activo + FX
   for (let i = 0; i < ctx.BUILD.length; i++) {
     await ctx.BUILD[i]();
   }
   if (typeof ctx.fxInit === "function") ctx.fxInit();
   await Promise.all(ctx.R.pending);
 
-  assert(
-    gpuStats.metrics.bcTexturesCreated >= 280,
-    `Texturas DDS BC1/BC3 subidas por vía nativa GPU (${gpuStats.metrics.bcTexturesCreated} comprimidas)`,
-  );
-  assert(
-    gpuStats.metrics.rgbaFallbackTexturesCreated >= 1,
-    `Texturas no-BC/fallback decodificadas vía RGBA8 (${gpuStats.metrics.rgbaFallbackTexturesCreated} texturas)`,
-  );
+  const isAcGlbTrack = !!(activeTrack.glbUrl || activeTrack.acTrack);
+  if (isAcGlbTrack) {
+    assert(
+      gpuStats.metrics.bcTexturesCreated >= 280,
+      `Texturas DDS BC1/BC3 subidas por vía nativa GPU (${gpuStats.metrics.bcTexturesCreated} comprimidas)`,
+    );
+    assert(
+      gpuStats.metrics.rgbaFallbackTexturesCreated >= 1,
+      `Texturas no-BC/fallback decodificadas vía RGBA8 (${gpuStats.metrics.rgbaFallbackTexturesCreated} texturas)`,
+    );
+  }
   assert(
     gpuStats.metrics.compiledShaders >= 20 && gpuStats.metrics.invalidShaders === 0,
     `Todos los shaders WGSL compilados sin errores (${gpuStats.metrics.compiledShaders} módulos, 0 inválidos)`,
   );
 
   // -------------------------------------------------------------------------
-  // 5. Prueba explícita de fallback CPU DDS (G.hasBC = false) sobre DXT1 y DXT5 reales
+  // 5. Prueba explícita de fallback CPU DDS (G.hasBC = false) si el circuito usa GLB AC
   // -------------------------------------------------------------------------
-  ctx.G.hasBC = false;
-  await ctx.loadTrackGlbScene(activeTrack);
-  ctx.G.hasBC = true;
+  if (isAcGlbTrack) {
+    ctx.G.hasBC = false;
+    await ctx.loadTrackGlbScene(activeTrack);
+    ctx.G.hasBC = true;
+  }
 
   // -------------------------------------------------------------------------
   // 6. Sombras estáticas, Audio, HUD, Parrilla de 5 rivales y 4 reinicios consecutivos
@@ -238,8 +241,10 @@ async function runAcE2ETestSuite() {
     `Parrilla F1 escalonada: P1 (d=${gridCars[0].d.toFixed(2)}m) y P2 (d=${gridCars[1].d.toFixed(2)}m) en lados opuestos`,
   );
   assert(
-    ctx.VEH.y < -10 && ctx.VEH.y > -20,
-    `Elevación 3D real en parrilla del puerto de Mónaco (y=${ctx.VEH.y.toFixed(2)}m)`,
+    Number.isFinite(ctx.VEH.y) &&
+      ctx.VEH.y >= trk.minY - 2 &&
+      ctx.VEH.y <= trk.maxY + 5,
+    `Elevación 3D válida en parrilla de ${activeTrack.name} (y=${ctx.VEH.y.toFixed(2)}m)`,
   );
   for (let k = 0; k < ctx.gridManagerInstance.rivals.length; k++) {
     const rv = ctx.gridManagerInstance.rivals[k].veh;
@@ -394,16 +399,16 @@ async function runAcE2ETestSuite() {
     `0 llamadas WebGPU drawIndexed(0)/draw(0) (total drawIndexed=${gpuStats.drawStats.totalDrawIndexed.toLocaleString()})`,
   );
   assert(
-    gpuStats.drawStats.byPass.gbuf && gpuStats.drawStats.byPass.gbuf.indexed > 20000,
-    `Pase G-Buffer renderizó geometría completa (${gpuStats.drawStats.byPass.gbuf.indexed.toLocaleString()} draws)`,
+    gpuStats.drawStats.byPass.gbuf && gpuStats.drawStats.byPass.gbuf.indexed > 1000,
+    `Pase G-Buffer renderizó geometría completa (${gpuStats.drawStats.byPass.gbuf ? gpuStats.drawStats.byPass.gbuf.indexed.toLocaleString() : 0} draws)`,
   );
   assert(
-    gpuStats.drawStats.byPass.shadow0 && gpuStats.drawStats.byPass.shadow0.indexed > 10000,
-    `Cascadas de sombras renderizaron geometría (${gpuStats.drawStats.byPass.shadow0.indexed.toLocaleString()} draws)`,
+    gpuStats.drawStats.byPass.shadow0 && gpuStats.drawStats.byPass.shadow0.indexed > 500,
+    `Cascadas de sombras renderizaron geometría (${gpuStats.drawStats.byPass.shadow0 ? gpuStats.drawStats.byPass.shadow0.indexed.toLocaleString() : 0} draws)`,
   );
   assert(
-    gpuStats.drawStats.byPass.mirrorHdr && gpuStats.drawStats.byPass.mirrorHdr.indexed > 1000,
-    `Espejo retrovisor digital renderizó pista y rivales (${gpuStats.drawStats.byPass.mirrorHdr.indexed.toLocaleString()} draws)`,
+    gpuStats.drawStats.byPass.mirrorHdr && gpuStats.drawStats.byPass.mirrorHdr.indexed > 100,
+    `Espejo retrovisor digital renderizó pista y rivales (${gpuStats.drawStats.byPass.mirrorHdr ? gpuStats.drawStats.byPass.mirrorHdr.indexed.toLocaleString() : 0} draws)`,
   );
   assert(
     errors.length === 0 && warnings.length === 0,

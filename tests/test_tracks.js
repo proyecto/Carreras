@@ -25,9 +25,15 @@ function runTracksTestSuite() {
     "\n" +
     fs.readFileSync(path.join(root, "engine/track-props-builder.js"), "utf8");
   const sceneGlbCode =
+    fs.readFileSync(path.join(root, "engine/ac-track-ground.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/ac-track-queries.js"), "utf8") +
+    "\n" +
     fs.readFileSync(path.join(root, "engine/ac-track-runtime.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "engine/ac-dds-loader.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/textured-mesh-set.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const propUtilsCode = fs.readFileSync(
@@ -76,11 +82,13 @@ function runTracksTestSuite() {
   const atlasSpritesCode =
     fs.readFileSync(path.join(root, "engine/atlas-typo.js"), "utf8") +
     "\n" +
+    fs.readFileSync(path.join(root, "engine/atlas-sprites-head.js"), "utf8") +
+    "\n" +
     fs.readFileSync(path.join(root, "engine/atlas-sprites.js"), "utf8");
-  const atlasFactoryCode = fs.readFileSync(
-    path.join(root, "engine/atlas-factory.js"),
-    "utf8",
-  );
+  const atlasFactoryCode =
+    fs.readFileSync(path.join(root, "engine/atlas-factory-brands.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/atlas-factory.js"), "utf8");
   const landmarkFactoryCode =
     fs.readFileSync(path.join(root, "engine/landmark/landmark-factory.js"), "utf8") +
     "\n" +

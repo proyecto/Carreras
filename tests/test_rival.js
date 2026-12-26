@@ -41,9 +41,15 @@ function runRivalTestSuite() {
     fs.readFileSync(path.join(root, "engine/track-props-builder.js"), "utf8");
   const regCode = fs.readFileSync(path.join(root, "game/registry.js"), "utf8");
   const tbCode =
+    fs.readFileSync(path.join(root, "engine/ac-track-ground.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/ac-track-queries.js"), "utf8") +
+    "\n" +
     fs.readFileSync(path.join(root, "engine/ac-track-runtime.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "engine/ac-dds-loader.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "engine/textured-mesh-set.js"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(root, "engine/scene-glb.js"), "utf8");
   const trackManifestList = JSON.parse(

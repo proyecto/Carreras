@@ -168,6 +168,7 @@ for (const rel of [
   "engine/config-loader.js",
   "engine/math.js",
   "engine/renderer/renderer.js",
+  "engine/renderer/mesh-set.js",
   "engine/renderer/renderer-init.js",
   "engine/renderer/renderer-camera.js",
   "engine/renderer/renderer-frame.js",
