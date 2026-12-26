@@ -63,6 +63,45 @@ function isOutsideBarriers(b, c2, ds) {
 }
 
 /**
+ * Determina el estilo arquitectónico y tipo de cubierta realistas a partir del nombre/etiquetas OSM.
+ * @param {object} b - Edificio extraído de source/osm_buildings.json.
+ * @returns {{ style: string, roofShape: string, height: number }}
+ */
+function resolveRealBuildingStyle(b) {
+  const nameL = String(b.name || "").toLowerCase();
+  const baseH = Number.isFinite(b.height) ? b.height : 7.5;
+  if (/(hotel|motel|auberge|inn|lodge|conciergerie|chalet|ferme|farm|barn|maison|villa|house|casa)/.test(nameL)) {
+    return { style: "brick_villa", roofShape: "gabled", height: Math.max(6.2, Math.min(10.5, baseH)) };
+  }
+  if (/(campus|media|press|medical|vip|welcome|museum|simulation|fan shop|shop|center|centre|hospitality|paddock club|office|tower)/.test(nameL)) {
+    return { style: "modern_glass", roofShape: "flat", height: Math.max(7.5, baseH) };
+  }
+  if (/(karting|kart|garage|box|hangar|atelier|workshop|service|warehouse|depot|scrutineering|tech)/.test(nameL)) {
+    return { style: "industrial_hall", roofShape: "flat", height: Math.max(6.5, baseH) };
+  }
+  return {
+    style: b.style || "concrete_office",
+    roofShape: b.roofShape || "flat",
+    height: baseH,
+  };
+}
+
+/**
+ * Comprueba si un edificio OSM tiene entidad suficiente para renderizarse junto al circuito.
+ * Filtra casetas/cobertizos pequeños sin nombre y construcciones demasiado alejadas.
+ * @param {object} b - Edificio de source/osm_buildings.json.
+ * @returns {boolean} True si el edificio debe incluirse en el circuito compilado.
+ */
+function isNotableCircuitBuilding(b) {
+  const nameL = String(b.name || "").trim().toLowerCase();
+  const hasRealName = nameL.length > 0 && !["yes", "building", "house", "roof", "shed", "garage", "toilets"].includes(nameL);
+  const area = Number.isFinite(b.area) ? b.area : (b.length || 0) * (b.width || 0);
+  if (!Number.isFinite(b.d0) || b.d0 > 85) return false;
+  if (hasRealName) return area >= 95;
+  return area >= 180;
+}
+
+/**
  * Mapea los edificios y puentes OSM a las colecciones de mobiliario de Fase 3.
  * @param {Array<object>} osmBuildingsRaw - Lista de edificios de source/osm_buildings.json.
  * @param {Array<object>} osmBridgesRaw - Lista de puentes de source/osm_bridges.json.
@@ -192,13 +231,19 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
       continue;
     }
 
-    // Edificio arquitectónico con huella poligonal exacta de OpenStreetMap
-    if (Array.isArray(b.footprint) && b.footprint.length >= 3 && isOutsideBarriers(b, c2, ds)) {
+    // Edificio arquitectónico con huella poligonal exacta de OpenStreetMap (solo edificios relevantes)
+    if (
+      Array.isArray(b.footprint) &&
+      b.footprint.length >= 3 &&
+      isOutsideBarriers(b, c2, ds) &&
+      isNotableCircuitBuilding(b)
+    ) {
+      const arch = resolveRealBuildingStyle(b);
       osmBuildings.push({
         name: b.name || "Circuit Building",
-        style: b.style || "concrete_office",
-        height: Number.isFinite(b.height) ? b.height : 7.5,
-        roofShape: b.roofShape || "flat",
+        style: arch.style,
+        height: arch.height,
+        roofShape: arch.roofShape,
         wallColor: b.wallColor || null,
         roofColor: b.roofColor || null,
         cx: b.cx,

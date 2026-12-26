@@ -294,9 +294,12 @@ export function populateFurniture(trackDir) {
   const signageBanners = fCfg.signageBanners || brandPack.signageBanners || [];
   const signageBoards = fCfg.signageBoards || brandPack.signageBoards || [];
 
-  // 3. Edificios, gradas, boxes y puentes automáticos desde OSM + overrides de 04_furniture.json
+  // 3. Edificios, gradas, boxes, campings y puentes automáticos desde OSM + overrides de 04_furniture.json
   const osmBuildingsRaw = readJsonOr(path.join(trackDir, "source", "osm_buildings.json"), []);
   const osmBridgesRaw = readJsonOr(path.join(trackDir, "source", "osm_bridges.json"), []);
+  const osmCaravanParksRaw = readJsonOr(path.join(trackDir, "source", "osm_caravan_parks.json"), []);
+  const autoCaravanPark =
+    Array.isArray(osmCaravanParksRaw) && osmCaravanParksRaw.length > 0 ? osmCaravanParksRaw[0] : null;
   const osmMapped =
     fCfg.autoRules?.buildings !== false
       ? mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, ds, totalL)
@@ -371,7 +374,7 @@ export function populateFurniture(trackDir) {
     signageBanners,
     signageBoards,
     standingCrowds: fCfg.standingCrowds || [],
-    caravanPark: fCfg.caravanPark || null,
+    caravanPark: fCfg.caravanPark || autoCaravanPark || null,
   };
   const furnitureOut = path.join(trackDir, "04_furniture_compiled.json");
   fs.writeFileSync(furnitureOut, `${JSON.stringify(furnitureCompiled, null, 2)}\n`);

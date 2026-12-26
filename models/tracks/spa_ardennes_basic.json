@@ -29924,204 +29924,9 @@
   ],
   "osmBuildings": [
     {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -98.97,
-      "cz": -83.7,
-      "length": 4.99,
-      "width": 4.92,
-      "ux": -0.5553,
-      "uz": -0.8317,
-      "s": 122,
-      "side": -1,
-      "d0": 37.8,
-      "footprint": [
-        [
-          -95.54,
-          -82.99
-        ],
-        [
-          -99.63,
-          -80.26
-        ],
-        [
-          -102.4,
-          -84.41
-        ],
-        [
-          -98.31,
-          -87.14
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -215.15,
-      "cz": -282.99,
-      "length": 13.45,
-      "width": 12.03,
-      "ux": 0.7675,
-      "uz": -0.641,
-      "s": 352,
-      "side": -1,
-      "d0": 26,
-      "footprint": [
-        [
-          -207.32,
-          -284.03
-        ],
-        [
-          -210.69,
-          -281.29
-        ],
-        [
-          -213.32,
-          -278.43
-        ],
-        [
-          -212.59,
-          -277.31
-        ],
-        [
-          -216.46,
-          -274.06
-        ],
-        [
-          -224.17,
-          -283.3
-        ],
-        [
-          -220.36,
-          -286.4
-        ],
-        [
-          -219.35,
-          -285.5
-        ],
-        [
-          -212.89,
-          -290.77
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -248.94,
-      "cz": -351.86,
-      "length": 17.32,
-      "width": 7.58,
-      "ux": 0.5984,
-      "uz": 0.8012,
-      "s": 386,
-      "side": -1,
-      "d0": 45.3,
-      "footprint": [
-        [
-          -240.74,
-          -347.21
-        ],
-        [
-          -246.39,
-          -342.95
-        ],
-        [
-          -257.01,
-          -356.61
-        ],
-        [
-          -251.08,
-          -361.06
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -26.45,
-      "cz": -213.89,
-      "length": 6.53,
-      "width": 3.98,
-      "ux": -0.6052,
-      "uz": -0.7961,
-      "s": 612,
-      "side": 1,
-      "d0": 49.1,
-      "footprint": [
-        [
-          -29.54,
-          -214.87
-        ],
-        [
-          -26.06,
-          -210.09
-        ],
-        [
-          -22.99,
-          -212.62
-        ],
-        [
-          -26.84,
-          -217.69
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 247.65,
-      "cz": -136.32,
-      "length": 11.21,
-      "width": 5.34,
-      "ux": 0.5988,
-      "uz": 0.8009,
-      "s": 870,
-      "side": -1,
-      "d0": 73.1,
-      "footprint": [
-        [
-          253.14,
-          -133.44
-        ],
-        [
-          248.87,
-          -130.23
-        ],
-        [
-          242.16,
-          -139.21
-        ],
-        [
-          246.43,
-          -142.41
-        ]
-      ]
-    },
-    {
       "name": "Fan Shop",
-      "style": "paddock_garage",
-      "height": 5.5,
+      "style": "modern_glass",
+      "height": 7.5,
       "roofShape": "flat",
       "wallColor": null,
       "roofColor": null,
@@ -30154,79 +29959,9 @@
       ]
     },
     {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 141.19,
-      "cz": -1.05,
-      "length": 11.88,
-      "width": 8.13,
-      "ux": -0.2622,
-      "uz": -0.965,
-      "s": 900,
-      "side": 1,
-      "d0": 87.2,
-      "footprint": [
-        [
-          146.66,
-          3.61
-        ],
-        [
-          138.83,
-          5.74
-        ],
-        [
-          135.72,
-          -5.71
-        ],
-        [
-          143.55,
-          -7.85
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 261.44,
-      "cz": -85.68,
-      "length": 12.25,
-      "width": 4.78,
-      "ux": -0.6282,
-      "uz": -0.778,
-      "s": 918,
-      "side": -1,
-      "d0": 49.7,
-      "footprint": [
-        [
-          259.62,
-          -91.63
-        ],
-        [
-          267.15,
-          -82.42
-        ],
-        [
-          263.09,
-          -79.83
-        ],
-        [
-          255.73,
-          -88.95
-        ]
-      ]
-    },
-    {
       "name": "Fan Shop",
-      "style": "paddock_garage",
-      "height": 5.5,
+      "style": "modern_glass",
+      "height": 7.5,
       "roofShape": "flat",
       "wallColor": null,
       "roofColor": null,
@@ -30275,80 +30010,10 @@
       ]
     },
     {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 207.54,
-      "cz": 67.64,
-      "length": 14.31,
-      "width": 8.21,
-      "ux": -0.7996,
-      "uz": -0.6005,
-      "s": 996,
-      "side": 1,
-      "d0": 85.4,
-      "footprint": [
-        [
-          199.35,
-          66.62
-        ],
-        [
-          204.29,
-          60.06
-        ],
-        [
-          215.72,
-          68.65
-        ],
-        [
-          210.8,
-          75.22
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 220.41,
-      "cz": 81.76,
-      "length": 12.42,
-      "width": 5.94,
-      "ux": 0.5868,
-      "uz": -0.8097,
-      "s": 1012,
-      "side": 1,
-      "d0": 84.2,
-      "footprint": [
-        [
-          226.42,
-          78.52
-        ],
-        [
-          219.13,
-          88.51
-        ],
-        [
-          214.38,
-          85.06
-        ],
-        [
-          221.65,
-          74.99
-        ]
-      ]
-    },
-    {
       "name": "Conciergerie",
-      "style": "concrete_office",
-      "height": 5.5,
-      "roofShape": "flat",
+      "style": "brick_villa",
+      "height": 6.2,
+      "roofShape": "gabled",
       "wallColor": null,
       "roofColor": null,
       "cx": 230.07,
@@ -30380,79 +30045,9 @@
       ]
     },
     {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 240.97,
-      "cz": 82.39,
-      "length": 13,
-      "width": 3.89,
-      "ux": -0.2715,
-      "uz": 0.9624,
-      "s": 1028,
-      "side": 1,
-      "d0": 69.7,
-      "footprint": [
-        [
-          244.6,
-          76.7
-        ],
-        [
-          241.08,
-          89.17
-        ],
-        [
-          237.73,
-          86.74
-        ],
-        [
-          240.95,
-          75.64
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 226.42,
-      "cz": 101.32,
-      "length": 16.38,
-      "width": 12.05,
-      "ux": -0.8143,
-      "uz": -0.5804,
-      "s": 1030,
-      "side": 1,
-      "d0": 93.2,
-      "footprint": [
-        [
-          233.73,
-          99.24
-        ],
-        [
-          229.59,
-          110.98
-        ],
-        [
-          216.25,
-          101.47
-        ],
-        [
-          223.31,
-          91.7
-        ]
-      ]
-    },
-    {
       "name": "Virtex Simulation",
-      "style": "paddock_garage",
-      "height": 5.5,
+      "style": "modern_glass",
+      "height": 7.5,
       "roofShape": "flat",
       "wallColor": null,
       "roofColor": null,
@@ -30486,9 +30081,9 @@
     },
     {
       "name": "Hotel de l'Eau Rouge",
-      "style": "modern_glass",
+      "style": "brick_villa",
       "height": 7.5,
-      "roofShape": "flat",
+      "roofShape": "gabled",
       "wallColor": null,
       "roofColor": null,
       "cx": 285.4,
@@ -30537,146 +30132,6 @@
     },
     {
       "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 710.07,
-      "cz": 1530.28,
-      "length": 6.21,
-      "width": 4.6,
-      "ux": -0.4643,
-      "uz": 0.8857,
-      "s": 2792,
-      "side": 1,
-      "d0": 43.5,
-      "footprint": [
-        [
-          713.55,
-          1528.6
-        ],
-        [
-          710.67,
-          1534.09
-        ],
-        [
-          706.6,
-          1531.96
-        ],
-        [
-          709.47,
-          1526.46
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 527.15,
-      "cz": 1775.79,
-      "length": 5.47,
-      "width": 5.09,
-      "ux": 0.5055,
-      "uz": 0.8628,
-      "s": 3026,
-      "side": -1,
-      "d0": 83.2,
-      "footprint": [
-        [
-          530.73,
-          1776.86
-        ],
-        [
-          526.29,
-          1779.36
-        ],
-        [
-          523.57,
-          1774.72
-        ],
-        [
-          528.01,
-          1772.22
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 569.29,
-      "cz": 974.73,
-      "length": 12.75,
-      "width": 4.19,
-      "ux": 0.1774,
-      "uz": 0.9841,
-      "s": 3816,
-      "side": 1,
-      "d0": 64.5,
-      "footprint": [
-        [
-          572.43,
-          980.64
-        ],
-        [
-          568.36,
-          981.35
-        ],
-        [
-          566.13,
-          968.82
-        ],
-        [
-          570.19,
-          968.09
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 476.36,
-      "cz": 915.78,
-      "length": 6.94,
-      "width": 6.7,
-      "ux": -0.148,
-      "uz": 0.989,
-      "s": 3882,
-      "side": 1,
-      "d0": 57.6,
-      "footprint": [
-        [
-          480.19,
-          912.85
-        ],
-        [
-          479.16,
-          919.7
-        ],
-        [
-          472.54,
-          918.7
-        ],
-        [
-          473.56,
-          911.85
-        ]
-      ]
-    },
-    {
-      "name": "yes",
       "style": "concrete_office",
       "height": 8,
       "roofShape": "flat",
@@ -30707,41 +30162,6 @@
         [
           -203.06,
           1481.01
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -226.93,
-      "cz": 1522.33,
-      "length": 9.84,
-      "width": 4.68,
-      "ux": -0.0917,
-      "uz": -0.9958,
-      "s": 4886,
-      "side": 1,
-      "d0": 56.6,
-      "footprint": [
-        [
-          -225.05,
-          1517.22
-        ],
-        [
-          -224.15,
-          1527.01
-        ],
-        [
-          -228.81,
-          1527.44
-        ],
-        [
-          -229.71,
-          1517.64
         ]
       ]
     },
@@ -30817,43 +30237,8 @@
       ]
     },
     {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -278.47,
-      "cz": 1547.96,
-      "length": 12.79,
-      "width": 8.46,
-      "ux": 0.7418,
-      "uz": 0.6706,
-      "s": 5038,
-      "side": 1,
-      "d0": 23.3,
-      "footprint": [
-        [
-          -280.38,
-          1540.53
-        ],
-        [
-          -270.91,
-          1549.1
-        ],
-        [
-          -276.57,
-          1555.39
-        ],
-        [
-          -286.05,
-          1546.82
-        ]
-      ]
-    },
-    {
       "name": "Campus Automobile (Forem)",
-      "style": "concrete_office",
+      "style": "modern_glass",
       "height": 8,
       "roofShape": "flat",
       "wallColor": null,
@@ -30936,159 +30321,6 @@
     },
     {
       "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -272.2,
-      "cz": 1487.71,
-      "length": 16.65,
-      "width": 5.68,
-      "ux": 0.8402,
-      "uz": -0.5422,
-      "s": 5066,
-      "side": 1,
-      "d0": 73.5,
-      "footprint": [
-        [
-          -263.68,
-          1485.56
-        ],
-        [
-          -277.65,
-          1494.61
-        ],
-        [
-          -280.73,
-          1489.84
-        ],
-        [
-          -272.51,
-          1485.71
-        ],
-        [
-          -265.09,
-          1483.36
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -286.59,
-      "cz": 1498.74,
-      "length": 10.17,
-      "width": 4.71,
-      "ux": -0.6688,
-      "uz": 0.7435,
-      "s": 5072,
-      "side": 1,
-      "d0": 59.9,
-      "footprint": [
-        [
-          -283.74,
-          1494.46
-        ],
-        [
-          -281.87,
-          1497.02
-        ],
-        [
-          -288.16,
-          1504
-        ],
-        [
-          -291.74,
-          1500.94
-        ],
-        [
-          -287.65,
-          1497.4
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -323.37,
-      "cz": 1514.67,
-      "length": 14.02,
-      "width": 13.77,
-      "ux": 0.938,
-      "uz": 0.3467,
-      "s": 5094,
-      "side": 1,
-      "d0": 25.1,
-      "footprint": [
-        [
-          -320.74,
-          1511.02
-        ],
-        [
-          -319.82,
-          1508.64
-        ],
-        [
-          -314.42,
-          1510.64
-        ],
-        [
-          -316.79,
-          1517.1
-        ],
-        [
-          -319.45,
-          1516.14
-        ],
-        [
-          -319.87,
-          1517.31
-        ],
-        [
-          -319.04,
-          1517.64
-        ],
-        [
-          -320.53,
-          1523.06
-        ],
-        [
-          -326.89,
-          1520.57
-        ],
-        [
-          -325.9,
-          1517.87
-        ],
-        [
-          -329.48,
-          1516.55
-        ],
-        [
-          -330.61,
-          1514.08
-        ],
-        [
-          -329.07,
-          1509.88
-        ],
-        [
-          -326.58,
-          1508.73
-        ]
-      ]
-    },
-    {
-      "name": "yes",
       "style": "concrete_office",
       "height": 5.5,
       "roofShape": "flat",
@@ -31123,47 +30355,8 @@
       ]
     },
     {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -292.86,
-      "cz": 1277.36,
-      "length": 7.17,
-      "width": 3.93,
-      "ux": 0.7879,
-      "uz": -0.6158,
-      "s": 5420,
-      "side": 1,
-      "d0": 27.4,
-      "footprint": [
-        [
-          -289.38,
-          1276
-        ],
-        [
-          -291.15,
-          1278.51
-        ],
-        [
-          -295.03,
-          1280.41
-        ],
-        [
-          -296.8,
-          1277.94
-        ],
-        [
-          -291.82,
-          1274.04
-        ]
-      ]
-    },
-    {
       "name": "Karting de Spa-Francorchamps",
-      "style": "concrete_office",
+      "style": "industrial_hall",
       "height": 8,
       "roofShape": "flat",
       "wallColor": null,
@@ -31225,111 +30418,6 @@
         [
           -288.54,
           1263.46
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -194.97,
-      "cz": 1165.63,
-      "length": 5.45,
-      "width": 4.58,
-      "ux": 0.7307,
-      "uz": -0.6827,
-      "s": 5574,
-      "side": 1,
-      "d0": 22.1,
-      "footprint": [
-        [
-          -191.53,
-          1165.32
-        ],
-        [
-          -195.4,
-          1169.16
-        ],
-        [
-          -198.51,
-          1165.8
-        ],
-        [
-          -194.63,
-          1162.17
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": 128.15,
-      "cz": 391.67,
-      "length": 11.63,
-      "width": 9.31,
-      "ux": -0.296,
-      "uz": 0.9552,
-      "s": 6508,
-      "side": 1,
-      "d0": 57.5,
-      "footprint": [
-        [
-          134.28,
-          387.61
-        ],
-        [
-          130.87,
-          398.61
-        ],
-        [
-          122.09,
-          395.5
-        ],
-        [
-          125.42,
-          384.74
-        ]
-      ]
-    },
-    {
-      "name": "yes",
-      "style": "paddock_garage",
-      "height": 5.5,
-      "roofShape": "flat",
-      "wallColor": null,
-      "roofColor": null,
-      "cx": -9.5,
-      "cz": 134.22,
-      "length": 5.63,
-      "width": 3.6,
-      "ux": 0.8088,
-      "uz": 0.5881,
-      "s": 6746,
-      "side": -1,
-      "d0": 58,
-      "footprint": [
-        [
-          -6.17,
-          134.41
-        ],
-        [
-          -8.28,
-          137.33
-        ],
-        [
-          -12.84,
-          134.02
-        ],
-        [
-          -10.72,
-          131.11
         ]
       ]
     }
@@ -40933,15 +40021,15 @@
   "crowdModels": [],
   "standModel": "modular_tent_grandstand",
   "caravanPark": {
-    "name": "Camping - Les Combes / Malmedy",
+    "name": "Trackside Caravan Park",
     "source": "osm_way_175199000",
     "side": -1,
-    "s0": 2710,
+    "s0": 2677,
     "s1": 2995,
     "d0": 16,
     "rows": 2,
     "rowSpacing": 11.5,
-    "countPerRow": 38,
+    "countPerRow": 42,
     "perpendicular": true,
     "tents": 0
   }

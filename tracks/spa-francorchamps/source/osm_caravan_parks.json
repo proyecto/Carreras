@@ -1,0 +1,15 @@
+[
+  {
+    "name": "Trackside Caravan Park",
+    "source": "osm_way_175199000",
+    "side": -1,
+    "s0": 2677.0,
+    "s1": 2995.0,
+    "d0": 16.0,
+    "rows": 2,
+    "rowSpacing": 11.5,
+    "countPerRow": 42,
+    "perpendicular": true,
+    "tents": 0
+  }
+]

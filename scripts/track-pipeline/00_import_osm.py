@@ -114,6 +114,10 @@ def fetch_osm_data(bbox: str, cache_path: str, force: bool = False) -> dict[str,
   way["bridge"="yes"]({bbox});
   way["surface"="gravel"]({bbox});
   way["natural"="sand"]({bbox});
+  way["tourism"="camp_site"]({bbox});
+  relation["tourism"="camp_site"]({bbox});
+  way["tourism"="caravan_site"]({bbox});
+  way["amenity"="parking"]({bbox});
 );
 out body;
 >;
