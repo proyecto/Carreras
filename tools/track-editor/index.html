@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carreras · Editor 2D de Circuitos</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <strong>CARRERAS</strong>
+        <span class="tag">EDITOR 2D</span>
+      </div>
+      <div class="toolbar-group">
+        <select id="trackSelect" title="Circuito activo"></select>
+        <select id="cornerSelect" title="Saltar a curva">
+          <option value="">Ir a curva...</option>
+        </select>
+      </div>
+      <div class="toolbar-group" id="toolButtons">
+        <button class="tool-btn active" data-tool="select" title="Seleccionar y arrastrar (V)">Seleccionar [V]</button>
+        <button class="tool-btn" data-tool="place" title="Colocar modelo seleccionado (P)">Colocar [P]</button>
+        <button class="tool-btn" data-tool="surface" title="Editar barreras/escapatorias/pianos por tramo (B)">Barreras [B]</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="btnUndo" title="Deshacer (⌘Z)">↶</button>
+        <button id="btnRedo" title="Rehacer (⌘⇧Z)">↷</button>
+        <button id="btnFit" title="Encuadrar circuito (F)">Encuadrar [F]</button>
+        <button id="btnTrackCfg" title="Ajustes globales del circuito">Config Circuito</button>
+        <button id="btnValidate" class="btn-accent" title="Ejecutar validate_track.py">Validar 2D</button>
+        <button id="btnSave" class="btn-primary" title="Guardar en disco (⌘S)">Guardar [⌘S]</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel panel-left">
+        <section class="panel-section">
+          <div class="section-head">
+            <h3>Biblioteca de Modelos</h3>
+            <span id="catalogCount" class="badge">0</span>
+          </div>
+          <input id="modelSearch" type="search" placeholder="Buscar modelo..." />
+          <div id="modelPalette" class="palette-list"></div>
+        </section>
+
+        <section class="panel-section layers-section">
+          <div class="section-head">
+            <h3>Capas</h3>
+          </div>
+          <div id="layerToggles" class="layers-grid"></div>
+        </section>
+      </aside>
+
+      <section class="viewport">
+        <canvas id="mapCanvas"></canvas>
+        <div class="hud-bar">
+          <span id="cursorCoords">X: 0.0 · Z: 0.0 · s: 0 m · d: 0.0 m</span>
+          <span id="zoomInfo">Zoom: 1.0x</span>
+          <span id="toolHint">Clic: seleccionar · Arrastrar: mover · Rueda: zoom · Espacio+Arrastrar: pan</span>
+        </div>
+        <div id="toast" class="toast hidden"></div>
+      </section>
+
+      <aside class="panel panel-right">
+        <div class="section-head">
+          <h3 id="inspectorTitle">Inspector</h3>
+          <button id="btnDeleteSelected" class="btn-danger hidden">Eliminar</button>
+        </div>
+        <div id="inspectorBody" class="inspector-body">
+          <p class="muted">Haz clic en cualquier nodo de boxes, grada, edificio, prop, parking o muro para editarlo.</p>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="editor-app.js"></script>
+  </body>
+</html>

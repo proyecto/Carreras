@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "serve": "node tools/track-editor-server.mjs",
+    "editor": "node tools/track-editor-server.mjs",
     "typecheck": "tsc --noEmit",
     "compress:glb": "node scripts/compress_glbs_meshopt.mjs",
     "build:cars:affalterbach": "node scripts/build_affalterbach_silberpfeil_gt3.mjs && node scripts/build_affalterbach_silberpfeil_gt3_evo.mjs",
