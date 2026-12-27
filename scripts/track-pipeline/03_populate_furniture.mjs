@@ -224,10 +224,12 @@ function derivePitCornerCatchFences(corners, pit, points, c2, ds) {
     if (insideSide !== side) continue;
     const cMid = (c.s0 + c.s1) * 0.5;
     if (span(pit.laneS1, cMid) > exitSpan) continue;
-    const rawS0 = Math.max(pit.laneS1 + 16, c.s0 - 12);
+    const wallEndS = Number.isFinite(pit.wallEndS) ? pit.wallEndS : pit.laneS1;
+    const rawS0 = Math.max(wallEndS - 1, Math.min(wallEndS, c.s0 - 12));
     const rawS1 = Math.min(pit.exitS - 20, c.s1 + 36);
-    let bestS0 = null;
-    let bestS1 = null;
+    const cApex = Number.isFinite(c.sApex) ? c.sApex : (c.s0 + c.s1) * 0.5;
+    let bestS0 = rawS0;
+    let bestS1 = rawS0;
     for (let s = rawS0; s <= rawS1; s += 4) {
       const idx = ((Math.round(s / ds) % n) + n) % n;
       const p0 = points[idx];
@@ -238,16 +240,21 @@ function derivePitCornerCatchFences(corners, pit, points, c2, ds) {
       const dWall = Math.min(barArr ? barArr[idx] : 11, (roadArr ? roadArr[idx] : 7) + 2.2);
       const wx = p0[0] + nx * dWall, wz = p0[2] + nz * dWall;
       let clear = true;
-      for (const wp of exWps) {
-        const wClear = (Number.isFinite(wp[3]) ? wp[3] : 4.5) + 2.2;
-        if (Math.hypot(wx - wp[0], wz - wp[1]) < wClear) {
-          clear = false;
-          break;
+      // Solo recortar en el extremo de reincorporación (tras el vértice de la curva);
+      // al inicio (wallEndS) el muro continúa sin hueco desde el final del pitwall.
+      if (s > cApex) {
+        for (const wp of exWps) {
+          const wClear = (Number.isFinite(wp[3]) ? wp[3] : 4.5) + 2.2;
+          if (Math.hypot(wx - wp[0], wz - wp[1]) < wClear) {
+            clear = false;
+            break;
+          }
         }
       }
       if (clear) {
-        if (bestS0 === null) bestS0 = s;
         bestS1 = s;
+      } else if (s > cApex) {
+        break;
       }
     }
     if (bestS0 !== null && bestS1 !== null && bestS1 - bestS0 >= 24) {
