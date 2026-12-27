@@ -28,6 +28,7 @@ from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from validate_track_invariants import validate_global_invariants
+from validate_continuity import validate_road_continuity
 
 PER_SAMPLE_KEYS = (
     "roadL", "roadR", "barL", "barR", "offL", "offR", "gravL", "gravR",
@@ -299,9 +300,9 @@ def validate_track(trk: dict[str, Any]) -> tuple[list[str], list[str], set[int]]
             errors.append(f"Grada '{name}' (s={s0}..{s1}, d0={d0_f:.1f}) invade la barrera (barMax={max_bar:.1f} m).")
 
     inv_errors, inv_warnings = validate_global_invariants(trk)
-    errors.extend(inv_errors)
-    warnings.extend(inv_warnings)
-
+    cont_errors, cont_warnings = validate_road_continuity(trk)
+    errors.extend(inv_errors + cont_errors)
+    warnings.extend(inv_warnings + cont_warnings)
     return errors, warnings, bad_prop_idx
 
 

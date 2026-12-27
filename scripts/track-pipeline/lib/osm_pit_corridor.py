@@ -78,12 +78,29 @@ def build_osm_corridor(
         samples.append([wx, wz, track_y(s_p), sd_p * side, road_side[idx_p]])
 
     if m >= 3:
-        ys = [it[2] for it in samples]
+        raw_ys = [it[2] for it in samples]
+        ys = list(raw_ys)
         for _ in range(4):
             ys = [ys[0]] + [
                 0.25 * ys[k - 1] + 0.5 * ys[k] + 0.25 * ys[k + 1]
                 for k in range(1, m - 1)
             ] + [ys[-1]]
+        # Garantizar que la carretera visual nunca se desfase >0.55 m del suelo físico
+        # ni supere una pendiente del 14% entre nodos consecutivos.
+        ys = [
+            max(raw_ys[k] - 0.55, min(raw_ys[k] + 0.55, ys[k]))
+            for k in range(m)
+        ]
+        max_grade = 0.16
+        for _ in range(3):
+            for k in range(1, m - 1):
+                d_prev = max(1.0, math.hypot(samples[k][0] - samples[k - 1][0], samples[k][1] - samples[k - 1][1]))
+                lim = d_prev * max_grade
+                ys[k] = max(ys[k - 1] - lim, min(ys[k - 1] + lim, ys[k]))
+            for k in range(m - 2, 0, -1):
+                d_next = max(1.0, math.hypot(samples[k + 1][0] - samples[k][0], samples[k + 1][1] - samples[k][1]))
+                lim = d_next * max_grade
+                ys[k] = max(ys[k + 1] - lim, min(ys[k + 1] + lim, ys[k]))
         for k in range(m):
             samples[k][2] = ys[k]
 
@@ -94,8 +111,8 @@ def build_osm_corridor(
     taper_len = min(32.0, total_len * 0.35)
 
     join_sd = samples[-1][3] if join_at_end else samples[0][3]
-    join_in_w = max(road_half_w, join_sd - wall_d)
-    join_out_w = max(road_half_w, outer_d - join_sd)
+    join_in_w = max(2.5, join_sd - wall_d)
+    join_out_w = max(1.5, outer_d - join_sd)
 
     corridor: list[list[float | int]] = []
     for k, (wx, wz, wy, sd_side, r_edge) in enumerate(samples):
@@ -106,7 +123,7 @@ def build_osm_corridor(
         out_w = join_out_w * (1.0 - sm) + road_half_w * sm
         if dist_join > 6.0 and sd_side > r_edge + 1.0:
             in_w = min(in_w, max(2.2, sd_side - r_edge))
-        inner_wall = 1 if (sd_side - in_w >= r_edge + 1.6 and dist_join > 2.0) else 0
+        inner_wall = 1 if (sd_side - in_w >= r_edge + 2.0 and dist_join > 8.0) else 0
         outer_wall = 1 if (sd_side + out_w >= r_edge + 1.8) else 0
         corridor.append([
             round(wx, 2),

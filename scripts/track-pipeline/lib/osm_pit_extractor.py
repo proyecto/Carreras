@@ -359,9 +359,35 @@ def extract_osm_pit_lane(track_dir):
     raw_exit_wp = []
     if len(exit_osm_pts) >= 3:
         wall_end_s = round(lane_s1, 1)
+        # Anclar el primer punto 4 m dentro del pit lane para garantizar continuidad gráfica sin huecos
+        mid_pit_d = (wall_d + outer_d) * 0.5
+        join_pt = _track_xzy_at((lane_s1 - 4.0) % length, mid_pit_d)
+        if math.hypot(join_pt[0] - exit_osm_pts[0][0], join_pt[1] - exit_osm_pts[0][1]) >= 2.0:
+            exit_osm_pts.insert(0, (join_pt[0], join_pt[1]))
         raw_exit_wp = build_osm_corridor(
             exit_osm_pts, pts, ds, road_side, side, wall_d, outer_d, 4.5, False, _project_point,
         )
+        # Recalcular exitOuterProfile desde la envolvente real de raw_exit_wp (cero muros invisibles)
+        exit_span_m = _circ_span(lane_s1, exit_s, length)
+        wp_d_samples = []
+        for wp in raw_exit_wp:
+            s_w, sd_w, _ = _project_point(wp[0], wp[1], pts, ds)
+            off_w = _circ_span(lane_s1, s_w, length)
+            if off_w <= exit_span_m + 12.0:
+                wp_d_samples.append((off_w, sd_w * side + float(wp[4]) + 1.5))
+        if wp_d_samples:
+            wp_d_samples.sort(key=lambda it: it[0])
+            n_ex = max(6, int(math.ceil(exit_span_m / 18.0)))
+            rebuilt_exit_prof = []
+            for i_ex in range(n_ex + 1):
+                off_ex = exit_span_m * i_ex / n_ex
+                s_ex = (lane_s1 + off_ex) % length
+                idx_ex = int(round(s_ex / ds)) % n
+                # Tomar el máximo en una ventana de ±24 m para cubrir saltos de s en horquillas
+                near = [d_v for (o_v, d_v) in wp_d_samples if abs(o_v - off_ex) <= 24.0]
+                d_cov = max(near) if near else (road_side[idx_ex] + 4.0)
+                rebuilt_exit_prof.append([round(s_ex, 1), round(max(road_side[idx_ex] + 3.0, min(46.0, d_cov)), 1)])
+            exit_prof = rebuilt_exit_prof
 
     # Cono naranja/blanco FIA en la bifurcación y triángulo verde compacto justo delante del morro del muro TecPro
     bollard_s = (entry_split_s + 16.0) % length

@@ -19,6 +19,28 @@
     } = qCtx;
     const sampleGroundGrid = globalThis.sampleGroundGrid;
 
+    // Precompilar segmentos 3D [ax, az, ay, bx, bz, by, halfW] de entrada/salida de boxes
+    // para que la física (hfAtQ) ruede exactamente sobre el corredor 3D sin saltos en horquillas.
+    const pitSegList = [];
+    if (spec && spec.pit) {
+      for (const [wps, defW] of [
+        [spec.pit.entryWaypoints, (spec.pit.entryRoadWidth || 9.5) * 0.5],
+        [spec.pit.exitWaypoints, (spec.pit.exitRoadWidth || 9.0) * 0.5],
+      ]) {
+        if (!Array.isArray(wps) || wps.length < 2) continue;
+        for (let k = 0; k < wps.length - 1; k++) {
+          const a = wps[k], b = wps[k + 1];
+          if (!Number.isFinite(a[2]) || !Number.isFinite(b[2])) continue;
+          const halfW = Math.max(
+            defW,
+            ((Number.isFinite(a[3]) ? a[3] : defW) + (Number.isFinite(a[4]) ? a[4] : defW)) * 0.5,
+          ) + 1.5;
+          pitSegList.push(a[0], a[1], a[2], b[0], b[1], b[2], halfW);
+        }
+      }
+    }
+    const pitSegs = pitSegList.length > 0 ? new Float32Array(pitSegList) : null;
+
     function projectSegment(qx, qz, i0, outQ) {
       const i1 = (i0 + 1) % N;
       const x0 = x[i0],
@@ -152,9 +174,40 @@
       const b = bank[i0] + (bank[i1] - bank[i0]) * f;
       const clampedD = d < -hw ? -hw : d > hw ? hw : d;
       let gy = y[i0] + (y[i1] - y[i0]) * f - clampedD * b;
+      let usedPitCorridor = false;
+      if (pitSegs) {
+        let bestD2 = Infinity;
+        let bestY = gy;
+        let bestW = 1;
+        for (let p = 0; p < pitSegs.length; p += 7) {
+          const ax = pitSegs[p], az = pitSegs[p + 1], ay = pitSegs[p + 2];
+          const bx = pitSegs[p + 3], bz = pitSegs[p + 4], by = pitSegs[p + 5];
+          const hwSeg = pitSegs[p + 6];
+          const abx = bx - ax, abz = bz - az;
+          const ab2 = abx * abx + abz * abz || 1;
+          let t = ((q[0] - ax) * abx + (q[1] - az) * abz) / ab2;
+          if (t < 0) t = 0;
+          else if (t > 1) t = 1;
+          const dx = q[0] - (ax + abx * t);
+          const dz = q[1] - (az + abz * t);
+          const d2 = dx * dx + dz * dz;
+          if (d2 < hwSeg * hwSeg && d2 < bestD2) {
+            bestD2 = d2;
+            bestY = ay + (by - ay) * t;
+            bestW = hwSeg;
+          }
+        }
+        if (bestD2 < Infinity) {
+          const dist = Math.sqrt(bestD2);
+          const fadeStart = Math.max(1.0, bestW - 2.2);
+          const blend = dist <= fadeStart ? 1.0 : Math.max(0.0, 1.0 - (dist - fadeStart) / 2.2);
+          gy = gy + (bestY - gy) * blend;
+          usedPitCorridor = blend > 0.5;
+        }
+      }
       const ePlanes = trkObj.escapeElevPlanes;
       let usedEscapePlane = false;
-      if (ePlanes) {
+      if (!usedPitCorridor && ePlanes) {
         const sPos = _tmpQ[2];
         const rEdge = d < 0 ? roadL[i0] : roadR[i0];
         for (let p = 0; p < ePlanes.length; p += 9) {
@@ -190,6 +243,28 @@
       q[8] = gy;
     };
 
+    /**
+     * Indica si el punto 2D (qx, qz) cae sobre el asfalto 3D de entrada o salida de boxes.
+     * @param {number} qx Coordenada X en mundo.
+     * @param {number} qz Coordenada Z en mundo.
+     * @returns {boolean} True si está dentro de algún segmento de pitSegs.
+     */
+    globalThis.isInsidePitCorridor = function isInsidePitCorridor(qx, qz) {
+      if (!pitSegs) return false;
+      for (let p = 0; p < pitSegs.length; p += 7) {
+        const ax = pitSegs[p], az = pitSegs[p + 1];
+        const abx = pitSegs[p + 3] - ax, abz = pitSegs[p + 4] - az;
+        const ab2 = abx * abx + abz * abz || 1;
+        let t = ((qx - ax) * abx + (qz - az) * abz) / ab2;
+        if (t < 0) t = 0;
+        else if (t > 1) t = 1;
+        const dx = qx - (ax + abx * t), dz = qz - (az + abz * t);
+        const hwSeg = pitSegs[p + 6];
+        if (dx * dx + dz * dz < hwSeg * hwSeg) return true;
+      }
+      return false;
+    };
+
     globalThis.hfAt = function hfAt(qx, qz) {
       _tmpQ[0] = qx;
       _tmpQ[1] = qz;
@@ -204,8 +279,9 @@
       const i0 = (q[4] | 0) % N;
       const d = q[3];
       if (
-        typeof PitSystem !== "undefined" &&
-        PitSystem.isPitAsphalt(q[2], d, trkObj)
+        globalThis.isInsidePitCorridor(q[0], q[1]) ||
+        (typeof PitSystem !== "undefined" &&
+          PitSystem.isPitAsphalt(q[2], d, trkObj))
       ) {
         return 0; // ASPHALT (carril y accesos de boxes)
       }

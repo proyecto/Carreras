@@ -121,6 +121,7 @@ function vehicleCollide(veh = VEH) {
     if (pq && pq.inCorridor && d * pq.side > 0) {
       lim = Math.max(lim, pq.outerLimit - barCornerInset);
     }
+    if (typeof isInsidePitCorridor === "function" && isInsidePitCorridor(cx, cz)) lim = Math.max(lim, 85.0);
     const pen = (d < 0 ? -d : d) - lim;
     if (pen > 0) {
       // normal de la barrera (apunta hacia la pista) = -signo(d) * normal lateral de la pista
@@ -232,6 +233,7 @@ function vehicleCollide(veh = VEH) {
       cLim = Math.max(cLim, cpq2.outerLimit);
     }
   }
+  if (typeof isInsidePitCorridor === "function" && isInsidePitCorridor(V.x, V.z)) cLim = Math.max(cLim, 85.0);
   const maxCenterD = Math.max(1.0, cLim - P.halfW - 0.05);
   const cpen = (cd < 0 ? -cd : cd) - maxCenterD;
   if (cpen > 0) {

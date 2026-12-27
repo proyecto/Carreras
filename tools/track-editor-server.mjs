@@ -154,7 +154,7 @@ function runTrackValidator(trackPath) {
   return new Promise((resolve) => {
     const pyBin = fs.existsSync("/opt/homebrew/bin/python3") ? "/opt/homebrew/bin/python3" : "python3";
     const script = path.join(REPO_ROOT, "models", "tracks", "validate_track.py");
-    execFile(pyBin, [script, trackPath, "--no-plot"], { cwd: REPO_ROOT, timeout: 20000 }, (err, stdout, stderr) => {
+    execFile(pyBin, [script, trackPath, "--out", "/tmp/carreras_editor_validate.png"], { cwd: REPO_ROOT, timeout: 20000 }, (err, stdout, stderr) => {
       resolve({ ok: !err, output: `${stdout || ""}${stderr || ""}`.trim() });
     });
   });
