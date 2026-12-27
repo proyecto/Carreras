@@ -153,7 +153,7 @@ def build_osm_corridor(
     for k, (wx, wz, wy, sd_side, r_edge) in enumerate(samples):
         dist_join = (total_len - cum[k]) if join_at_end else cum[k]
         in_w, out_w = in_ws[k], out_ws[k]
-        inner_wall = 1 if (sd_side - in_w >= r_edge + 2.0 and dist_join > 8.0) else 0
+        inner_wall = 1 if (sd_side - in_w >= r_edge + 2.0 and dist_join > 1.0) else 0
         outer_wall = 1 if (sd_side + out_w >= r_edge + 1.8) else 0
         corridor.append([
             round(wx, 2),

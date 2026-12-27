@@ -224,16 +224,20 @@ function buildProceduralPitLane(trk, set) {
     }
   };
 
+  const hasWorldEntry =
+    Array.isArray(pit.entryWaypoints) && pit.entryWaypoints.length >= 2;
   const hasWorldExit =
     Array.isArray(pit.exitWaypoints) && pit.exitWaypoints.length >= 2;
-  const stripEndSpan = hasWorldExit ? span(pit.entryS, pit.laneS1) : laneSpan;
+  const stripStartS = hasWorldEntry ? pit.laneS0 : pit.entryS;
+  const stripEndS = hasWorldExit ? pit.laneS1 : pit.exitS;
+  const stripEndSpan = span(stripStartS, stripEndS);
   const sampleStep = 6;
   const sampleCount = Math.max(2, Math.ceil(stripEndSpan / sampleStep));
   for (let i = 0; i < sampleCount; i++) {
     const progress0 = (stripEndSpan * i) / sampleCount;
     const progress1 = (stripEndSpan * (i + 1)) / sampleCount;
-    const s0 = pit.entryS + progress0;
-    const s1 = pit.entryS + progress1;
+    const s0 = stripStartS + progress0;
+    const s1 = stripStartS + progress1;
     const inner0 = innerAt(s0);
     const inner1 = innerAt(s1);
     const outer0 = outerAt(s0);
@@ -335,8 +339,8 @@ function buildProceduralPitLane(trk, set) {
       { closedProfile: true },
     );
 
-  // Barrera TecPro divisoria de entrada a boxes (wallStartS..laneS0) separando pista y pit entry
-  if (entryWallSpan > 2 && entryWallSpan < totalWallSpan) {
+  // Barrera TecPro divisoria de entrada a boxes (wallStartS..laneS0) solo si no existe corredor 3D entryWaypoints
+  if (!hasWorldEntry && entryWallSpan > 2 && entryWallSpan < totalWallSpan) {
     const blockLen = 6.0;
     const nBlocks = Math.max(1, Math.ceil(entryWallSpan / blockLen));
     const tecP = new Float64Array(5);
@@ -364,16 +368,18 @@ function buildProceduralPitLane(trk, set) {
     }
   }
 
-  // Valla FIA 3D sobre todo el muro divisorio (wallStartS..wallEndS) usando cilindros/tubos reales
+  // Valla FIA 3D sobre el muro divisorio (desde laneS0 si hay entryWaypoints 3D, o desde wallStartS)
   const pwP0 = new Float64Array(5);
   const pwP1 = new Float64Array(5);
+  const fenceStartS = hasWorldEntry ? pit.laneS0 : wallStartS;
+  const fenceSpan = hasWorldEntry ? wallSpan : totalWallSpan;
   const fenceStep = 8;
-  const nFence = Math.max(2, Math.floor(totalWallSpan / fenceStep));
+  const nFence = Math.max(2, Math.floor(fenceSpan / fenceStep));
   const railPathLow = [];
   const railPathMid = [];
   const railPathTop = [];
   for (let i = 0; i <= nFence; i++) {
-    const sCur = wallStartS + (totalWallSpan * i) / nFence;
+    const sCur = fenceStartS + (fenceSpan * i) / nFence;
     trackPos(sCur, side * (wallD - 0.18), pwP0);
     // Poste vertical metálico sobre la coronación del muro (y + 0.90 .. y + 2.30)
     wall.mat(5).color(0.58, 0.61, 0.66);

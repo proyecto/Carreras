@@ -67,8 +67,11 @@
     const wallD = pit.wallD || 8.0;
     const outerD = pit.outerD || wallD + 12.0;
     const exitOuterD = pit.exitOuterD || outerD;
-    const wallStartS =
-      typeof pit.wallStartS === "number"
+    const hasWorldEntry =
+      Array.isArray(pit.entryWaypoints) && pit.entryWaypoints.length >= 2;
+    const wallStartS = hasWorldEntry
+      ? pit.laneS0
+      : typeof pit.wallStartS === "number"
         ? pit.wallStartS
         : typeof pit.commitS === "number"
           ? pit.commitS

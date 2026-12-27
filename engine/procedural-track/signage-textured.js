@@ -221,11 +221,11 @@ function buildProceduralPitLaneSigns(ctx, set) {
     );
   };
 
-  // B) Cartel 70 KM/H justo al comienzo de la zona de limitación (lado pit lane del muro divisor)
+  // B) Cartel 70 KM/H montado sobre la coronación del muro divisor (sin invadir el carril de boxes)
   const vSign0 = 320 / 1024 + 0.004;
   const vSign1 = 1.0 - 0.004;
   if (Number.isFinite(laneS0)) {
-    addPoleSign(laneS0 + 18, side * (wallD + 0.38), 0.004, 0.5 - 0.004, vSign0, vSign1);
+    addPoleSign(laneS0 + 18, side * (wallD - 0.18), 0.004, 0.5 - 0.004, vSign0, vSign1);
   }
   // C) Cartel PIT EXIT / Fin de limitador al final de boxes
   if (Number.isFinite(laneS1)) {
