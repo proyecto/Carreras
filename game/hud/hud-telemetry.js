@@ -315,7 +315,12 @@ function hudUpdateTelemetry(d, rpm) {
     } else if (dmgMax >= 0.12) {
       fiaState = "damage";
       const pct = Math.min(100, Math.round(dmgMax * 100));
-      fiaText = _t("hud_damage_pit", "🔧 DAÑO {pct}% (AERO/DIR) · REPARA EN BOXES").replace("{pct}", String(pct));
+      const aeroDirMax = dmg ? Math.max(dmg.front || 0, dmg.rear || 0, dmg.suspL || 0, dmg.suspR || 0) : 0;
+      const engD = (dmg && dmg.engine) || 0;
+      const dmgKind = engD >= 0.12 && aeroDirMax < 0.12 ? "MOTOR/TEMP" : engD >= 0.12 && aeroDirMax >= 0.12 ? "AERO/MOTOR" : "AERO/DIR";
+      fiaText = _t("hud_damage_pit", "🔧 DAÑO {pct}% (AERO/DIR) · REPARA EN BOXES")
+        .replace("{pct}", String(pct))
+        .replace("AERO/DIR", dmgKind);
     }
     const fiaKey = fiaState + "|" + fiaText;
     if (d.lastFiaKey !== fiaKey) {

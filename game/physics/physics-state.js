@@ -363,6 +363,10 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
       V.damage.engine = 0;
       V.damage.zones = [0, 0, 0, 0, 0, 0];
     }
+    V.waterTemp = 78.0;
+    V.oilTemp = 82.0;
+    V.oilPress = 3.2;
+    V.waterPress = 1.1;
   }
   V.offTrackCooldown = 0;
   V.activeFlag = 0;
