@@ -379,7 +379,11 @@ function createProceduralTrackContext(trk) {
       deepClear * (1 - smoothstep01(clearEdge, clearEdge + 22, effDist)) + 0.08;
     const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, effDist);
     const demY = sampleBakedDem(x, z);
-    const outY = Number.isFinite(demY) ? demY - roadClearance * 0.55 : baseY - roadClearance + naturalHillAt(x, z) * hillBlend;
+    const roadCap = baseY - roadClearance;
+    const capBlend = 1 - smoothstep01(clearEdge, clearEdge + 26, effDist);
+    const outY = Number.isFinite(demY)
+      ? Math.min(demY - roadClearance * 0.45, demY * (1 - capBlend) + Math.min(demY, roadCap) * capBlend)
+      : roadCap + naturalHillAt(x, z) * hillBlend;
     return { y: outY, dist, barMax: bestBar, embMask: inCorridor ? smoothstep01(4, 16, effDist) : 1 };
   };
   const sampleTerrain = (x, z) => {

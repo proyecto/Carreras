@@ -332,12 +332,107 @@ def _check_embankment_exclusions(trk: dict[str, Any], errors: list[str]) -> None
                 )
 
 
+def _sample_terrain_grid(tg: dict[str, Any], x: float, z: float) -> float:
+    """Muestrea bilinealmente terrainGrid[y] igual que engine/procedural-track/terrain-context.js."""
+    cell = float(tg.get("cell") or 0.0)
+    w, h, grid = int(tg.get("w") or 0), int(tg.get("h") or 0), tg.get("y")
+    if cell <= 0.0 or w < 2 or h < 2 or not isinstance(grid, list) or len(grid) < w * h:
+        return float("nan")
+    fx, fz = (x - float(tg.get("x0") or 0.0)) / cell, (z - float(tg.get("z0") or 0.0)) / cell
+    ix, iz = int(math.floor(fx)), int(math.floor(fz))
+    if ix < 0 or iz < 0 or ix >= w - 1 or iz >= h - 1:
+        return float("nan")
+    tx, tz, o = fx - ix, fz - iz, iz * w + ix
+    return (
+        (float(grid[o]) * (1.0 - tx) + float(grid[o + 1]) * tx) * (1.0 - tz)
+        + (float(grid[o + w]) * (1.0 - tx) + float(grid[o + w + 1]) * tx) * tz
+    )
+
+
+def _check_terrain_grid_clearance(trk: dict[str, Any], errors: list[str]) -> None:
+    """Verifica que terrainGrid (DEM horneado) nunca sobresalga por encima de la calzada, pit ni escapatorias."""
+    tg = trk.get("terrainGrid")
+    points = trk.get("points") or []
+    n = len(points)
+    if not isinstance(tg, dict) or not isinstance(tg.get("y"), list) or n < 3:
+        return
+    ds, hw = float(trk.get("ds") or 4.0), float(trk.get("hw") or 6.0)
+    road_l = trk.get("roadL") or [hw] * n
+    road_r = trk.get("roadR") or [hw] * n
+    bank = trk.get("bank") or [0.0] * n
+
+    bad_road = 0
+    worst_road: tuple[float, float, float, float] | None = None
+    for i in range(n):
+        p0, p1 = points[i], points[(i + 1) % n]
+        x0, y0, z0 = float(p0[0]), float(p0[1]) if len(p0) >= 3 else 0.0, float(p0[2] if len(p0) >= 3 else p0[1])
+        x1, z1 = float(p1[0]), float(p1[2] if len(p1) >= 3 else p1[1])
+        tl = math.hypot(x1 - x0, z1 - z0) or 1.0
+        nx, nz = -(z1 - z0) / tl, (x1 - x0) / tl
+        bk = float(bank[i]) if i < len(bank) else 0.0
+        for d_s in (0.0, -float(road_l[i]), float(road_r[i])):
+            dem_y = _sample_terrain_grid(tg, x0 + nx * d_s, z0 + nz * d_s)
+            if not math.isfinite(dem_y):
+                continue
+            y_ref = y0 - abs(bk * d_s)
+            excess = dem_y - y_ref
+            if excess > 0.05:
+                bad_road += 1
+                if worst_road is None or excess > worst_road[0]:
+                    worst_road = (excess, i * ds, dem_y, y_ref)
+                break
+    if worst_road is not None:
+        errors.append(
+            f"Terreno DEM (terrainGrid) sobresale por encima de la calzada en {bad_road} muestras "
+            f"(peor: +{worst_road[0]:.2f} m en s={worst_road[1]:.0f} m, DEM={worst_road[2]:.2f} m > pista={worst_road[3]:.2f} m)."
+        )
+
+    pit = trk.get("pit")
+    if isinstance(pit, dict):
+        for label, key in (("Entrada a boxes", "entryWaypoints"), ("Salida de boxes", "exitWaypoints")):
+            worst_p: tuple[float, int] | None = None
+            for k, wp in enumerate(pit.get(key) or []):
+                if not isinstance(wp, list) or len(wp) < 3 or wp[2] is None:
+                    continue
+                dem_y = _sample_terrain_grid(tg, float(wp[0]), float(wp[1]))
+                if math.isfinite(dem_y) and dem_y - float(wp[2]) > 0.10:
+                    ex = dem_y - float(wp[2])
+                    if worst_p is None or ex > worst_p[0]:
+                        worst_p = (ex, k)
+            if worst_p is not None:
+                errors.append(
+                    f"{label}: terreno DEM (terrainGrid) sobresale +{worst_p[0]:.2f} m sobre la calzada en nodo #{worst_p[1]}."
+                )
+
+    for idx_e, isl in enumerate(trk.get("escapeIslands") or []):
+        wps = isl.get("escapeWaypoints") if isinstance(isl, dict) else None
+        if not isinstance(wps, list) or len(wps) < 2:
+            continue
+        i_en = int(round(float(isl.get("sEntry", 0.0)) / ds)) % n
+        i_ex = int(round(float(isl.get("sExit", 0.0)) / ds)) % n
+        y_en = float(points[i_en][1]) if len(points[i_en]) >= 3 else 0.0
+        y_ex = float(points[i_ex][1]) if len(points[i_ex]) >= 3 else 0.0
+        worst_e: tuple[float, int] | None = None
+        for k, wp in enumerate(wps):
+            y_wp = y_en + (y_ex - y_en) * (k / (len(wps) - 1))
+            dem_y = _sample_terrain_grid(tg, float(wp[0]), float(wp[1]))
+            if math.isfinite(dem_y) and dem_y - y_wp > 0.15:
+                ex = dem_y - y_wp
+                if worst_e is None or ex > worst_e[0]:
+                    worst_e = (ex, k)
+        if worst_e is not None:
+            errors.append(
+                f"Escapatoria #{idx_e + 1}: terreno DEM (terrainGrid) sobresale +{worst_e[0]:.2f} m sobre el asfalto en nodo #{worst_e[1]}."
+            )
+
+
 def validate_global_invariants(trk: dict[str, Any]) -> tuple[list[str], list[str]]:
     """Ejecuta las invariantes globales sobre un circuito compilado."""
     errors: list[str] = []
     warnings: list[str] = []
     _check_embankment_track_overlaps(trk, errors)
     _check_embankment_exclusions(trk, errors)
+    _check_terrain_grid_clearance(trk, errors)
     _check_barrier_foldbacks(trk, errors)
     _check_pit_navigability(trk, errors, warnings)
     _check_escape_islands(trk, errors, warnings)
