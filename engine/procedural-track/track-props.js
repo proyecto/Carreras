@@ -317,9 +317,9 @@ function buildProceduralPaddockProps(ctx, set) {
   }
 }
 
-// 3. Vallas metálicas de seguridad FIA catch-fencing sobre los muros delante de gradas (models/fences/)
+// 3. Vallas metálicas de seguridad FIA catch-fencing sobre los muros delante de gradas y curvas con boxes (models/fences/)
 function buildProceduralCatchFences(ctx, set) {
-  const { trk, railDistanceAt } = ctx;
+  const { trk, n, railDistanceAt, roadEdgeAt, barEdgeAt } = ctx;
   if (
     !trk ||
     !Array.isArray(trk.catchFences) ||
@@ -333,9 +333,20 @@ function buildProceduralCatchFences(ctx, set) {
     typeof window !== "undefined" && Array.isArray(window.FENCE_MODELS)
       ? window.FENCE_MODELS
       : [];
+  const dsVal = trk.ds || 4;
   const mb = new MeshBuilder(4096);
   const posA = new Float64Array(5);
   const posB = new Float64Array(5);
+  const offsetAt = (f, sVal, side) => {
+    if (Number.isFinite(f.d)) return f.d;
+    if (Number.isFinite(f.useRoadMargin) && typeof roadEdgeAt === "function") {
+      const idx = ((Math.round(sVal / dsVal) % n) + n) % n;
+      const rD = roadEdgeAt(idx, side) + f.useRoadMargin;
+      const bD = typeof barEdgeAt === "function" ? barEdgeAt(idx, side) : rD;
+      return Math.min(bD, rD);
+    }
+    return railDistanceAt(sVal, side);
+  };
 
   for (const f of trk.catchFences) {
     if (!f || !Number.isFinite(f.s0) || !Number.isFinite(f.s1)) continue;
@@ -352,13 +363,18 @@ function buildProceduralCatchFences(ctx, set) {
 
     const span = Math.max(step, f.s1 - f.s0);
     const count = Math.ceil(span / step);
+    const wallPts = f.withWall ? [] : null;
     for (let i = 0; i < count; i++) {
       const sA = f.s0 + (span * i) / count;
       const sB = f.s0 + (span * (i + 1)) / count;
-      const offA = railDistanceAt(sA, side);
-      const offB = railDistanceAt(sB, side);
+      const offA = offsetAt(f, sA, side);
+      const offB = offsetAt(f, sB, side);
       trackPos(sA, side * offA, posA);
       trackPos(sB, side * offB, posB);
+      if (wallPts) {
+        if (i === 0) wallPts.push([posA[0], posA[1], posA[2]]);
+        wallPts.push([posB[0], posB[1], posB[2]]);
+      }
 
       // Poste vertical + brazo superior FIA inclinado 35° hacia la pista (catch-fence)
       const inAx = posA[4] * side, inAz = -posA[3] * side;
@@ -399,6 +415,21 @@ function buildProceduralCatchFences(ctx, set) {
         ],
         0.03,
         4,
+      );
+      // Malla vertical fina (varillas intermedias para el efecto visual de reja metálica)
+      for (let sub = 1; sub <= 2; sub++) {
+        const ft = sub / 3;
+        const mx = posA[0] + (posB[0] - posA[0]) * ft;
+        const my = posA[1] + (posB[1] - posA[1]) * ft;
+        const mz = posA[2] + (posB[2] - posA[2]) * ft;
+        mb.cyl(mx, my + baseH, mz, 0.016, my + baseH + fenceH, 0.016, 4, false, false);
+      }
+    }
+    if (wallPts && wallPts.length >= 2) {
+      mb.mat(5, 228, 0, 0).color(0.86, 0.86, 0.84).sweep(
+        wallPts,
+        [[-0.22, 0.0], [0.22, 0.0], [0.20, baseH], [-0.20, baseH]],
+        { closedProfile: true },
       );
     }
   }

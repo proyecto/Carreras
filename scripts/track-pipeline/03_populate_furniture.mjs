@@ -196,6 +196,75 @@ function resolvePaddockProps(rawProps, corners, c2, ds) {
 }
 
 /**
+ * Genera automáticamente vallas FIA con reja (catchFences + muro de hormigón) en el interior
+ * de curvas cuya escapatoria interior coincide con el carril de salida de boxes (ej. T1 La Source).
+ * @param {Array<object>} corners - Curvas detectadas en Fase 1.
+ * @param {object|null} pit - Datos del pit lane en Fase 2.
+ * @param {Array<[number, number, number]>} points - Puntos del centerline.
+ * @param {object} c2 - Datos de superficies de Fase 2.
+ * @param {number} ds - Paso de muestreo.
+ * @returns {Array<object>} Vallas de seguridad FIA para interiores de curva junto a boxes.
+ */
+function derivePitCornerCatchFences(corners, pit, points, c2, ds) {
+  if (!pit || !Number.isFinite(pit.laneS1) || !Number.isFinite(pit.exitS) || !Array.isArray(points) || points.length < 4) {
+    return [];
+  }
+  const side = pit.side < 0 ? -1 : 1;
+  const n = points.length;
+  const totalL = n * ds;
+  const span = (a, b) => (((b - a) % totalL) + totalL) % totalL;
+  const exitSpan = span(pit.laneS1, pit.exitS);
+  const roadArr = side < 0 ? c2.roadL : c2.roadR;
+  const barArr = side < 0 ? c2.barL : c2.barR;
+  const exWps = Array.isArray(pit.exitWaypoints) ? pit.exitWaypoints : [];
+  const out = [];
+
+  for (const c of corners || []) {
+    const insideSide = c.direction === "R" ? 1 : -1;
+    if (insideSide !== side) continue;
+    const cMid = (c.s0 + c.s1) * 0.5;
+    if (span(pit.laneS1, cMid) > exitSpan) continue;
+    const rawS0 = Math.max(pit.laneS1 + 16, c.s0 - 12);
+    const rawS1 = Math.min(pit.exitS - 20, c.s1 + 36);
+    let bestS0 = null;
+    let bestS1 = null;
+    for (let s = rawS0; s <= rawS1; s += 4) {
+      const idx = ((Math.round(s / ds) % n) + n) % n;
+      const p0 = points[idx];
+      const p1 = points[(idx + 1) % n];
+      const tx = p1[0] - p0[0], tz = p1[2] - p0[2];
+      const tl = Math.hypot(tx, tz) || 1;
+      const nx = (-tz / tl) * side, nz = (tx / tl) * side;
+      const dWall = Math.min(barArr ? barArr[idx] : 11, (roadArr ? roadArr[idx] : 7) + 2.2);
+      const wx = p0[0] + nx * dWall, wz = p0[2] + nz * dWall;
+      let clear = true;
+      for (const wp of exWps) {
+        const wClear = (Number.isFinite(wp[3]) ? wp[3] : 4.5) + 2.2;
+        if (Math.hypot(wx - wp[0], wz - wp[1]) < wClear) {
+          clear = false;
+          break;
+        }
+      }
+      if (clear) {
+        if (bestS0 === null) bestS0 = s;
+        bestS1 = s;
+      }
+    }
+    if (bestS0 !== null && bestS1 !== null && bestS1 - bestS0 >= 24) {
+      out.push({
+        model: "fia_catch_fence",
+        s0: Number(bestS0.toFixed(1)),
+        s1: Number(bestS1.toFixed(1)),
+        side,
+        useRoadMargin: 2.2,
+        withWall: true,
+      });
+    }
+  }
+  return out;
+}
+
+/**
  * Normaliza una grada asegurando dimensiones explícitas y margen seguro fuera del muro.
  * @param {object} st - Definición de grada.
  * @param {object} c2 - Superficies compiladas.
@@ -341,8 +410,10 @@ export function populateFurniture(trackDir) {
   const paddockProps = resolvePaddockProps(rawProps, c1.corners, c2, ds);
   const bridges =
     Array.isArray(fCfg.bridges) && fCfg.bridges.length > 0 ? fCfg.bridges : osmMapped.bridges;
+  const pitCornerFences = derivePitCornerCatchFences(c1.corners, c2.pit, c1.points, c2, ds);
   const catchFences = [
     ...(osmMapped.catchFences || []),
+    ...pitCornerFences,
     ...(Array.isArray(fCfg.catchFences) ? fCfg.catchFences : []),
   ];
   const osmBuildings =

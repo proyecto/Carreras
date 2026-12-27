@@ -146,6 +146,14 @@
       "s0": 394.21,
       "s1": 425.79,
       "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 348,
+      "s1": 452,
+      "side": 1,
+      "useRoadMargin": 2.2,
+      "withWall": true
     }
   ],
   "paddockProps": [
