@@ -325,6 +325,15 @@ function createProceduralTrackContext(trk) {
     if (!b || !Number.isFinite(b.cx) || !Number.isFinite(b.cz)) continue;
     escapeClearPts.push(b.cx, b.cz, Math.max(12, Math.hypot(b.length || 12, b.width || 10) * 0.55 + 6));
   }
+  const tGrid = trk.terrainGrid && Array.isArray(trk.terrainGrid.y) && trk.terrainGrid.w > 1 ? trk.terrainGrid : null;
+  const sampleBakedDem = (x, z) => {
+    if (!tGrid) return NaN;
+    const fx = (x - tGrid.x0) / tGrid.cell, fz = (z - tGrid.z0) / tGrid.cell;
+    const ix = Math.floor(fx), iz = Math.floor(fz);
+    if (ix < 0 || iz < 0 || ix >= tGrid.w - 1 || iz >= tGrid.h - 1) return NaN;
+    const tx = fx - ix, tz = fz - iz, g = tGrid.y, o = iz * tGrid.w + ix;
+    return (g[o] * (1 - tx) + g[o + 1] * tx) * (1 - tz) + (g[o + tGrid.w] * (1 - tx) + g[o + tGrid.w + 1] * tx) * tz;
+  };
   const sampleBaseTerrain = (x, z) => {
     let bestD2 = Infinity;
     let bestY = minY;
@@ -369,12 +378,9 @@ function createProceduralTrackContext(trk) {
     const roadClearance =
       deepClear * (1 - smoothstep01(clearEdge, clearEdge + 22, effDist)) + 0.08;
     const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, effDist);
-    return {
-      y: baseY - roadClearance + naturalHillAt(x, z) * hillBlend,
-      dist,
-      barMax: bestBar,
-      embMask: inCorridor ? smoothstep01(4, 16, effDist) : 1,
-    };
+    const demY = sampleBakedDem(x, z);
+    const outY = Number.isFinite(demY) ? demY - roadClearance * 0.55 : baseY - roadClearance + naturalHillAt(x, z) * hillBlend;
+    return { y: outY, dist, barMax: bestBar, embMask: inCorridor ? smoothstep01(4, 16, effDist) : 1 };
   };
   const sampleTerrain = (x, z) => {
     const base = sampleBaseTerrain(x, z);

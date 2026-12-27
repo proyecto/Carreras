@@ -771,13 +771,6 @@
       "led": "amber"
     },
     {
-      "name": "Puesto FIA Frenada T9",
-      "model": "fia_marshal_post",
-      "s": 3258,
-      "side": 1,
-      "led": "amber"
-    },
-    {
       "name": "Puesto FIA Frenada T10",
       "model": "fia_marshal_post",
       "s": 3834,
@@ -788,13 +781,6 @@
       "name": "Puesto FIA Frenada T12",
       "model": "fia_marshal_post",
       "s": 4498,
-      "side": -1,
-      "led": "amber"
-    },
-    {
-      "name": "Puesto FIA Frenada T15",
-      "model": "fia_marshal_post",
-      "s": 4938,
       "side": -1,
       "led": "amber"
     },
@@ -810,6 +796,20 @@
       "model": "fia_marshal_post",
       "s": 1064,
       "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T9",
+      "model": "fia_marshal_post",
+      "s": 3308,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T15",
+      "model": "fia_marshal_post",
+      "s": 4988,
+      "side": -1,
       "led": "green"
     },
     {

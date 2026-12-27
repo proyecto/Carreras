@@ -159,6 +159,12 @@ function main() {
 
   runStep("Fase 2 · Superficies, escapatorias y barreras", "node", ["scripts/track-pipeline/02_build_surfaces.mjs", opts.trackDir]);
   runStep("Fase 3 · Mobiliario, vallas y entorno", "node", ["scripts/track-pipeline/03_populate_furniture.mjs", opts.trackDir]);
+  if (fs.existsSync(path.join(absTrackDir, "source", "dem_tiles"))) {
+    runStep("DEM · Horneado de rejilla 3D tallada (terrainGrid)", py, [
+      "scripts/track-pipeline/lib/osm_terrain_grid.py",
+      opts.trackDir,
+    ]);
+  }
   runStep("Fase 5 · Compilación de circuito y manifest", "node", [
     "scripts/track-pipeline/05_compile_track.mjs",
     opts.trackDir,

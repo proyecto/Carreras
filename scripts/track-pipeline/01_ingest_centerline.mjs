@@ -145,8 +145,12 @@ function detectCornersAuto(kappa, ds) {
  */
 function deriveBrakingZones(corners, totalLength) {
   const zones = [];
-  for (const c of corners) {
+  for (let i = 0; i < corners.length; i++) {
+    const c = corners[i];
     if (c.severity !== "hairpin" && c.severity !== "slow") continue;
+    // No poner carteles 150/100/50 en el 2º vértice de una chicane/ese (<190 m tras la curva anterior)
+    const prev = i > 0 ? corners[i - 1] : null;
+    if (prev && c.s0 - prev.s1 < 190) continue;
     const refS = Number.isFinite(c.sApex) ? c.sApex - 50 : c.s0;
     const sBrake = Math.round(((refS % totalLength) + totalLength) % totalLength);
     // Carteles en el lado exterior de la curva (-1 si gira a derecha, +1 si gira a izquierda)

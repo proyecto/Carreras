@@ -121,15 +121,27 @@ function buildProceduralEscapeIslands(ctx, mb, mbBypassAsphalt, useBypassTex, po
     };
 
     if (typeof ctx.railDistanceAt === "function") {
-      const sIn = sEntry - 18;
+      const sIn = sEntry - 11;
       trackPos(sIn, side * ctx.railDistanceAt(sIn, side), pos);
       const kX = pos[0], kY = pos[1], kZ = pos[2];
       const knX = side < 0 ? pos[4] : -pos[4], knZ = side < 0 ? -pos[3] : pos[3];
       const e0X = ePts2D[0][0] + eNorms[0][0] * (halfRW + 2.2);
       const e0Z = ePts2D[0][1] + eNorms[0][1] * (halfRW + 2.2);
-      addArmcoSpan(kX, kY, kZ, knX, knZ, e0X, yAt(e0X, e0Z), e0Z, eNorms[0][0], eNorms[0][1], true);
+      // Curva suave de 3 tramos para abrir el Armco sin quiebro brusco de 90°
+      let px = kX, py = kY, pz = kZ, pnx = knX, pnz = knZ;
+      for (let st = 1; st <= 3; st++) {
+        const u = st / 3;
+        const sm = u * u * (3 - 2 * u);
+        const nx = kX + (e0X - kX) * u + (eNorms[0][0] - knX) * (u * (1 - u) * 1.5);
+        const nz = kZ + (e0Z - kZ) * u + (eNorms[0][1] - knZ) * (u * (1 - u) * 1.5);
+        const ny = kY + (yAt(e0X, e0Z) - kY) * sm;
+        const nnx = knX + (eNorms[0][0] - knX) * sm;
+        const nnz = knZ + (eNorms[0][1] - knZ) * sm;
+        addArmcoSpan(px, py, pz, pnx, pnz, nx, ny, nz, nnx, nnz, true);
+        px = nx; py = ny; pz = nz; pnx = nnx; pnz = nnz;
+      }
 
-      const sOut = sExit + 18;
+      const sOut = sExit + 11;
       trackPos(sOut, side * ctx.railDistanceAt(sOut, side), pos);
       const oX = pos[0], oY = pos[1], oZ = pos[2];
       const onX = side < 0 ? pos[4] : -pos[4], onZ = side < 0 ? -pos[3] : pos[3];
@@ -154,9 +166,11 @@ function buildProceduralEscapeIslands(ctx, mb, mbBypassAsphalt, useBypassTex, po
 
     const ribRows = [];
     const transCols = 4;
+    const sRib0 = sEntry - 10;
+    const sRib1 = sExit + 6;
     for (let m = 0; m <= M; m++) {
       const f = m / M;
-      const sCur = sEntry + f * (sExit - sEntry);
+      const sCur = sRib0 + f * (sRib1 - sRib0);
       trackPos(sCur, side * (hw + 0.35), pos);
       const tx0 = pos[0], ty0 = pos[1], tz0 = pos[2];
       const es = sampleEscape(f);
@@ -166,7 +180,7 @@ function buildProceduralEscapeIslands(ctx, mb, mbBypassAsphalt, useBypassTex, po
       const row = [];
       for (let c = 0; c <= transCols; c++) {
         const u = c / transCols;
-        row.push([tx0 + (ox - tx0) * u, ty0 + (oy - ty0) * u + 0.032, tz0 + (oz - tz0) * u]);
+        row.push([tx0 + (ox - tx0) * u, ty0 + (oy - ty0) * u + 0.042, tz0 + (oz - tz0) * u]);
       }
       ribRows.push(row);
     }

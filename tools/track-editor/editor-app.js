@@ -53,6 +53,7 @@ let toastTimer = null;
 let draftWall = [];
 let draftWallStyle = "painted_wall";
 let surfaceSpan = { s0: 0, s1: 120, side: -1, pickingEnd: false };
+let loadedMtime = "";
 
 /**
  * Muestra una notificación temporal en pantalla.
@@ -279,11 +280,9 @@ function deleteSelected() {
 async function loadTrack(id) {
   const res = await fetch(`/api/track?id=${encodeURIComponent(id)}`);
   if (!res.ok) { showToast(`Error cargando ${id}`, "err"); return; }
+  loadedMtime = res.headers.get("X-Track-Mtime") || "";
   trk = await res.json();
-  trackId = id;
-  selected = null;
-  undoStack = [];
-  redoStack = [];
+  trackId = id; selected = null; undoStack = []; redoStack = [];
   cornerSelect.innerHTML = '<option value="">Ir a curva...</option>';
   for (const c of trk.corners || []) {
     const opt = document.createElement("option");
@@ -425,14 +424,19 @@ document.getElementById("btnRedo").addEventListener("click", () => {
   trk = JSON.parse(redoStack.pop());
   draw(); refreshInspector();
 });
-async function saveTrack() {
+async function saveTrack(force = false) {
   if (!trk || !trackId) return;
-  const res = await fetch(`/api/track?id=${encodeURIComponent(trackId)}`, { method: "POST", body: JSON.stringify(trk) });
+  const q = `id=${encodeURIComponent(trackId)}${force ? "&force=1" : ""}`;
+  const res = await fetch(`/api/track?${q}`, { method: "POST", headers: { "X-Track-Base-Mtime": loadedMtime }, body: JSON.stringify(trk) });
   const data = await res.json();
-  if (data.ok) showToast(`Guardado en ${data.saved} (caché ${data.cacheVer || "OK"}). Recarga el simulador 3D.`, "ok");
+  if (res.status === 409 && data.conflict) {
+    if (confirm("El circuito cambió en disco desde que abriste el editor.\nAceptar = sobrescribir · Cancelar = recargar versión nueva.")) return saveTrack(true);
+    return loadTrack(trackId);
+  }
+  if (data.ok) { loadedMtime = String(data.mtime || ""); showToast(`Guardado (${data.overrides || data.saved}, caché ${data.cacheVer || "OK"}).`, "ok"); }
   else showToast(`Error al guardar: ${data.error}`, "err");
 }
-document.getElementById("btnSave").addEventListener("click", saveTrack);
+document.getElementById("btnSave").addEventListener("click", () => saveTrack(false));
 document.getElementById("btnValidate").addEventListener("click", async () => {
   await saveTrack();
   const res = await fetch(`/api/validate?id=${encodeURIComponent(trackId)}`, { method: "POST" });
@@ -484,14 +488,10 @@ window.addEventListener("resize", resizeCanvas);
   trackSelect.innerHTML = "";
   for (const t of tracks) {
     const opt = document.createElement("option");
-    opt.value = t.id;
-    opt.textContent = t.name || t.id;
+    opt.value = t.id; opt.textContent = t.name || t.id;
     trackSelect.appendChild(opt);
   }
   resizeCanvas();
   const preferred = tracks.find((t) => t.id === "spa_ardennes_basic") || tracks[0];
-  if (preferred) {
-    trackSelect.value = preferred.id;
-    await loadTrack(preferred.id);
-  }
+  if (preferred) { trackSelect.value = preferred.id; await loadTrack(preferred.id); }
 })();

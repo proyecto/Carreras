@@ -132,6 +132,60 @@ function resolveTrackPath(trackId) {
 }
 
 /**
+ * Localiza la carpeta fuente tracks/<slug> cuyo 01_centerline.json coincide con trackId.
+ * @param {string} trackId - Identificador del circuito.
+ * @returns {string | null} Ruta absoluta a tracks/<slug> o null.
+ */
+function resolveTrackSourceDir(trackId) {
+  const tracksRoot = path.join(REPO_ROOT, "tracks");
+  if (!fs.existsSync(tracksRoot)) return null;
+  for (const ent of fs.readdirSync(tracksRoot, { withFileTypes: true })) {
+    if (!ent.isDirectory()) continue;
+    const c1Path = path.join(tracksRoot, ent.name, "01_centerline.json");
+    const c1 = readJsonSafe(c1Path, null);
+    if (c1 && ((c1.meta && c1.meta.id === trackId) || c1.id === trackId)) {
+      return path.join(tracksRoot, ent.name);
+    }
+  }
+  return null;
+}
+
+const OVERRIDE_KEYS = [
+  "pit", "customWalls", "catchFences", "stands", "stand", "osmBuildings",
+  "paddockProps", "embankments", "caravanParks", "bridges", "billboards",
+  "marshalPosts", "escapeIslands", "barL", "barR", "barrierStyleL",
+  "barrierStyleR", "runoffStyleL", "runoffStyleR", "kerbL", "kerbR",
+  "foliageDensityL", "foliageDensityR",
+];
+
+/**
+ * Calcula y persiste los campos modificados en tracks/<slug>/06_editor_overrides.json.
+ * @param {string} trackId - Identificador del circuito.
+ * @param {object} prevTrack - Estado anterior en disco.
+ * @param {object} nextTrack - Estado nuevo enviado por el Editor 2D.
+ * @returns {string | null} Ruta relativa al archivo de overrides o null.
+ */
+function persistEditorOverrides(trackId, prevTrack, nextTrack) {
+  const srcDir = resolveTrackSourceDir(trackId);
+  if (!srcDir) return null;
+  const ovPath = path.join(srcDir, "06_editor_overrides.json");
+  const existing = readJsonSafe(ovPath, {}) || {};
+  let changed = false;
+  for (const key of OVERRIDE_KEYS) {
+    const prevStr = JSON.stringify(prevTrack?.[key] ?? null);
+    const nextStr = JSON.stringify(nextTrack?.[key] ?? null);
+    if (prevStr !== nextStr) {
+      if (nextTrack[key] === undefined) delete existing[key];
+      else existing[key] = nextTrack[key];
+      changed = true;
+    }
+  }
+  if (!changed && !fs.existsSync(ovPath)) return null;
+  fs.writeFileSync(ovPath, `${JSON.stringify(existing, null, 2)}\n`, "utf8");
+  return path.relative(REPO_ROOT, ovPath);
+}
+
+/**
  * Lee el cuerpo completo de una petición HTTP como texto UTF-8.
  * @param {http.IncomingMessage} req - Petición entrante.
  * @returns {Promise<string>} Cuerpo recibido.
@@ -174,22 +228,37 @@ const server = http.createServer(async (req, res) => {
     if (!trackPath || !fs.existsSync(trackPath)) {
       return sendJson(res, 404, { error: `Circuito no encontrado: ${id}` });
     }
+    const stat = fs.statSync(trackPath);
+    res.setHeader("X-Track-Mtime", String(Math.round(stat.mtimeMs)));
     return sendJson(res, 200, readJsonSafe(trackPath, {}));
   }
 
   if (pathname === "/api/track" && req.method === "POST") {
     const id = urlObj.searchParams.get("id") || "";
+    const force = urlObj.searchParams.get("force") === "1";
     const trackPath = resolveTrackPath(id);
     if (!trackPath) return sendJson(res, 404, { error: `Circuito no encontrado: ${id}` });
     try {
+      const diskMtime = fs.existsSync(trackPath) ? Math.round(fs.statSync(trackPath).mtimeMs) : 0;
+      const baseMtime = Number(req.headers["x-track-base-mtime"] || 0);
+      if (!force && baseMtime > 0 && Math.abs(diskMtime - baseMtime) > 500) {
+        return sendJson(res, 409, {
+          error: "El circuito cambió en disco desde que abriste el editor.",
+          conflict: true,
+          diskMtime,
+        });
+      }
       const body = await readBody(req);
       const parsed = JSON.parse(body);
       if (!parsed || !Array.isArray(parsed.points)) {
         return sendJson(res, 400, { error: "JSON de circuito inválido (falta points)" });
       }
+      const prevTrack = readJsonSafe(trackPath, {});
+      const overrides = persistEditorOverrides(id, prevTrack, parsed);
       fs.writeFileSync(trackPath, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
+      const nextMtime = Math.round(fs.statSync(trackPath).mtimeMs);
       const cacheVer = bumpCacheVersion();
-      return sendJson(res, 200, { ok: true, saved: path.relative(REPO_ROOT, trackPath), cacheVer });
+      return sendJson(res, 200, { ok: true, saved: path.relative(REPO_ROOT, trackPath), overrides, mtime: nextMtime, cacheVer });
     } catch (e) {
       return sendJson(res, 400, { error: String(e.message || e) });
     }

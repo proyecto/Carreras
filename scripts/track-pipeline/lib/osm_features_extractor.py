@@ -197,6 +197,45 @@ def _extract_corner_names(
     return out
 
 
+def _extract_osm_fences(
+    osm: dict[str, Any],
+    nodes: dict[int, tuple[float, float]],
+    to_xz: Any,
+    pts: list[list[float]],
+    ds: float,
+) -> list[dict[str, Any]]:
+    """Extrae vallas/muros reales (barrier=fence/wall) paralelos a la pista desde OSM."""
+    out: list[dict[str, Any]] = []
+    length = len(pts) * ds
+    for el in osm.get("elements") or []:
+        if el.get("type") != "way":
+            continue
+        tags = el.get("tags") or {}
+        if tags.get("barrier") not in ("fence", "wall", "retaining_wall"):
+            continue
+        nds = [nid for nid in (el.get("nodes") or []) if nid in nodes]
+        if len(nds) < 2:
+            continue
+        projs = [_project_point(*to_xz(*nodes[nid]), pts, ds) for nid in nds]
+        near = [(s, sd) for (s, sd, _) in projs if 7.5 <= abs(sd) <= 24.0]
+        if len(near) < 2:
+            continue
+        side = -1 if sum(1 for _, sd in near if sd < 0) >= len(near) / 2 else 1
+        same = [s for (s, sd) in near if (sd < 0) == (side < 0)]
+        if len(same) < 2:
+            continue
+        s0, s1 = min(same), max(same)
+        if 24.0 <= (s1 - s0) <= min(450.0, length * 0.35):
+            out.append({
+                "model": "fia_catch_fence",
+                "s0": round(s0, 1),
+                "s1": round(s1, 1),
+                "side": side,
+                "withWall": tags.get("barrier") in ("wall", "retaining_wall"),
+            })
+    return out
+
+
 def extract_all_osm_features(
     track_dir: str,
     osm: dict[str, Any],
@@ -263,6 +302,9 @@ def extract_all_osm_features(
     corner_names = _extract_corner_names(osm, nodes, to_xz, pts, ds)
     with open(os.path.join(src_dir, "osm_corner_names.json"), "w", encoding="utf-8") as f:
         json.dump(corner_names, f, ensure_ascii=False, indent=2)
+    osm_fences = _extract_osm_fences(osm, nodes, to_xz, pts, ds)
+    with open(os.path.join(src_dir, "osm_catch_fences.json"), "w", encoding="utf-8") as f:
+        json.dump(osm_fences, f, ensure_ascii=False, indent=2)
 
     pit_path = extract_osm_pit_lane(track_dir)
     escape_stats = extract_osm_and_sat_escapes(

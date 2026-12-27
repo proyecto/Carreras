@@ -373,9 +373,11 @@ export function populateFurniture(trackDir) {
   const paddockProps = resolvePaddockProps(rawProps, c1.corners, c2, ds);
   const bridges =
     Array.isArray(fCfg.bridges) && fCfg.bridges.length > 0 ? fCfg.bridges : osmMapped.bridges;
+  const osmFencesRaw = readJsonOr(path.join(trackDir, "source", "osm_catch_fences.json"), []);
   const pitCornerFences = derivePitCornerCatchFences(c1.corners, c2.pit, c1.points, c2, ds);
   const catchFences = [
     ...(osmMapped.catchFences || []),
+    ...(Array.isArray(osmFencesRaw) ? osmFencesRaw : []),
     ...pitCornerFences,
     ...(Array.isArray(fCfg.catchFences) ? fCfg.catchFences : []),
   ];

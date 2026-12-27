@@ -148,6 +148,10 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
     meshCount: 0,
   };
 
+  const terrainGrid = readOptionalJson(path.join(trackDir, "source", "terrain_grid.json"));
+  if (terrainGrid && Array.isArray(terrainGrid.y) && terrainGrid.w > 1 && terrainGrid.h > 1) {
+    track.terrainGrid = terrainGrid;
+  }
   if (Number.isFinite(c4?.startLightsS)) track.startLightsS = c4.startLightsS;
   if (c4?.pitBuildingModel) track.pitBuildingModel = c4.pitBuildingModel;
   if (c4?.crowdModels) track.crowdModels = c4.crowdModels;
@@ -156,6 +160,23 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   if (c4?.caravanPark) track.caravanPark = c4.caravanPark;
   if (Array.isArray(c4?.caravanParks) && c4.caravanParks.length > 0) {
     track.caravanParks = c4.caravanParks;
+  }
+
+  // Aplicar capa no destructiva de overrides del Editor 2D (06_editor_overrides.json) si existe
+  const editorOv = readOptionalJson(path.join(trackDir, "06_editor_overrides.json"));
+  if (editorOv && typeof editorOv === "object") {
+    const appliedKeys = [];
+    for (const [k, v] of Object.entries(editorOv)) {
+      if (k === "pit" && v && typeof v === "object") {
+        track.pit = { ...(track.pit || {}), ...v };
+      } else {
+        track[k] = v;
+      }
+      appliedKeys.push(k);
+    }
+    if (appliedKeys.length > 0) {
+      console.log(`[Fase 5] Overrides del Editor 2D aplicados (06_editor_overrides.json: ${appliedKeys.join(", ")})`);
+    }
   }
 
   fs.mkdirSync(outDir, { recursive: true });

@@ -40,6 +40,13 @@
       }
     }
     const pitSegs = pitSegList.length > 0 ? new Float32Array(pitSegList) : null;
+    const tGridSpec = spec && spec.terrainGrid && Array.isArray(spec.terrainGrid.y) && spec.terrainGrid.w > 1 ? spec.terrainGrid : null;
+    const tGridY = tGridSpec ? new Float32Array(tGridSpec.y) : null;
+    const tGridX0 = tGridSpec ? tGridSpec.x0 : 0;
+    const tGridZ0 = tGridSpec ? tGridSpec.z0 : 0;
+    const tGridCell = tGridSpec ? tGridSpec.cell : 20;
+    const tGridW = tGridSpec ? tGridSpec.w : 0;
+    const tGridH = tGridSpec ? tGridSpec.h : 0;
 
     function projectSegment(qx, qz, i0, outQ) {
       const i1 = (i0 + 1) % N;
@@ -225,6 +232,24 @@
             gy = gy + (yPlane - gy) * blend;
             usedEscapePlane = true;
             break;
+          }
+        }
+      }
+      if (!usedPitCorridor && !usedEscapePlane && tGridY) {
+        const ad = d < 0 ? -d : d;
+        const rEdgeG = d < 0 ? roadL[i0] : roadR[i0];
+        if (ad > rEdgeG + 1.5) {
+          const fx = (q[0] - tGridX0) / tGridCell;
+          const fz = (q[1] - tGridZ0) / tGridCell;
+          const ix = Math.floor(fx), iz = Math.floor(fz);
+          if (ix >= 0 && iz >= 0 && ix < tGridW - 1 && iz < tGridH - 1) {
+            const tx = fx - ix, tz = fz - iz, o = iz * tGridW + ix;
+            const dY =
+              (tGridY[o] * (1 - tx) + tGridY[o + 1] * tx) * (1 - tz) +
+              (tGridY[o + tGridW] * (1 - tx) + tGridY[o + tGridW + 1] * tx) * tz;
+            let bl = (ad - (rEdgeG + 1.5)) / 10.0;
+            if (bl > 1) bl = 1;
+            gy = gy + (dY - gy) * bl;
           }
         }
       }

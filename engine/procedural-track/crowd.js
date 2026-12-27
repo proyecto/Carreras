@@ -354,7 +354,7 @@ function buildProceduralCrowd(ctx) {
         const enx = dz / len, enz = -dx / len;
         for (let r = 0; r < 2; r++) {
           if (hash01(ei * 71 + r, i, 53) > occupancy * 0.90) continue;
-          const dOff = halfRW + 4.5 + r * 1.25 + hash01(i, r, 59) * 0.4;
+          const dOff = halfRW + 6.0 + r * 1.35 + hash01(i, r, 59) * 0.4;
           const fx = ePts[i][0] + enx * dOff;
           const fz = ePts[i][1] + enz * dOff;
           const hit = typeof sampleTerrain === "function" ? sampleTerrain(fx, fz) : null;

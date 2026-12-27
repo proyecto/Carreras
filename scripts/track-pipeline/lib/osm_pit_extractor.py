@@ -17,6 +17,7 @@ import os
 import sys
 
 from osm_pit_corridor import build_osm_corridor
+from osm_pit_graph import stitch_pit_lane_chain
 
 EARTH_R = 6371000.0
 PIT_HALF_WIDTH_M = 7.0
@@ -174,10 +175,6 @@ def extract_osm_pit_lane(track_dir):
     raw = json.load(open(raw_path))
     osm_cl = json.load(open(osm_cl_path))
     cl = json.load(open(cl_path))
-    way = _find_pit_way(raw.get("elements", []))
-    if not way:
-        return None
-
     nodes = {e["id"]: (e["lat"], e["lon"]) for e in raw["elements"] if e.get("type") == "node"}
     pts = cl["points"]
     ds = float(cl.get("sampleStepM", 4.0))
@@ -185,9 +182,18 @@ def extract_osm_pit_lane(track_dir):
     length = n * ds
     to_xz = _build_aligner(osm_cl["coordinates"], pts)
 
+    stitched = stitch_pit_lane_chain(raw.get("elements", []), nodes, pts, ds, to_xz, _project_point)
+    if stitched:
+        pit_nids, way = stitched
+    else:
+        way = _find_pit_way(raw.get("elements", []))
+        if not way:
+            return None
+        pit_nids = list(way.get("nodes", []))
+
     projected = []
     pit_world_pts = []
-    for nid in way.get("nodes", []):
+    for nid in pit_nids:
         if nid not in nodes:
             continue
         px, pz = to_xz(*nodes[nid])
@@ -337,6 +343,15 @@ def extract_osm_pit_lane(track_dir):
         if _circ_span(entry_split_s, s_p, length) <= entry_world_span + 6.0:
             if not entry_osm_pts or math.hypot(wx - entry_osm_pts[-1][0], wz - entry_osm_pts[-1][1]) >= 2.5:
                 entry_osm_pts.append((wx, wz))
+    # Anclar entrada de forma simétrica y tangente al pit lane (2 puntos colineales en laneS0 y laneS0+6m)
+    if len(entry_osm_pts) >= 2:
+        _, last_en_sd, _ = _project_point(entry_osm_pts[-1][0], entry_osm_pts[-1][1], pts, ds)
+        en_join_d = max(wall_d + 2.5, min(outer_d - 2.5, last_en_sd * side))
+        en_a = _track_xzy_at(lane_s0 % length, en_join_d)
+        en_b = _track_xzy_at((lane_s0 + 6.0) % length, en_join_d)
+        while len(entry_osm_pts) > 2 and math.hypot(entry_osm_pts[-1][0] - en_a[0], entry_osm_pts[-1][1] - en_a[1]) < 4.5:
+            entry_osm_pts.pop()
+        entry_osm_pts = entry_osm_pts + [(en_a[0], en_a[1]), (en_b[0], en_b[1])]
     raw_entry_wp = build_osm_corridor(
         entry_osm_pts, pts, ds, road_side, side, wall_d, outer_d, 4.75, True, _project_point,
     )

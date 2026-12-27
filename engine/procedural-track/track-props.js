@@ -464,12 +464,13 @@ function buildProceduralBillboards(ctx, set) {
     const p = (model && model.params) || {};
     const side = bb.side < 0 ? -1 : 1;
     const halfL = (bb.length || p.length || 12.0) * 0.5;
-    const y0 = p.bottomHeight || 0.35;
-    const y1 = p.topHeight || 1.55;
+    const y0 = Math.max(0.55, p.bottomHeight || 0.55);
+    const y1 = Math.max(y0 + 1.15, p.topHeight || 1.75);
     const halfT = (p.thickness || 0.14) * 0.5;
     const frameCol = [0.14, 0.16, 0.19];
 
-    const off = railDistanceAt(bb.s, side) - 0.55;
+    // Siempre detrás del guardarraíl Armco / muro (+0.55 m), nunca delante en la hierba interior
+    const off = railDistanceAt(bb.s, side) + 0.55;
     trackPos(bb.s, side * off, pos);
     _addOrientedPrism(mb, pos[0], pos[1], pos[2], pos[3], pos[4], halfL, halfT, y0, y1, frameCol);
     texturedBoards.push({
