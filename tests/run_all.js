@@ -2,6 +2,7 @@
 const { runCarsTestSuite } = require("./test_cars");
 const { runCarFactoryTestSuite } = require("./test_car_factory");
 const { runTracksTestSuite } = require("./test_tracks");
+const { runTrackSurfaceClearanceSuite } = require("./test_track_surface_clearance");
 const { runPhysicsTestSuite } = require("./test_physics");
 const { runShaderTests } = require("./test_shaders");
 const { runControlsTestSuite } = require("./test_controls");
@@ -41,6 +42,10 @@ let totalFailed = 0;
     const tracksRes = runTracksTestSuite();
     totalPassed += tracksRes.passed;
     totalFailed += tracksRes.failed;
+
+    const clearanceRes = runTrackSurfaceClearanceSuite();
+    totalPassed += clearanceRes.passed;
+    totalFailed += clearanceRes.failed;
 
     const physicsRes = runPhysicsTestSuite();
     totalPassed += physicsRes.passed;

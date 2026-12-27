@@ -20,6 +20,10 @@
    - Siempre con dimensiones explícitas en metros (`s0`, `s1`, `d0`, `d1`, `rows`, `rowDepth`, `rowRise`, `baseY`), usando la misma convención que `atlantic_superspeedway.json`.
    - **Prohibido enterrar gradas en taludes**: ningún `embankment` puede solaparse en `(s, side, d)` (incluida su rampa) con una grada.
 
-5. **Validación obligatoria antes de entregar:**
-   - Ejecutar siempre `python validate_track.py <circuito>.json`.
+5. **Soporte físico 3D y terreno DEM (`terrainGrid`):**
+   - El terreno horneado (`terrainGrid`) nunca puede sobresalir por encima de la calzada principal, las escapatorias ni los corredores de boxes (`validate_track_invariants.py`).
+   - Ningún coche ni objeto sólido puede hundirse por debajo de una calzada en el suelo (pista principal, escapatorias interiores, recta de boxes ni corredores 3D de entrada/salida de boxes), validado automáticamente en `tests/test_track_surface_clearance.js`.
+
+6. **Validación obligatoria antes de entregar:**
+   - Ejecutar siempre `python validate_track.py <circuito>.json` y `npm run test:tracks`.
    - No se da por buena ninguna iteración si el validador reporta errores o si en `track_check.png` algún prop/árbol invade la zona roja interior al muro.

@@ -16,7 +16,7 @@
     "clean:track": "node scripts/clean_track.mjs",
     "test": "node tests/run_all.js",
     "test:cars": "node tests/test_cars.js",
-    "test:tracks": "node tests/test_tracks.js",
+    "test:tracks": "node tests/test_tracks.js && node tests/test_track_surface_clearance.js",
     "test:physics": "node tests/test_physics.js"
   },
   "keywords": [

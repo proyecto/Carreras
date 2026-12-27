@@ -166,8 +166,8 @@ function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}, bridge 
     mbDet.mat(5).color(0.78, 0.79, 0.80).sweep(
       run,
       [
-        [-0.24, -0.45],
-        [0.24, -0.45],
+        [-0.24, -0.95],
+        [0.24, -0.95],
         [0.24, 0.48],
         [-0.24, 0.48],
       ],
