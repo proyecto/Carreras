@@ -235,10 +235,13 @@
           }
         }
       }
-      if (!usedPitCorridor && !usedEscapePlane && tGridY) {
+      const inPitLaneAsph =
+        typeof PitSystem !== "undefined" &&
+        PitSystem.isPitAsphalt(q[2], d, trkObj);
+      if (!usedPitCorridor && !usedEscapePlane && !inPitLaneAsph && tGridY) {
         const ad = d < 0 ? -d : d;
-        const rEdgeG = d < 0 ? roadL[i0] : roadR[i0];
-        if (ad > rEdgeG + 1.5) {
+        const barEdgeG = d < 0 ? barL[i0] : barR[i0];
+        if (ad > barEdgeG + 0.5) {
           const fx = (q[0] - tGridX0) / tGridCell;
           const fz = (q[1] - tGridZ0) / tGridCell;
           const ix = Math.floor(fx), iz = Math.floor(fz);
@@ -247,7 +250,7 @@
             const dY =
               (tGridY[o] * (1 - tx) + tGridY[o + 1] * tx) * (1 - tz) +
               (tGridY[o + tGridW] * (1 - tx) + tGridY[o + tGridW + 1] * tx) * tz;
-            let bl = (ad - (rEdgeG + 1.5)) / 10.0;
+            let bl = (ad - (barEdgeG + 0.5)) / 10.0;
             if (bl > 1) bl = 1;
             gy = gy + (dY - gy) * bl;
           }
