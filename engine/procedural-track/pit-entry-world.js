@@ -36,9 +36,10 @@ function addUpTriWorld(mb, a, b, c, uva = [0, 0], uvb = [1, 0], uvc = [1, 1]) {
  * @param {number} defaultHalfW - Semiancho de respaldo si un punto no incluye inW/outW.
  * @param {object} set - RenderSet destino.
  * @param {object} [ctx] - Contexto opcional con hfAt de respaldo.
+ * @param {object} [bridge] - Empalme opcional { pit, joinS, atStart } para coser sin huecos al pit lane.
  * @returns {void}
  */
-function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}) {
+function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}, bridge = null) {
   if (!Array.isArray(wPts) || wPts.length < 2) return;
   const { hfAt } = ctx;
   const n = wPts.length;
@@ -59,6 +60,8 @@ function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}) {
   };
   const inWOf = (p) => (Number.isFinite(p[3]) ? p[3] : defaultHalfW);
   const outWOf = (p) => (Number.isFinite(p[4]) ? p[4] : defaultHalfW);
+
+  let firstIn = null, firstOut = null, lastIn = null, lastOut = null;
 
   // Segmentos contiguos de muros interiores y exteriores dictados por Python
   const wallRuns = [];
@@ -115,6 +118,8 @@ function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}) {
       const aOut = [wPts[i][0] + nx * outW, yi + 0.055, wPts[i][1] + nz * outW];
       const bIn = [wPts[i + 1][0] - nx1 * inW1, y1 + 0.055, wPts[i + 1][1] - nz1 * inW1];
       const bOut = [wPts[i + 1][0] + nx1 * outW1, y1 + 0.055, wPts[i + 1][1] + nz1 * outW1];
+      if (i === 0) { firstIn = aIn; firstOut = aOut; }
+      if (i === n - 2) { lastIn = bIn; lastOut = bOut; }
       const uW = (inW + outW) / 4.2;
       const uW1 = (inW1 + outW1) / 4.2;
       addUpTriWorld(mbAsph, aIn, bIn, bOut, [0, v0], [0, v1], [uW1, v1]);
@@ -137,6 +142,25 @@ function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}) {
   }
   flushRun(curInRun);
   flushRun(curOutRun);
+
+  // Puente de cosido continuo entre la sección transversal exacta del pit lane y el corredor 3D
+  if (bridge && bridge.pit && Number.isFinite(bridge.joinS) && typeof trackPos === "function") {
+    const cIn = bridge.atStart ? firstIn : lastIn;
+    const cOut = bridge.atStart ? firstOut : lastOut;
+    if (cIn && cOut) {
+      const pIn = new Float64Array(5);
+      const pOut = new Float64Array(5);
+      const wallD = bridge.pit.wallD || 8.0;
+      const outerD = bridge.pit.outerD || wallD + 12.0;
+      trackPos(bridge.joinS, side * wallD, pIn);
+      trackPos(bridge.joinS, side * outerD, pOut);
+      const laneIn = [pIn[0], pIn[1] + 0.058, pIn[2]];
+      const laneOut = [pOut[0], pOut[1] + 0.058, pOut[2]];
+      const uW = Math.max(1, (outerD - wallD) / 4.2);
+      addUpTriWorld(mbAsph, laneIn, cIn, cOut, [0, 0], [0, 1], [uW, 1]);
+      addUpTriWorld(mbAsph, laneIn, cOut, laneOut, [0, 0], [uW, 1], [uW, 0]);
+    }
+  }
 
   for (const run of wallRuns) {
     mbDet.mat(5).color(0.78, 0.79, 0.80).sweep(
@@ -169,7 +193,14 @@ function renderWorldPitCorridor(wPts, side, defaultHalfW, set, ctx = {}) {
 function buildWorldPitEntry(pit, set, ctx) {
   if (!pit || !Array.isArray(pit.entryWaypoints) || pit.entryWaypoints.length < 2) return;
   const side = pit.side < 0 ? -1 : 1;
-  renderWorldPitCorridor(pit.entryWaypoints, side, (pit.entryRoadWidth || 9.5) * 0.5, set, ctx);
+  renderWorldPitCorridor(
+    pit.entryWaypoints,
+    side,
+    (pit.entryRoadWidth || 9.5) * 0.5,
+    set,
+    ctx,
+    { pit, joinS: pit.laneS0, atStart: false },
+  );
 
   const mbDet = new MeshBuilder(256);
   const yOf = (p) => (Number.isFinite(p[2]) ? p[2] : typeof ctx.hfAt === "function" ? ctx.hfAt(p[0], p[1]) : 0);
@@ -209,5 +240,12 @@ function buildWorldPitEntry(pit, set, ctx) {
 function buildWorldPitExit(pit, set, ctx) {
   if (!pit || !Array.isArray(pit.exitWaypoints) || pit.exitWaypoints.length < 2) return;
   const side = pit.side < 0 ? -1 : 1;
-  renderWorldPitCorridor(pit.exitWaypoints, side, (pit.exitRoadWidth || 9.0) * 0.5, set, ctx);
+  renderWorldPitCorridor(
+    pit.exitWaypoints,
+    side,
+    (pit.exitRoadWidth || 9.0) * 0.5,
+    set,
+    ctx,
+    { pit, joinS: pit.laneS1, atStart: true },
+  );
 }

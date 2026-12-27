@@ -357,13 +357,18 @@ def extract_osm_pit_lane(track_dir):
         exit_osm_pts.append(pit_world_pts[-1])
 
     raw_exit_wp = []
+    # Anclar salida tangente al pit lane usando la d lateral real del nodo OSM (evita eses bruscas y pliegues de muro)
     if len(exit_osm_pts) >= 3:
         wall_end_s = round(lane_s1, 1)
-        # Anclar el primer punto 4 m dentro del pit lane para garantizar continuidad gráfica sin huecos
-        mid_pit_d = (wall_d + outer_d) * 0.5
-        join_pt = _track_xzy_at((lane_s1 - 4.0) % length, mid_pit_d)
-        if math.hypot(join_pt[0] - exit_osm_pts[0][0], join_pt[1] - exit_osm_pts[0][1]) >= 2.0:
-            exit_osm_pts.insert(0, (join_pt[0], join_pt[1]))
+        # Usar la d lateral del primer nodo OSM de salida (acotada dentro del carril de boxes)
+        _, first_sd, _ = _project_point(exit_osm_pts[0][0], exit_osm_pts[0][1], pts, ds)
+        join_d = max(wall_d + 2.5, min(outer_d - 2.5, first_sd * side))
+        join_a = _track_xzy_at((lane_s1 - 6.0) % length, join_d)
+        join_b = _track_xzy_at(lane_s1 % length, join_d)
+        # Descartar nodos OSM demasiado pegados al ancla para una transición suave
+        while len(exit_osm_pts) > 2 and math.hypot(exit_osm_pts[0][0] - join_b[0], exit_osm_pts[0][1] - join_b[1]) < 4.5:
+            exit_osm_pts.pop(0)
+        exit_osm_pts = [(join_a[0], join_a[1]), (join_b[0], join_b[1])] + exit_osm_pts
         raw_exit_wp = build_osm_corridor(
             exit_osm_pts, pts, ds, road_side, side, wall_d, outer_d, 4.5, False, _project_point,
         )

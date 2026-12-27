@@ -65,6 +65,16 @@ def build_osm_corridor(
     m = len(dense)
     if m < 2:
         return []
+    # Suavizado ligero 2D de la línea central (manteniendo extremos fijos) para eliminar quiebros >45°
+    if m >= 5:
+        for _ in range(3):
+            dense = [dense[0]] + [
+                (
+                    0.2 * dense[k - 1][0] + 0.6 * dense[k][0] + 0.2 * dense[k + 1][0],
+                    0.2 * dense[k - 1][1] + 0.6 * dense[k][1] + 0.2 * dense[k + 1][1],
+                )
+                for k in range(1, m - 1)
+            ] + [dense[-1]]
 
     def track_y(s_val: float) -> float:
         f = (s_val / ds) % n_cl
@@ -134,4 +144,30 @@ def build_osm_corridor(
             inner_wall,
             outer_wall,
         ])
+    # Garantizar matemáticamente que ningún borde/muro se pliegue hacia atrás en curvas cerradas (R < ancho)
+    for _ in range(6):
+        fixed_any = False
+        in_e: list[tuple[float, float]] = []
+        out_e: list[tuple[float, float]] = []
+        for i in range(m):
+            p_prev = corridor[max(0, i - 1)]
+            p_next = corridor[min(m - 1, i + 1)]
+            dx, dz = float(p_next[0]) - float(p_prev[0]), float(p_next[1]) - float(p_prev[1])
+            ln = math.hypot(dx, dz) or 1.0
+            nx, nz = (-dz / ln) * side, (dx / ln) * side
+            in_e.append((float(corridor[i][0]) - nx * (float(corridor[i][3]) + 0.35), float(corridor[i][1]) - nz * (float(corridor[i][3]) + 0.35)))
+            out_e.append((float(corridor[i][0]) + nx * (float(corridor[i][4]) + 0.45), float(corridor[i][1]) + nz * (float(corridor[i][4]) + 0.45)))
+        for k in range(m - 1):
+            cx = float(corridor[k + 1][0]) - float(corridor[k][0])
+            cz = float(corridor[k + 1][1]) - float(corridor[k][1])
+            if cx * (in_e[k + 1][0] - in_e[k][0]) + cz * (in_e[k + 1][1] - in_e[k][1]) < 0.05:
+                for idx_c in (k, k + 1):
+                    corridor[idx_c][3] = round(max(1.8, float(corridor[idx_c][3]) * 0.72), 2)
+                fixed_any = True
+            if cx * (out_e[k + 1][0] - out_e[k][0]) + cz * (out_e[k + 1][1] - out_e[k][1]) < 0.05:
+                for idx_c in (k, k + 1):
+                    corridor[idx_c][4] = round(max(1.4, float(corridor[idx_c][4]) * 0.72), 2)
+                fixed_any = True
+        if not fixed_any:
+            break
     return corridor

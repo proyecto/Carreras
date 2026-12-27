@@ -124,6 +124,95 @@ def _pit_outer_limit(pit: dict[str, Any], s: float, length: float) -> float:
     return lim
 
 
+def _segs_intersect_2d(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    c: tuple[float, float],
+    d: tuple[float, float],
+) -> bool:
+    """Devuelve True si los segmentos 2D abiertos (a,b) y (c,d) se cruzan estrictamente."""
+    def _ccw(p: tuple[float, float], q: tuple[float, float], r: tuple[float, float]) -> float:
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    o1 = _ccw(a, b, c)
+    o2 = _ccw(a, b, d)
+    o3 = _ccw(c, d, a)
+    o4 = _ccw(c, d, b)
+    return (o1 * o2 < -1e-6) and (o3 * o4 < -1e-6)
+
+
+def _check_corridor_walls_geometry(
+    label: str,
+    wps: list[Any],
+    side: int,
+    errors: list[str],
+) -> None:
+    """Detecta giros bruscos (>45°), pliegues hacia atrás y autocruces en los bordes/muros del corredor."""
+    n = len(wps)
+    if n < 3:
+        return
+    # 1. Giros bruscos en la línea central del corredor
+    for k in range(1, n - 1):
+        ax, az = float(wps[k][0]) - float(wps[k - 1][0]), float(wps[k][1]) - float(wps[k - 1][1])
+        bx, bz = float(wps[k + 1][0]) - float(wps[k][0]), float(wps[k + 1][1]) - float(wps[k][1])
+        la, lb = math.hypot(ax, az), math.hypot(bx, bz)
+        if la > 0.5 and lb > 0.5:
+            cos_ang = max(-1.0, min(1.0, (ax * bx + az * bz) / (la * lb)))
+            ang_deg = math.degrees(math.acos(cos_ang))
+            if ang_deg > 45.0:
+                errors.append(
+                    f"{label}: GIRO BRUSCO de {ang_deg:.0f}° en nodo #{k} (X={float(wps[k][0]):.1f}, Z={float(wps[k][1]):.1f})."
+                )
+                break
+
+    # 2. Reconstruir exactamente las polilíneas de borde/muro interior y exterior (como pit-entry-world.js)
+    in_pts: list[tuple[float, float]] = []
+    out_pts: list[tuple[float, float]] = []
+    for i in range(n):
+        p_prev = wps[max(0, i - 1)]
+        p_next = wps[min(n - 1, i + 1)]
+        dx = float(p_next[0]) - float(p_prev[0])
+        dz = float(p_next[1]) - float(p_prev[1])
+        ln = math.hypot(dx, dz) or 1.0
+        nx = (-dz / ln) * side
+        nz = (dx / ln) * side
+        in_w = float(wps[i][3]) if len(wps[i]) >= 4 and wps[i][3] is not None else 4.5
+        out_w = float(wps[i][4]) if len(wps[i]) >= 5 and wps[i][4] is not None else 4.5
+        in_pts.append((float(wps[i][0]) - nx * (in_w + 0.35), float(wps[i][1]) - nz * (in_w + 0.35)))
+        out_pts.append((float(wps[i][0]) + nx * (out_w + 0.45), float(wps[i][1]) + nz * (out_w + 0.45)))
+
+    for edge_name, e_pts in (("muro interior", in_pts), ("muro exterior", out_pts)):
+        # Pliegue hacia atrás (el borde retrocede respecto a la línea central porque R < ancho)
+        folded_k = -1
+        for k in range(n - 1):
+            cx = float(wps[k + 1][0]) - float(wps[k][0])
+            cz = float(wps[k + 1][1]) - float(wps[k][1])
+            ex = e_pts[k + 1][0] - e_pts[k][0]
+            ez = e_pts[k + 1][1] - e_pts[k][1]
+            if cx * ex + cz * ez < -0.15:
+                folded_k = k
+                break
+        if folded_k >= 0:
+            errors.append(
+                f"{label}: PLIEGUE / LAZO en {edge_name} en nodo #{folded_k} "
+                f"(radio de giro menor que el ancho; muro invade la calzada en X={e_pts[folded_k][0]:.1f}, Z={e_pts[folded_k][1]:.1f})."
+            )
+            continue
+        # Autocruce entre segmentos no adyacentes del mismo muro
+        crossed = False
+        for i in range(n - 1):
+            for j in range(i + 2, n - 1):
+                if _segs_intersect_2d(e_pts[i], e_pts[i + 1], e_pts[j], e_pts[j + 1]):
+                    errors.append(
+                        f"{label}: AUTOCRUCE en {edge_name} entre nodos #{i} y #{j} "
+                        f"(X={e_pts[i][0]:.1f}, Z={e_pts[i][1]:.1f})."
+                    )
+                    crossed = True
+                    break
+            if crossed:
+                break
+
+
 def _check_corridor(
     label: str,
     wps: list[Any],
@@ -222,6 +311,9 @@ def _check_corridor(
                     if dy > max_step:
                         max_step = dy
                         max_step_k = k
+
+    # 4. Detección estricta de pliegues, lazos, autocruces y giros bruscos en muros/bordes
+    _check_corridor_walls_geometry(label, wps, side, errors)
 
     if worst_invis_info:
         errors.append(worst_invis_info)
