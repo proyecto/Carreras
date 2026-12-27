@@ -245,6 +245,58 @@
         }
         return segs.length ? new Float32Array(segs) : null;
       })(),
+      pitWallSegs: (() => {
+        if (!spec || !spec.pit) return null;
+        const pSide = spec.pit.side < 0 ? -1 : 1;
+        const segs = [];
+        for (const [wps, defHW] of [
+          [spec.pit.entryWaypoints, (spec.pit.entryRoadWidth || 9.5) * 0.5],
+          [spec.pit.exitWaypoints, (spec.pit.exitRoadWidth || 9.0) * 0.5],
+        ]) {
+          if (!Array.isArray(wps) || wps.length < 2) continue;
+          const m = wps.length;
+          const addWall = (isInner) => {
+            const mode = isInner ? 2 : 1;
+            const flagIdx = isInner ? 5 : 6;
+            let prevW = null;
+            let prevC = null;
+            for (let i = 0; i < m; i++) {
+              const hasW = wps[i].length > flagIdx ? !!wps[i][flagIdx] : !isInner;
+              if (!hasW) {
+                prevW = null;
+                prevC = null;
+                continue;
+              }
+              const p0 = wps[Math.max(0, i - 1)];
+              const p1 = wps[Math.min(m - 1, i + 1)];
+              const dx = p1[0] - p0[0], dz = p1[1] - p0[1];
+              const l = Math.hypot(dx, dz) || 1;
+              const nx = (-dz / l) * pSide, nz = (dx / l) * pSide;
+              const wOff = isInner
+                ? -((Number.isFinite(wps[i][3]) ? wps[i][3] : defHW) + 0.35)
+                : (Number.isFinite(wps[i][4]) ? wps[i][4] : defHW) + 0.45;
+              const curW = [wps[i][0] + nx * wOff, wps[i][1] + nz * wOff];
+              const curC = [wps[i][0], wps[i][1]];
+              if (prevW) {
+                const sdx = curW[0] - prevW[0], sdz = curW[1] - prevW[1];
+                const sl = Math.hypot(sdx, sdz);
+                if (sl > 0.1) {
+                  let wnx = -sdz / sl, wnz = sdx / sl;
+                  const toCx = (prevC[0] + curC[0] - prevW[0] - curW[0]) * 0.5;
+                  const toCz = (prevC[1] + curC[1] - prevW[1] - curW[1]) * 0.5;
+                  if (wnx * toCx + wnz * toCz < 0) { wnx = -wnx; wnz = -wnz; }
+                  segs.push(prevW[0], prevW[1], curW[0], curW[1], wnx, wnz, mode);
+                }
+              }
+              prevW = curW;
+              prevC = curC;
+            }
+          };
+          addWall(true);
+          addWall(false);
+        }
+        return segs.length ? new Float32Array(segs) : null;
+      })(),
       escapeElevPlanes: (() => {
         if (!Array.isArray(spec.escapeIslands) || !spec.escapeIslands.length) return null;
         const planes = [];

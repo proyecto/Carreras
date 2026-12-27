@@ -124,15 +124,35 @@ def build_osm_corridor(
     join_in_w = max(2.5, join_sd - wall_d)
     join_out_w = max(1.5, outer_d - join_sd)
 
-    corridor: list[list[float | int]] = []
+    in_ws: list[float] = []
+    out_ws: list[float] = []
     for k, (wx, wz, wy, sd_side, r_edge) in enumerate(samples):
         dist_join = (total_len - cum[k]) if join_at_end else cum[k]
         u = max(0.0, min(1.0, dist_join / max(1.0, taper_len)))
         sm = u * u * (3.0 - 2.0 * u)
         in_w = join_in_w * (1.0 - sm) + road_half_w * sm
         out_w = join_out_w * (1.0 - sm) + road_half_w * sm
-        if dist_join > 6.0 and sd_side > r_edge + 1.0:
-            in_w = min(in_w, max(2.2, sd_side - r_edge))
+        if dist_join > 6.0 and sd_side > r_edge + road_half_w + 0.5:
+            in_w = min(in_w, max(road_half_w, sd_side - r_edge - 0.5))
+        in_ws.append(in_w)
+        out_ws.append(out_w)
+
+    # Suavizar anchos inW/outW para eliminar escalones o estrechamientos bruscos en la boca
+    if m >= 5:
+        for _ in range(3):
+            in_ws = [in_ws[0]] + [
+                0.25 * in_ws[k - 1] + 0.5 * in_ws[k] + 0.25 * in_ws[k + 1]
+                for k in range(1, m - 1)
+            ] + [in_ws[-1]]
+            out_ws = [out_ws[0]] + [
+                0.25 * out_ws[k - 1] + 0.5 * out_ws[k] + 0.25 * out_ws[k + 1]
+                for k in range(1, m - 1)
+            ] + [out_ws[-1]]
+
+    corridor: list[list[float | int]] = []
+    for k, (wx, wz, wy, sd_side, r_edge) in enumerate(samples):
+        dist_join = (total_len - cum[k]) if join_at_end else cum[k]
+        in_w, out_w = in_ws[k], out_ws[k]
         inner_wall = 1 if (sd_side - in_w >= r_edge + 2.0 and dist_join > 8.0) else 0
         outer_wall = 1 if (sd_side + out_w >= r_edge + 1.8) else 0
         corridor.append([

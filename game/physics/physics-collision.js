@@ -261,33 +261,29 @@ function vehicleCollide(veh = VEH) {
     V.hits++;
   }
 
-  // Colisión sólida contra el guardarraíl exterior Armco de las escapatorias (escapeIslands)
-  const eSegs = TRK.escapeWallSegs;
-  if (eSegs && cbStyle && (cbStyle[ci0] === "none" || cbStyle[ci1] === "none")) {
-    const rad = P.halfW + 0.25;
-    for (let j = 0; j < eSegs.length; j += 6) {
-      const ax = eSegs[j], az = eSegs[j + 1], sdx = eSegs[j + 2] - ax, sdz = eSegs[j + 3] - az;
-      const segSq = sdx * sdx + sdz * sdz || 1e-6;
-      const t = ((V.x - ax) * sdx + (V.z - az) * sdz) / segSq;
+  // Colisión sólida contra guardarraíles de escapatorias (escapeWallSegs) y muros de boxes (pitWallSegs)
+  const radW = P.halfW + 0.3;
+  for (let pass = 0; pass < 2; pass++) {
+    const wSegs = pass === 0 ? (cbStyle && (cbStyle[ci0] === "none" || cbStyle[ci1] === "none") ? TRK.escapeWallSegs : null) : TRK.pitWallSegs;
+    if (!wSegs) continue;
+    const stride = pass === 0 ? 6 : 7;
+    for (let j = 0; j < wSegs.length; j += stride) {
+      const ax = wSegs[j], az = wSegs[j + 1], bx = wSegs[j + 2], bz = wSegs[j + 3];
+      if ((Math.abs(V.x - ax) > 16 && Math.abs(V.x - bx) > 16) || (Math.abs(V.z - az) > 16 && Math.abs(V.z - bz) > 16)) continue;
+      const sdx = bx - ax, sdz = bz - az, t = ((V.x - ax) * sdx + (V.z - az) * sdz) / (sdx * sdx + sdz * sdz || 1e-6);
       if (t < -0.15 || t > 1.15) continue;
-      const tc = t < 0 ? 0 : t > 1 ? 1 : t;
-      const dx = V.x - (ax + sdx * tc), dz = V.z - (az + sdz * tc);
-      const inNx = eSegs[j + 4], inNz = eSegs[j + 5];
-      const signed = dx * inNx + dz * inNz;
-      if (signed < rad && signed > -4.5 && dx * dx + dz * dz < 16.0) {
-        const penE = rad - signed;
-        V.x += inNx * penE;
-        V.z += inNz * penE;
-        let wvx = V.vx * c - V.vy * s, wvz = V.vx * s + V.vy * c;
-        const vn = wvx * inNx + wvz * inNz;
-        if (vn < 0) {
-          wvx -= inNx * vn * 1.25;
-          wvz -= inNz * vn * 1.25;
-          V.vx = wvx * c + wvz * s;
-          V.vy = -wvx * s + wvz * c;
-          V.hits++;
-        }
-      }
+      const tc = t < 0 ? 0 : t > 1 ? 1 : t, dx = V.x - (ax + sdx * tc), dz = V.z - (az + sdz * tc);
+      if (dx * dx + dz * dz >= 16.0) continue;
+      let inNx = wSegs[j + 4], inNz = wSegs[j + 5], signed = dx * inNx + dz * inNz;
+      if (stride === 7 && wSegs[j + 6] === 2) {
+        if (signed < 0) { inNx = -inNx; inNz = -inNz; signed = -signed; }
+        if (signed >= radW) continue;
+      } else if (signed >= radW || signed <= -4.5) continue;
+      const penE = radW - signed;
+      V.x += inNx * penE; V.z += inNz * penE;
+      let wvx = V.vx * c - V.vy * s, wvz = V.vx * s + V.vy * c;
+      const vn = wvx * inNx + wvz * inNz;
+      if (vn < 0) { wvx -= inNx * vn * 1.25; wvz -= inNz * vn * 1.25; V.vx = wvx * c + wvz * s; V.vy = -wvx * s + wvz * c; V.hits++; }
     }
   }
 
