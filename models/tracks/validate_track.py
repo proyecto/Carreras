@@ -29,6 +29,7 @@ from typing import Any
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from validate_track_invariants import validate_global_invariants
 from validate_continuity import validate_road_continuity
+from validate_crops import generate_diagnostic_crops
 
 PER_SAMPLE_KEYS = (
     "roadL", "roadR", "barL", "barR", "offL", "offR", "gravL", "gravR",
@@ -467,6 +468,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validador geométrico 2D de circuitos Carreras.")
     parser.add_argument("track_json", help="Ruta al archivo JSON del circuito")
     parser.add_argument("--out", default=None, help="Ruta de salida para el mapa 2D PNG")
+    parser.add_argument("--crops", default=None, help="Carpeta para recortes ampliados (pit_entry, pit_exit, start_finish)")
     parser.add_argument("--strict", action="store_true", help="Devolver código de salida 1 también ante avisos")
     parser.add_argument("--json", action="store_true", help="Imprimir el informe en formato JSON")
     parser.add_argument("--flip-z", action="store_true", help="Invertir el eje Z vertical en el mapa PNG")
@@ -478,25 +480,21 @@ def main() -> int:
     errors, warnings, bad_prop_idx = validate_track(trk)
     out_png = args.out or os.path.join(os.path.dirname(os.path.abspath(args.track_json)), "track_check.png")
     render_track_map(trk, out_png, bad_prop_idx, flip_z=args.flip_z)
+    crop_files = generate_diagnostic_crops(trk, args.crops, _Canvas, _track_pose, flip_z=args.flip_z) if args.crops else []
 
     if args.json:
-        print(json.dumps({"track": trk.get("name"), "map": out_png, "errors": errors, "warnings": warnings}, ensure_ascii=False, indent=2))
+        print(json.dumps({"track": trk.get("name"), "map": out_png, "crops": crop_files, "errors": errors, "warnings": warnings}, ensure_ascii=False, indent=2))
     else:
         print(f"=== Validación Geométrica 2D: {trk.get('name') or os.path.basename(args.track_json)} ===")
         print(f"Mapa cenital generado: {out_png}")
+        if crop_files:
+            print(f"Recortes ampliados: {', '.join(crop_files)}")
         if warnings:
-            print(f"\nAvisos ({len(warnings)}):")
-            for w in warnings:
-                print(f"  [AVISO] {w}")
+            print(f"\nAvisos ({len(warnings)}):\n" + "\n".join(f"  [AVISO] {w}" for w in warnings))
         if errors:
-            print(f"\nErrores ({len(errors)}):")
-            for e in errors:
-                print(f"  [ERROR] {e}")
+            print(f"\nErrores ({len(errors)}):\n" + "\n".join(f"  [ERROR] {e}" for e in errors))
         if not errors and not warnings:
             print("\nOK: 0 errores y 0 avisos geométricos detectados.")
-
     return 1 if (errors or (args.strict and warnings)) else 0
-
-
 if __name__ == "__main__":
     sys.exit(main())

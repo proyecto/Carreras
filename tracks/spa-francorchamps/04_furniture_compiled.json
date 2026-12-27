@@ -149,8 +149,8 @@
     },
     {
       "model": "fia_catch_fence",
-      "s0": 348,
-      "s1": 452,
+      "s0": 331,
+      "s1": 451,
       "side": 1,
       "useRoadMargin": 2.2,
       "withWall": true

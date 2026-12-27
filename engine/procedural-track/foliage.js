@@ -152,6 +152,18 @@ function buildProceduralFoliage(ctx, set) {
       cpDepth * 0.5 + 6,
     );
   }
+  for (const isl of trk.escapeIslands || []) {
+    const wps = isl && isl.escapeWaypoints;
+    if (!Array.isArray(wps) || wps.length < 2) continue;
+    const rEx = (isl.roadWidth || 11) * 0.5 + 5.5;
+    for (let i = 0; i < wps.length - 1; i++) {
+      const a = wps[i], b = wps[i + 1];
+      for (let k = 0; k <= 4; k++) {
+        const t = k / 4;
+        exclusionDiscs.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, rEx * rEx);
+      }
+    }
+  }
   const isExcluded = (x, z) => {
     for (let k = 0; k < exclusionDiscs.length; k += 3) {
       const dx = x - exclusionDiscs[k];

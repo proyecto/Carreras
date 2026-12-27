@@ -40,12 +40,18 @@ def _check_embankment_track_overlaps(
     ds = float(trk.get("ds") or 4.0)
     if n < 30:
         return
+    bar_l = trk.get("barL") or []
+    bar_r = trk.get("barR") or []
     for emb in trk.get("embankments") or []:
         name = emb.get("name", "talud")
         s0, s1 = float(emb.get("s0", 0)), float(emb.get("s1", 0))
+        ramp = float(emb.get("ramp", 24.0))
         side = -1 if float(emb.get("side", -1)) < 0 else 1
-        d_probes = (float(emb.get("dStart", 15)), float(emb.get("dPeak", 34)), float(emb.get("dEnd", 68)))
-        i0, i1 = int(s0 // ds), int(s1 // ds)
+        d_start = float(emb.get("dStart", 15))
+        d_peak = float(emb.get("dPeak", 34))
+        d_end = float(emb.get("dEnd", 68))
+        d_probes = (d_start, (d_start + d_peak) * 0.5, d_peak, (d_peak + d_end) * 0.5, d_end)
+        i0, i1 = int((s0 - ramp * 0.5) // ds), int((s1 + ramp * 0.5) // ds)
         worst: tuple[float, float, float] | None = None
         for i in range(i0, i1 + 1, 2):
             idx = i % n
@@ -56,14 +62,19 @@ def _check_embankment_track_overlaps(
             for d in d_probes:
                 ex, ez = p0[0] + nx * d, p0[2] + nz * d
                 for j in range(0, n, 2):
-                    if min(abs(j - idx), n - abs(j - idx)) < 25:
+                    if min(abs(j - idx), n - abs(j - idx)) < 12:
                         continue
+                    bar_j = max(
+                        float(bar_l[j]) if len(bar_l) == n else 14.0,
+                        float(bar_r[j]) if len(bar_r) == n else 14.0,
+                    )
+                    min_clear = max(18.0, bar_j + 2.0)
                     dist = math.hypot(points[j][0] - ex, points[j][2] - ez)
-                    if dist < 20.0 and (worst is None or dist < worst[0]):
+                    if dist < min_clear and (worst is None or dist < worst[0]):
                         worst = (dist, idx * ds, j * ds)
         if worst is not None:
             errors.append(
-                f"Talud '{name}' invade otro tramo de pista (dist={worst[0]:.1f} m entre s={worst[1]:.0f} y s={worst[2]:.0f})."
+                f"Talud '{name}' invade otro tramo de pista/escapatoria (dist={worst[0]:.1f} m entre s={worst[1]:.0f} y s={worst[2]:.0f})."
             )
 
 
@@ -225,11 +236,108 @@ def _check_escape_islands(
                 warnings.append(f"Escapatoria '{name}' no tiene barrierStyle='none' en su centro (s={(s_en + s_ex) * 0.5:.0f}).")
 
 
+def _check_embankment_exclusions(trk: dict[str, Any], errors: list[str]) -> None:
+    """Verifica que ningún talud entierre gradas ni invada boxes, búnkers/edificios o escapatorias."""
+    embankments = [e for e in (trk.get("embankments") or []) if isinstance(e, dict)]
+    points = trk.get("points") or []
+    n = len(points)
+    ds = float(trk.get("ds") or 4.0)
+    if not embankments or n < 4:
+        return
+    length = n * ds
+    bar_l, bar_r = trk.get("barL") or [], trk.get("barR") or []
+    grav_l, grav_r = trk.get("gravL") or [], trk.get("gravR") or []
+    pit = trk.get("pit") if isinstance(trk.get("pit"), dict) else None
+    pit_side = -1 if (pit and float(pit.get("side", 1)) < 0) else 1
+
+    all_stands: list[dict[str, Any]] = [s for s in (trk.get("stands") or []) if isinstance(s, dict)]
+    if isinstance(trk.get("stand"), dict) and trk["stand"].get("s0") is not None:
+        all_stands.append(trk["stand"])
+
+    def _s_overlaps(a0: float, a1: float, b0: float, b1: float) -> bool:
+        return min(a1, b1) - max(a0, b0) > 2.0
+
+    def _d_overlaps(a0: float, a1: float, b0: float, b1: float) -> bool:
+        return min(a1, b1) - max(a0, b0) > 1.0
+
+    for emb in embankments:
+        name = emb.get("name", "talud")
+        side = -1 if float(emb.get("side", -1)) < 0 else 1
+        s0, s1 = float(emb.get("s0", 0.0)), float(emb.get("s1", 0.0))
+        ramp = float(emb.get("ramp", 24.0))
+        d0 = float(emb.get("dStart", 15.0))
+        d1 = float(emb.get("dEnd", d0 + 46.0))
+        e0_r, e1_r = s0 - ramp * 0.5, s1 + ramp * 0.5
+
+        # 1. Talud vs escapatorias y búnkers de grava (barL/R y gravL/R)
+        b_arr = bar_l if side < 0 else bar_r
+        g_arr = grav_l if side < 0 else grav_r
+        if len(b_arr) == n:
+            i0, i1 = int(math.floor(s0 / ds)), int(math.ceil(s1 / ds))
+            max_bar = max(float(b_arr[i % n]) for i in range(i0, i1 + 1))
+            if d0 < max_bar + 0.5:
+                errors.append(
+                    f"Talud '{name}' ({s0:.0f}..{s1:.0f}) invade escapatoria/muro (dStart={d0:.1f} m < bar={max_bar:.1f} m)."
+                )
+        if len(g_arr) == n:
+            i0, i1 = int(math.floor(s0 / ds)), int(math.ceil(s1 / ds))
+            max_grav = max(float(g_arr[i % n]) for i in range(i0, i1 + 1))
+            if max_grav > 0 and d0 < max_grav + 0.8:
+                errors.append(
+                    f"Talud '{name}' ({s0:.0f}..{s1:.0f}) invade búnker de grava (dStart={d0:.1f} m < grav={max_grav:.1f} m)."
+                )
+
+        # 2. Talud vs gradas (ninguna grada puede estar enterrada en un talud)
+        for st in all_stands:
+            st_side = -1 if float(st.get("side", -1)) < 0 else 1
+            if st_side != side:
+                continue
+            st_s0, st_s1 = float(st.get("s0", 0.0)), float(st.get("s1", 0.0))
+            st_d0 = abs(float(st.get("d0", 14.0)))
+            st_d1 = abs(float(st.get("d1", st_d0 + 18.0)))
+            if _s_overlaps(e0_r, e1_r, st_s0, st_s1) and _d_overlaps(d0, d1, min(st_d0, st_d1), max(st_d0, st_d1)):
+                errors.append(
+                    f"Talud '{name}' ({s0:.0f}..{s1:.0f}) entierra la grada '{st.get('name', 'grada')}' ({st_s0:.0f}..{st_s1:.0f})."
+                )
+
+        # 3. Talud vs pit lane y carreteras de entrada/salida de boxes
+        if pit and side == pit_side and pit.get("entryS") is not None and pit.get("exitS") is not None:
+            en_s = float(pit.get("entrySplitS") if pit.get("entrySplitS") is not None else pit["entryS"])
+            ex_s = float(pit["exitS"])
+            p_span = _circ_span(en_s, ex_s, length)
+            for s_probe in (s0, (s0 + s1) * 0.5, s1):
+                if _circ_span(en_s, s_probe, length) <= p_span:
+                    errors.append(
+                        f"Talud '{name}' ({s0:.0f}..{s1:.0f}) invade la zona de carretera/boxes ({en_s:.0f}..{ex_s:.0f})."
+                    )
+                    break
+
+        # 4. Talud vs edificios/búnkers (osmBuildings y paddockProps)
+        for b in trk.get("osmBuildings") or []:
+            fp = b.get("footprint") if isinstance(b, dict) else None
+            if not isinstance(fp, list) or len(fp) < 3:
+                continue
+            cx = sum(float(p[0]) for p in fp) / len(fp)
+            cz = sum(float(p[1]) for p in fp) / len(fp)
+            best_i = min(range(n), key=lambda k: (points[k][0] - cx) ** 2 + (points[k][2] - cz) ** 2)
+            p0, p1 = points[best_i], points[(best_i + 1) % n]
+            tx, tz = p1[0] - p0[0], p1[2] - p0[2]
+            tl = math.hypot(tx, tz) or 1.0
+            sd_b = (cx - p0[0]) * (-tz / tl) + (cz - p0[2]) * (tx / tl)
+            b_side = -1 if sd_b < 0 else 1
+            b_s = best_i * ds
+            if b_side == side and e0_r <= b_s <= e1_r and d0 <= abs(sd_b) <= d1:
+                errors.append(
+                    f"Talud '{name}' ({s0:.0f}..{s1:.0f}) invade el edificio/búnker '{b.get('name', 'edificio')}' (s={b_s:.0f}, d={abs(sd_b):.1f} m)."
+                )
+
+
 def validate_global_invariants(trk: dict[str, Any]) -> tuple[list[str], list[str]]:
     """Ejecuta las invariantes globales sobre un circuito compilado."""
     errors: list[str] = []
     warnings: list[str] = []
     _check_embankment_track_overlaps(trk, errors)
+    _check_embankment_exclusions(trk, errors)
     _check_barrier_foldbacks(trk, errors)
     _check_pit_navigability(trk, errors, warnings)
     _check_escape_islands(trk, errors, warnings)

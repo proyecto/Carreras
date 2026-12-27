@@ -10,13 +10,15 @@
    - Si `foliageDensityL[i] > 0`, en el motor ningún tronco ni copa puede colocarse a una distancia menor que `barL[i] + crownRadius + 2.0`. Igual para el lado derecho con `barR[i]`.
    - Prohibido dejar `barrierStyleL/R == "none"` salvo donde el pit lane o una vía de servicio lo exija explícitamente.
 
-3. **Edificios (`paddockProps`) y taludes (`embankments`):**
+3. **Edificios (`paddockProps`, `osmBuildings`) y taludes (`embankments`):**
    - Todo prop en `paddockProps` debe cumplir: `d > bar(side)[i] + halfDepth + 2.0`.
-   - Ningún `embankment` puede solaparse en `(s, side, d)` con un `paddockProp`, salvo que el prop declare explícitamente `"onEmbankment": true` y herede la altura exacta del talud.
+   - Ningún `embankment` puede solaparse en `(s, side, d)` con un `paddockProp` ni con un edificio/búnker en `osmBuildings`, salvo que el prop declare explícitamente `"onEmbankment": true` y herede la altura exacta del talud.
+   - Ningún `embankment` puede invadir una carretera (calzada principal, pit lane o accesos de boxes) ni una escapatoria o puzolana de grava (`barL/R`, `gravL/R`, `escapeIslands`).
    - Prohibido eliminar o mover un `paddockProp` existente al editar otro sector `s`.
 
-4. **Gradas (`stand` / tribunas):**
+4. **Gradas (`stand` / `stands`):**
    - Siempre con dimensiones explícitas en metros (`s0`, `s1`, `d0`, `d1`, `rows`, `rowDepth`, `rowRise`, `baseY`), usando la misma convención que `atlantic_superspeedway.json`.
+   - **Prohibido enterrar gradas en taludes**: ningún `embankment` puede solaparse en `(s, side, d)` (incluida su rampa) con una grada.
 
 5. **Validación obligatoria antes de entregar:**
    - Ejecutar siempre `python validate_track.py <circuito>.json`.

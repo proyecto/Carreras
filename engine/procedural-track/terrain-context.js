@@ -303,6 +303,28 @@ function createProceduralTrackContext(trk) {
       escapeClearPts.push(lastP[0], lastP[1], clearR);
     }
   }
+  // Aplanar colinas y taludes bajo todas las gradas y edificios OSM (ninguna grada enterrada)
+  const clearStands = [...(Array.isArray(trk.stands) ? trk.stands : [])];
+  if (trk.stand && Number.isFinite(trk.stand.s0) && Number.isFinite(trk.stand.s1)) clearStands.push(trk.stand);
+  const dsValClr = trk.ds || 4;
+  for (const st of clearStands) {
+    if (!st || !Number.isFinite(st.s0) || !Number.isFinite(st.s1)) continue;
+    const stSide = st.side < 0 ? -1 : 1;
+    const dMid = (Math.abs(st.d0 || 14) + Math.abs(st.d1 || (st.d0 || 14) + 18)) * 0.5;
+    const rClear = Math.max(14, Math.abs((st.d1 || 32) - (st.d0 || 14)) * 0.65 + 10);
+    for (let s = st.s0 - 6; s <= st.s1 + 6; s += 10) {
+      const idx = ((Math.round(s / dsValClr) % n) + n) % n;
+      const p0 = trk.points[idx], p1 = trk.points[(idx + 1) % n];
+      const tx = p1[0] - p0[0], tz = (p1.length >= 3 ? p1[2] : p1[1]) - (p0.length >= 3 ? p0[2] : p0[1]);
+      const tl = Math.hypot(tx, tz) || 1;
+      const nx = (stSide < 0 ? tz : -tz) / tl, nz = (stSide < 0 ? -tx : tx) / tl;
+      escapeClearPts.push(p0[0] + nx * dMid, (p0.length >= 3 ? p0[2] : p0[1]) + nz * dMid, rClear);
+    }
+  }
+  for (const b of trk.osmBuildings || []) {
+    if (!b || !Number.isFinite(b.cx) || !Number.isFinite(b.cz)) continue;
+    escapeClearPts.push(b.cx, b.cz, Math.max(12, Math.hypot(b.length || 12, b.width || 10) * 0.55 + 6));
+  }
   const sampleBaseTerrain = (x, z) => {
     let bestD2 = Infinity;
     let bestY = minY;

@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { windowS } from "../lib/tracks/spline.mjs";
 import { mapOsmBuildingsToFurniture } from "./lib/osm-buildings-mapper.mjs";
+import { trimEmbankmentsAgainstWorld } from "./lib/embankment-trimmer.mjs";
 
 const round2 = (v) => Number(v.toFixed(2));
 
@@ -318,51 +319,6 @@ export function populateFurniture(trackDir) {
   const osmEmbankments = readJsonOr(path.join(trackDir, "source", "osm_embankments.json"), []);
   const escapeIslands = Array.isArray(c2.escapeIslands) ? c2.escapeIslands : [];
   const rawEmbankments = [...(Array.isArray(osmEmbankments) ? osmEmbankments : []), ...(tCfg.embankments || [])];
-  // Recortar cualquier talud que invada la zona de una escapatoria de chicane (escapeIslands)
-  const trimmedEmbankments = [];
-  for (const emb of rawEmbankments) {
-    const rampM = emb.ramp ?? 24;
-    let spans = [[emb.s0, emb.s1]];
-    for (const isl of escapeIslands) {
-      if (!isl || (isl.side < 0 ? -1 : 1) !== (emb.side < 0 ? -1 : 1)) continue;
-      const cut0 = (isl.sEntry ?? 0) - rampM - 16;
-      const cut1 = (isl.sExit ?? 0) + rampM + 16;
-      const nextSpans = [];
-      for (const [a, b] of spans) {
-        if (b <= cut0 || a >= cut1) {
-          nextSpans.push([a, b]);
-        } else {
-          if (a < cut0 - 20) nextSpans.push([a, cut0]);
-          if (b > cut1 + 20) nextSpans.push([cut1, b]);
-        }
-      }
-      spans = nextSpans;
-    }
-    for (const [a, b] of spans) {
-      trimmedEmbankments.push({ ...emb, s0: round2(a), s1: round2(b) });
-    }
-  }
-  const embankments = trimmedEmbankments.map((emb) => {
-    const barArr = emb.side < 0 ? c2.barL : c2.barR;
-    const minStart = round2(maxBarInSpan(barArr, ds, emb.s0, emb.s1) + (emb.barMargin ?? 1.5));
-    const dStart = Math.max(emb.dStart ?? 15, minStart);
-    const dPeak = Math.max(emb.dPeak ?? dStart + 16, dStart + 14);
-    const dEnd = Math.max(emb.dEnd ?? dPeak + 30, dPeak + 24);
-    return { ...emb, dStart, dPeak, dEnd };
-  });
-
-  const terrainCompiled = {
-    schemaVersion: 1,
-    phase: 3,
-    terrain: tCfg.terrain || { type: "flat" },
-    ambient: tCfg.ambient || { sunYaw: 0.82, sunElev: 0.58 },
-    treeModels,
-    foliageDensityL,
-    foliageDensityR,
-    embankments,
-  };
-  const terrainOut = path.join(trackDir, "03_terrain_compiled.json");
-  fs.writeFileSync(terrainOut, `${JSON.stringify(terrainCompiled, null, 2)}\n`);
 
   // 2. Branding pack desacoplado (models/branding/<pack>.json)
   const packId = fCfg.brandingPack || "fia_gt3";
@@ -431,6 +387,32 @@ export function populateFurniture(trackDir) {
     osmMapped.pitPatch || fCfg.pit
       ? { ...(osmMapped.pitPatch || {}), ...(fCfg.pit || {}) }
       : null;
+
+  // Recortar taludes contra gradas, carreteras/boxes, búnkers/edificios y escapatorias
+  const embankments = trimEmbankmentsAgainstWorld({
+    rawEmbankments,
+    points: c1.points,
+    c2,
+    ds,
+    stands,
+    stand,
+    osmBuildings,
+    paddockProps,
+    pit: c2.pit,
+    escapeIslands,
+  });
+  const terrainCompiled = {
+    schemaVersion: 1,
+    phase: 3,
+    terrain: tCfg.terrain || { type: "flat" },
+    ambient: tCfg.ambient || { sunYaw: 0.82, sunElev: 0.58 },
+    treeModels,
+    foliageDensityL,
+    foliageDensityR,
+    embankments,
+  };
+  const terrainOut = path.join(trackDir, "03_terrain_compiled.json");
+  fs.writeFileSync(terrainOut, `${JSON.stringify(terrainCompiled, null, 2)}\n`);
 
   const furnitureCompiled = {
     schemaVersion: 1,
