@@ -34,7 +34,7 @@ from validate_crops import generate_diagnostic_crops
 PER_SAMPLE_KEYS = (
     "roadL", "roadR", "barL", "barR", "offL", "offR", "gravL", "gravR",
     "bank", "runoffStyleL", "runoffStyleR", "barrierStyleL", "barrierStyleR",
-    "foliageDensityL", "foliageDensityR", "kerbL", "kerbR",
+    "foliageDensityL", "foliageDensityR", "shrubDensityL", "shrubDensityR", "foliageTypeL", "foliageTypeR", "kerbL", "kerbR",
 )
 
 

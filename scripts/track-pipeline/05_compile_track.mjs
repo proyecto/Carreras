@@ -86,6 +86,10 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   }
   if (c3 && Array.isArray(c3.foliageDensityL)) surfaces.foliageDensityL = c3.foliageDensityL;
   if (c3 && Array.isArray(c3.foliageDensityR)) surfaces.foliageDensityR = c3.foliageDensityR;
+  if (c3 && Array.isArray(c3.shrubDensityL)) surfaces.shrubDensityL = c3.shrubDensityL;
+  if (c3 && Array.isArray(c3.shrubDensityR)) surfaces.shrubDensityR = c3.shrubDensityR;
+  if (c3 && Array.isArray(c3.foliageTypeL)) surfaces.foliageTypeL = c3.foliageTypeL;
+  if (c3 && Array.isArray(c3.foliageTypeR)) surfaces.foliageTypeR = c3.foliageTypeR;
 
   const pitMerged = c2?.pit || c4?.pit ? { ...(c2?.pit || {}), ...(c4?.pit || {}) } : {};
 

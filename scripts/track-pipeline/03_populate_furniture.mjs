@@ -310,11 +310,40 @@ export function populateFurniture(trackDir) {
   const ds = c1.meta.ds || 4;
   const totalL = n * ds;
 
-  // 1. Terreno, bioma y vegetación
+  // 1. Terreno, bioma y vegetación (prioriza capas ricas de osm_vegetation.json si existen)
   const biomes = readJsonOr("models/trees/biomes.json", {});
   const biomeTrees = tCfg.biome && biomes[tCfg.biome] ? biomes[tCfg.biome].treeModels : [];
   const treeModels = Array.isArray(tCfg.treeModels) && tCfg.treeModels.length > 0 ? tCfg.treeModels : biomeTrees;
-  const { foliageDensityL, foliageDensityR } = evaluateFoliage(tCfg.foliage || {}, c2, n, ds);
+  const osmVeg = readJsonOr(path.join(trackDir, "source", "osm_vegetation.json"), null);
+  const baseFol = evaluateFoliage(tCfg.foliage || {}, c2, n, ds);
+  const useOsmVeg =
+    osmVeg &&
+    Array.isArray(osmVeg.foliageDensityL) &&
+    osmVeg.foliageDensityL.length === n &&
+    Array.isArray(osmVeg.foliageDensityR) &&
+    osmVeg.foliageDensityR.length === n;
+  const foliageDensityL = useOsmVeg ? osmVeg.foliageDensityL.slice() : baseFol.foliageDensityL;
+  const foliageDensityR = useOsmVeg ? osmVeg.foliageDensityR.slice() : baseFol.foliageDensityR;
+  const shrubDensityL =
+    useOsmVeg && Array.isArray(osmVeg.shrubDensityL) && osmVeg.shrubDensityL.length === n
+      ? osmVeg.shrubDensityL.slice()
+      : new Array(n).fill(0);
+  const shrubDensityR =
+    useOsmVeg && Array.isArray(osmVeg.shrubDensityR) && osmVeg.shrubDensityR.length === n
+      ? osmVeg.shrubDensityR.slice()
+      : new Array(n).fill(0);
+  const foliageTypeL =
+    useOsmVeg && Array.isArray(osmVeg.foliageTypeL) && osmVeg.foliageTypeL.length === n
+      ? osmVeg.foliageTypeL.slice()
+      : new Array(n).fill(0);
+  const foliageTypeR =
+    useOsmVeg && Array.isArray(osmVeg.foliageTypeR) && osmVeg.foliageTypeR.length === n
+      ? osmVeg.foliageTypeR.slice()
+      : new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    if (c2.barrierStyleL && c2.barrierStyleL[i] === "none") { foliageDensityL[i] = 0; shrubDensityL[i] = 0; }
+    if (c2.barrierStyleR && c2.barrierStyleR[i] === "none") { foliageDensityR[i] = 0; shrubDensityR[i] = 0; }
+  }
 
   const osmEmbankments = readJsonOr(path.join(trackDir, "source", "osm_embankments.json"), []);
   const escapeIslands = Array.isArray(c2.escapeIslands) ? c2.escapeIslands : [];
@@ -411,6 +440,10 @@ export function populateFurniture(trackDir) {
     treeModels,
     foliageDensityL,
     foliageDensityR,
+    shrubDensityL,
+    shrubDensityR,
+    foliageTypeL,
+    foliageTypeR,
     embankments,
   };
   const terrainOut = path.join(trackDir, "03_terrain_compiled.json");

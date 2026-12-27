@@ -110,8 +110,15 @@ def fetch_osm_data(bbox: str, cache_path: str, force: bool = False) -> dict[str,
   way["tunnel"="yes"]({bbox});
   way["natural"="wood"]({bbox});
   way["landuse"="forest"]({bbox});
+  way["natural"="scrub"]({bbox});
+  way["natural"="heath"]({bbox});
+  way["natural"="tree_row"]({bbox});
+  way["barrier"="hedge"]({bbox});
+  way["landuse"="meadow"]({bbox});
+  way["landuse"="grass"]({bbox});
   relation["natural"="wood"]({bbox});
   relation["landuse"="forest"]({bbox});
+  relation["natural"="scrub"]({bbox});
   way["building"]({bbox});
   relation["building"]({bbox});
   way["leisure"="grandstand"]({bbox});
