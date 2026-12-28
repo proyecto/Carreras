@@ -5,6 +5,13 @@
     "runoffs": true,
     "kerbs": true
   },
+  "bankZones": [
+    { "name": "Eau Rouge - Raidillon", "s0": 1030, "s1": 1220, "ramp": 35, "value": 0.025 },
+    { "name": "Bruxelles (T8)", "s0": 2980, "s1": 3160, "ramp": 35, "value": 0.045 },
+    { "name": "Pouhon (T10-T11)", "s0": 3580, "s1": 3870, "ramp": 45, "value": -0.046 },
+    { "name": "Stavelot (T15)", "s0": 5140, "s1": 5320, "ramp": 40, "value": 0.032 },
+    { "name": "Blanchimont (T17)", "s0": 5920, "s1": 6240, "ramp": 50, "value": -0.034 }
+  ],
   "runoffZonesL": [],
   "runoffZonesR": [],
   "catchFences": []

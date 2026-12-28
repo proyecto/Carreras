@@ -196,8 +196,9 @@ function buildProceduralFoliage(ctx, set) {
   const densityAt = (idx, side) => { const k = ((idx % n) + n) % n; return side < 0 ? (srcDensL ? srcDensL[k] : 0.5) : (srcDensR ? srcDensR[k] : 0.5); };
   const shrubAt = (idx, side) => { const k = ((idx % n) + n) % n; return side < 0 ? (srcShrubL ? srcShrubL[k] : 0) : (srcShrubR ? srcShrubR[k] : 0); };
   const vegTypeAt = (idx, side) => { const k = ((idx % n) + n) % n; return side < 0 ? (srcTypeL ? srcTypeL[k] : 0) : (srcTypeR ? srcTypeR[k] : 0); };
-  const coniferMeshes = treeMeshes.filter((t) => /fir|pine|spruce|conifer/i.test(t.model.id || ""));
-  const broadleafMeshes = treeMeshes.filter((t) => !/fir|pine|spruce|conifer/i.test(t.model.id || ""));
+  const coniferMeshes = treeMeshes.map((t, idx) => ({ ...t, speciesIdx: idx })).filter((t) => /fir|pine|spruce|conifer/i.test(t.model.id || ""));
+  const broadleafMeshes = treeMeshes.map((t, idx) => ({ ...t, speciesIdx: idx })).filter((t) => !/fir|pine|spruce|conifer/i.test(t.model.id || ""));
+  const allIndexedMeshes = treeMeshes.map((t, idx) => ({ ...t, speciesIdx: idx }));
   const hash01 = (a, b, c) => {
     const h = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
     return h - Math.floor(h);
@@ -221,10 +222,8 @@ function buildProceduralFoliage(ctx, set) {
     ];
 
   const chunkCount = 40;
-  const bushBuilder =
-    typeof createProceduralBushBuilder === "function"
-      ? createProceduralBushBuilder(chunkCount)
-      : null;
+  const instForest = typeof createInstancedForestRenderer === "function" ? createInstancedForestRenderer(treeMeshes, chunkCount) : null;
+  const bushBuilder = typeof createProceduralBushBuilder === "function" ? createProceduralBushBuilder(chunkCount) : null;
 
   const addTreeInstance = (targetMb, source, model, x, y, z, scale, rotation, tint, lumMult) => {
     const base = targetMb.nv;
@@ -324,7 +323,7 @@ function buildProceduralFoliage(ctx, set) {
         }
       }
       if (density < 0.08 || vegType === 3) continue;
-      const pool = vegType === 1 && coniferMeshes.length ? coniferMeshes : vegType === 2 && broadleafMeshes.length ? broadleafMeshes : treeMeshes;
+      const pool = vegType === 1 && coniferMeshes.length ? coniferMeshes : vegType === 2 && broadleafMeshes.length ? broadleafMeshes : allIndexedMeshes;
       const isClosedWall = density >= 0.80;
       const rows = isClosedWall ? 5 : density >= 0.55 ? 4 : density >= 0.30 ? 3 : density >= 0.12 ? 2 : 1;
       for (let row = 0; row < rows; row++) {
@@ -333,7 +332,7 @@ function buildProceduralFoliage(ctx, set) {
         if (rnd > threshold) continue;
 
         const shadeSeed = hash01(i, side, row + 53);
-        const { model, mesh, lodMesh, crownRadius: baseCrownR } = pool[Math.floor(hash01(i, side, row + 37) * pool.length) % pool.length];
+        const { model, mesh, lodMesh, speciesIdx, crownRadius: baseCrownR } = pool[Math.floor(hash01(i, side, row + 37) * pool.length) % pool.length];
         const activeMesh = row === 0 ? mesh : lodMesh;
         const scale = (row === 0 ? 0.96 : 1.10) + shadeSeed * 0.45;
         const crownRadius = baseCrownR * scale;
@@ -372,11 +371,16 @@ function buildProceduralFoliage(ctx, set) {
         const lumMult = 0.84 + 0.32 * hash01(i, side, row + 103);
         const rot = hash01(i, side, row + 71) * Math.PI * 2;
         const castShadow = row === 0 && (i % 8 === 2);
-        const targetMb = castShadow ? getChunkMb(frontChunks, chunkIdx) : row === 0 ? getChunkMb(midChunks, chunkIdx) : getChunkMb(backChunks, chunkIdx);
+        const tier = castShadow ? 0 : row === 0 ? 1 : 2;
         const trunkFoot = 0.9 * scale;
         const groundMinY = Math.min(terrainHit.y, sampleTerrain(treeX + trunkFoot, treeZ).y, sampleTerrain(treeX - trunkFoot, treeZ).y, sampleTerrain(treeX, treeZ + trunkFoot).y, sampleTerrain(treeX, treeZ - trunkFoot).y);
         const treeBaseY = groundMinY - (row === 0 ? 0.45 : 0.60);
-        addTreeInstance(targetMb, activeMesh, model, treeX, treeBaseY, treeZ, scale, rot, tint, lumMult);
+        if (instForest) {
+          instForest.add(chunkIdx, speciesIdx, tier, treeX, treeBaseY, treeZ, scale, rot, tint, lumMult);
+        } else {
+          const targetMb = castShadow ? getChunkMb(frontChunks, chunkIdx) : row === 0 ? getChunkMb(midChunks, chunkIdx) : getChunkMb(backChunks, chunkIdx);
+          addTreeInstance(targetMb, activeMesh, model, treeX, treeBaseY, treeZ, scale, rot, tint, lumMult);
+        }
 
         // Arbustos altos / sotobosque denso en la linde del bosque para cerrar el horizonte tras la valla
         if (row === 0 && hash01(i, side, 131) < 0.88) {
@@ -462,8 +466,12 @@ function buildProceduralFoliage(ctx, set) {
           const { model, mesh, lodMesh } = treeMeshes[mIdx];
           const scale = (row === 0 ? 1.0 : 1.15) + shadeSeed * 0.42;
           const rot = hash01(i, row, 239) * Math.PI * 2;
-          const targetMb = row === 0 && i % 2 === 0 ? getChunkMb(frontChunks, bypassChunk) : getChunkMb(backChunks, bypassChunk);
-          addTreeInstance(targetMb, row === 0 ? mesh : lodMesh, model, tx, tHit.y - 0.35, tz, scale, rot, tint, lumMult);
+          if (instForest) {
+            instForest.add(bypassChunk, mIdx, row === 0 && i % 2 === 0 ? 0 : row === 0 ? 1 : 2, tx, tHit.y - 0.35, tz, scale, rot, tint, lumMult);
+          } else {
+            const targetMb = row === 0 && i % 2 === 0 ? getChunkMb(frontChunks, bypassChunk) : getChunkMb(backChunks, bypassChunk);
+            addTreeInstance(targetMb, row === 0 ? mesh : lodMesh, model, tx, tHit.y - 0.35, tz, scale, rot, tint, lumMult);
+          }
           if (row === 0 && bushBuilder) {
             const bx = ePts[i][0] + enx * (halfRW + 5.6);
             const bz = ePts[i][1] + enz * (halfRW + 5.6);
@@ -475,10 +483,14 @@ function buildProceduralFoliage(ctx, set) {
     }
   }
 
-  for (let c = 0; c < chunkCount; c++) {
-    if (frontChunks[c] && frontChunks[c].ni > 0) set.add(frontChunks[c].upload(), 0, 3, 420);
-    if (midChunks[c] && midChunks[c].ni > 0) set.add(midChunks[c].upload(), 0, 1, 680);
-    if (backChunks[c] && backChunks[c].ni > 0) set.add(backChunks[c].upload(), 0, 1, 520);
+  if (instForest) {
+    instForest.upload();
+  } else {
+    for (let c = 0; c < chunkCount; c++) {
+      if (frontChunks[c] && frontChunks[c].ni > 0) set.add(frontChunks[c].upload(), 0, 3, 420);
+      if (midChunks[c] && midChunks[c].ni > 0) set.add(midChunks[c].upload(), 0, 1, 680);
+      if (backChunks[c] && backChunks[c].ni > 0) set.add(backChunks[c].upload(), 0, 1, 520);
+    }
   }
   if (bushBuilder) bushBuilder.upload();
 }

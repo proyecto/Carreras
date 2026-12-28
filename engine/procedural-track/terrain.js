@@ -18,13 +18,14 @@ function buildProceduralTerrain(ctx, set) {
     const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
-  const pad = 520;
+  // Malla interior de alta resolución (~10 m por celda cerca de la pista) + 4 anillos de horizonte
+  const pad = 140;
   const x0 = minX - pad,
     x1 = maxX + pad,
     z0 = minZ - pad,
     z1 = maxZ + pad;
-  const gridCols = 136;
-  const gridRows = 136;
+  const gridCols = 204;
+  const gridRows = 204;
   const stepX = (x1 - x0) / gridCols;
   const stepZ = (z1 - z0) / gridRows;
   const gridY = new Float32Array((gridCols + 1) * (gridRows + 1));
@@ -102,7 +103,7 @@ function buildProceduralTerrain(ctx, set) {
   const halfX = (x1 - x0) * 0.5;
   const halfZ = (z1 - z0) * 0.5;
   const ringSegs = 64;
-  const ringRadii = [1.0, 1.7, 3.2];
+  const ringRadii = [1.0, 1.45, 2.2, 3.8];
   const ringBase = [];
   const liftFar = useGrassTex ? 1.24 : 1.0;
   for (let ri = 0; ri < ringRadii.length; ri++) {
@@ -119,7 +120,7 @@ function buildProceduralTerrain(ctx, set) {
       const px = ri === 0 ? bx : cx + (bx - cx) * rScale;
       const pz = ri === 0 ? bz : cz + (bz - cz) * rScale;
       const baseS = sampleBaseTerrain(bx, bz);
-      const drop = ri === 0 ? 0 : ri === 1 ? -1.5 : -6.0;
+      const drop = ri === 0 ? 0 : ri === 1 ? -0.6 : ri === 2 ? -2.2 : -6.5;
       const py = baseS.y + drop;
       terrainMb.color(0.08 * liftFar, 0.14 * liftFar, 0.036 * liftFar);
       terrainMb.v(px, py, pz, 0, 1, 0, px * 0.055, pz * 0.055);

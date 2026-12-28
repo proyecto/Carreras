@@ -54,6 +54,7 @@
     "engine/procedural-track/road-barriers.js",
     "engine/procedural-track/road.js",
     "engine/procedural-track/foliage-bushes.js",
+    "engine/procedural-track/foliage-instanced.js",
     "engine/procedural-track/foliage.js",
     "engine/procedural-track/pit-entry-world.js",
     "engine/procedural-track/grid-and-pit.js",

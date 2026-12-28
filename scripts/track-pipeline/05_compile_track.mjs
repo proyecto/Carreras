@@ -160,6 +160,9 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   if (Array.isArray(auxRoads) && auxRoads.length > 0) {
     track.auxiliaryRoads = auxRoads;
   }
+  if (c2 && Array.isArray(c2.aiLine) && c2.aiLine.length === n) {
+    track.aiLine = c2.aiLine;
+  }
   if (Number.isFinite(c4?.startLightsS)) track.startLightsS = c4.startLightsS;
   if (c4?.pitBuildingModel) track.pitBuildingModel = c4.pitBuildingModel;
   if (c4?.crowdModels) track.crowdModels = c4.crowdModels;

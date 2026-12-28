@@ -21,6 +21,7 @@ import {
   clampBarriersAgainstTrack,
   enforceSmoothBarriers,
 } from "./lib/barrier-geometry.mjs";
+import { computeOptimalAiLine } from "./lib/ai-line-builder.mjs";
 
 const round2 = (v) => Number(v.toFixed(2));
 const round4 = (v) => Number(v.toFixed(4));
@@ -214,24 +215,26 @@ function deriveAutoRunoffs(corners, manualL, manualR, hw, baseMargin, points, ds
  * @returns {{ autoKerbL: Array<[number, number]>, autoKerbR: Array<[number, number]> }}
  */
 function deriveAutoKerbs(corners) {
-  const autoKerbL = [];
-  const autoKerbR = [];
+  const autoKerbL = [], autoKerbR = [], autoSausageL = [], autoSausageR = [];
   const list = corners || [];
   for (let i = 0; i < list.length; i++) {
     const c = list[i];
+    const prev = i > 0 ? list[i - 1] : null;
     const next = i + 1 < list.length ? list[i + 1] : null;
     const isChicanePair = next && next.direction !== c.direction && next.s0 - c.s1 < 45;
+    const inChicane = isChicanePair || (prev && prev.direction !== c.direction && c.s0 - prev.s1 < 45);
     const innerSpan = [Math.max(0, c.s0 - 12), c.s1 + 10];
     const exitSpan = isChicanePair ? null : [c.sApex ?? c.s0, c.s1 + 36];
+    const isTightApex = inChicane && (c.minRadiusM ?? 60) < 48;
     if (c.direction === "R") {
-      autoKerbR.push(innerSpan);
+      (isTightApex ? autoSausageR : autoKerbR).push(innerSpan);
       if (exitSpan) autoKerbL.push(exitSpan);
     } else {
-      autoKerbL.push(innerSpan);
+      (isTightApex ? autoSausageL : autoKerbL).push(innerSpan);
       if (exitSpan) autoKerbR.push(exitSpan);
     }
   }
-  return { autoKerbL, autoKerbR };
+  return { autoKerbL, autoKerbR, autoSausageL, autoSausageR };
 }
 
 /**
@@ -324,30 +327,19 @@ export function buildSurfaces(trackDir) {
   const anglesR = [...autoAnglesR, ...(cfg.barrierAnglesR || [])];
   const escapeIslands = [...extractedEscapes, ...autoEscapeIslands, ...(cfg.escapeIslands || [])];
 
-  const { autoKerbL, autoKerbR } = useAutoKerbs
+  const { autoKerbL, autoKerbR, autoSausageL, autoSausageR } = useAutoKerbs
     ? deriveAutoKerbs(c1.corners)
-    : { autoKerbL: [], autoKerbR: [] };
+    : { autoKerbL: [], autoKerbR: [], autoSausageL: [], autoSausageR: [] };
   const kerbZonesL = [...autoKerbL, ...(cfg.kerbZones || []), ...(cfg.kerbZonesL || [])];
   const kerbZonesR = [...autoKerbR, ...(cfg.kerbZones || []), ...(cfg.kerbZonesR || [])];
   const tealZonesR = cfg.tealKerbZonesR || [];
-  const sausageZonesL = cfg.sausageKerbZonesL || [];
-  const sausageZonesR = cfg.sausageKerbZonesR || [];
+  const sausageZonesL = [...autoSausageL, ...(cfg.sausageKerbZonesL || [])];
+  const sausageZonesR = [...autoSausageR, ...(cfg.sausageKerbZonesR || [])];
 
-  const roadL = new Array(n);
-  const roadR = new Array(n);
-  const barL = new Array(n);
-  const barR = new Array(n);
-  const offL = new Array(n);
-  const offR = new Array(n);
-  const gravL = new Array(n);
-  const gravR = new Array(n);
-  const runoffStyleL = new Array(n);
-  const runoffStyleR = new Array(n);
-  const barrierStyleL = new Array(n);
-  const barrierStyleR = new Array(n);
-  const bank = new Array(n);
-  const kerbL = new Array(n);
-  const kerbR = new Array(n);
+  const roadL = new Array(n), roadR = new Array(n), barL = new Array(n), barR = new Array(n);
+  const offL = new Array(n), offR = new Array(n), gravL = new Array(n), gravR = new Array(n);
+  const runoffStyleL = new Array(n), runoffStyleR = new Array(n), barrierStyleL = new Array(n), barrierStyleR = new Array(n);
+  const bank = new Array(n), kerbL = new Array(n), kerbR = new Array(n);
 
   for (let i = 0; i < n; i++) {
     const s = i * ds;
@@ -475,6 +467,7 @@ export function buildSurfaces(trackDir) {
     bank,
     kerbL,
     kerbR,
+    aiLine: computeOptimalAiLine(c1.points, ds, roadL, roadR),
     catchFences: cfg.catchFences || [],
     escapeIslands,
     pit,

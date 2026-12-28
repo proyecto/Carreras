@@ -175,9 +175,18 @@ class RaceDirector {
     const tlPenalty = tlCfg.penaltySec ? tlCfg.penaltySec.value : 5.0;
     const tlToastDur = tlCfg.toastDurationS ? tlCfg.toastDurationS.value : 3.6;
 
-    // 1. Track Limits: 4 ruedas fuera de asfalto/piano/pit
+    // 1. Track Limits: 4 ruedas fuera de asfalto/piano/pit (excluyendo corredores y carril de boxes)
     const spd = Math.hypot(playerVeh.vx || 0, playerVeh.vy || 0);
-    const inPit = playerVeh.pitState === "IN_LANE" || playerVeh.pitState === "BOX" || playerVeh.pitState === "SERVICING";
+    const inPitCorridor =
+      (typeof isInsidePitCorridor === "function" && isInsidePitCorridor(playerVeh.x, playerVeh.z)) ||
+      (typeof PitSystem !== "undefined" && PitSystem.isPitAsphalt(playerVeh.s, playerVeh.d, TRK));
+    const inPit =
+      inPitCorridor ||
+      playerVeh.pitState === "LANE" ||
+      playerVeh.pitState === "IN_LANE" ||
+      playerVeh.pitState === "BOX" ||
+      playerVeh.pitState === "SERVICING" ||
+      playerVeh.pitState === "DONE";
     if (
       !inPit &&
       spd > tlMinSpd &&
