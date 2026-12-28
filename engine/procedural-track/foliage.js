@@ -164,6 +164,14 @@ function buildProceduralFoliage(ctx, set) {
       }
     }
   }
+  if (Array.isArray(trk.auxiliaryRoads)) {
+    for (const road of trk.auxiliaryRoads) {
+      for (const wp of (road && road.waypoints) || []) {
+        const rAux = (road.halfWidth || 4.2) + 4.5;
+        exclusionDiscs.push(wp[0], wp[1], rAux * rAux);
+      }
+    }
+  }
   const isExcluded = (x, z) => {
     for (let k = 0; k < exclusionDiscs.length; k += 3) {
       const dx = x - exclusionDiscs[k];

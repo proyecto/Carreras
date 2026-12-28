@@ -156,6 +156,10 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   if (terrainGrid && Array.isArray(terrainGrid.y) && terrainGrid.w > 1 && terrainGrid.h > 1) {
     track.terrainGrid = terrainGrid;
   }
+  const auxRoads = readOptionalJson(path.join(trackDir, "source", "osm_aux_roads.json"));
+  if (Array.isArray(auxRoads) && auxRoads.length > 0) {
+    track.auxiliaryRoads = auxRoads;
+  }
   if (Number.isFinite(c4?.startLightsS)) track.startLightsS = c4.startLightsS;
   if (c4?.pitBuildingModel) track.pitBuildingModel = c4.pitBuildingModel;
   if (c4?.crowdModels) track.crowdModels = c4.crowdModels;

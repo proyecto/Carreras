@@ -120,6 +120,20 @@ def bake_terrain_grid(track_dir: str, cell_m: float = 20.0, pad_m: float = 120.0
             ay, by = y_en + (y_ex - y_en) * t0, y_en + (y_ex - y_en) * t1
             carve_segs.append((float(wps[k][0]), float(wps[k][1]), ay, float(wps[k + 1][0]), float(wps[k + 1][1]), by, hw_e, 18.0))
 
+    # 3b. Viales secundarios decorativos (ej. Support Pit Lane)
+    aux_path = os.path.join(src_dir, "osm_aux_roads.json")
+    if os.path.exists(aux_path):
+        for road in json.load(open(aux_path, encoding="utf-8")) or []:
+            wps = road.get("waypoints") if isinstance(road, dict) else None
+            if not isinstance(wps, list) or len(wps) < 2:
+                continue
+            hw_a = float(road.get("halfWidth", 4.2)) + 2.5
+            for k in range(len(wps) - 1):
+                a, b = wps[k], wps[k + 1]
+                ay = float(a[2]) - 0.22 if len(a) >= 3 else 0.0
+                by = float(b[2]) - 0.22 if len(b) >= 3 else ay
+                carve_segs.append((float(a[0]), float(a[1]), ay, float(b[0]), float(b[1]), by, hw_a, 16.0))
+
     # 4. Gradas y edificios OSM (aplanados a su cota base para no enterrar ninguno)
     carve_discs: list[tuple[float, float, float, float, float]] = []
     all_stands = list(c4.get("stands") or [])

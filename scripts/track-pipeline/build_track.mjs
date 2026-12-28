@@ -156,6 +156,7 @@ function main() {
     runStep("OSM · Extracción de edificios y gradas", py, ["scripts/track-pipeline/lib/osm_buildings_extractor.py", opts.trackDir]);
     runStep("OSM · Extracción de parkings de autocaravanas", py, ["scripts/track-pipeline/lib/osm_camping_extractor.py", opts.trackDir]);
     runStep("OSM · Extracción de densidad y tipo de vegetación", py, ["scripts/track-pipeline/lib/osm_vegetation_extractor.py", opts.trackDir]);
+    runStep("OSM · Extracción de viales secundarios decorativos", py, ["scripts/track-pipeline/lib/osm_aux_roads_extractor.py", opts.trackDir]);
   }
 
   runStep("Fase 2 · Superficies, escapatorias y barreras", "node", ["scripts/track-pipeline/02_build_surfaces.mjs", opts.trackDir]);

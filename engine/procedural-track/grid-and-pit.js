@@ -303,6 +303,14 @@ function buildProceduralPitLane(trk, set) {
       hfAt: typeof hfAt === "function" ? hfAt : null,
     });
   }
+  if (Array.isArray(trk.auxiliaryRoads) && typeof renderWorldPitCorridor === "function") {
+    const auxCtx = { trackPos, hfAt: typeof hfAt === "function" ? hfAt : null };
+    for (const road of trk.auxiliaryRoads) {
+      if (road && Array.isArray(road.waypoints) && road.waypoints.length >= 2) {
+        renderWorldPitCorridor(road.waypoints, road.side < 0 ? -1 : 1, road.halfWidth || 4.2, set, auxCtx);
+      }
+    }
+  }
 
   const wallStartS = Number.isFinite(pit.wallStartS)
     ? pit.wallStartS
