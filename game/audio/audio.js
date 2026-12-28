@@ -170,7 +170,15 @@ function sndControl() {
   c[9] = dist * 10;
   c[10] = dop * 10000;
   c[11] = lsp * 100;
-  c[12] = 1000 / (1 + (pd * pd) / 2025);
+  // Resonancia acústica al pasar pegado al muro de boxes o barreras laterales (> 25 m/s)
+  let wallEcho = 0;
+  if (typeof TRK !== "undefined" && TRK && TRK.N && sp > 25) {
+    const wi = ((Math.floor((V.s || 0) / (TRK.ds || 4)) % TRK.N) + TRK.N) % TRK.N;
+    const bD = (V.d || 0) < 0 ? (TRK.barL ? TRK.barL[wi] : 12) : (TRK.barR ? TRK.barR[wi] : 12);
+    const gap = bD - Math.abs(V.d || 0);
+    if (gap < 3.5) wallEcho = (1 - Math.max(0, gap) / 3.5) * Math.min(1, (sp - 25) / 45);
+  }
+  c[12] = Math.min(1000, 1000 / (1 + (pd * pd) / 2025) + wallEcho * 320);
   c[13] = ((px * -fw[2] + pz * fw[0]) / (pd * fl)) * 1000;
   c[14] = _SND_EXTRA.busBound ? 0 : V.hits & 1023;
   c[15] = 0;

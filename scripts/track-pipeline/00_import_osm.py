@@ -305,7 +305,7 @@ def _run_cmd(cmd: list[str]) -> None:
         raise RuntimeError(f"Comando falló ({res.returncode}): {' '.join(cmd)}")
 
 
-def _ensure_starter_configs(track_dir: str, foliage_path: str) -> None:
+def _ensure_starter_configs(track_dir: str, foliage_path: str, biome: str = "ardennes") -> None:
     """Crea 02_surfaces.json y 03_terrain.json mínimos si no existen todavía en el circuito."""
     surf_path = os.path.join(track_dir, "02_surfaces.json")
     if not os.path.exists(surf_path):
@@ -324,8 +324,8 @@ def _ensure_starter_configs(track_dir: str, foliage_path: str) -> None:
     if not os.path.exists(terr_path) and os.path.exists(foliage_path):
         foliage = json.load(open(foliage_path, encoding="utf-8"))
         starter_terr = {
-            "biome": "ardennes",
-            "terrain": {"type": "ardennes"},
+            "biome": biome,
+            "terrain": {"type": biome},
             "ambient": {"sunYaw": 0.82, "sunElev": 0.58},
             "foliage": foliage,
             "embankments": [],
@@ -346,6 +346,7 @@ def main() -> int:
     parser.add_argument("--start-lon", type=float, default=None, help="Longitud de línea de salida")
     parser.add_argument("--reverse", action="store_true", help="Invertir sentido de giro")
     parser.add_argument("--tum", default=None, help="Nombre en TUMFTM racetrack-database (ej. Monza, Silverstone); por defecto auto-detecta")
+    parser.add_argument("--biome", default="ardennes", choices=("ardennes", "parkland", "sparse"), help="Bioma de vegetación (default ardennes)")
     parser.add_argument("--no-tum", action="store_true", help="No descargar CSV de TUMFTM (usar solo trazado OSM)")
     parser.add_argument("--force", action="store_true", help="Ignorar caché local y re-descargar")
     parser.add_argument("--build", action="store_true", help="Compilar y validar automáticamente al terminar")
@@ -424,7 +425,7 @@ def main() -> int:
 
     # Detección automática en Python: bosques, grava, edificios, nombres de curva, pit lane y escapatorias (OSM + Satélite)
     stats = extract_all_osm_features(args.dir, osm, coords, force=args.force)
-    _ensure_starter_configs(args.dir, os.path.join(src_dir, "osm_forest_profile.json"))
+    _ensure_starter_configs(args.dir, os.path.join(src_dir, "osm_forest_profile.json"), biome=args.biome)
 
     # Fase 2 antes del escaneo DEM lateral para que osm_terrain_dem conozca barL/barR reales desde la 1ª ejecución
     if args.build:

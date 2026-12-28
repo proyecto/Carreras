@@ -7,6 +7,13 @@
     "sunYaw": 0.82,
     "sunElev": 0.58
   },
+  "poses": [
+    { "name": "Eau Rouge · Raidillon", "s": 1110, "d": -16, "h": 11.5, "lookS": 1030, "lookD": 0 },
+    { "name": "La Source Hairpin", "s": 430, "d": -22, "h": 9.5, "lookS": 385, "lookD": 0 },
+    { "name": "Pouhon Double-Left", "s": 3690, "d": 24, "h": 10.0, "lookS": 3740, "lookD": 0 },
+    { "name": "Bus Stop Chicane", "s": 6740, "d": -20, "h": 9.0, "lookS": 6810, "lookD": 0 },
+    { "name": "Recta de Meta · Boxes", "s": 40, "d": -18, "h": 10.5, "lookS": 160, "lookD": 8 }
+  ],
   "pitBuildingModel": "spa_f1_pit_building",
   "runoffAccentColors": [
     [0.82, 0.12, 0.1],

@@ -155,8 +155,11 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
       const a1x = xi + nxi * d1i, a1z = zi + nzi * d1i, a1y = yi + bankDy(d1i, bankI) + 0.025;
       const b0x = xj + nxj * d0j, b0z = zj + nzj * d0j, b0y = yj + bankDy(d0j, bankJ) + 0.025;
       const b1x = xj + nxj * d1j, b1z = zj + nzj * d1j, b1y = yj + bankDy(d1j, bankJ) + 0.025;
-      // kind=1 en mat_ac_track activa el micro-relieve bumpXZ del asfalto; rough=244 (~0.96) = asfalto seco mate
-      asphaltMb.mat(useSurfTex ? 1 : 5, 244, 0, 0).color(tone, tone * 1.03, tone * 1.07);
+      // kind=1 en mat_ac_track activa el micro-relieve bumpXZ del asfalto; en lluvia se reduce rugosidad para reflejos
+      const isWetTrack = (typeof GAME !== "undefined" && GAME && GAME.weather === "wet") || (typeof window !== "undefined" && window.__weather === "wet");
+      const asphRough = isWetTrack ? 96 : 244;
+      const wetTint = isWetTrack ? 0.72 : 1.0;
+      asphaltMb.mat(useSurfTex ? 1 : 5, asphRough, 0, 0).color(tone * wetTint, tone * 1.03 * wetTint, tone * 1.07 * wetTint);
       if (useSurfTex) {
         addTexturedQuad(
           asphaltMb,

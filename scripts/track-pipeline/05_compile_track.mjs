@@ -146,7 +146,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
     pit: pitMerged,
     stand: c4?.stand || {},
     stands: c4?.stands || [],
-    poses: c1.poses,
+    poses: Array.isArray(c3?.poses) && c3.poses.length >= 3 ? c3.poses : c1.poses,
     ambient: c3?.ambient || { sunYaw: 0.82, sunElev: 0.58 },
     textureCount: 0,
     meshCount: 0,

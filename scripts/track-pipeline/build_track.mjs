@@ -39,7 +39,9 @@ function resolvePythonBin() {
 function parseArgs(argv) {
   let rawTarget = null;
   let runImport = false;
-  let query = null;
+  let bbox = null;
+  let biome = "ardennes";
+  let trackName = null;
   let part = "2";
   let strict = true;
   let crops = true;
@@ -48,7 +50,9 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--import") runImport = true;
-    else if (arg === "--query" && argv[i + 1]) query = argv[++i];
+    else if (arg === "--bbox" && argv[i + 1]) bbox = argv[++i];
+    else if (arg === "--biome" && argv[i + 1]) biome = argv[++i];
+    else if (arg === "--name" && argv[i + 1]) trackName = argv[++i];
     else if (arg === "--part" && argv[i + 1]) part = argv[++i];
     else if (arg === "--no-strict") strict = false;
     else if (arg === "--no-crops") crops = false;
@@ -58,13 +62,13 @@ function parseArgs(argv) {
 
   if (!rawTarget) {
     console.error(
-      "Uso: npm run build:track -- <slug|tracks/slug> [--import] [--query \"...\"] [--part 1|2] [--no-strict] [--no-crops] [--bump-cache]",
+      "Uso: npm run build:track -- <slug|tracks/slug> [--import --bbox S,W,N,E] [--biome ardennes|parkland|sparse] [--name \"...\"] [--part 1|2] [--no-strict] [--no-crops] [--bump-cache]",
     );
     process.exit(1);
   }
   const trackDir = rawTarget.includes("/") ? rawTarget : path.join("tracks", rawTarget);
   const slug = path.basename(trackDir);
-  return { trackDir, slug, runImport, query, part, strict, crops, bumpCache };
+  return { trackDir, slug, runImport, bbox, biome, trackName, part, strict, crops, bumpCache };
 }
 
 /**
@@ -135,9 +139,20 @@ function main() {
   console.log(`=== Carreras Track Pipeline · ${opts.slug} (Python: ${py}) ===`);
 
   if (opts.runImport) {
-    const impArgs = ["scripts/track-pipeline/00_import_osm.py", opts.trackDir];
-    if (opts.query) impArgs.push("--query", opts.query);
-    runStep("Fase 0 · Importación OSM", py, impArgs);
+    if (!opts.bbox) {
+      console.error("❌ --import requiere --bbox south,west,north,east");
+      process.exit(1);
+    }
+    const trackId = opts.slug.replace(/-/g, "_");
+    const impArgs = [
+      "scripts/track-pipeline/00_import_osm.py",
+      "--id", trackId,
+      "--name", opts.trackName || opts.slug.replace(/-/g, " "),
+      "--dir", opts.trackDir,
+      "--bbox", opts.bbox,
+      "--biome", opts.biome,
+    ];
+    runStep("Fase 0 · Importación OSM + DEM + TUMFTM", py, impArgs);
   }
 
   if (!fs.existsSync(absTrackDir)) {

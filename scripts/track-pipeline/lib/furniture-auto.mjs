@@ -65,6 +65,9 @@ export function deriveAutoStandingCrowds(corners, c2, ds, totalL, pit) {
   const list = Array.isArray(corners) ? corners : [];
   const barL = c2 && Array.isArray(c2.barL) ? c2.barL : [];
   const barR = c2 && Array.isArray(c2.barR) ? c2.barR : [];
+  const bStyleL = c2 && Array.isArray(c2.barrierStyleL) ? c2.barrierStyleL : [];
+  const bStyleR = c2 && Array.isArray(c2.barrierStyleR) ? c2.barrierStyleR : [];
+  const islands = c2 && Array.isArray(c2.escapeIslands) ? c2.escapeIslands : [];
   const n = barL.length;
   if (!n || list.length === 0) return [];
 
@@ -75,17 +78,33 @@ export function deriveAutoStandingCrowds(corners, c2, ds, totalL, pit) {
     const sMid = (c.s0 + c.s1) * 0.5;
     if (inPitArc(sMid, pit, totalL)) continue;
     const side = c.direction === "R" ? -1 : 1;
-    const idx = ((Math.round(sMid / ds) % n) + n) % n;
-    const bArr = side < 0 ? barL : barR;
-    const barD = bArr[idx] || 14;
     const span = Math.max(45, Math.min(110, (c.s1 - c.s0) + 30));
+    const s0 = Math.round(sMid - span * 0.5);
+    const s1 = Math.round(sMid + span * 0.5);
+
+    // Prohibido colocar público donde hay escapatorias abiertas (escapeIslands) o sin barrera (barrierStyle === "none")
+    const hitsIsland = islands.some(
+      (isl) => isl && (isl.side < 0 ? -1 : 1) === side && Math.min(s1, isl.sExit + 25) - Math.max(s0, isl.sEntry - 25) > 0,
+    );
+    if (hitsIsland) continue;
+    const bStyleArr = side < 0 ? bStyleL : bStyleR;
+    let hasOpenBar = false;
+    let maxBar = 14;
+    const bArr = side < 0 ? barL : barR;
+    for (let s = s0; s <= s1; s += ds) {
+      const idx = ((Math.round(s / ds) % n) + n) % n;
+      if (bStyleArr[idx] === "none") { hasOpenBar = true; break; }
+      if (bArr[idx] > maxBar) maxBar = bArr[idx];
+    }
+    if (hasOpenBar) continue;
+
     crowds.push({
       name: `Pelouse ${c.name}`,
-      s0: Math.round(sMid - span * 0.5),
-      s1: Math.round(sMid + span * 0.5),
+      s0,
+      s1,
       side,
-      d0: Number((barD + 3.2).toFixed(1)),
-      d1: Number((barD + 11.5).toFixed(1)),
+      d0: Number((maxBar + 3.8).toFixed(1)),
+      d1: Number((maxBar + 11.8).toFixed(1)),
       density: 0.72,
     });
   }
