@@ -426,6 +426,51 @@ def _check_terrain_grid_clearance(trk: dict[str, Any], errors: list[str]) -> Non
             )
 
 
+def _check_aux_roads_and_crowds(trk: dict[str, Any], errors: list[str]) -> None:
+    """Verifica continuidad de auxiliaryRoads (sin saltos >15 m) y seguridad de standingCrowds."""
+    for road in trk.get("auxiliaryRoads") or []:
+        wps = road.get("waypoints") if isinstance(road, dict) else None
+        if not isinstance(wps, list) or len(wps) < 2:
+            continue
+        max_seg = max(
+            math.hypot(float(wps[k + 1][0]) - float(wps[k][0]), float(wps[k + 1][1]) - float(wps[k][1]))
+            for k in range(len(wps) - 1)
+        )
+        if max_seg > 15.0:
+            errors.append(
+                f"Vial auxiliar '{road.get('name', 'aux')}' presenta un salto de {max_seg:.1f} m (> 15 m, posible puente aéreo)."
+            )
+
+    points = trk.get("points") or []
+    n = len(points)
+    ds = float(trk.get("ds") or 4.0)
+    bstyle_l = trk.get("barrierStyleL") or []
+    bstyle_r = trk.get("barrierStyleR") or []
+    islands = trk.get("escapeIslands") or []
+    if n < 4:
+        return
+    for sc in trk.get("standingCrowds") or []:
+        if not isinstance(sc, dict) or sc.get("s0") is None or sc.get("s1") is None:
+            continue
+        side = -1 if float(sc.get("side", -1)) < 0 else 1
+        s0, s1 = float(sc["s0"]), float(sc["s1"])
+        for isl in islands:
+            if not isinstance(isl, dict) or (-1 if float(isl.get("side", -1)) < 0 else 1) != side:
+                continue
+            if min(s1, float(isl.get("sExit", 0)) + 10.0) - max(s0, float(isl.get("sEntry", 0)) - 10.0) > 2.0:
+                errors.append(
+                    f"Público '{sc.get('name', 'pelouse')}' ({s0:.0f}..{s1:.0f}) invade la escapatoria '{isl.get('name', 'escape')}'."
+                )
+        b_arr = bstyle_l if side < 0 else bstyle_r
+        if len(b_arr) == n:
+            for s in range(int(s0), int(s1) + 1, max(1, int(ds))):
+                if b_arr[int(round(s / ds)) % n] == "none":
+                    errors.append(
+                        f"Público '{sc.get('name', 'pelouse')}' ({s0:.0f}..{s1:.0f}) está en un tramo sin barrera (barrierStyle='none')."
+                    )
+                    break
+
+
 def validate_global_invariants(trk: dict[str, Any]) -> tuple[list[str], list[str]]:
     """Ejecuta las invariantes globales sobre un circuito compilado."""
     errors: list[str] = []
@@ -433,6 +478,7 @@ def validate_global_invariants(trk: dict[str, Any]) -> tuple[list[str], list[str
     _check_embankment_track_overlaps(trk, errors)
     _check_embankment_exclusions(trk, errors)
     _check_terrain_grid_clearance(trk, errors)
+    _check_aux_roads_and_crowds(trk, errors)
     _check_barrier_foldbacks(trk, errors)
     _check_pit_navigability(trk, errors, warnings)
     _check_escape_islands(trk, errors, warnings)

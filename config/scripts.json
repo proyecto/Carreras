@@ -140,6 +140,7 @@
     "game/fx.js",
     "game/fx-frame.js",
     "game/race-director.js",
+    "game/personal-best.js",
     "game/core/camera-system.js",
     "game/grid-manager.js",
     "game/core/controls.js",

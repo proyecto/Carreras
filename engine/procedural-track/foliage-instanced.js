@@ -150,6 +150,11 @@ function createInstancedForestRenderer(treeMeshes, chunkCount) {
    * @returns {void}
    */
   function upload() {
+    const gfxQ =
+      (typeof window !== "undefined" && (window.GFX_QUALITY || (window.localStorage && window.localStorage.getItem("carreras_gfx_quality")))) ||
+      "high";
+    const distScale = gfxQ === "low" ? 0.65 : gfxQ === "medium" ? 0.85 : 1.0;
+    const allowTreeShadows = gfxQ !== "low";
     const batches = [];
     for (const b of buckets.values()) {
       const instCount = (b.data.length / 12) | 0;
@@ -172,8 +177,8 @@ function createInstancedForestRenderer(treeMeshes, chunkCount) {
         idxCount: mesh.count,
         instBuf: ibuf,
         instCount,
-        flags: b.tier === 0 ? 3 : 1,
-        maxDist: b.tier === 0 ? 420 : b.tier === 1 ? 680 : 520,
+        flags: b.tier === 0 && allowTreeShadows ? 3 : 1,
+        maxDist: (b.tier === 0 ? 420 : b.tier === 1 ? 680 : 520) * distScale,
         cx,
         cy,
         cz,

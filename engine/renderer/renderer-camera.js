@@ -53,7 +53,16 @@ function setCameraQ() {
   c.pos[0] = q[0];
   c.pos[1] = q[1];
   c.pos[2] = q[2];
-  c.fovy = q[6];
+  // Sensación de velocidad: expansión sutil de FOV (> 175 km/h) y micro-vibración en pianos (zero-allocation)
+  let dynFov = q[6];
+  if (typeof VEH !== "undefined" && VEH && (typeof CAM === "undefined" || CAM.mode !== 2)) {
+    const spd = Math.hypot(VEH.vx || 0, VEH.vy || 0);
+    if (spd > 48.0) dynFov += Math.min(0.065, ((spd - 48.0) / 42.0) * 0.065);
+    if ((VEH.kerbJolt || 0) > 0.02) {
+      c.pos[1] += Math.sin((VEH.time || 0) * 62.0) * Math.min(0.028, VEH.kerbJolt * 0.045);
+    }
+  }
+  c.fovy = dynFov;
   c.fwd[0] = fx;
   c.fwd[1] = fy;
   c.fwd[2] = fz;
