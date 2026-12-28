@@ -9,7 +9,7 @@
     "nBays": 26
   },
   "startLightsS": null,
-  "pitBuildingModel": "standard_pit_building",
+  "pitBuildingModel": "spa_f1_pit_building",
   "crowdModels": [],
   "standModel": "modular_tent_grandstand",
   "standColors": {

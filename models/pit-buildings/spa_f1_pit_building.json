@@ -1,0 +1,28 @@
+{
+  "id": "spa_f1_pit_building",
+  "name": "3-floor F1 Pit Building (Spa-Francorchamps style)",
+  "type": "procedural-pit-building",
+  "generator": "standard",
+  "seed": 1337,
+  "surfacesTexture": "models/pit-buildings/pit_garage_surfaces.jpg",
+  "params": {
+    "nBays": 32,
+    "hGarage": 4.3,
+    "hFirstFloor": 5.35,
+    "hSecondFloor": 9.4,
+    "hTotal": 14.2,
+    "upperFloors": 2,
+    "roomDepthM": 10.2,
+    "gableRoof": true,
+    "gableRiseM": 1.65,
+    "roofColor": [0.9, 0.91, 0.93],
+    "claddingColor": [0.24, 0.25, 0.28],
+    "upperPillarColor": [0.84, 0.86, 0.89],
+    "accentCores": {
+      "everyBays": 6,
+      "widthM": 3.4,
+      "protrudeM": 0.65,
+      "color": [0.58, 0.14, 0.11]
+    }
+  }
+}

@@ -456,7 +456,7 @@ export function populateFurniture(trackDir) {
     phase: 3,
     pit: pitMerged,
     startLightsS: fCfg.startLightsS ?? null,
-    pitBuildingModel: fCfg.pitBuildingModel || osmMapped.pitBuildingModel || null,
+    pitBuildingModel: fCfg.pitBuildingModel || tCfg.pitBuildingModel || osmMapped.pitBuildingModel || null,
     crowdModels: fCfg.crowdModels || [],
     standModel: fCfg.standModel || osmMapped.standModel || null,
     standColors: fCfg.standColors || tCfg.standColors || null,

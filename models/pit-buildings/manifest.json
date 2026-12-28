@@ -4,5 +4,11 @@
     "name": "Standard pit building",
     "json": "models/pit-buildings/standard_pit_building.json",
     "active": true
+  },
+  {
+    "id": "spa_f1_pit_building",
+    "name": "3-floor F1 Pit Building (Spa-Francorchamps style)",
+    "json": "models/pit-buildings/spa_f1_pit_building.json",
+    "active": true
   }
 ]

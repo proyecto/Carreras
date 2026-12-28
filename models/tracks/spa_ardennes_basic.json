@@ -56959,7 +56959,7 @@
       98.2
     ]
   },
-  "pitBuildingModel": "standard_pit_building",
+  "pitBuildingModel": "spa_f1_pit_building",
   "crowdModels": [],
   "standModel": "modular_tent_grandstand",
   "standColors": {

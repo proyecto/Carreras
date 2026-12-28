@@ -7,6 +7,7 @@
     "sunYaw": 0.82,
     "sunElev": 0.58
   },
+  "pitBuildingModel": "spa_f1_pit_building",
   "standColors": {
     "seatColors": [
       [0.74, 0.11, 0.12],
