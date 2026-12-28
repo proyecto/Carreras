@@ -12,6 +12,8 @@ Responsabilidad Única (SRP):
 
 from __future__ import annotations
 
+import argparse
+import colorsys
 import json
 import math
 import os
@@ -21,7 +23,7 @@ from typing import Any
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from osm_pit_extractor import _build_aligner
 from osm_terrain_dem import _build_inverse_aligner
-from sat_runoff_analyzer import SatelliteSampler, classify_sat_pixel
+from sat_runoff_analyzer import SatelliteSampler
 
 
 def _point_in_poly(x: float, z: float, poly: list[tuple[float, float]]) -> bool:
@@ -144,7 +146,42 @@ def _smooth_circular(arr: list[float], passes: int = 2) -> list[float]:
     return [round(max(0.0, min(1.0, v)), 2) for v in cur]
 
 
-def extract_osm_vegetation(track_dir: str) -> str | None:
+def _classify_sat_patch(sat: SatelliteSampler, xz_to_ll: Any, x: float, z: float) -> str | None:
+    """Clasifica un parche satélite de 5 puntos (±2 m) en 'tree', 'shrub', 'grass' u 'other'."""
+    samples: list[tuple[float, float, float, int, int, int]] = []
+    for ox, oz in ((0.0, 0.0), (2.0, 0.0), (-2.0, 0.0), (0.0, 2.0), (0.0, -2.0)):
+        rgb = sat.sample_rgb(*xz_to_ll(x + ox, z + oz))
+        if rgb is not None:
+            r, g, b = rgb
+            h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+            samples.append((h, s, v, r, g, b))
+    if not samples:
+        return None
+    green_tree = 0
+    green_shrub = 0
+    green_grass = 0
+    vs = [it[2] for it in samples]
+    v_span = max(vs) - min(vs)
+    for h, s, v, r, g, b in samples:
+        is_greenish = (0.14 <= h <= 0.48 and s >= 0.13) or (g >= r * 0.94 and g >= b * 1.02 and v < 0.28)
+        if not is_greenish:
+            continue
+        if v < 0.38 or (v < 0.44 and v_span >= 0.06):
+            green_tree += 1
+        elif v < 0.54 and v_span >= 0.035:
+            green_shrub += 1
+        else:
+            green_grass += 1
+    if green_tree >= 2:
+        return "tree"
+    if green_tree + green_shrub >= 2:
+        return "shrub"
+    if green_grass >= 2:
+        return "grass"
+    return "other"
+
+
+def extract_osm_vegetation(track_dir: str, fetch_sat: bool = False) -> str | None:
     """Genera source/osm_vegetation.json con densidades de árboles/arbustos y tipo de hoja."""
     src_dir = os.path.join(track_dir, "source")
     osm_path = os.path.join(src_dir, "osm_raw.json")
@@ -168,15 +205,16 @@ def extract_osm_vegetation(track_dir: str) -> str | None:
     xz_to_ll = _build_inverse_aligner(osm_coords, pts)
     forests, shrubs, meadows = _extract_tagged_polys(osm, nodes, to_xz)
 
-    # Usar teselas satélite Esri solo si ya están cacheadas localmente (sin bloquear offline)
     sat_dir = os.path.join(src_dir, "sat_tiles")
     has_sat_cache = os.path.isdir(sat_dir) and any(f.endswith((".jpg", ".png")) for f in os.listdir(sat_dir))
-    sat = SatelliteSampler(sat_dir, force=False) if has_sat_cache else None
+    use_sat = fetch_sat or has_sat_cache
+    sat = SatelliteSampler(sat_dir, force=False) if use_sat else None
 
-    probes = (20.0, 38.0, 60.0, 88.0)
+    probes = (15.0, 25.0, 38.0, 56.0, 78.0)
     tree_l, tree_r = [0.0] * n, [0.0] * n
     shrub_l, shrub_r = [0.0] * n, [0.0] * n
     type_l, type_r = [0] * n, [0] * n
+    sat_hits_total = 0
 
     for i in range(n):
         p_prev, p_cur, p_next = pts[(i - 1) % n], pts[i], pts[(i + 1) % n]
@@ -188,7 +226,8 @@ def extract_osm_vegetation(track_dir: str) -> str | None:
             sh_hits = 0
             md_hits = 0
             leaf_votes = [0, 0, 0]
-            sat_forest = 0
+            sat_tree = 0
+            sat_shrub = 0
             sat_total = 0
             for d_p in probes:
                 qx, qz = p_cur[0] + nx * d_p, p_cur[2] + nz * d_p
@@ -201,19 +240,23 @@ def extract_osm_vegetation(track_dir: str) -> str | None:
                 elif _hit_poly(qx, qz, meadows) is not None:
                     md_hits += 1
                 if sat is not None:
-                    rgb = sat.sample_rgb(*xz_to_ll(qx, qz))
-                    if rgb is not None:
+                    cls = _classify_sat_patch(sat, xz_to_ll, qx, qz)
+                    if cls is not None:
                         sat_total += 1
-                        if classify_sat_pixel(*rgb) == "forest":
-                            sat_forest += 1
+                        sat_hits_total += 1
+                        if cls == "tree":
+                            sat_tree += 1
+                        elif cls == "shrub":
+                            sat_shrub += 1
 
+            sat_t_ratio = (sat_tree / sat_total) if sat_total >= 2 else 0.0
+            sat_s_ratio = (sat_shrub / sat_total) if sat_total >= 2 else 0.0
             if f_hits > 0:
-                dens = 0.35 + 0.65 * (f_hits / len(probes))
+                dens = 0.40 + 0.60 * (f_hits / len(probes))
                 sh_d = 0.55 if f_hits >= 2 else 0.35
-                # Modular ligeramente con satélite si tenemos cobertura
                 if sat_total >= 2:
-                    sat_ratio = sat_forest / sat_total
-                    dens = max(0.25, min(1.0, dens * 0.72 + sat_ratio * 0.35))
+                    dens = max(0.30, min(1.0, max(dens * 0.80 + sat_t_ratio * 0.25, sat_t_ratio * 0.95)))
+                    sh_d = max(sh_d, sat_s_ratio * 0.85)
                 t_arr[i] = dens
                 s_arr[i] = sh_d
                 if leaf_votes[1] > leaf_votes[2]:
@@ -223,17 +266,21 @@ def extract_osm_vegetation(track_dir: str) -> str | None:
                 else:
                     k_arr[i] = 0
             elif sh_hits > 0:
-                t_arr[i] = 0.0
-                s_arr[i] = 0.45 + 0.50 * (sh_hits / len(probes))
-                k_arr[i] = 3
+                t_arr[i] = sat_t_ratio * 0.65 if sat_t_ratio >= 0.4 else 0.0
+                s_arr[i] = max(0.45 + 0.50 * (sh_hits / len(probes)), sat_s_ratio)
+                k_arr[i] = 3 if t_arr[i] < 0.15 else 0
+            elif sat_total >= 2 and (sat_tree >= 1 or sat_shrub >= 2):
+                # Árboles o setos reales detectados en satélite aunque OSM no tenga polígono
+                t_arr[i] = min(1.0, 0.28 + sat_t_ratio * 0.72) if sat_tree >= 1 else 0.0
+                s_arr[i] = min(1.0, 0.22 + (sat_s_ratio + sat_t_ratio * 0.4) * 0.75)
+                k_arr[i] = 3 if sat_tree == 0 else 0
             elif md_hits >= 2:
                 t_arr[i] = 0.0
                 s_arr[i] = 0.08
                 k_arr[i] = 0
             else:
-                sat_ratio = (sat_forest / sat_total) if sat_total >= 2 else 0.0
-                t_arr[i] = 0.14 + sat_ratio * 0.45
-                s_arr[i] = 0.12 + sat_ratio * 0.25
+                t_arr[i] = 0.10
+                s_arr[i] = 0.10
                 k_arr[i] = 0
 
     payload = {
@@ -248,7 +295,8 @@ def extract_osm_vegetation(track_dir: str) -> str | None:
             "forestPolys": len(forests),
             "shrubPolys": len(shrubs),
             "meadowPolys": len(meadows),
-            "usedSatCache": has_sat_cache,
+            "usedSatCache": sat_hits_total > 0,
+            "satSamples": sat_hits_total,
             "coniferSamples": sum(1 for v in type_l + type_r if v == 1),
             "broadleafSamples": sum(1 for v in type_l + type_r if v == 2),
             "shrubOnlySamples": sum(1 for v in type_l + type_r if v == 3),
@@ -260,13 +308,15 @@ def extract_osm_vegetation(track_dir: str) -> str | None:
     st = payload["stats"]
     print(
         f"[OSM Veg] Generado {out_path} (bosques={st['forestPolys']}, arbustos={st['shrubPolys']}, "
-        f"conifer={st['coniferSamples']}, broadleaf={st['broadleafSamples']}, sat={st['usedSatCache']})"
+        f"conifer={st['coniferSamples']}, broadleaf={st['broadleafSamples']}, shrubOnly={st['shrubOnlySamples']}, "
+        f"sat={st['usedSatCache']} [{st['satSamples']} muestras])"
     )
     return out_path
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Uso: python3 osm_vegetation_extractor.py <trackDir>", file=sys.stderr)
-        sys.exit(1)
-    extract_osm_vegetation(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Extractor OSM + Satélite de densidad y tipo de vegetación.")
+    parser.add_argument("track_dir", help="Carpeta del circuito (ej. tracks/spa-francorchamps)")
+    parser.add_argument("--fetch-sat", action="store_true", help="Descargar y cachear teselas Esri World Imagery si faltan")
+    args = parser.parse_args()
+    extract_osm_vegetation(args.track_dir, fetch_sat=args.fetch_sat)

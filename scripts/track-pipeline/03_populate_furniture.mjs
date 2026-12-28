@@ -343,6 +343,8 @@ export function populateFurniture(trackDir) {
   for (let i = 0; i < n; i++) {
     if (c2.barrierStyleL && c2.barrierStyleL[i] === "none") { foliageDensityL[i] = 0; shrubDensityL[i] = 0; }
     if (c2.barrierStyleR && c2.barrierStyleR[i] === "none") { foliageDensityR[i] = 0; shrubDensityR[i] = 0; }
+    if (c2.barL && c2.roadL && c2.barL[i] < c2.roadL[i] + 1.5) foliageDensityL[i] = Math.min(foliageDensityL[i], 0.45);
+    if (c2.barR && c2.roadR && c2.barR[i] < c2.roadR[i] + 1.5) foliageDensityR[i] = Math.min(foliageDensityR[i], 0.45);
   }
 
   const osmEmbankments = readJsonOr(path.join(trackDir, "source", "osm_embankments.json"), []);

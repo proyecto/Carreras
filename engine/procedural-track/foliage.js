@@ -271,8 +271,8 @@ function buildProceduralFoliage(ctx, set) {
     return arr[ci];
   };
 
-  // Paso de 3 muestras (~12 m) y hasta 4 filas densas escalonadas para formar un muro real de bosque
-  const step = 3;
+  // Paso de 2 muestras (~8 m) y hasta 5 filas densas escalonadas para formar un bosque frondoso real
+  const step = 2;
   for (let i = 2; i < n; i += step) {
     const point = trk.points[i];
     const prev = trk.points[(i - 1 + n) % n];
@@ -303,14 +303,14 @@ function buildProceduralFoliage(ctx, set) {
         if (!isExcluded(bx, bz)) {
           const bHit = sampleTerrain(bx, bz);
           if (bHit.dist >= bHit.barMax + sR * 1.45 + 2.0) {
-            bushBuilder.addCluster(chunkIdx, bx, Math.max(wallPlaneY, bHit.y - 0.2), bz, sR, sH, hash01(i, side, 193), forestTints[i % 5]);
+            bushBuilder.addCluster(chunkIdx, bx, bHit.y - 0.25, bz, sR, sH, hash01(i, side, 193), forestTints[i % 5]);
           }
         }
       }
       if (density < 0.08 || vegType === 3) continue;
       const pool = vegType === 1 && coniferMeshes.length ? coniferMeshes : vegType === 2 && broadleafMeshes.length ? broadleafMeshes : treeMeshes;
-      const isClosedWall = density >= 0.92;
-      const rows = isClosedWall ? 5 : density >= 0.72 ? 4 : density >= 0.35 ? 2 : 1;
+      const isClosedWall = density >= 0.80;
+      const rows = isClosedWall ? 5 : density >= 0.55 ? 4 : density >= 0.30 ? 3 : density >= 0.12 ? 2 : 1;
       for (let row = 0; row < rows; row++) {
         const rnd = hash01(i, side, row + 1);
         const threshold = row === 0 ? Math.min(0.98, density * 1.15) : row === 1 ? Math.min(0.95, density * 1.05) : row === 2 ? Math.min(0.92, density * 0.95) : Math.min(0.86, density * 0.85);
@@ -366,10 +366,7 @@ function buildProceduralFoliage(ctx, set) {
           sampleTerrain(treeX, treeZ + trunkFoot).y,
           sampleTerrain(treeX, treeZ - trunkFoot).y,
         );
-        const treeBaseY =
-          row === 0
-            ? Math.max(wallPlaneY, groundMinY - 0.35)
-            : Math.max(wallPlaneY, terrainHit.y >= wallPlaneY - 1.0 ? groundMinY - 0.45 : groundMinY - 0.55);
+        const treeBaseY = groundMinY - (row === 0 ? 0.45 : 0.60);
         addTreeInstance(
           targetMb,
           mesh,
@@ -406,7 +403,7 @@ function buildProceduralFoliage(ctx, set) {
                 sampleTerrain(bx, bz + bFoot).y,
                 sampleTerrain(bx, bz - bFoot).y,
               );
-              const bushBaseY = Math.max(wallPlaneY, bushGroundY - 0.25);
+              const bushBaseY = bushGroundY - 0.25;
               if (bushBuilder) {
                 bushBuilder.addCluster(
                   chunkIdx,
