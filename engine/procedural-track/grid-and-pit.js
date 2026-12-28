@@ -267,6 +267,17 @@ function buildProceduralPitLane(trk, set) {
       outer1 - 0.12,
       0.09,
     );
+
+    // Franja roja FIA junto al pit wall + línea roja divisoria entre Fast Lane y Working Lane (zona de parada)
+    if (outer0 - inner0 >= 8.0 && outer1 - inner1 >= 8.0) {
+      const work0 = (inner0 + outer0) * 0.5 + 0.8;
+      const work1 = (inner1 + outer1) * 0.5 + 0.8;
+      markings.mat(5).color(0.84, 0.14, 0.12);
+      drawStrip(markings, s0, s1, inner0 + 0.32, inner0 + 1.45, inner1 + 0.32, inner1 + 1.45, 0.092);
+      drawStrip(markings, s0, s1, work0 - 0.18, work0 + 0.18, work1 - 0.18, work1 + 0.18, 0.095);
+      markings.mat(5).color(0.90, 0.90, 0.86);
+      drawStrip(markings, s0, s1, inner0 + 1.46, inner0 + 1.66, inner1 + 1.46, inner1 + 1.66, 0.094);
+    }
   }
 
   if (Number.isFinite(pit.commitS)) {

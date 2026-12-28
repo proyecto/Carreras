@@ -100,9 +100,9 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
     const tx = posA[3], tz = posA[4];
     const toTrackNx = side * tz, toTrackNz = -side * tx;
 
-    const f0 = ptAt(ps0, dFront, 0, posA), f1 = ptAt(ps1, dFront, 0, posB);
+    const f0 = ptAt(ps0, dFront, -1.5, posA), f1 = ptAt(ps1, dFront, -1.5, posB);
     const f2 = ptAt(ps1, dFront, hGar, posB), f3 = ptAt(ps0, dFront, hGar, posA);
-    const r0 = ptAt(ps0, dPillarBack, 0, posA), r1 = ptAt(ps1, dPillarBack, 0, posB);
+    const r0 = ptAt(ps0, dPillarBack, -1.5, posA), r1 = ptAt(ps1, dPillarBack, -1.5, posB);
     const r2 = ptAt(ps1, dPillarBack, hGar, posB), r3 = ptAt(ps0, dPillarBack, hGar, posA);
     _addPaddockQuadChecked(mb, f0, f1, f2, f3, uvConcrete[0], uvConcrete[1], uvConcrete[2], uvConcrete[3], toTrackNx, 0, toTrackNz);
     _addPaddockQuadChecked(mb, r1, r0, r3, r2, uvConcrete[0], uvConcrete[1], uvConcrete[2], uvConcrete[3], -toTrackNx, 0, -toTrackNz);
@@ -325,8 +325,8 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
       _addPaddockQuadChecked(mb, rf3, rf2, rb2, rb3, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], 0, 1, 0);
     }
 
-    // Fachada trasera exterior hacia el paddock
-    const bk0 = ptAt(sb0, dBack, 0, posA), bk1 = ptAt(sb1, dBack, 0, posB);
+    // Fachada trasera exterior hacia el paddock (con cimentación -6 m para asentarse siempre en ladera)
+    const bk0 = ptAt(sb0, dBack, -6.0, posA), bk1 = ptAt(sb1, dBack, -6.0, posB);
     const bkMid1 = ptAt(sb1, dBack, hSlabTop, posB), bkMid0 = ptAt(sb0, dBack, hSlabTop, posA);
     const bkTop1 = ptAt(sb1, dBack, hRoofTop, posB), bkTop0 = ptAt(sb0, dBack, hRoofTop, posA);
     _addPaddockQuadChecked(mb, bk1, bk0, bkMid0, bkMid1, uvConcrete[0], uvConcrete[1], uvConcrete[2], uvConcrete[3], -toTrackNx, 0, -toTrackNz);
@@ -344,8 +344,8 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
   for (const [sEnd, dirSign] of [[s0, -1], [s1, 1]]) {
     trackPos(sEnd, side * dFront, posA);
     const etx = posA[3] * dirSign, etz = posA[4] * dirSign;
-    const e0 = ptAt(sEnd, dFront - 0.14, 0, posA);
-    const e1 = ptAt(sEnd, dBack, 0, posB);
+    const e0 = ptAt(sEnd, dFront - 0.14, -6.0, posA);
+    const e1 = ptAt(sEnd, dBack, -6.0, posB);
     const e2 = ptAt(sEnd, dBack, hRoofTop, posB);
     const e3 = ptAt(sEnd, dFront - 0.14, hRoofTop, posA);
     _addPaddockQuadChecked(mb, e0, e1, e2, e3, uvConcrete[0], uvConcrete[1], uvConcrete[2], uvConcrete[3], etx, 0, etz);
