@@ -193,6 +193,8 @@ function buildProceduralGrandstand(trk, set, sampleTerrain = null) {
   const mb = new MeshBuilder();
   const md = new MeshBuilder();
   const baseS = Number.isFinite(trk.startS) ? trk.startS : 0;
+  const trackStandColors =
+    trk.standColors && typeof trk.standColors === "object" ? trk.standColors : {};
 
   if (hasMainStand) {
     const mainLateralSign = stand.side === -1 ? 1 : -1;
@@ -212,6 +214,7 @@ function buildProceduralGrandstand(trk, set, sampleTerrain = null) {
       { mb, md, toStraight: toTrackMain },
       {
         ...defaultModel.params,
+        ...trackStandColors,
         ...(Number.isFinite(stand.rows) ? { nRows: stand.rows } : {}),
         ...(Number.isFinite(stand.rowDepth) ? { run: stand.rowDepth } : {}),
         ...(Number.isFinite(stand.rowRise) ? { rise: stand.rowRise } : {}),
@@ -273,6 +276,7 @@ function buildProceduralGrandstand(trk, set, sampleTerrain = null) {
       { mb, md, toStraight: toExtra },
       {
         ...extraModel.params,
+        ...trackStandColors,
         ...(Number.isFinite(extra.rows) ? { nRows: extra.rows } : {}),
         ...(Number.isFinite(extra.rowDepth) ? { run: extra.rowDepth } : {}),
         ...(Number.isFinite(extra.rowRise) ? { rise: extra.rowRise } : {}),

@@ -92,12 +92,12 @@ const GrandstandProps = {
     const sBZ = seatCfg.backTopZ ? seatCfg.backTopZ.value : 0.74;
     const matCfg = (GRANDSTANDS_CFG && GRANDSTANDS_CFG.materials) || {};
     const crdCfg = (GRANDSTANDS_CFG && GRANDSTANDS_CFG.crowd) || {};
-    const cConc = matCfg.concrete ? matCfg.concrete.value : [0.52, 0.53, 0.54];
+    const cConc = config.concreteColor || (matCfg.concrete ? matCfg.concrete.value : [0.52, 0.53, 0.54]);
     const cStair = matCfg.stairs
       ? matCfg.stairs.value
       : [0.65, 0.65, 0.66, 0.9];
     const cRail = matCfg.handrail ? matCfg.handrail.value : [0.8, 0.8, 0.82];
-    const cWall = matCfg.frontWall ? matCfg.frontWall.value : [0.6, 0.6, 0.62];
+    const cWall = config.frontWallColor || config.concreteColor || (matCfg.frontWall ? matCfg.frontWall.value : [0.6, 0.6, 0.62]);
     const crBase = crdCfg.baseOcc ? crdCfg.baseOcc.value : 0.75;
     const crWave = crdCfg.waveOcc ? crdCfg.waveOcc.value : 0.2;
     const crStep = crdCfg.spacing ? crdCfg.spacing.value : 0.55;
@@ -296,12 +296,13 @@ const GrandstandProps = {
 
       // Pared trasera (maciza en tribuna estándar; barandilla tubular ligera en grada modular abierta)
       const bwCfg = (GRANDSTANDS_CFG && GRANDSTANDS_CFG.backWall) || {};
-      const bwCol = bwCfg.color ? bwCfg.color.value : [0.48, 0.48, 0.5];
+      const bwCol = config.backWallColor || config.concreteColor || (bwCfg.color ? bwCfg.color.value : [0.48, 0.48, 0.5]);
       const bwH = bwCfg.height ? bwCfg.height.value : 5.8;
       const bwT = bwCfg.thickness ? bwCfg.thickness.value : 0.3;
+      const cStruct = config.structureColor || [0.68, 0.7, 0.74];
       if (config.openBack) {
         mb.mat(2, 110, 140);
-        this.setColor(mb, 0.68, 0.7, 0.74);
+        this.setColor(mb, cStruct[0], cStruct[1], cStruct[2]);
         mb.tube([[ea, yB + 1.05, vB], [ec, yB + 1.05, vB]], 0.04, 5);
         mb.tube([[ea, yB + 0.55, vB], [ec, yB + 0.55, vB]], 0.03, 4);
         for (const x of [ea + 0.2, (ea + ec) * 0.5, ec - 0.2]) {
@@ -315,7 +316,7 @@ const GrandstandProps = {
         mb.quad(ea, yB, vB, ec, yB, vB, ec, yB + bwH, vB, ea, yB + bwH, vB);
       }
 
-      // Marquesina superior (carpa blanca ligera en grada modular o voladizo de acero en estándar)
+      // Marquesina superior (carpa configurable en grada modular o voladizo de acero en estándar)
       const cpCfg = (GRANDSTANDS_CFG && GRANDSTANDS_CFG.canopy) || {};
       const cpMaxD = cpCfg.maxDist ? cpCfg.maxDist.value : 2400;
       if (config.withRoof !== false && config.tentRoof) {
@@ -324,13 +325,17 @@ const GrandstandProps = {
         const vFront = vF + 0.4;
         const vBack = vB - 0.5;
         const vMid = (vFront + vBack) * 0.5;
+        const cRoof = config.roofColor || [0.96, 0.96, 0.97];
+        const cFascia = config.fasciaColor || cRoof;
+        const cPost = config.structureColor || [0.72, 0.74, 0.78];
         md.mat(9);
-        this.setColor(md, 0.96, 0.96, 0.97);
+        this.setColor(md, cRoof[0], cRoof[1], cRoof[2]);
         md.quad(ec, yRidge, vMid, ea, yRidge, vMid, ea, yEave, vFront, ec, yEave, vFront, 0, 0, ec - ea, vFront - vMid);
         md.quad(ea, yRidge, vMid, ec, yRidge, vMid, ec, yEave, vBack, ea, yEave, vBack, 0, 0, ec - ea, vMid - vBack);
+        this.setColor(md, cFascia[0], cFascia[1], cFascia[2]);
         md.quad(ea, yEave - 0.42, vFront, ec, yEave - 0.42, vFront, ec, yEave, vFront, ea, yEave, vFront, 0, 0, ec - ea, 0.42);
         mb.mat(2, 115, 145);
-        this.setColor(mb, 0.72, 0.74, 0.78);
+        this.setColor(mb, cPost[0], cPost[1], cPost[2]);
         for (const x of [ea + 0.2, ec - 0.2]) {
           this.boxMinMax(mb, x - 0.08, x + 0.08, yB, yEave, vB - 0.08, vB + 0.08);
           this.boxMinMax(mb, x - 0.08, x + 0.08, yF, yEave, vF - 0.85, vF - 0.69);
@@ -340,12 +345,12 @@ const GrandstandProps = {
         const cpFrontH = cpCfg.frontHeight ? cpCfg.frontHeight.value : 3.8;
         const cpInset = cpCfg.frontInset ? cpCfg.frontInset.value : 0.2;
         const cpOver = cpCfg.backOverhang ? cpCfg.backOverhang.value : 0.8;
-        const cpRoofC = cpCfg.roofColor
-          ? cpCfg.roofColor.value
-          : [0.72, 0.74, 0.76];
-        const cpSteelC = cpCfg.steelColor
-          ? cpCfg.steelColor.value
-          : [0.22, 0.24, 0.26];
+        const cpRoofC =
+          config.roofColor ||
+          (cpCfg.roofColor ? cpCfg.roofColor.value : [0.72, 0.74, 0.76]);
+        const cpSteelC =
+          config.structureColor ||
+          (cpCfg.steelColor ? cpCfg.steelColor.value : [0.22, 0.24, 0.26]);
         const yr0 = yB + cpBackH,
           yr1 = yB + cpFrontH,
           vr1 = vF - cpInset;

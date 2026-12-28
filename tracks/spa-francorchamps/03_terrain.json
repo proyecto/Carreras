@@ -7,6 +7,16 @@
     "sunYaw": 0.82,
     "sunElev": 0.58
   },
+  "standColors": {
+    "seatColors": [
+      [0.74, 0.11, 0.12],
+      [0.22, 0.23, 0.26]
+    ],
+    "roofColor": [0.76, 0.12, 0.13],
+    "fasciaColor": [0.18, 0.19, 0.22],
+    "structureColor": [0.24, 0.26, 0.29],
+    "concreteColor": [0.44, 0.45, 0.48]
+  },
   "foliage": {
     "baseL": 0.14,
     "baseR": 0.14,

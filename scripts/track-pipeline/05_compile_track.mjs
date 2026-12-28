@@ -160,6 +160,7 @@ export function compileTrackPipeline(trackDir, outDir = "models/tracks", options
   if (c4?.pitBuildingModel) track.pitBuildingModel = c4.pitBuildingModel;
   if (c4?.crowdModels) track.crowdModels = c4.crowdModels;
   if (c4?.standModel) track.standModel = c4.standModel;
+  if (c4?.standColors) track.standColors = c4.standColors;
   if (c4?.streetLightModel) track.streetLightModel = c4.streetLightModel;
   if (c4?.caravanPark) track.caravanPark = c4.caravanPark;
   if (Array.isArray(c4?.caravanParks) && c4.caravanParks.length > 0) {
