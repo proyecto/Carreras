@@ -239,7 +239,7 @@ function buildProceduralBrakingBoards(ctx, set) {
     const side = zone.side < 0 ? -1 : 1;
     const distances = Array.isArray(zone.distances)
       ? zone.distances
-      : [150, 100, 50];
+      : [200, 150, 100, 50];
 
     for (const distM of distances) {
       const s = ((zone.s - distM) % trackLength + trackLength) % trackLength;

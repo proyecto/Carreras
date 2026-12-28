@@ -23,7 +23,10 @@ fn vert(in: VIn) -> VSOut {
   var o: VSOut;
   let c = in.i1.x; let s = in.i1.y; let sc = in.i0.w;
   let p = in.pos * sc;
-  let rel = vec3f(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+  // Inclinación orgánica sutil (±3°) por posición para romper la rigidez vertical de árboles vecinos
+  let tiltX = sin(in.i0.x * 0.37 + in.i0.z * 0.23) * 0.052;
+  let tiltZ = cos(in.i0.x * 0.29 - in.i0.z * 0.41) * 0.052;
+  let rel = vec3f(p.x * c - p.z * s + p.y * tiltX, p.y, p.x * s + p.z * c + p.y * tiltZ);
   o.wpos = in.i0.xyz + rel;
   o.pwpos = o.wpos;
   let ln = in.nrm.xyz;

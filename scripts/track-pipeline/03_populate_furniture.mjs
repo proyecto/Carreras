@@ -20,6 +20,7 @@ import path from "node:path";
 import { windowS } from "../lib/tracks/spline.mjs";
 import { mapOsmBuildingsToFurniture } from "./lib/osm-buildings-mapper.mjs";
 import { trimEmbankmentsAgainstWorld } from "./lib/embankment-trimmer.mjs";
+import { deriveAutoBridges, deriveAutoStandingCrowds, deriveAuxRoadCatchFences } from "./lib/furniture-auto.mjs";
 
 const round2 = (v) => Number(v.toFixed(2));
 
@@ -366,16 +367,7 @@ export function populateFurniture(trackDir) {
   const osmMapped =
     fCfg.autoRules?.buildings !== false
       ? mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, ds, totalL)
-      : {
-          pitPatch: null,
-          pitBuildingModel: null,
-          standModel: null,
-          stands: [],
-          catchFences: [],
-          bridges: [],
-          paddockProps: [],
-          osmBuildings: [],
-        };
+      : { pitPatch: null, pitBuildingModel: null, standModel: null, stands: [], catchFences: [], bridges: [], paddockProps: [], osmBuildings: [] };
 
   const marshalPosts =
     Array.isArray(fCfg.marshalPosts) && fCfg.marshalPosts.length > 0
@@ -402,16 +394,20 @@ export function populateFurniture(trackDir) {
       ? fCfg.paddockProps
       : osmMapped.paddockProps;
   const paddockProps = resolvePaddockProps(rawProps, c1.corners, c2, ds);
-  const bridges =
-    Array.isArray(fCfg.bridges) && fCfg.bridges.length > 0 ? fCfg.bridges : osmMapped.bridges;
+  const autoBridges = deriveAutoBridges(c1.corners, totalL, c2.pit);
+  const bridges = Array.isArray(fCfg.bridges) && fCfg.bridges.length > 0 ? fCfg.bridges : [...osmMapped.bridges, ...autoBridges];
   const osmFencesRaw = readJsonOr(path.join(trackDir, "source", "osm_catch_fences.json"), []);
+  const auxRoadsRaw = readJsonOr(path.join(trackDir, "source", "osm_aux_roads.json"), []);
   const pitCornerFences = derivePitCornerCatchFences(c1.corners, c2.pit, c1.points, c2, ds);
+  const auxFences = deriveAuxRoadCatchFences(auxRoadsRaw, c1.points, ds);
   const catchFences = [
     ...(osmMapped.catchFences || []),
     ...(Array.isArray(osmFencesRaw) ? osmFencesRaw : []),
     ...pitCornerFences,
+    ...auxFences,
     ...(Array.isArray(fCfg.catchFences) ? fCfg.catchFences : []),
   ];
+  const standingCrowds = Array.isArray(fCfg.standingCrowds) && fCfg.standingCrowds.length > 0 ? fCfg.standingCrowds : deriveAutoStandingCrowds(c1.corners, c2, ds, totalL, c2.pit);
   const osmBuildings =
     Array.isArray(fCfg.osmBuildings) && fCfg.osmBuildings.length > 0
       ? fCfg.osmBuildings
@@ -471,7 +467,8 @@ export function populateFurniture(trackDir) {
     billboards,
     signageBanners,
     signageBoards,
-    standingCrowds: fCfg.standingCrowds || [],
+    standingCrowds,
+    runoffAccentColors: fCfg.runoffAccentColors || tCfg.runoffAccentColors || null,
     caravanPark: fCfg.caravanPark || autoCaravanPark || null,
     caravanParks:
       Array.isArray(fCfg.caravanParks) && fCfg.caravanParks.length > 0

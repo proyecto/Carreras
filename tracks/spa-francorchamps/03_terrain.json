@@ -8,6 +8,10 @@
     "sunElev": 0.58
   },
   "pitBuildingModel": "spa_f1_pit_building",
+  "runoffAccentColors": [
+    [0.82, 0.12, 0.1],
+    [0.94, 0.72, 0.08]
+  ],
   "standColors": {
     "seatColors": [
       [0.74, 0.11, 0.12],

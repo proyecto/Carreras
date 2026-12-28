@@ -76,6 +76,15 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
     Array.isArray(trk.kerbColors) && trk.kerbColors[1]
       ? trk.kerbColors[1]
       : [0.9, 0.9, 0.9];
+  const accentA =
+    Array.isArray(trk.runoffAccentColors) && trk.runoffAccentColors[0]
+      ? trk.runoffAccentColors[0]
+      : [0.70, 0.14, 0.13];
+  const accentB =
+    Array.isArray(trk.runoffAccentColors) && trk.runoffAccentColors[1]
+      ? trk.runoffAccentColors[1]
+      : [0.80, 0.64, 0.12];
+  const aiLineArr = Array.isArray(trk.aiLine) && trk.aiLine.length === n ? trk.aiLine : null;
 
   const brakingZones = Array.isArray(trk.brakingZones) ? trk.brakingZones : [];
   const dsVal = trk.ds || 4;
@@ -132,8 +141,14 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
     const asphLift = useSurfTex ? 1.16 : 1.0;
     const edgeBase = (0.168 + grain - 0.022 * brkW) * asphLift;
     const grooveBase = (0.132 + grain * 0.8 - 0.036 * brkW) * asphLift;
-    const grooveHalfI = Math.min(roadLi, roadRi) * 0.56;
-    const grooveHalfJ = Math.min(roadLj, roadRj) * 0.56;
+    const grooveHalfI = Math.min(roadLi, roadRi) * 0.44;
+    const grooveHalfJ = Math.min(roadLj, roadRj) * 0.44;
+    const rawCi = aiLineArr ? aiLineArr[i] : 0;
+    const rawCj = aiLineArr ? aiLineArr[j] : 0;
+    const gLi = Math.max(-roadLi + 0.55, Math.min(roadRi - 1.5, rawCi - grooveHalfI));
+    const gRi = Math.min(roadRi - 0.55, Math.max(gLi + 0.9, rawCi + grooveHalfI));
+    const gLj = Math.max(-roadLj + 0.55, Math.min(roadRj - 1.5, rawCj - grooveHalfJ));
+    const gRj = Math.min(roadRj - 0.55, Math.max(gLj + 0.9, rawCj + grooveHalfJ));
 
     const addRoadStrip = (d0i, d1i, d0j, d1j, tone) => {
       const a0x = xi + nxi * d0i, a0z = zi + nzi * d0i, a0y = yi + bankDy(d0i, bankI) + 0.025;
@@ -155,9 +170,9 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
         asphaltMb.quad(a1x, a1y, a1z, b1x, b1y, b1z, b0x, b0y, b0z, a0x, a0y, a0z);
       }
     };
-    addRoadStrip(-roadLi, -grooveHalfI, -roadLj, -grooveHalfJ, edgeBase);
-    addRoadStrip(-grooveHalfI, grooveHalfI, -grooveHalfJ, grooveHalfJ, grooveBase);
-    addRoadStrip(grooveHalfI, roadRi, grooveHalfJ, roadRj, edgeBase);
+    addRoadStrip(-roadLi, gLi, -roadLj, gLj, edgeBase);
+    addRoadStrip(gLi, gRi, gLj, gRj, grooveBase);
+    addRoadStrip(gRi, roadRi, gRj, roadRj, edgeBase);
 
     // Doble huella de goma oscura en frenadas fuertes (> 0.25)
     if (brkW > 0.25) {
@@ -269,10 +284,10 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
         const wTone = 0.90 + 0.08 * Math.sin(i * 0.51 + side);
         const stripes = [
           [0.0, 0.12, [0.19 * wTone, 0.20 * wTone, 0.21 * wTone]],
-          [0.12, 0.34, [0.70 * wTone, 0.14 * wTone, 0.13 * wTone]],
+          [0.12, 0.34, [accentA[0] * wTone, accentA[1] * wTone, accentA[2] * wTone]],
           [0.34, 0.50, [0.19 * wTone, 0.20 * wTone, 0.21 * wTone]],
-          [0.50, 0.72, [0.80 * wTone, 0.64 * wTone, 0.12 * wTone]],
-          [0.72, 0.88, [0.70 * wTone, 0.14 * wTone, 0.13 * wTone]],
+          [0.50, 0.72, [accentB[0] * wTone, accentB[1] * wTone, accentB[2] * wTone]],
+          [0.72, 0.88, [accentA[0] * wTone, accentA[1] * wTone, accentA[2] * wTone]],
           [0.88, 1.0, [0.15 * wTone, 0.25 * wTone, 0.12 * wTone]],
         ];
         for (const [f0, f1, col] of stripes) {

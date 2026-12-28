@@ -300,7 +300,7 @@ const R = {
     active: true,
   },
   wind: new Float32Array([0.8, 0.6, 1.0]), // Dirección (x,z) y fuerza del viento; F.wind.w = tiempo, F.misc.x = dt
-  fog: new Float32Array([0.0008, 1 / 55, 0, 0.05]),
+  fog: new Float32Array([0.0011, 1 / 55, 0, 0.075]),
   fogCol: new Float32Array([0, 0, 0, 1.0]),
   exposure: 1,
   debug: 0,

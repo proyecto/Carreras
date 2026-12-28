@@ -36855,7 +36855,32 @@
       ]
     }
   ],
-  "bridges": [],
+  "bridges": [
+    {
+      "name": "Pórtico Recta T1",
+      "model": "sponsor_gantry",
+      "s": 703,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Pórtico Recta T4",
+      "model": "sponsor_gantry",
+      "s": 1791.8,
+      "bannerSlot": 1
+    },
+    {
+      "name": "Pórtico Recta T16",
+      "model": "sponsor_gantry",
+      "s": 5642.8,
+      "bannerSlot": 2
+    },
+    {
+      "name": "Pórtico Recta T17",
+      "model": "sponsor_gantry",
+      "s": 6455.6,
+      "bannerSlot": 3
+    }
+  ],
   "paddockProps": [
     {
       "name": "Trackside House",
@@ -37480,6 +37505,13 @@
       "side": 1,
       "useRoadMargin": 2.2,
       "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 464,
+      "s1": 1512,
+      "side": 1,
+      "withWall": false
     }
   ],
   "embankments": [
@@ -37789,7 +37821,80 @@
       ]
     }
   ],
-  "standingCrowds": [],
+  "standingCrowds": [
+    {
+      "name": "Pelouse T3",
+      "s0": 1117,
+      "s1": 1227,
+      "side": -1,
+      "d0": 24.9,
+      "d1": 33.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T5",
+      "s0": 2373,
+      "s1": 2479,
+      "side": -1,
+      "d0": 17.1,
+      "d1": 25.4,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T7",
+      "s0": 2601,
+      "s1": 2707,
+      "side": -1,
+      "d0": 34.9,
+      "d1": 43.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T9",
+      "s0": 3247,
+      "s1": 3357,
+      "side": 1,
+      "d0": 26.9,
+      "d1": 35.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T11",
+      "s0": 3993,
+      "s1": 4103,
+      "side": 1,
+      "d0": 19.9,
+      "d1": 28.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T13",
+      "s0": 4557,
+      "s1": 4611,
+      "side": -1,
+      "d0": 42.9,
+      "d1": 51.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T15",
+      "s0": 4899,
+      "s1": 5009,
+      "side": -1,
+      "d0": 27.9,
+      "d1": 36.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T17",
+      "s0": 6133,
+      "s1": 6243,
+      "side": 1,
+      "d0": 42.9,
+      "d1": 51.2,
+      "density": 0.72
+    }
+  ],
   "startS": 0,
   "startD": 0,
   "sectors": [
@@ -60351,6 +60456,18 @@
       0.48
     ]
   },
+  "runoffAccentColors": [
+    [
+      0.82,
+      0.12,
+      0.1
+    ],
+    [
+      0.94,
+      0.72,
+      0.08
+    ]
+  ],
   "caravanPark": {
     "name": "Trackside Caravan Park",
     "source": "osm_way_175199000",

@@ -300,6 +300,21 @@ function buildProceduralPitLane(trk, set) {
     }
   }
 
+  if (Number.isFinite(pit.boxS)) {
+    const bD = Number.isFinite(pit.boxD) ? pit.boxD : (wallD + outerD) * 0.5 + 2.5;
+    // Cajón luminoso del box del jugador + señal aérea (piruleta FIA visible desde lejos)
+    markings.mat(6).color(1.0, 0.82, 0.08);
+    drawStrip(markings, pit.boxS - 3.6, pit.boxS + 3.6, bD - 1.5, bD - 1.28, bD - 1.5, bD - 1.28, 0.11);
+    drawStrip(markings, pit.boxS - 3.6, pit.boxS + 3.6, bD + 1.28, bD + 1.5, bD + 1.28, bD + 1.5, 0.11);
+    drawStrip(markings, pit.boxS + 3.3, pit.boxS + 3.6, bD - 1.5, bD + 1.5, bD - 1.5, bD + 1.5, 0.11);
+    const boxP = new Float64Array(5);
+    trackPos(pit.boxS + 3.8, side * (bD + 1.8), boxP);
+    markings.mat(5).color(0.22, 0.24, 0.28);
+    markings.cyl(boxP[0], boxP[1], boxP[2], 0.06, boxP[1] + 3.2, 0.05, 6, true, true);
+    markings.mat(6).color(1.0, 0.16, 0.10);
+    markings.box(boxP[0], boxP[1] + 2.75, boxP[2], 0.35, 0.72, 0.72);
+  }
+
   if (lane.ni > 0) set.add(lane.upload(), 0, 5);
   if (markings.ni > 0) set.add(markings.upload(), 0, 5);
   if (typeof buildWorldPitEntry === "function") {
