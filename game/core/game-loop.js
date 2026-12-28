@@ -346,6 +346,60 @@ function lapCross() {
   }
   GS.lapSeen = V.laps;
 }
+/**
+ * Comprueba si el coche del jugador ha quedado DNF en carrera/quali y, tras una
+ * breve pausa de 2.5 s, finaliza la carrera y dispara la simulación de resultados.
+ * @param {number} dt Paso de tiempo del frame en segundos.
+ * @returns {void}
+ */
+function _checkPlayerDnfFinish(dt) {
+  if (
+    typeof VEH === "undefined" ||
+    !VEH ||
+    GS.replayOn ||
+    GS.bench ||
+    (typeof GAME !== "undefined" && GAME.sessionMode === "practice")
+  ) {
+    GS.dnfTimer = 0;
+    return;
+  }
+  if (!VEH.retired && !VEH.beached) {
+    GS.dnfTimer = 0;
+    return;
+  }
+  GS.dnfTimer = (GS.dnfTimer || 0) + dt;
+  if (GS.dnfTimer < 2.5) return;
+
+  const rs =
+    typeof raceDirectorInstance !== "undefined"
+      ? raceDirectorInstance
+      : typeof RACE_START !== "undefined"
+        ? RACE_START
+        : null;
+  if (rs && rs.state === "finished") return;
+  if (rs) rs.state = "finished";
+
+  const totalLaps = (typeof GAME !== "undefined" && GAME.totalLaps) || 3;
+  const trkL = typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK.L : 5000;
+  const raceStart = typeof GAME !== "undefined" && GAME.raceStartTime ? GAME.raceStartTime : 0;
+  const raceTime = Math.max(0.01, (VEH.time || 0) - raceStart);
+  const finishPayload = {
+    totalLaps,
+    time: raceTime,
+    bestLap: LAP[2] > 0 ? LAP[2] : LAP[1] > 0 ? LAP[1] : -1,
+    playerDnf: true,
+    dnfReason: VEH.beached ? "Empanzado en grava" : "Daño irreparable",
+    playerLaps: VEH.laps || 0,
+    playerProg: (VEH.laps || 0) * trkL + Math.max(0, VEH.lapS || 0),
+  };
+  if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
+    Patterns.EventBusSingleton.emit("race:finished", finishPayload);
+  }
+  if (typeof uiShowRaceFinish === "function") {
+    uiShowRaceFinish(finishPayload);
+  }
+}
+
 // Avanza la simulación dt segundos y prepara la interpolación de render.
 // Cero boxing en llamadas de funciones críticas.
 function gameTick(fixed) {
@@ -368,6 +422,7 @@ function gameTick(fixed) {
       if (n === 8) GS.acc = 0;
       GS.alpha = GS.acc / PHYS_DT;
     }
+    _checkPlayerDnfFinish(dt);
   }
   RT[1] = dt;
   RT[0] += dt;

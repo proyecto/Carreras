@@ -190,6 +190,7 @@ function gameRestart() {
   GS.cut = true;
   if (typeof fxReset === "function") fxReset();
   GS.lapSeen = GS.lapMax = 0;
+  GS.dnfTimer = 0;
   LAP[0] = LAP[1] = LAP[2] = 0;
   LAP[3] = 0;
   GAME.raceStartTime = 0;

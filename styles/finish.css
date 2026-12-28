@@ -85,6 +85,12 @@
   color: #fbbf24;
 }
 
+.rf-pos-badge.is-dnf {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.28), rgba(153, 27, 27, 0.18));
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #f87171;
+}
+
 .rf-kicker {
   font-size: 11px;
   font-weight: 800;

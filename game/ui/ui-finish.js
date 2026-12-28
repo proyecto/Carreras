@@ -88,15 +88,32 @@ function rfBuildResults(payload) {
   const pDriver =
     typeof I18N !== "undefined" ? I18N.t("hud_player_name") || "TÚ" : "TÚ";
 
+  const playerDnf = !!(payload && payload.playerDnf);
+  const playerLaps =
+    payload && Number.isFinite(payload.playerLaps)
+      ? payload.playerLaps
+      : typeof VEH !== "undefined"
+        ? VEH.laps || 0
+        : 0;
+  const playerProg =
+    playerDnf && payload && Number.isFinite(payload.playerProg)
+      ? payload.playerProg
+      : playerDnf
+        ? playerLaps * trkL + (typeof VEH !== "undefined" ? Math.max(0, VEH.lapS || 0) : 0)
+        : raceDist;
+
   const rows = [
     {
       isPlayer: true,
       driverName: pDriver,
       carName: pCarName,
-      finished: true,
+      finished: !playerDnf,
+      dnf: playerDnf,
+      dnfReason: (payload && payload.dnfReason) || "",
+      lapsCompleted: playerLaps,
       totalTime: pTime,
       bestLap: pBest,
-      prog: raceDist,
+      prog: playerProg,
       estimated: false,
       col: "#ff5a36",
     },
@@ -112,11 +129,12 @@ function rfBuildResults(payload) {
         const r = gridManagerInstance.rivals[i];
         if (!r || !r.veh) continue;
         const laps = r.veh.laps || 0;
-        const prog = r.veh.lapS > 0 ? r.veh.lapS : laps * trkL;
-        const finished = r.finishTime > 0 || laps >= totalLaps;
+        const prog = laps * trkL + Math.max(0, r.veh.lapS || 0);
+        const isDnf = !!(r.veh.beached || r.veh.retired);
+        const finished = !isDnf && (r.finishTime > 0 || laps >= totalLaps);
         let totalTime = r.finishTime > 0 ? r.finishTime : -1;
         let estimated = false;
-        if (!finished) {
+        if (!isDnf && !finished) {
           const rStart =
             typeof r.raceStartTime === "number" && r.raceStartTime >= 0
               ? r.raceStartTime
@@ -124,11 +142,15 @@ function rfBuildResults(payload) {
                 ? GAME.raceStartTime
                 : 0;
           const elapsed = Math.max(1, (r.veh.time || pTime) - rStart);
-          const avgSpd = Math.max(18, prog / elapsed);
+          const fallbackSpd = 46 + ((r.skill || r.pace || 0.92) - 0.85) * 30 + ((i * 7) % 5) * 0.45;
+          const avgSpd =
+            prog > 250 && elapsed > 4
+              ? Math.max(24, Math.min(85, prog / elapsed))
+              : Math.max(30, fallbackSpd);
           const rem = Math.max(0, raceDist - prog);
           totalTime = elapsed + rem / avgSpd;
           estimated = true;
-        } else if (totalTime <= 0) {
+        } else if (!isDnf && totalTime <= 0) {
           const rStart =
             typeof r.raceStartTime === "number" && r.raceStartTime >= 0
               ? r.raceStartTime
@@ -144,8 +166,9 @@ function rfBuildResults(payload) {
             r.carName ||
             (r.model && (r.model.name || r.model.id)) ||
             "GT3",
-          finished,
-          dnf: !!(r.veh.beached || r.veh.retired),
+          finished: !isDnf,
+          dnf: isDnf,
+          lapsCompleted: laps,
           totalTime,
           bestLap: r.bestLapTime > 0 ? r.bestLapTime : -1,
           prog,
@@ -180,14 +203,19 @@ function rfBuildResults(payload) {
     }
   }
 
-  // Ordenar: primero quienes completaron la carrera por menor tiempo; luego por distancia recorrida
+  // Clasificación FIA: primero los que completaron la carrera (real o simulada) por menor tiempo;
+  // después los abandonos (DNF) ordenados por mayor distancia recorrida antes de retirarse.
   rows.sort((a, b) => {
-    if (a.finished && b.finished) return a.totalTime - b.totalTime;
-    if (a.finished !== b.finished) return a.finished ? -1 : 1;
+    if (!!a.dnf !== !!b.dnf) return a.dnf ? 1 : -1;
+    if (!a.dnf) {
+      if (a.finished && b.finished) return a.totalTime - b.totalTime;
+      if (a.finished !== b.finished) return a.finished ? -1 : 1;
+      return b.prog - a.prog;
+    }
     return b.prog - a.prog;
   });
 
-  return { rows, totalLaps };
+  return { rows, totalLaps, playerDnf, dnfReason: (payload && payload.dnfReason) || "" };
 }
 
 function uiShowRaceFinish(payload) {
@@ -201,7 +229,7 @@ function uiShowRaceFinish(payload) {
   if (typeof hudShow === "function") hudShow(false);
   if (typeof UI !== "undefined" && UI.el) UI.el.style.display = "none";
 
-  const { rows, totalLaps } = rfBuildResults(payload);
+  const { rows, totalLaps, playerDnf, dnfReason } = rfBuildResults(payload);
   const strategy = rfBuildStrategy();
   const playerIdx = Math.max(
     0,
@@ -209,7 +237,7 @@ function uiShowRaceFinish(payload) {
   );
   const pos = playerIdx + 1;
   const totalCars = rows.length;
-  const leaderTime = rows[0] ? rows[0].totalTime : 0;
+  const leaderTime = rows[0] && !rows[0].dnf ? rows[0].totalTime : 0;
 
   let fastestLap = Infinity;
   for (const r of rows) {
@@ -223,9 +251,19 @@ function uiShowRaceFinish(payload) {
         ? TRK.name
         : "Circuito";
 
+  const kickerEl = $("rf-kicker");
+  if (kickerEl) {
+    kickerEl.textContent = playerDnf
+      ? "⛔ Abandono (DNF) · La carrera ha terminado para ti"
+      : "🏁 Carrera finalizada";
+  }
+
   const subEl = $("rf-subtitle");
   if (subEl) {
-    subEl.textContent = `${trkName} · ${totalLaps} ${totalLaps === 1 ? "vuelta" : "vueltas"}`;
+    const baseSub = `${trkName} · ${totalLaps} ${totalLaps === 1 ? "vuelta" : "vueltas"}`;
+    subEl.textContent = playerDnf
+      ? `${baseSub} · ${dnfReason || "Abandono"} (Resultados simulados)`
+      : baseSub;
   }
 
   const posEl = $("rf-pos-badge");
@@ -234,18 +272,36 @@ function uiShowRaceFinish(payload) {
     posEl.textContent = `P${pos}`;
     posEl.className =
       "rf-pos-badge" +
-      (pos === 1 ? " is-gold" : pos === 2 ? " is-silver" : pos === 3 ? " is-bronze" : "");
+      (playerDnf
+        ? " is-dnf"
+        : pos === 1
+          ? " is-gold"
+          : pos === 2
+            ? " is-silver"
+            : pos === 3
+              ? " is-bronze"
+              : "");
   }
   if (headlineEl) {
-    if (pos === 1) headlineEl.textContent = "¡Victoria! Has terminado 1º";
-    else if (pos <= 3) headlineEl.textContent = `¡Podio! Has terminado ${pos}º de ${totalCars}`;
-    else headlineEl.textContent = `Has terminado ${pos}º de ${totalCars}`;
+    if (playerDnf) {
+      headlineEl.textContent = `Abandono (DNF) · Has quedado ${pos}º de ${totalCars}`;
+    } else if (pos === 1) {
+      headlineEl.textContent = "¡Victoria! Has terminado 1º";
+    } else if (pos <= 3) {
+      headlineEl.textContent = `¡Podio! Has terminado ${pos}º de ${totalCars}`;
+    } else {
+      headlineEl.textContent = `Has terminado ${pos}º de ${totalCars}`;
+    }
   }
 
   const pRow = rows[playerIdx];
   const pGlobalEl = $("rf-player-global");
   const pBestEl = $("rf-player-best");
-  if (pGlobalEl && pRow) pGlobalEl.textContent = rfFmtTime(pRow.totalTime);
+  if (pGlobalEl && pRow) {
+    pGlobalEl.textContent = pRow.dnf
+      ? `DNF (V.${Math.min(totalLaps, (pRow.lapsCompleted || 0) + 1)}/${totalLaps})`
+      : rfFmtTime(pRow.totalTime);
+  }
   if (pBestEl && pRow) pBestEl.textContent = rfFmtTime(pRow.bestLap);
   const compoundsEl = $("rf-tyre-compounds");
   const pitStopsEl = $("rf-pit-stops");
@@ -264,13 +320,17 @@ function uiShowRaceFinish(payload) {
       const tr = document.createElement("tr");
       if (r.isPlayer) tr.className = "is-player";
 
-      const gapStr = r.dnf ? "" : idx > 0 ? rfFmtGap(r.totalTime - leaderTime) : "";
+      const gapStr = r.dnf
+        ? `V.${Math.min(totalLaps, (r.lapsCompleted || 0) + 1)}/${totalLaps}`
+        : idx > 0
+          ? rfFmtGap(r.totalTime - leaderTime)
+          : "";
       const timeStr = r.dnf ? "DNF" : (r.estimated ? "~" : "") + rfFmtTime(r.totalTime);
       const isFastest =
         r.bestLap > 0 && Math.abs(r.bestLap - fastestLap) < 0.005;
 
       tr.innerHTML = `
-        <td class="rf-col-pos ${r.dnf ? "" : idx === 0 ? "p1" : idx === 1 ? "p2" : idx === 2 ? "p3" : ""}"${r.dnf ? ' style="color:#ef4444"' : ""}>${r.dnf ? "DNF" : "P" + (idx + 1)}</td>
+        <td class="rf-col-pos ${r.dnf ? "" : idx === 0 ? "p1" : idx === 1 ? "p2" : idx === 2 ? "p3" : ""}"${r.dnf ? ' style="color:#ef4444"' : ""}>P${idx + 1}</td>
         <td class="rf-col-driver">
           <span class="rf-dot" style="background:${r.col}"></span>
           <div class="rf-driver-stack">

@@ -303,7 +303,14 @@ function hudUpdateTelemetry(d, rpm) {
     const dmgMax = dmg
       ? Math.max(dmg.front || 0, dmg.rear || 0, dmg.suspL || 0, dmg.suspR || 0, dmg.engine || 0)
       : 0;
-    if (VEH.activeFlag === 1) {
+    if (VEH.retired || VEH.beached) {
+      fiaState = "penalty";
+      const isPrac = typeof GAME !== "undefined" && GAME.sessionMode === "practice";
+      const reason = VEH.beached ? "EMPANZADO EN GRAVA" : "DAÑO IRREPARABLE";
+      fiaText = isPrac
+        ? `⛔ ABANDONO (DNF) — ${reason} · PULSA R PARA VOLVER A PISTA`
+        : `⛔ ABANDONO (DNF) — ${reason} · CARRERA TERMINADA, SIMULANDO RESULTADOS...`;
+    } else if (VEH.activeFlag === 1) {
       fiaState = "yellow";
       fiaText = _t("hud_flag_yellow", "⚠ BANDERA AMARILLA · PELIGRO EN PISTA");
     } else if (VEH.activeFlag === 2) {
