@@ -1,0 +1,1613 @@
+{
+  "schemaVersion": 1,
+  "phase": 3,
+  "pit": {
+    "bldS0": 8,
+    "bldS1": 240,
+    "bldD0": 27.2,
+    "bldD1": 51.2,
+    "nBays": 19
+  },
+  "startLightsS": null,
+  "pitBuildingModel": "standard_pit_building",
+  "crowdModels": [],
+  "standModel": "modular_tent_grandstand",
+  "standColors": null,
+  "streetLightModel": null,
+  "stand": {},
+  "stands": [
+    {
+      "name": "Tribuna Laterale Destra",
+      "model": "modular_tent_grandstand",
+      "s0": 40,
+      "s1": 260,
+      "d0": 18.3,
+      "d1": 43.17,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.013,
+      "rows": 24,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Centrale",
+      "model": "modular_tent_grandstand",
+      "s0": 276,
+      "s1": 344,
+      "d0": 24.1,
+      "d1": 47.61,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0193,
+      "rows": 24,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Laterale Sinistra",
+      "model": "modular_tent_grandstand",
+      "s0": 360,
+      "s1": 432,
+      "d0": 20,
+      "d1": 41.7,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0123,
+      "rows": 23,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "tribune",
+      "model": "modular_tent_grandstand",
+      "s0": 368,
+      "s1": 440,
+      "d0": 21.4,
+      "d1": 32.46,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0065,
+      "rows": 12,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Piscina",
+      "model": "modular_tent_grandstand",
+      "s0": 468,
+      "s1": 552,
+      "d0": 17.6,
+      "d1": 28.48,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0061,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Alta Velocità",
+      "model": "modular_tent_grandstand",
+      "s0": 656,
+      "s1": 748,
+      "d0": 21.7,
+      "d1": 33.37,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0202,
+      "rows": 12,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_tent_grandstand",
+      "s0": 680,
+      "s1": 728,
+      "d0": 18,
+      "d1": 28.29,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0164,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Alta Velocità",
+      "model": "modular_tent_grandstand",
+      "s0": 752,
+      "s1": 844,
+      "d0": 24.3,
+      "d1": 35.94,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.1737,
+      "rows": 12,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Alta Velocità",
+      "model": "modular_tent_grandstand",
+      "s0": 848,
+      "s1": 900,
+      "d0": 41.2,
+      "d1": 52.83,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.3232,
+      "rows": 12,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_open_grandstand",
+      "s0": 992,
+      "s1": 1004,
+      "d0": 27.3,
+      "d1": 37.3,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.2116,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Prima Variante Esterna",
+      "model": "modular_tent_grandstand",
+      "s0": 948,
+      "s1": 1132,
+      "d0": 41.5,
+      "d1": 68.34,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.3471,
+      "rows": 24,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Seconda Variante",
+      "model": "modular_open_grandstand",
+      "s0": 2252,
+      "s1": 2272,
+      "d0": 36.5,
+      "d1": 46.5,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.8965,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Roggia",
+      "model": "modular_open_grandstand",
+      "s0": 2276,
+      "s1": 2304,
+      "d0": 27.3,
+      "d1": 37.3,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.2046,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Ascari Tre",
+      "model": "modular_open_grandstand",
+      "s0": 3932,
+      "s1": 3956,
+      "d0": 24.52,
+      "d1": 34.52,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0384,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Ascari Due",
+      "model": "modular_open_grandstand",
+      "s0": 4012,
+      "s1": 4108,
+      "d0": 69.9,
+      "d1": 79.9,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.2174,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Amici Autodromo",
+      "model": "modular_open_grandstand",
+      "s0": 4120,
+      "s1": 4136,
+      "d0": 52.5,
+      "d1": 62.5,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.7668,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Ascari Uno",
+      "model": "modular_open_grandstand",
+      "s0": 4130.01,
+      "s1": 4149.99,
+      "d0": 37.3,
+      "d1": 47.3,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.6857,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Ascari",
+      "model": "modular_open_grandstand",
+      "s0": 4144,
+      "s1": 4192,
+      "d0": 24.73,
+      "d1": 34.73,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0616,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Uscita Ascari A",
+      "model": "modular_open_grandstand",
+      "s0": 4284,
+      "s1": 4332,
+      "d0": 28.2,
+      "d1": 38.2,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0319,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Uscita Ascari B",
+      "model": "modular_open_grandstand",
+      "s0": 4340,
+      "s1": 4372,
+      "d0": 25.1,
+      "d1": 35.1,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0256,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Museo",
+      "model": "modular_open_grandstand",
+      "s0": 4376,
+      "s1": 4400,
+      "d0": 24.9,
+      "d1": 34.9,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0126,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Laterale Parabolica",
+      "model": "modular_tent_grandstand",
+      "s0": 4872,
+      "s1": 4944,
+      "d0": 17.7,
+      "d1": 30.19,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0084,
+      "rows": 13,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Laterale Parabolica",
+      "model": "modular_tent_grandstand",
+      "s0": 4948,
+      "s1": 5000,
+      "d0": 18.7,
+      "d1": 30.73,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0007,
+      "rows": 13,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Laterale Parabolica",
+      "model": "modular_tent_grandstand",
+      "s0": 5004,
+      "s1": 5040,
+      "d0": 18.4,
+      "d1": 31.22,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0026,
+      "rows": 13,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Laterale Parabolica",
+      "model": "modular_tent_grandstand",
+      "s0": 5044,
+      "s1": 5080,
+      "d0": 18.7,
+      "d1": 30.64,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0068,
+      "rows": 13,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Laterale Parabolica",
+      "model": "modular_tent_grandstand",
+      "s0": 5084,
+      "s1": 5120,
+      "d0": 18.2,
+      "d1": 30.5,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0336,
+      "rows": 13,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Parabolica",
+      "model": "modular_tent_grandstand",
+      "s0": 5132,
+      "s1": 5184,
+      "d0": 32.25,
+      "d1": 46.12,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.5249,
+      "rows": 15,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5424,
+      "s1": 5440,
+      "d0": 14.9,
+      "d1": 24.9,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0207,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5444,
+      "s1": 5464,
+      "d0": 15.6,
+      "d1": 25.6,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0113,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5444,
+      "s1": 5464,
+      "d0": 22.5,
+      "d1": 32.5,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0209,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5468,
+      "s1": 5484,
+      "d0": 15.2,
+      "d1": 25.2,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0061,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5468,
+      "s1": 5484,
+      "d0": 22.5,
+      "d1": 32.5,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.0129,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5488,
+      "s1": 5508,
+      "d0": 22.7,
+      "d1": 32.7,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0175,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5488,
+      "s1": 5508,
+      "d0": 15.4,
+      "d1": 25.4,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0106,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribune",
+      "model": "modular_open_grandstand",
+      "s0": 5508,
+      "s1": 5528,
+      "d0": 15.4,
+      "d1": 25.4,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0141,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Parabolica interna",
+      "model": "modular_tent_grandstand",
+      "s0": 5552,
+      "s1": 5612,
+      "d0": 15.1,
+      "d1": 25.45,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0595,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Parabolica interna",
+      "model": "modular_open_grandstand",
+      "s0": 5616,
+      "s1": 5656,
+      "d0": 20.6,
+      "d1": 30.6,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0952,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    },
+    {
+      "name": "Tribuna Vedano",
+      "model": "modular_tent_grandstand",
+      "s0": 5596,
+      "s1": 5740,
+      "d0": 22.7,
+      "d1": 37.48,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.1224,
+      "rows": 16,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2
+    }
+  ],
+  "bridges": [
+    {
+      "name": "OSM Footbridge",
+      "model": "fia_pedestrian_bridge",
+      "s": 3600,
+      "bannerSlot": 0
+    },
+    {
+      "name": "OSM Footbridge",
+      "model": "fia_pedestrian_bridge",
+      "s": 4440,
+      "bannerSlot": 1
+    },
+    {
+      "name": "OSM Footbridge",
+      "model": "fia_pedestrian_bridge",
+      "s": 4732,
+      "bannerSlot": 2
+    },
+    {
+      "name": "Pórtico Recta T2",
+      "model": "sponsor_gantry",
+      "s": 1751.4,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Pórtico Recta T6",
+      "model": "sponsor_gantry",
+      "s": 3376.4,
+      "bannerSlot": 1
+    },
+    {
+      "name": "Pórtico Recta T9",
+      "model": "sponsor_gantry",
+      "s": 4596,
+      "bannerSlot": 2
+    }
+  ],
+  "catchFences": [
+    {
+      "model": "fia_catch_fence",
+      "s0": 34,
+      "s1": 266,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 270,
+      "s1": 350,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 354,
+      "s1": 438,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 362,
+      "s1": 446,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 462,
+      "s1": 558,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 650,
+      "s1": 754,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 674,
+      "s1": 734,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 986,
+      "s1": 1010,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 942,
+      "s1": 1138,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3926,
+      "s1": 3962,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4138,
+      "s1": 4198,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4866,
+      "s1": 4950,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4942,
+      "s1": 5006,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4998,
+      "s1": 5046,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5038,
+      "s1": 5086,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5078,
+      "s1": 5126,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5126,
+      "s1": 5190,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5418,
+      "s1": 5446,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5438,
+      "s1": 5470,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5438,
+      "s1": 5470,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5462,
+      "s1": 5490,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5462,
+      "s1": 5490,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5482,
+      "s1": 5514,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5482,
+      "s1": 5514,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5502,
+      "s1": 5534,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5546,
+      "s1": 5618,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5610,
+      "s1": 5662,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5590,
+      "s1": 5746,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3076,
+      "s1": 3288,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2292,
+      "s1": 2388,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5748,
+      "s1": 5780,
+      "side": -1,
+      "withWall": false
+    }
+  ],
+  "paddockProps": [
+    {
+      "name": "Podio",
+      "model": "fia_control_tower",
+      "s": 36,
+      "side": 1,
+      "d": 17.31
+    },
+    {
+      "name": "Serraglio dei cervi",
+      "model": "ardennes_chalet",
+      "s": 3388,
+      "side": 1,
+      "d": 40.1,
+      "followTerrain": true,
+      "onEmbankment": true
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 5764,
+      "side": 1,
+      "d": 38.5
+    }
+  ],
+  "osmBuildings": [
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 127.97,
+      "cz": -316.51,
+      "length": 72.35,
+      "width": 6.87,
+      "ux": 0.9949,
+      "uz": 0.1004,
+      "s": 328,
+      "side": 1,
+      "d0": 60.4,
+      "footprint": [
+        [
+          91.63,
+          -316.74
+        ],
+        [
+          92.32,
+          -323.57
+        ],
+        [
+          164.3,
+          -316.3
+        ],
+        [
+          163.62,
+          -309.46
+        ]
+      ]
+    },
+    {
+      "name": "Vecchie rimesse",
+      "style": "industrial_hall",
+      "height": 7.2,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 133.81,
+      "cz": -356.05,
+      "length": 64.85,
+      "width": 12.45,
+      "ux": 0.9954,
+      "uz": 0.0961,
+      "s": 366,
+      "side": 1,
+      "d0": 66.2,
+      "footprint": [
+        [
+          102.14,
+          -365.36
+        ],
+        [
+          166.68,
+          -359.13
+        ],
+        [
+          165.49,
+          -346.74
+        ],
+        [
+          100.95,
+          -352.97
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 385.31,
+      "cz": -1606.61,
+      "length": 38.45,
+      "width": 31.6,
+      "ux": -0.0074,
+      "uz": 1,
+      "s": 1726,
+      "side": -1,
+      "d0": 62.5,
+      "footprint": [
+        [
+          385.77,
+          -1596
+        ],
+        [
+          375.7,
+          -1596.08
+        ],
+        [
+          375.79,
+          -1606.85
+        ],
+        [
+          369.51,
+          -1606.91
+        ],
+        [
+          369.65,
+          -1625.95
+        ],
+        [
+          400.61,
+          -1625.73
+        ],
+        [
+          400.47,
+          -1606.63
+        ],
+        [
+          397.41,
+          -1606.66
+        ],
+        [
+          397.34,
+          -1596.1
+        ],
+        [
+          401.03,
+          -1596.07
+        ],
+        [
+          400.97,
+          -1587.27
+        ],
+        [
+          392.12,
+          -1587.33
+        ],
+        [
+          392.13,
+          -1589.61
+        ],
+        [
+          385.73,
+          -1589.66
+        ]
+      ]
+    },
+    {
+      "name": "PalaRovagnati",
+      "style": "concrete_office",
+      "height": 3.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 539.53,
+      "cz": -1629.33,
+      "length": 58.18,
+      "width": 41.96,
+      "ux": -0.0179,
+      "uz": 0.9998,
+      "s": 1872,
+      "side": -1,
+      "d0": 60.3,
+      "footprint": [
+        [
+          519.09,
+          -1658.79
+        ],
+        [
+          561.03,
+          -1658.04
+        ],
+        [
+          559.99,
+          -1599.87
+        ],
+        [
+          518.04,
+          -1600.63
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 973.75,
+      "cz": -1730.7,
+      "length": 67.34,
+      "width": 6.7,
+      "ux": 0.1693,
+      "uz": 0.9856,
+      "s": 2360,
+      "side": -1,
+      "d0": 56.2,
+      "footprint": [
+        [
+          964.74,
+          -1763.31
+        ],
+        [
+          971.35,
+          -1764.45
+        ],
+        [
+          982.75,
+          -1698.08
+        ],
+        [
+          976.15,
+          -1696.96
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 996,
+      "cz": -1735.77,
+      "length": 21.1,
+      "width": 20.47,
+      "ux": -0.15,
+      "uz": -0.9887,
+      "s": 2384,
+      "side": -1,
+      "d0": 75.6,
+      "footprint": [
+        [
+          984.3,
+          -1744.67
+        ],
+        [
+          1004.53,
+          -1747.73
+        ],
+        [
+          1007.7,
+          -1726.88
+        ],
+        [
+          987.46,
+          -1723.8
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1018.62,
+      "cz": -1698.05,
+      "length": 17.52,
+      "width": 14.52,
+      "ux": 0.9821,
+      "uz": -0.1881,
+      "s": 2394,
+      "side": -1,
+      "d0": 36.5,
+      "footprint": [
+        [
+          1008.65,
+          -1703.54
+        ],
+        [
+          1025.85,
+          -1706.82
+        ],
+        [
+          1028.58,
+          -1692.57
+        ],
+        [
+          1011.38,
+          -1689.28
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1016.59,
+      "cz": -1729.89,
+      "length": 43.35,
+      "width": 10.73,
+      "ux": 0.1774,
+      "uz": 0.9841,
+      "s": 2400,
+      "side": -1,
+      "d0": 53.5,
+      "footprint": [
+        [
+          1007.46,
+          -1750.27
+        ],
+        [
+          1018.02,
+          -1752.17
+        ],
+        [
+          1025.71,
+          -1709.51
+        ],
+        [
+          1015.15,
+          -1707.61
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1033.43,
+      "cz": -1730,
+      "length": 48.51,
+      "width": 20.26,
+      "ux": -0.1698,
+      "uz": -0.9855,
+      "s": 2418,
+      "side": -1,
+      "d0": 45.1,
+      "footprint": [
+        [
+          1039.29,
+          -1755.62
+        ],
+        [
+          1047.53,
+          -1707.82
+        ],
+        [
+          1027.57,
+          -1704.38
+        ],
+        [
+          1019.33,
+          -1752.19
+        ]
+      ]
+    },
+    {
+      "name": "Padiglione Esposizioni",
+      "style": "modern_glass",
+      "height": 10.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 245.38,
+      "cz": -324.75,
+      "length": 48.57,
+      "width": 28.95,
+      "ux": -0.4485,
+      "uz": -0.8938,
+      "s": 4388,
+      "side": 1,
+      "d0": 39.6,
+      "footprint": [
+        [
+          228.3,
+          -326.5
+        ],
+        [
+          247.43,
+          -352.94
+        ],
+        [
+          262.1,
+          -323.23
+        ],
+        [
+          243.34,
+          -296.55
+        ]
+      ]
+    },
+    {
+      "name": "commercial",
+      "style": "modern_glass",
+      "height": 10.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 215,
+      "cz": -248.15,
+      "length": 52.18,
+      "width": 51.36,
+      "ux": -0.1199,
+      "uz": 0.9928,
+      "s": 4468,
+      "side": 1,
+      "d0": 52.6,
+      "footprint": [
+        [
+          192.64,
+          -277.13
+        ],
+        [
+          243.63,
+          -270.97
+        ],
+        [
+          237.37,
+          -219.18
+        ],
+        [
+          186.38,
+          -225.33
+        ]
+      ]
+    },
+    {
+      "name": "Centro Medico",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 72.61,
+      "cz": 23.47,
+      "length": 37.83,
+      "width": 15.16,
+      "ux": 0.999,
+      "uz": 0.0449,
+      "s": 5778,
+      "side": 1,
+      "d0": 55.7,
+      "footprint": [
+        [
+          54.06,
+          15.05
+        ],
+        [
+          91.85,
+          16.75
+        ],
+        [
+          91.35,
+          27.98
+        ],
+        [
+          69.08,
+          26.98
+        ],
+        [
+          68.9,
+          30.89
+        ],
+        [
+          64.22,
+          30.68
+        ],
+        [
+          53.38,
+          30.19
+        ]
+      ]
+    }
+  ],
+  "marshalPosts": [
+    {
+      "name": "Puesto FIA Frenada T1",
+      "model": "fia_marshal_post",
+      "s": 882,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T3",
+      "model": "fia_marshal_post",
+      "s": 2098,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T5",
+      "model": "fia_marshal_post",
+      "s": 2554,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T7",
+      "model": "fia_marshal_post",
+      "s": 3906,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T10",
+      "model": "fia_marshal_post",
+      "s": 5094,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA T2",
+      "model": "fia_marshal_post",
+      "s": 1428,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T6",
+      "model": "fia_marshal_post",
+      "s": 2880,
+      "side": -1,
+      "led": "green"
+    }
+  ],
+  "billboards": [
+    {
+      "model": "trackside_billboard",
+      "s": 240,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 965,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 1690,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2415,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 3
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3140,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3865,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 4590,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 5315,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 3
+    }
+  ],
+  "signageBanners": [
+    {
+      "bg": "#0d3d22",
+      "top": "#f2c300",
+      "bot": "#d41e24",
+      "title": "GT3 CHAMPIONSHIP",
+      "sub": "ENDURANCE WORLD SERIES",
+      "flag": true
+    },
+    {
+      "bg": "#10284e",
+      "top": "#28a9e0",
+      "bot": "#f2c300",
+      "title": "SECTOR 1",
+      "sub": "FIA GRADE 1 CIRCUIT",
+      "flag": false
+    },
+    {
+      "bg": "#1b1f26",
+      "top": "#d41e24",
+      "bot": "#f2f4f7",
+      "title": "OFFICIAL TIMING",
+      "sub": "TELEMETRY · LIVE",
+      "check": true
+    },
+    {
+      "bg": "#7a1216",
+      "top": "#f2c300",
+      "bot": "#14171c",
+      "title": "MOTORSPORT ARENA",
+      "sub": "300 KM/H · FULL THROTTLE",
+      "flag": true
+    }
+  ],
+  "signageBoards": [
+    {
+      "bg": "#0e4225",
+      "acc": "#f2c300",
+      "main": "GT3 WORLD SERIES",
+      "sub": "FIA GRADE 1 · ENDURANCE",
+      "style": "flag"
+    },
+    {
+      "bg": "#b5181e",
+      "acc": "#ffffff",
+      "main": "24H CHAMPIONSHIP",
+      "sub": "OFFICIAL RACING SERIES",
+      "style": "check"
+    },
+    {
+      "bg": "#14161a",
+      "acc": "#f5c800",
+      "main": "PIRELLO  P ZERO",
+      "sub": "OFFICIAL TYRE SUPPLIER",
+      "style": "stripe"
+    },
+    {
+      "bg": "#123060",
+      "acc": "#e62429",
+      "main": "APEX MOTORSPORT",
+      "sub": "INTERNATIONAL GRAND PRIX",
+      "style": "flag"
+    },
+    {
+      "bg": "#101216",
+      "acc": "#f2c300",
+      "main": "RACING CLUB",
+      "sub": "DRIVE TO THE LIMIT",
+      "style": "flag"
+    }
+  ],
+  "standingCrowds": [
+    {
+      "name": "Pelouse T1",
+      "s0": 905,
+      "s1": 1011,
+      "side": 1,
+      "d0": 42.7,
+      "d1": 50.7,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T3",
+      "s0": 2117,
+      "s1": 2183,
+      "side": 1,
+      "d0": 25.9,
+      "d1": 33.9,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T5",
+      "s0": 2503,
+      "s1": 2613,
+      "side": -1,
+      "d0": 43.5,
+      "d1": 51.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T7",
+      "s0": 3929,
+      "s1": 3991,
+      "side": 1,
+      "d0": 43.5,
+      "d1": 51.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T9",
+      "s0": 4117,
+      "s1": 4179,
+      "side": 1,
+      "d0": 26.7,
+      "d1": 34.7,
+      "density": 0.72
+    }
+  ],
+  "runoffAccentColors": null,
+  "caravanPark": {
+    "name": "Trackside Parking",
+    "source": "osm_way_221129024",
+    "side": -1,
+    "s0": 1640,
+    "s1": 1860,
+    "d0": 35.4,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 29,
+    "perpendicular": true,
+    "tents": 0
+  },
+  "caravanParks": [
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_221129024",
+      "side": -1,
+      "s0": 1640,
+      "s1": 1860,
+      "d0": 35.4,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 29,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Paddock 2",
+      "source": "osm_way_12648707",
+      "side": 1,
+      "s0": 4508,
+      "s1": 4708,
+      "d0": 27.9,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 27,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_237106991",
+      "side": 1,
+      "s0": 5016,
+      "s1": 5236,
+      "d0": 35.1,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 29,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Piazzale Parabolica",
+      "source": "osm_way_231258064",
+      "side": 1,
+      "s0": 5304,
+      "s1": 5484,
+      "d0": 36.5,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 24,
+      "perpendicular": true,
+      "tents": 0
+    }
+  ]
+}

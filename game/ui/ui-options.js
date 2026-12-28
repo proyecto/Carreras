@@ -41,6 +41,7 @@ function uiShowOptions(show) {
   if (show) {
     uiRenderControls();
     if (typeof uiSyncSpotterBtn === "function") uiSyncSpotterBtn();
+    if (typeof uiSyncGraphicsSelect === "function") uiSyncGraphicsSelect();
     const bBack =
       (typeof UI !== "undefined" && UI.bOptBack) ||
       document.getElementById("b-opt-back");
@@ -104,6 +105,34 @@ function uiToggleSpotter() {
   if (typeof SpotterHud === "undefined") return;
   SpotterHud.setEnabled(!SpotterHud.isEnabled());
   uiSyncSpotterBtn();
+}
+
+/**
+ * Sincroniza el selector de calidad gráfica con el perfil persistido.
+ * @returns {void}
+ */
+function uiSyncGraphicsSelect() {
+  const sel = document.getElementById("opt-gfx-select");
+  if (!sel) return;
+  const cur =
+    typeof PersonalBest !== "undefined"
+      ? PersonalBest.graphicsQuality()
+      : (typeof window !== "undefined" && window.GFX_QUALITY) || "high";
+  sel.value = cur;
+}
+
+/**
+ * Actualiza y guarda el perfil de calidad gráfica ("low" | "medium" | "high").
+ * @param {string} val Nivel seleccionado en la UI.
+ * @returns {void}
+ */
+function uiChangeGraphicsQuality(val) {
+  if (typeof PersonalBest !== "undefined") {
+    PersonalBest.graphicsQuality(val);
+  } else if (typeof window !== "undefined") {
+    window.GFX_QUALITY = val;
+  }
+  uiSyncGraphicsSelect();
 }
 
 function uiNetCopyLink() {

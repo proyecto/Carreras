@@ -49,13 +49,23 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
     const wz = V.wzone[i];
     let bump = 0;
     if (wz === ZONE.KERB) {
-      bump = (0.012 + 0.009 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
       const wi = V.whint ? V.whint[i] | 0 : 0;
       const kArr = V.d < 0 ? TRK.kerbL : TRK.kerbR;
-      if (kArr && kArr[wi] === 3 && wi % 3 !== 2) {
-        bump += 0.028 * spdRamp;
+      const kType = kArr ? kArr[wi] | 0 : 1;
+      if (kType === 2) {
+        // Piano plano FIA: vibración suave sin golpe brusco
+        bump = (0.006 + 0.004 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+        kerbJoltAcc += Math.abs(bump) * 9;
+      } else if (kType === 3) {
+        // Piano disuasorio (sausage kerb): impacto vertical intenso que desestabiliza la rueda
+        bump = (0.015 + 0.011 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+        if (wi % 3 !== 2) bump += 0.032 * spdRamp;
+        kerbJoltAcc += Math.abs(bump) * 24;
+      } else {
+        // Piano clásico escalonado (tipo 1)
+        bump = (0.012 + 0.009 * Math.sin(V.s * 5.2 + i * 0.6)) * spdRamp;
+        kerbJoltAcc += Math.abs(bump) * 16;
       }
-      kerbJoltAcc += Math.abs(bump) * 16;
     } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
       bump = 0.007 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
     }

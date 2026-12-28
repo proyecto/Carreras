@@ -23,12 +23,19 @@ fn vert(in: VIn) -> VSOut {
   var o: VSOut;
   let c = in.i1.x; let s = in.i1.y; let sc = in.i0.w;
   let p = in.pos * sc;
-  // Inclinación orgánica sutil (±3°) por posición para romper la rigidez vertical de árboles vecinos
+  // Inclinación orgánica sutil (±3°) + balanceo real por viento F.wind ponderado por altura
   let tiltX = sin(in.i0.x * 0.37 + in.i0.z * 0.23) * 0.052;
   let tiltZ = cos(in.i0.x * 0.29 - in.i0.z * 0.41) * 0.052;
+  let hFrac = clamp(p.y / max(6.0, 10.0 * sc), 0.0, 1.5);
+  let swayW = hFrac * hFrac * 0.22 * F.wind.z;
+  let phBase = in.i0.x * 0.065 + in.i0.z * 0.052;
+  let gNow = sin(F.wind.w * 1.45 + phBase) + 0.35 * sin(F.wind.w * 2.9 + phBase * 1.7 + p.y * 0.2);
+  let tPrev = F.wind.w - F.misc.x;
+  let gPrev = sin(tPrev * 1.45 + phBase) + 0.35 * sin(tPrev * 2.9 + phBase * 1.7 + p.y * 0.2);
+  let wDir = vec3f(F.wind.x, 0.0, F.wind.y);
   let rel = vec3f(p.x * c - p.z * s + p.y * tiltX, p.y, p.x * s + p.z * c + p.y * tiltZ);
-  o.wpos = in.i0.xyz + rel;
-  o.pwpos = o.wpos;
+  o.wpos = in.i0.xyz + rel + wDir * (gNow * swayW);
+  o.pwpos = in.i0.xyz + rel + wDir * (gPrev * swayW);
   let ln = in.nrm.xyz;
   o.nrm = normalize(vec3f(ln.x * c - ln.z * s, ln.y, ln.x * s + ln.z * c));
   o.uv = in.uv;

@@ -177,18 +177,35 @@ export function clampBarriersAgainstTrack(points, roadL, roadR, bar, side) {
     }
     if (limit < bar[i]) bar[i] = round2(limit);
   }
-  // Evitar pliegues invertidos en el interior de horquillas cerradas (d > radio interior local)
-  for (let i = 0; i < n; i++) {
-    const pPrev = samplePose2D(points, (i - 1 + n) % n);
-    const pCur = samplePose2D(points, i);
-    const pNext = samplePose2D(points, (i + 1) % n);
-    const segLen = Math.hypot(pNext.x - pCur.x, pNext.z - pCur.z) || 4.0;
-    const sinA = pPrev.tx * pCur.tz - pPrev.tz * pCur.tx;
-    if (sinA * side > 0.08) {
-      const rLoc = segLen / Math.abs(sinA);
+  // Evitar pliegues invertidos en el interior de horquillas/chicanes cerradas
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = 0; i < n; i++) {
+      const iNext = (i + 1) % n;
+      const p0 = samplePose2D(points, i);
+      const p1 = samplePose2D(points, iNext);
+      const bx0 = p0.x + p0.nx * side * bar[i];
+      const bz0 = p0.z + p0.nz * side * bar[i];
+      const bx1 = p1.x + p1.nx * side * bar[iNext];
+      const bz1 = p1.z + p1.nz * side * bar[iNext];
+      const segDx = bx1 - bx0;
+      const segDz = bz1 - bz0;
+      const dotFwd = segDx * p0.tx + segDz * p0.tz;
+      if (dotFwd < 0.25) {
+        const min0 = (side < 0 ? roadL[i] : roadR[i]) + 0.5;
+        const min1 = (side < 0 ? roadL[iNext] : roadR[iNext]) + 0.5;
+        bar[i] = round2(Math.max(min0, bar[i] * 0.72));
+        bar[iNext] = round2(Math.max(min1, bar[iNext] * 0.72));
+      }
+    }
+  }
+  // Suavizar saltos descendentes bruscos (> 15.5 m) sin elevar ningún vértice ya acotado
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = 0; i < n; i++) {
+      const prev = bar[(i - 1 + n) % n];
+      const next = bar[(i + 1) % n];
       const minBar = (side < 0 ? roadL[i] : roadR[i]) + 0.5;
-      const safeInside = Math.max(minBar, rLoc - 0.9);
-      if (bar[i] > safeInside) bar[i] = round2(safeInside);
+      const ceil = Math.max(minBar, Math.min(prev, next) + 15.5);
+      if (bar[i] > ceil) bar[i] = round2(ceil);
     }
   }
 }

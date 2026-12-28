@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_221129024",
+    "side": -1,
+    "s0": 1640.0,
+    "s1": 1860.0,
+    "d0": 35.4,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 29,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Paddock 2",
+    "source": "osm_way_12648707",
+    "side": 1,
+    "s0": 4508.0,
+    "s1": 4708.0,
+    "d0": 27.9,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 27,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_237106991",
+    "side": 1,
+    "s0": 5016.0,
+    "s1": 5236.0,
+    "d0": 35.1,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 29,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Piazzale Parabolica",
+    "source": "osm_way_231258064",
+    "side": 1,
+    "s0": 5304.0,
+    "s1": 5484.0,
+    "d0": 36.5,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 24,
+    "perpendicular": true,
+    "tents": 0
+  }
+]

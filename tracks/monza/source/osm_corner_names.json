@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Rettifilo di partenza",
+    "s0": 0.0,
+    "s1": 924.0,
+    "sMid": 496.0
+  },
+  {
+    "name": "Curva Alboreto",
+    "s0": 0.0,
+    "s1": 5764.0,
+    "sMid": 5292.0
+  },
+  {
+    "name": "Raccordo Junior",
+    "s0": 548.0,
+    "s1": 4372.0,
+    "sMid": 572.0
+  },
+  {
+    "name": "Sopraelevata Nord",
+    "s0": 560.0,
+    "s1": 3608.0,
+    "sMid": 692.0
+  },
+  {
+    "name": "Variante del Rettifilo",
+    "s0": 924.0,
+    "s1": 1004.0,
+    "sMid": 968.0
+  },
+  {
+    "name": "Curva Biassono",
+    "s0": 1288.0,
+    "s1": 1772.0,
+    "sMid": 1520.0
+  },
+  {
+    "name": "Ex Circuito Pirelli",
+    "s0": 1304.0,
+    "s1": 4148.0,
+    "sMid": 4140.0
+  },
+  {
+    "name": "Variante della Roggia",
+    "s0": 2136.0,
+    "s1": 2208.0,
+    "sMid": 2160.0
+  },
+  {
+    "name": "Lesmo 1",
+    "s0": 2496.0,
+    "s1": 2636.0,
+    "sMid": 2564.0
+  },
+  {
+    "name": "Lesmo 2",
+    "s0": 2860.0,
+    "s1": 2908.0,
+    "sMid": 2888.0
+  },
+  {
+    "name": "Curva del Serraglio",
+    "s0": 3248.0,
+    "s1": 3384.0,
+    "sMid": 3312.0
+  },
+  {
+    "name": "Autodromo nazionale di Monza - anello alta velocità",
+    "s0": 3608.0,
+    "s1": 3608.0,
+    "sMid": 3608.0
+  },
+  {
+    "name": "Curva Vialone",
+    "s0": 3940.0,
+    "s1": 3980.0,
+    "sMid": 3956.0
+  },
+  {
+    "name": "Variante Ascari",
+    "s0": 4008.0,
+    "s1": 4176.0,
+    "sMid": 4100.0
+  },
+  {
+    "name": "Sopraelevata Sud",
+    "s0": 5556.0,
+    "s1": 5692.0,
+    "sMid": 5576.0
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "runoffZonesL": [
+    {
+      "name": "OSM Gravel 940..1080",
+      "s0": 940,
+      "s1": 1080,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 1360..1940",
+      "s0": 1360,
+      "s1": 1940,
+      "ramp": 40,
+      "extra": 22.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 2200..2280",
+      "s0": 2200,
+      "s1": 2280,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 2500..2760",
+      "s0": 2500,
+      "s1": 2760,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 2840..3020",
+      "s0": 2840,
+      "s1": 3020,
+      "ramp": 40,
+      "extra": 22.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 4080..4200",
+      "s0": 4080,
+      "s1": 4200,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 5200..5540",
+      "s0": 5200,
+      "s1": 5540,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    }
+  ],
+  "runoffZonesR": [
+    {
+      "name": "OSM Gravel 920..940",
+      "s0": 920,
+      "s1": 940,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 980..1080",
+      "s0": 980,
+      "s1": 1080,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 3980..4080",
+      "s0": 3980,
+      "s1": 4080,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 4160..4260",
+      "s0": 4160,
+      "s1": 4260,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    }
+  ]
+}

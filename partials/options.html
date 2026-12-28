@@ -52,6 +52,19 @@
           </div>
         </fieldset>
 
+        <!-- 1e. Calidad gráfica -->
+        <fieldset class="pick-group options-group">
+          <legend>Calidad gráfica</legend>
+          <p class="options-hint">Ajusta la distancia de dibujado y sombras de vegetación para priorizar FPS o detalle visual (se aplica al iniciar o cambiar de circuito).</p>
+          <div class="options-rival-row">
+            <select id="opt-gfx-select" class="rival-count-select" onchange="uiChangeGraphicsQuality(this.value)" aria-label="Calidad gráfica">
+              <option value="high">Alta (100% distancia + sombras)</option>
+              <option value="medium">Media (85% distancia)</option>
+              <option value="low">Baja (65% distancia, sin sombras en bosque)</option>
+            </select>
+          </div>
+        </fieldset>
+
         <!-- 2. Coche Rival IA -->
         <fieldset class="pick-group options-group">
           <legend data-i18n="options_rival_title">Coche Rival IA</legend>

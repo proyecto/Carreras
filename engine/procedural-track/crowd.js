@@ -414,8 +414,13 @@ function buildProceduralCrowd(ctx) {
     }
   }
 
-  // 3. Mecánicos e ingenieros GT3 fotorrealistas delante de boxes y junto al muro de boxes
-  if (trk.pit && Number.isFinite(trk.pit.boxStartS) && Number.isFinite(trk.pit.laneS1)) {
+  // 3. Mecánicos e ingenieros GT3 en 2D solo como fallback si no existe pit-crew-3d.js
+  if (
+    typeof buildProceduralPitCrew3D !== "function" &&
+    trk.pit &&
+    Number.isFinite(trk.pit.boxStartS) &&
+    Number.isFinite(trk.pit.laneS1)
+  ) {
     const pSide = trk.pit.side < 0 ? -1 : 1;
     const outerD = Math.abs(trk.pit.outerD || 28);
     const wallD = Math.abs(trk.pit.wallD || 12);

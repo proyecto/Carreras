@@ -440,6 +440,9 @@ export function buildSurfaces(trackDir) {
   // Tope de seguridad por debajo del umbral de validate_track.py (18 m) sin abombar muros rectos
   enforceSmoothBarriers(barL, roadL, 15.5);
   enforceSmoothBarriers(barR, roadR, 15.5);
+  // Segunda pasada anti-pliegue por si el suavizado elevó un vértice en chicane cerrada
+  clampBarriersAgainstTrack(c1.points, roadL, roadR, barL, -1);
+  clampBarriersAgainstTrack(c1.points, roadL, roadR, barR, 1);
 
   // Recalibrar gravL/gravR por si alguna barrera angular redujo o amplió barL/barR
   for (let i = 0; i < n; i++) {

@@ -14,5 +14,13 @@
     "specs": "6.995 km · Importado automáticamente",
     "json": "models/tracks/spa_ardennes_basic.json",
     "active": true
+  },
+  {
+    "id": "monza_gp",
+    "name": "Autodromo Nazionale Monza",
+    "subtitle": "Autodromo Nazionale Monza · TUMFTM + DEM + OSM",
+    "specs": "5.794 km · Importado automáticamente",
+    "json": "models/tracks/monza_gp.json",
+    "active": true
   }
 ]

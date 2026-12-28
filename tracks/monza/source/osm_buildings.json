@@ -1,0 +1,3273 @@
+[
+  {
+    "source": "osm_way_219396377",
+    "name": "Podio",
+    "building": "tower",
+    "kind": "control_tower",
+    "style": "modern_glass",
+    "s": 36.0,
+    "s0": 32.0,
+    "s1": 40.0,
+    "side": 1,
+    "d": 14.5,
+    "d0": 9.1,
+    "d1": 19.9,
+    "cx": 17.55,
+    "cz": -35.06,
+    "length": 10.85,
+    "width": 10.8,
+    "ux": -0.9889,
+    "uz": -0.1485,
+    "yawOffset": -1.5191,
+    "height": 18.0,
+    "roofShape": "flat",
+    "area": 92.3,
+    "footprint": [
+      [
+        13.33,
+        -38.48
+      ],
+      [
+        12.76,
+        -37.61
+      ],
+      [
+        12.39,
+        -36.72
+      ],
+      [
+        12.18,
+        -35.82
+      ],
+      [
+        12.13,
+        -34.97
+      ],
+      [
+        12.45,
+        -33.21
+      ],
+      [
+        12.82,
+        -32.41
+      ],
+      [
+        13.35,
+        -31.63
+      ],
+      [
+        14.0,
+        -30.96
+      ],
+      [
+        14.84,
+        -30.37
+      ],
+      [
+        15.95,
+        -29.88
+      ],
+      [
+        17.31,
+        -29.64
+      ],
+      [
+        18.4,
+        -29.7
+      ],
+      [
+        19.37,
+        -29.94
+      ],
+      [
+        20.19,
+        -30.31
+      ],
+      [
+        20.89,
+        -30.78
+      ],
+      [
+        21.58,
+        -31.41
+      ],
+      [
+        22.26,
+        -32.34
+      ],
+      [
+        22.68,
+        -33.26
+      ],
+      [
+        22.87,
+        -33.94
+      ],
+      [
+        22.98,
+        -34.91
+      ],
+      [
+        22.9,
+        -36.07
+      ],
+      [
+        22.61,
+        -37.05
+      ],
+      [
+        21.99,
+        -38.21
+      ],
+      [
+        21.28,
+        -39.02
+      ],
+      [
+        20.17,
+        -39.82
+      ],
+      [
+        18.94,
+        -40.32
+      ],
+      [
+        17.77,
+        -40.49
+      ],
+      [
+        16.89,
+        -40.46
+      ],
+      [
+        15.37,
+        -40.04
+      ],
+      [
+        14.43,
+        -39.5
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_34404652",
+    "name": "Palazzina Box",
+    "building": "commercial",
+    "kind": "pit_building",
+    "style": "modern_glass",
+    "s": 124.0,
+    "s0": 8.0,
+    "s1": 240.0,
+    "side": 1,
+    "d": 40.6,
+    "d0": 27.2,
+    "d1": 53.5,
+    "cx": 52.25,
+    "cz": -121.43,
+    "length": 230.2,
+    "width": 25.26,
+    "ux": -0.1044,
+    "uz": 0.9945,
+    "yawOffset": 0.0067,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 5778.6,
+    "footprint": [
+      [
+        27.67,
+        -8.28
+      ],
+      [
+        52.8,
+        -5.63
+      ],
+      [
+        76.5,
+        -234.54
+      ],
+      [
+        51.7,
+        -237.22
+      ],
+      [
+        30.38,
+        -34.08
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_34404645",
+    "name": "Tribuna Laterale Destra",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 150.0,
+    "s0": 40.0,
+    "s1": 260.0,
+    "side": -1,
+    "d": 32.1,
+    "d0": 18.3,
+    "d1": 46.1,
+    "cx": -17.55,
+    "cz": -154.4,
+    "length": 219.91,
+    "width": 24.87,
+    "ux": -0.0854,
+    "uz": 0.9963,
+    "yawOffset": -0.013,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 5469.7,
+    "footprint": [
+      [
+        -39.33,
+        -45.91
+      ],
+      [
+        -14.54,
+        -43.79
+      ],
+      [
+        4.23,
+        -262.89
+      ],
+      [
+        -20.55,
+        -265.02
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194739932",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 292.0,
+    "s0": 284.0,
+    "s1": 300.0,
+    "side": 1,
+    "d": 104.9,
+    "d0": 100.2,
+    "d1": 109.5,
+    "cx": 132.78,
+    "cz": -281.22,
+    "length": 14.97,
+    "width": 9.07,
+    "ux": 0.0885,
+    "uz": -0.9961,
+    "yawOffset": -0.011,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 135.7,
+    "footprint": [
+      [
+        128.93,
+        -289.08
+      ],
+      [
+        137.96,
+        -288.28
+      ],
+      [
+        136.64,
+        -273.36
+      ],
+      [
+        127.61,
+        -274.16
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194739930",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 294.0,
+    "s0": 292.0,
+    "s1": 296.0,
+    "side": 1,
+    "d": 72.2,
+    "d0": 62.1,
+    "d1": 82.4,
+    "cx": 100.41,
+    "cz": -285.47,
+    "length": 20.2,
+    "width": 5.09,
+    "ux": -0.997,
+    "uz": -0.077,
+    "yawOffset": 1.5484,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 102.6,
+    "footprint": [
+      [
+        90.54,
+        -288.77
+      ],
+      [
+        110.68,
+        -287.22
+      ],
+      [
+        110.28,
+        -282.15
+      ],
+      [
+        90.15,
+        -283.71
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194739933",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 294.0,
+    "s0": 292.0,
+    "s1": 296.0,
+    "side": 1,
+    "d": 89.9,
+    "d0": 84.8,
+    "d1": 95.0,
+    "cx": 118.07,
+    "cz": -284.42,
+    "length": 10.1,
+    "width": 5.18,
+    "ux": -0.997,
+    "uz": -0.077,
+    "yawOffset": 1.5484,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 52.3,
+    "footprint": [
+      [
+        113.24,
+        -287.39
+      ],
+      [
+        123.3,
+        -286.61
+      ],
+      [
+        122.91,
+        -281.45
+      ],
+      [
+        112.84,
+        -282.23
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194458105",
+    "name": "Hospitality Building",
+    "building": "commercial",
+    "kind": "pit_building",
+    "style": "modern_glass",
+    "s": 298.0,
+    "s0": 252.0,
+    "s1": 344.0,
+    "side": 1,
+    "d": 38.3,
+    "d0": 23.4,
+    "d1": 53.2,
+    "cx": 67.23,
+    "cz": -294.77,
+    "length": 90.33,
+    "width": 29.19,
+    "ux": 0.0916,
+    "uz": -0.9958,
+    "yawOffset": -0.0078,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 2636.3,
+    "footprint": [
+      [
+        56.83,
+        -341.09
+      ],
+      [
+        85.89,
+        -338.41
+      ],
+      [
+        77.63,
+        -248.46
+      ],
+      [
+        48.56,
+        -251.14
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193647796",
+    "name": "Tribuna Centrale",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 310.0,
+    "s0": 276.0,
+    "s1": 344.0,
+    "side": -1,
+    "d": 36.5,
+    "d0": 24.1,
+    "d1": 48.9,
+    "cx": -6.02,
+    "cz": -314.1,
+    "length": 67.34,
+    "width": 23.51,
+    "ux": 0.1177,
+    "uz": -0.993,
+    "yawOffset": 0.0193,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 1582.7,
+    "footprint": [
+      [
+        -13.73,
+        -348.92
+      ],
+      [
+        9.61,
+        -346.15
+      ],
+      [
+        1.69,
+        -279.28
+      ],
+      [
+        -21.66,
+        -282.05
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194739931",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 314.0,
+    "s0": 312.0,
+    "s1": 316.0,
+    "side": 1,
+    "d": 76.1,
+    "d0": 69.6,
+    "d1": 82.7,
+    "cx": 106.37,
+    "cz": -305.68,
+    "length": 13.17,
+    "width": 5.6,
+    "ux": 0.9955,
+    "uz": 0.0948,
+    "yawOffset": 1.5671,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 73.7,
+    "footprint": [
+      [
+        100.08,
+        -309.09
+      ],
+      [
+        113.19,
+        -307.85
+      ],
+      [
+        112.66,
+        -302.27
+      ],
+      [
+        99.55,
+        -303.52
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193647800",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 328.0,
+    "s0": 324.0,
+    "s1": 332.0,
+    "side": 1,
+    "d": 96.6,
+    "d0": 60.4,
+    "d1": 132.8,
+    "cx": 127.97,
+    "cz": -316.51,
+    "length": 72.35,
+    "width": 6.87,
+    "ux": 0.9949,
+    "uz": 0.1004,
+    "yawOffset": -1.5682,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 496.9,
+    "footprint": [
+      [
+        91.63,
+        -316.74
+      ],
+      [
+        92.32,
+        -323.57
+      ],
+      [
+        164.3,
+        -316.3
+      ],
+      [
+        163.62,
+        -309.46
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194751178",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 362.0,
+    "s0": 356.0,
+    "s1": 368.0,
+    "side": 1,
+    "d": 53.9,
+    "d0": 50.1,
+    "d1": 57.7,
+    "cx": 88.87,
+    "cz": -355.63,
+    "length": 12.24,
+    "width": 7.45,
+    "ux": -0.1083,
+    "uz": 0.9941,
+    "yawOffset": 0.0129,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 91.2,
+    "footprint": [
+      [
+        85.83,
+        -362.11
+      ],
+      [
+        93.23,
+        -361.31
+      ],
+      [
+        91.91,
+        -349.14
+      ],
+      [
+        84.5,
+        -349.94
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193647797",
+    "name": "Vecchie rimesse",
+    "building": "service",
+    "kind": "circuit_building",
+    "style": "industrial_hall",
+    "s": 366.0,
+    "s0": 360.0,
+    "s1": 372.0,
+    "side": 1,
+    "d": 98.6,
+    "d0": 66.2,
+    "d1": 131.0,
+    "cx": 133.81,
+    "cz": -356.05,
+    "length": 64.85,
+    "width": 12.45,
+    "ux": 0.9954,
+    "uz": 0.0961,
+    "yawOffset": -1.5694,
+    "height": 7.2,
+    "roofShape": "flat",
+    "area": 807.2,
+    "footprint": [
+      [
+        102.14,
+        -365.36
+      ],
+      [
+        166.68,
+        -359.13
+      ],
+      [
+        165.49,
+        -346.74
+      ],
+      [
+        100.95,
+        -352.97
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193647795",
+    "name": "Tribuna Laterale Sinistra",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 396.0,
+    "s0": 360.0,
+    "s1": 432.0,
+    "side": -1,
+    "d": 31.3,
+    "d0": 20.0,
+    "d1": 42.6,
+    "cx": 7.27,
+    "cz": -397.75,
+    "length": 73.66,
+    "width": 21.7,
+    "ux": -0.1048,
+    "uz": 0.9945,
+    "yawOffset": 0.0123,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 1598.2,
+    "footprint": [
+      [
+        0.34,
+        -435.52
+      ],
+      [
+        21.92,
+        -433.24
+      ],
+      [
+        14.2,
+        -359.99
+      ],
+      [
+        -7.38,
+        -362.27
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194742580",
+    "name": "tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 404.0,
+    "s0": 368.0,
+    "s1": 440.0,
+    "side": 1,
+    "d": 27.1,
+    "d0": 21.4,
+    "d1": 32.9,
+    "cx": 66.13,
+    "cz": -399.98,
+    "length": 71.79,
+    "width": 11.06,
+    "ux": -0.0985,
+    "uz": 0.9951,
+    "yawOffset": 0.0065,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 794.0,
+    "footprint": [
+      [
+        64.16,
+        -436.24
+      ],
+      [
+        75.17,
+        -435.15
+      ],
+      [
+        68.1,
+        -363.72
+      ],
+      [
+        57.1,
+        -364.8
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231257063",
+    "name": "Tribuna Piscina",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 510.0,
+    "s0": 468.0,
+    "s1": 552.0,
+    "side": -1,
+    "d": 23.4,
+    "d0": 17.6,
+    "d1": 29.0,
+    "cx": 25.42,
+    "cz": -511.44,
+    "length": 82.67,
+    "width": 10.88,
+    "ux": 0.0801,
+    "uz": -0.9968,
+    "yawOffset": -0.0061,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 898.9,
+    "footprint": [
+      [
+        16.69,
+        -470.67
+      ],
+      [
+        27.53,
+        -469.8
+      ],
+      [
+        34.15,
+        -552.2
+      ],
+      [
+        23.32,
+        -553.07
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231026018",
+    "name": "Tribuna Alta Velocità",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 702.0,
+    "s0": 656.0,
+    "s1": 748.0,
+    "side": 1,
+    "d": 28.5,
+    "d0": 21.7,
+    "d1": 35.2,
+    "cx": 93.3,
+    "cz": -698.89,
+    "length": 91.31,
+    "width": 11.67,
+    "ux": 0.1047,
+    "uz": -0.9945,
+    "yawOffset": 0.0202,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 1065.6,
+    "footprint": [
+      [
+        92.27,
+        -744.91
+      ],
+      [
+        103.88,
+        -743.68
+      ],
+      [
+        94.32,
+        -652.87
+      ],
+      [
+        82.72,
+        -654.09
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_1529562455",
+    "name": "grandstand",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 704.0,
+    "s0": 680.0,
+    "s1": 728.0,
+    "side": -1,
+    "d": 23.3,
+    "d0": 18.0,
+    "d1": 28.8,
+    "cx": 41.76,
+    "cz": -703.66,
+    "length": 50.11,
+    "width": 10.29,
+    "ux": 0.0681,
+    "uz": -0.9977,
+    "yawOffset": -0.0164,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 507.9,
+    "footprint": [
+      [
+        38.32,
+        -728.8
+      ],
+      [
+        48.6,
+        -728.3
+      ],
+      [
+        44.95,
+        -678.46
+      ],
+      [
+        34.92,
+        -679.01
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_300711478",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 720.0,
+    "s0": 712.0,
+    "s1": 728.0,
+    "side": -1,
+    "d": 124.7,
+    "d0": 117.9,
+    "d1": 131.4,
+    "cx": -57.8,
+    "cz": -729.27,
+    "length": 15.9,
+    "width": 12.21,
+    "ux": 0.1679,
+    "uz": -0.9858,
+    "yawOffset": 0.0837,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 194.1,
+    "footprint": [
+      [
+        -62.48,
+        -738.13
+      ],
+      [
+        -50.45,
+        -736.08
+      ],
+      [
+        -53.12,
+        -720.41
+      ],
+      [
+        -65.15,
+        -722.46
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231026024",
+    "name": "Tribuna Alta Velocità",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 798.0,
+    "s0": 752.0,
+    "s1": 844.0,
+    "side": 1,
+    "d": 37.8,
+    "d0": 24.3,
+    "d1": 51.3,
+    "cx": 110.75,
+    "cz": -793.44,
+    "length": 89.85,
+    "width": 11.64,
+    "ux": 0.2567,
+    "uz": -0.9665,
+    "yawOffset": 0.1737,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 1046.0,
+    "footprint": [
+      [
+        116.66,
+        -838.35
+      ],
+      [
+        127.91,
+        -835.37
+      ],
+      [
+        104.85,
+        -748.53
+      ],
+      [
+        93.6,
+        -751.51
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231026025",
+    "name": "Tribuna Alta Velocità",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 874.0,
+    "s0": 848.0,
+    "s1": 900.0,
+    "side": 1,
+    "d": 54.8,
+    "d0": 41.2,
+    "d1": 68.5,
+    "cx": 133.95,
+    "cz": -864.68,
+    "length": 51.15,
+    "width": 11.63,
+    "ux": -0.396,
+    "uz": 0.9182,
+    "yawOffset": 0.3232,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 594.7,
+    "footprint": [
+      [
+        118.48,
+        -843.5
+      ],
+      [
+        129.16,
+        -838.9
+      ],
+      [
+        149.41,
+        -885.85
+      ],
+      [
+        138.74,
+        -890.47
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_561721691",
+    "name": "grandstand",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 998.0,
+    "s0": 992.0,
+    "s1": 1004.0,
+    "side": 1,
+    "d": 32.5,
+    "d0": 27.3,
+    "d1": 37.8,
+    "cx": 158.11,
+    "cz": -964.75,
+    "length": 12.78,
+    "width": 7.88,
+    "ux": -0.4411,
+    "uz": -0.8975,
+    "yawOffset": -0.2116,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 100.6,
+    "footprint": [
+      [
+        151.76,
+        -968.75
+      ],
+      [
+        157.4,
+        -957.28
+      ],
+      [
+        164.46,
+        -960.76
+      ],
+      [
+        158.83,
+        -972.22
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231026019",
+    "name": "Tribuna Prima Variante Esterna",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 1040.0,
+    "s0": 948.0,
+    "s1": 1132.0,
+    "side": -1,
+    "d": 49.8,
+    "d0": 0.1,
+    "d1": 73.7,
+    "cx": 59.94,
+    "cz": -1013.34,
+    "length": 145.93,
+    "width": 26.84,
+    "ux": 0.0772,
+    "uz": -0.997,
+    "yawOffset": 0.3471,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 3916.3,
+    "footprint": [
+      [
+        40.94,
+        -941.64
+      ],
+      [
+        67.7,
+        -939.56
+      ],
+      [
+        78.96,
+        -1085.05
+      ],
+      [
+        52.19,
+        -1087.12
+      ],
+      [
+        43.95,
+        -980.55
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_221128989",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 1528.0,
+    "s0": 1524.0,
+    "s1": 1532.0,
+    "side": -1,
+    "d": 76.3,
+    "d0": 70.0,
+    "d1": 82.5,
+    "cx": 174.38,
+    "cz": -1508.94,
+    "length": 9.49,
+    "width": 8.33,
+    "ux": -0.093,
+    "uz": -0.9957,
+    "yawOffset": -1.0054,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 79.0,
+    "footprint": [
+      [
+        178.08,
+        -1514.05
+      ],
+      [
+        178.96,
+        -1504.6
+      ],
+      [
+        170.67,
+        -1503.83
+      ],
+      [
+        169.79,
+        -1513.28
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_221129001",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 1558.0,
+    "s0": 1548.0,
+    "s1": 1568.0,
+    "side": -1,
+    "d": 111.5,
+    "d0": 101.9,
+    "d1": 121.3,
+    "cx": 183.43,
+    "cz": -1558.76,
+    "length": 24.5,
+    "width": 6.47,
+    "ux": 0.9997,
+    "uz": 0.0257,
+    "yawOffset": 0.6007,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 158.1,
+    "footprint": [
+      [
+        171.27,
+        -1562.31
+      ],
+      [
+        195.76,
+        -1561.67
+      ],
+      [
+        195.59,
+        -1555.21
+      ],
+      [
+        171.1,
+        -1555.86
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_221128974",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 1726.0,
+    "s0": 1712.0,
+    "s1": 1740.0,
+    "side": -1,
+    "d": 84.2,
+    "d0": 62.5,
+    "d1": 106.1,
+    "cx": 385.31,
+    "cz": -1606.61,
+    "length": 38.45,
+    "width": 31.6,
+    "ux": -0.0074,
+    "uz": 1.0,
+    "yawOffset": -1.3916,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 940.7,
+    "footprint": [
+      [
+        385.77,
+        -1596.0
+      ],
+      [
+        375.7,
+        -1596.08
+      ],
+      [
+        375.79,
+        -1606.85
+      ],
+      [
+        369.51,
+        -1606.91
+      ],
+      [
+        369.65,
+        -1625.95
+      ],
+      [
+        400.61,
+        -1625.73
+      ],
+      [
+        400.47,
+        -1606.63
+      ],
+      [
+        397.41,
+        -1606.66
+      ],
+      [
+        397.34,
+        -1596.1
+      ],
+      [
+        401.03,
+        -1596.07
+      ],
+      [
+        400.97,
+        -1587.27
+      ],
+      [
+        392.12,
+        -1587.33
+      ],
+      [
+        392.13,
+        -1589.61
+      ],
+      [
+        385.73,
+        -1589.66
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193503304",
+    "name": "PalaRovagnati",
+    "building": "stadium",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 1872.0,
+    "s0": 1848.0,
+    "s1": 1896.0,
+    "side": -1,
+    "d": 91.2,
+    "d0": 60.3,
+    "d1": 122.2,
+    "cx": 539.53,
+    "cz": -1629.33,
+    "length": 58.18,
+    "width": 41.96,
+    "ux": -0.0179,
+    "uz": 0.9998,
+    "yawOffset": -1.4762,
+    "height": 3.5,
+    "roofShape": "flat",
+    "area": 2440.5,
+    "footprint": [
+      [
+        519.09,
+        -1658.79
+      ],
+      [
+        561.03,
+        -1658.04
+      ],
+      [
+        559.99,
+        -1599.87
+      ],
+      [
+        518.04,
+        -1600.63
+      ]
+    ],
+    "hasAddress": true
+  },
+  {
+    "source": "osm_way_231265139",
+    "name": "Tribuna Seconda Variante",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 2262.0,
+    "s0": 2252.0,
+    "s1": 2272.0,
+    "side": 1,
+    "d": 50.3,
+    "d0": 36.5,
+    "d1": 64.2,
+    "cx": 922.67,
+    "cz": -1565.57,
+    "length": 28.18,
+    "width": 9.17,
+    "ux": -0.3719,
+    "uz": 0.9283,
+    "yawOffset": -0.8965,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 258.1,
+    "footprint": [
+      [
+        913.17,
+        -1554.19
+      ],
+      [
+        921.67,
+        -1550.79
+      ],
+      [
+        932.16,
+        -1576.93
+      ],
+      [
+        923.65,
+        -1580.35
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231265140",
+    "name": "Tribuna Roggia",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 2290.0,
+    "s0": 2276.0,
+    "s1": 2304.0,
+    "side": 1,
+    "d": 34.4,
+    "d0": 27.3,
+    "d1": 41.6,
+    "cx": 944.48,
+    "cz": -1589.15,
+    "length": 27.2,
+    "width": 8.96,
+    "ux": -0.8667,
+    "uz": 0.4988,
+    "yawOffset": -0.2046,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 243.5,
+    "footprint": [
+      [
+        930.47,
+        -1586.25
+      ],
+      [
+        934.93,
+        -1578.48
+      ],
+      [
+        958.5,
+        -1592.05
+      ],
+      [
+        954.04,
+        -1599.81
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465597",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 2360.0,
+    "s0": 2352.0,
+    "s1": 2368.0,
+    "side": -1,
+    "d": 50.1,
+    "d0": 43.0,
+    "d1": 57.3,
+    "cx": 984.01,
+    "cz": -1692.06,
+    "length": 13.99,
+    "width": 12.14,
+    "ux": 0.9876,
+    "uz": -0.1573,
+    "yawOffset": 0.1692,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 169.9,
+    "footprint": [
+      [
+        976.15,
+        -1696.96
+      ],
+      [
+        989.96,
+        -1699.16
+      ],
+      [
+        991.87,
+        -1687.16
+      ],
+      [
+        978.06,
+        -1684.96
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465602",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2360.0,
+    "s0": 2352.0,
+    "s1": 2368.0,
+    "side": -1,
+    "d": 90.0,
+    "d0": 56.2,
+    "d1": 123.8,
+    "cx": 973.75,
+    "cz": -1730.7,
+    "length": 67.34,
+    "width": 6.7,
+    "ux": 0.1693,
+    "uz": 0.9856,
+    "yawOffset": -1.4137,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 451.2,
+    "footprint": [
+      [
+        964.74,
+        -1763.31
+      ],
+      [
+        971.35,
+        -1764.45
+      ],
+      [
+        982.75,
+        -1698.08
+      ],
+      [
+        976.15,
+        -1696.96
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465611",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2372.0,
+    "s0": 2368.0,
+    "s1": 2376.0,
+    "side": -1,
+    "d": 110.9,
+    "d0": 99.9,
+    "d1": 121.9,
+    "cx": 978.07,
+    "cz": -1754.21,
+    "length": 21.13,
+    "width": 8.56,
+    "ux": -0.1921,
+    "uz": -0.9814,
+    "yawOffset": -1.441,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 180.8,
+    "footprint": [
+      [
+        975.9,
+        -1743.01
+      ],
+      [
+        971.84,
+        -1763.75
+      ],
+      [
+        980.24,
+        -1765.4
+      ],
+      [
+        984.3,
+        -1744.67
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465622",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 2376.0,
+    "s0": 2368.0,
+    "s1": 2384.0,
+    "side": -1,
+    "d": 44.4,
+    "d0": 38.8,
+    "d1": 50.0,
+    "cx": 1002.69,
+    "cz": -1692.3,
+    "length": 15.31,
+    "width": 9.2,
+    "ux": -0.9821,
+    "uz": 0.1882,
+    "yawOffset": 0.1327,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 140.7,
+    "footprint": [
+      [
+        994.3,
+        -1695.38
+      ],
+      [
+        1009.34,
+        -1698.25
+      ],
+      [
+        1011.07,
+        -1689.22
+      ],
+      [
+        996.03,
+        -1686.34
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465604",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2384.0,
+    "s0": 2372.0,
+    "s1": 2396.0,
+    "side": -1,
+    "d": 87.8,
+    "d0": 75.6,
+    "d1": 99.9,
+    "cx": 996.0,
+    "cz": -1735.77,
+    "length": 21.1,
+    "width": 20.47,
+    "ux": -0.15,
+    "uz": -0.9887,
+    "yawOffset": -1.4014,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 431.8,
+    "footprint": [
+      [
+        984.3,
+        -1744.67
+      ],
+      [
+        1004.53,
+        -1747.73
+      ],
+      [
+        1007.7,
+        -1726.88
+      ],
+      [
+        987.46,
+        -1723.8
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465608",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2390.0,
+    "s0": 2376.0,
+    "s1": 2404.0,
+    "side": -1,
+    "d": 123.5,
+    "d0": 97.5,
+    "d1": 149.4,
+    "cx": 990.65,
+    "cz": -1771.63,
+    "length": 49.68,
+    "width": 19.45,
+    "ux": 0.1768,
+    "uz": 0.9842,
+    "yawOffset": -1.4297,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 966.3,
+    "footprint": [
+      [
+        995.83,
+        -1797.8
+      ],
+      [
+        1004.62,
+        -1748.91
+      ],
+      [
+        985.47,
+        -1745.47
+      ],
+      [
+        976.69,
+        -1794.35
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465618",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 2394.0,
+    "s0": 2384.0,
+    "s1": 2404.0,
+    "side": -1,
+    "d": 44.8,
+    "d0": 36.5,
+    "d1": 53.2,
+    "cx": 1018.62,
+    "cz": -1698.05,
+    "length": 17.52,
+    "width": 14.52,
+    "ux": 0.9821,
+    "uz": -0.1881,
+    "yawOffset": 0.1296,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 254.2,
+    "footprint": [
+      [
+        1008.65,
+        -1703.54
+      ],
+      [
+        1025.85,
+        -1706.82
+      ],
+      [
+        1028.58,
+        -1692.57
+      ],
+      [
+        1011.38,
+        -1689.28
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465625",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2400.0,
+    "s0": 2392.0,
+    "s1": 2408.0,
+    "side": -1,
+    "d": 75.7,
+    "d0": 53.5,
+    "d1": 97.9,
+    "cx": 1016.59,
+    "cz": -1729.89,
+    "length": 43.35,
+    "width": 10.73,
+    "ux": 0.1774,
+    "uz": 0.9841,
+    "yawOffset": -1.4312,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 465.3,
+    "footprint": [
+      [
+        1007.46,
+        -1750.27
+      ],
+      [
+        1018.02,
+        -1752.17
+      ],
+      [
+        1025.71,
+        -1709.51
+      ],
+      [
+        1015.15,
+        -1707.61
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465617",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2418.0,
+    "s0": 2404.0,
+    "s1": 2432.0,
+    "side": -1,
+    "d": 70.6,
+    "d0": 45.1,
+    "d1": 96.0,
+    "cx": 1033.43,
+    "cz": -1730.0,
+    "length": 48.51,
+    "width": 20.26,
+    "ux": -0.1698,
+    "uz": -0.9855,
+    "yawOffset": -1.4237,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 982.5,
+    "footprint": [
+      [
+        1039.29,
+        -1755.62
+      ],
+      [
+        1047.53,
+        -1707.82
+      ],
+      [
+        1027.57,
+        -1704.38
+      ],
+      [
+        1019.33,
+        -1752.19
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465631",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2420.0,
+    "s0": 2404.0,
+    "s1": 2436.0,
+    "side": -1,
+    "d": 119.6,
+    "d0": 95.2,
+    "d1": 142.4,
+    "cx": 1022.17,
+    "cz": -1777.92,
+    "length": 45.7,
+    "width": 25.91,
+    "ux": 0.1851,
+    "uz": 0.9827,
+    "yawOffset": -1.4389,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 766.2,
+    "footprint": [
+      [
+        1016.9,
+        -1800.17
+      ],
+      [
+        1030.68,
+        -1802.76
+      ],
+      [
+        1039.13,
+        -1757.86
+      ],
+      [
+        1013.67,
+        -1753.06
+      ],
+      [
+        1011.71,
+        -1763.46
+      ],
+      [
+        1023.41,
+        -1765.65
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465593",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 2566.0,
+    "s0": 2564.0,
+    "s1": 2568.0,
+    "side": -1,
+    "d": 125.4,
+    "d0": 118.9,
+    "d1": 132.2,
+    "cx": 1272.79,
+    "cz": -1776.62,
+    "length": 10.73,
+    "width": 7.86,
+    "ux": -0.0204,
+    "uz": -0.9998,
+    "yawOffset": 0.8874,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 84.3,
+    "footprint": [
+      [
+        1276.61,
+        -1782.07
+      ],
+      [
+        1276.83,
+        -1771.34
+      ],
+      [
+        1268.98,
+        -1771.18
+      ],
+      [
+        1268.76,
+        -1781.91
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193465629",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 2582.0,
+    "s0": 2576.0,
+    "s1": 2588.0,
+    "side": -1,
+    "d": 97.7,
+    "d0": 92.8,
+    "d1": 111.9,
+    "cx": 1281.08,
+    "cz": -1731.85,
+    "length": 24.63,
+    "width": 16.73,
+    "ux": 0.1318,
+    "uz": 0.9913,
+    "yawOffset": 0.5862,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 244.1,
+    "footprint": [
+      [
+        1271.17,
+        -1742.95
+      ],
+      [
+        1287.75,
+        -1745.15
+      ],
+      [
+        1290.99,
+        -1720.74
+      ],
+      [
+        1284.69,
+        -1719.91
+      ],
+      [
+        1282.56,
+        -1735.95
+      ],
+      [
+        1272.28,
+        -1734.58
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_224281299",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 2614.0,
+    "s0": 2612.0,
+    "s1": 2616.0,
+    "side": -1,
+    "d": 105.8,
+    "d0": 101.1,
+    "d1": 110.6,
+    "cx": 1327.5,
+    "cz": -1659.81,
+    "length": 8.87,
+    "width": 6.33,
+    "ux": 1.0,
+    "uz": -0.0023,
+    "yawOffset": -1.3706,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 54.5,
+    "footprint": [
+      [
+        1323.06,
+        -1662.96
+      ],
+      [
+        1323.32,
+        -1656.64
+      ],
+      [
+        1331.94,
+        -1656.66
+      ],
+      [
+        1331.66,
+        -1662.98
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193475026",
+    "name": "Serraglio dei cervi",
+    "building": "farm",
+    "kind": "chalet",
+    "style": "brick_villa",
+    "s": 3388.0,
+    "s0": 3380.0,
+    "s1": 3396.0,
+    "side": 1,
+    "d": 40.1,
+    "d0": 32.1,
+    "d1": 48.0,
+    "cx": 793.94,
+    "cz": -1130.59,
+    "length": 12.43,
+    "width": 10.37,
+    "ux": -0.1704,
+    "uz": 0.9854,
+    "yawOffset": -0.6692,
+    "height": 6.2,
+    "roofShape": "gabled",
+    "area": 128.9,
+    "footprint": [
+      [
+        789.89,
+        -1137.6
+      ],
+      [
+        800.11,
+        -1135.83
+      ],
+      [
+        797.99,
+        -1123.58
+      ],
+      [
+        787.77,
+        -1125.35
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231026027",
+    "name": "Tribuna Ascari Tre",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 3944.0,
+    "s0": 3932.0,
+    "s1": 3956.0,
+    "side": 1,
+    "d": 22.1,
+    "d0": 17.6,
+    "d1": 29.8,
+    "cx": 386.26,
+    "cz": -748.25,
+    "length": 32.47,
+    "width": 8.86,
+    "ux": 0.7447,
+    "uz": -0.6674,
+    "yawOffset": 0.0384,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 287.6,
+    "footprint": [
+      [
+        371.21,
+        -740.72
+      ],
+      [
+        377.12,
+        -734.12
+      ],
+      [
+        401.31,
+        -755.79
+      ],
+      [
+        395.4,
+        -762.38
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457674",
+    "name": "Tribuna Ascari Due",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4060.0,
+    "s0": 4012.0,
+    "s1": 4108.0,
+    "side": 1,
+    "d": 78.6,
+    "d0": 69.9,
+    "d1": 80.9,
+    "cx": 318.0,
+    "cz": -652.74,
+    "length": 31.13,
+    "width": 5.53,
+    "ux": 0.1756,
+    "uz": -0.9845,
+    "yawOffset": -0.2174,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 172.2,
+    "footprint": [
+      [
+        318.01,
+        -668.54
+      ],
+      [
+        323.45,
+        -667.57
+      ],
+      [
+        317.99,
+        -636.93
+      ],
+      [
+        312.54,
+        -637.9
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457677",
+    "name": "Tribuna Amici Autodromo",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4128.0,
+    "s0": 4120.0,
+    "s1": 4136.0,
+    "side": 1,
+    "d": 63.0,
+    "d0": 52.5,
+    "d1": 73.7,
+    "cx": 306.86,
+    "cz": -619.89,
+    "length": 20.9,
+    "width": 9.57,
+    "ux": -0.1849,
+    "uz": 0.9827,
+    "yawOffset": -0.7668,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 200.0,
+    "footprint": [
+      [
+        304.09,
+        -631.04
+      ],
+      [
+        313.49,
+        -629.27
+      ],
+      [
+        309.63,
+        -608.74
+      ],
+      [
+        300.22,
+        -610.5
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457685",
+    "name": "Tribuna Ascari Uno",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4140.0,
+    "s0": 4136.0,
+    "s1": 4144.0,
+    "side": 1,
+    "d": 46.4,
+    "d0": 37.3,
+    "d1": 55.8,
+    "cx": 302.75,
+    "cz": -593.98,
+    "length": 19.98,
+    "width": 8.27,
+    "ux": 0.0954,
+    "uz": -0.9954,
+    "yawOffset": -0.6857,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 165.0,
+    "footprint": [
+      [
+        299.59,
+        -604.32
+      ],
+      [
+        307.81,
+        -603.53
+      ],
+      [
+        305.9,
+        -583.65
+      ],
+      [
+        297.68,
+        -584.43
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231260684",
+    "name": "Tribuna Ascari",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4168.0,
+    "s0": 4144.0,
+    "s1": 4192.0,
+    "side": 1,
+    "d": 30.7,
+    "d0": 24.4,
+    "d1": 42.5,
+    "cx": 298.91,
+    "cz": -549.8,
+    "length": 59.99,
+    "width": 9.4,
+    "ux": -0.097,
+    "uz": 0.9953,
+    "yawOffset": -0.0616,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 558.2,
+    "footprint": [
+      [
+        297.14,
+        -580.11
+      ],
+      [
+        306.49,
+        -579.2
+      ],
+      [
+        300.67,
+        -519.49
+      ],
+      [
+        291.32,
+        -520.4
+      ],
+      [
+        296.77,
+        -574.42
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457688",
+    "name": "Tribuna Uscita Ascari A",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4308.0,
+    "s0": 4284.0,
+    "s1": 4332.0,
+    "side": 1,
+    "d": 33.7,
+    "d0": 28.2,
+    "d1": 39.2,
+    "cx": 277.45,
+    "cz": -404.15,
+    "length": 48.13,
+    "width": 9.51,
+    "ux": -0.0887,
+    "uz": 0.9961,
+    "yawOffset": -0.0319,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 457.7,
+    "footprint": [
+      [
+        274.85,
+        -428.54
+      ],
+      [
+        284.32,
+        -427.7
+      ],
+      [
+        280.05,
+        -379.76
+      ],
+      [
+        270.58,
+        -380.61
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194739934",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 4310.0,
+    "s0": 4304.0,
+    "s1": 4316.0,
+    "side": 1,
+    "d": 106.3,
+    "d0": 98.2,
+    "d1": 114.4,
+    "cx": 204.98,
+    "cz": -409.66,
+    "length": 16.17,
+    "width": 9.89,
+    "ux": 0.9923,
+    "uz": 0.1235,
+    "yawOffset": -1.5674,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 159.9,
+    "footprint": [
+      [
+        197.57,
+        -415.57
+      ],
+      [
+        213.62,
+        -413.57
+      ],
+      [
+        212.39,
+        -403.76
+      ],
+      [
+        196.35,
+        -405.76
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457680",
+    "name": "Tribuna Uscita Ascari B",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4356.0,
+    "s0": 4340.0,
+    "s1": 4372.0,
+    "side": 1,
+    "d": 30.2,
+    "d0": 25.1,
+    "d1": 35.3,
+    "cx": 275.13,
+    "cz": -354.85,
+    "length": 30.54,
+    "width": 9.47,
+    "ux": -0.0881,
+    "uz": 0.9961,
+    "yawOffset": -0.0256,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 289.1,
+    "footprint": [
+      [
+        271.76,
+        -370.48
+      ],
+      [
+        281.19,
+        -369.65
+      ],
+      [
+        278.5,
+        -339.23
+      ],
+      [
+        269.06,
+        -340.06
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194739935",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 4374.0,
+    "s0": 4364.0,
+    "s1": 4384.0,
+    "side": 1,
+    "d": 102.0,
+    "d0": 86.6,
+    "d1": 117.5,
+    "cx": 201.59,
+    "cz": -344.13,
+    "length": 30.84,
+    "width": 19.64,
+    "ux": -0.9937,
+    "uz": -0.1119,
+    "yawOffset": -1.5685,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 403.5,
+    "footprint": [
+      [
+        187.37,
+        -355.61
+      ],
+      [
+        218.01,
+        -352.16
+      ],
+      [
+        216.94,
+        -342.65
+      ],
+      [
+        212.54,
+        -343.15
+      ],
+      [
+        211.41,
+        -333.15
+      ],
+      [
+        200.1,
+        -334.42
+      ],
+      [
+        201.27,
+        -344.83
+      ],
+      [
+        186.34,
+        -346.51
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193647798",
+    "name": "Padiglione Esposizioni",
+    "building": "public",
+    "kind": "circuit_building",
+    "style": "modern_glass",
+    "s": 4388.0,
+    "s0": 4360.0,
+    "s1": 4416.0,
+    "side": 1,
+    "d": 56.4,
+    "d0": 39.6,
+    "d1": 73.6,
+    "cx": 245.38,
+    "cz": -324.75,
+    "length": 48.57,
+    "width": 28.95,
+    "ux": -0.4485,
+    "uz": -0.8938,
+    "yawOffset": -0.5728,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 959.7,
+    "footprint": [
+      [
+        228.3,
+        -326.5
+      ],
+      [
+        247.43,
+        -352.94
+      ],
+      [
+        262.1,
+        -323.23
+      ],
+      [
+        243.34,
+        -296.55
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457686",
+    "name": "Tribuna Museo",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 4388.0,
+    "s0": 4376.0,
+    "s1": 4400.0,
+    "side": 1,
+    "d": 29.6,
+    "d0": 24.9,
+    "d1": 34.4,
+    "cx": 272.17,
+    "cz": -323.26,
+    "length": 20.66,
+    "width": 9.2,
+    "ux": 0.1201,
+    "uz": -0.9928,
+    "yawOffset": 0.0126,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 190.0,
+    "footprint": [
+      [
+        268.84,
+        -334.07
+      ],
+      [
+        277.98,
+        -332.97
+      ],
+      [
+        275.5,
+        -312.46
+      ],
+      [
+        266.36,
+        -313.56
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_193647799",
+    "name": "commercial",
+    "building": "commercial",
+    "kind": "circuit_building",
+    "style": "modern_glass",
+    "s": 4468.0,
+    "s0": 4440.0,
+    "s1": 4496.0,
+    "side": 1,
+    "d": 78.8,
+    "d0": 52.6,
+    "d1": 105.0,
+    "cx": 215.0,
+    "cz": -248.15,
+    "length": 52.18,
+    "width": 51.36,
+    "ux": -0.1199,
+    "uz": 0.9928,
+    "yawOffset": 0.0213,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 2679.7,
+    "footprint": [
+      [
+        192.64,
+        -277.13
+      ],
+      [
+        243.63,
+        -270.97
+      ],
+      [
+        237.37,
+        -219.18
+      ],
+      [
+        186.38,
+        -225.33
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457679",
+    "name": "Tribuna Laterale Parabolica",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 4908.0,
+    "s0": 4872.0,
+    "s1": 4944.0,
+    "side": -1,
+    "d": 24.2,
+    "d0": 17.7,
+    "d1": 30.8,
+    "cx": 273.75,
+    "cz": 199.05,
+    "length": 71.15,
+    "width": 12.49,
+    "ux": -0.1077,
+    "uz": 0.9942,
+    "yawOffset": 0.0084,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 888.1,
+    "footprint": [
+      [
+        271.37,
+        163.01
+      ],
+      [
+        283.79,
+        164.36
+      ],
+      [
+        276.12,
+        235.09
+      ],
+      [
+        263.72,
+        233.74
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457667",
+    "name": "Tribuna Laterale Parabolica",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 4974.0,
+    "s0": 4948.0,
+    "s1": 5000.0,
+    "side": -1,
+    "d": 24.7,
+    "d0": 18.7,
+    "d1": 30.7,
+    "cx": 267.49,
+    "cz": 266.27,
+    "length": 51.75,
+    "width": 12.03,
+    "ux": -0.0986,
+    "uz": 0.9951,
+    "yawOffset": -0.0007,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 622.5,
+    "footprint": [
+      [
+        264.06,
+        239.93
+      ],
+      [
+        276.03,
+        241.12
+      ],
+      [
+        270.93,
+        292.61
+      ],
+      [
+        258.96,
+        291.43
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457675",
+    "name": "Tribuna Laterale Parabolica",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 5022.0,
+    "s0": 5004.0,
+    "s1": 5040.0,
+    "side": -1,
+    "d": 24.8,
+    "d0": 18.4,
+    "d1": 31.3,
+    "cx": 262.95,
+    "cz": 313.43,
+    "length": 34.4,
+    "width": 12.82,
+    "ux": 0.1018,
+    "uz": -0.9948,
+    "yawOffset": 0.0026,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 441.0,
+    "footprint": [
+      [
+        258.32,
+        295.67
+      ],
+      [
+        271.07,
+        296.97
+      ],
+      [
+        267.57,
+        331.19
+      ],
+      [
+        254.82,
+        329.89
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457672",
+    "name": "Tribuna Laterale Parabolica",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 5062.0,
+    "s0": 5044.0,
+    "s1": 5080.0,
+    "side": -1,
+    "d": 24.8,
+    "d0": 18.7,
+    "d1": 30.9,
+    "cx": 258.86,
+    "cz": 353.74,
+    "length": 34.37,
+    "width": 11.94,
+    "ux": -0.0925,
+    "uz": 0.9957,
+    "yawOffset": -0.0068,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 410.2,
+    "footprint": [
+      [
+        254.5,
+        336.08
+      ],
+      [
+        266.39,
+        337.18
+      ],
+      [
+        263.21,
+        371.4
+      ],
+      [
+        251.32,
+        370.29
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457692",
+    "name": "Tribuna Laterale Parabolica",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 5102.0,
+    "s0": 5084.0,
+    "s1": 5120.0,
+    "side": -1,
+    "d": 24.9,
+    "d0": 18.2,
+    "d1": 31.8,
+    "cx": 254.74,
+    "cz": 394.57,
+    "length": 36.62,
+    "width": 12.3,
+    "ux": 0.0778,
+    "uz": -0.997,
+    "yawOffset": -0.0336,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 450.4,
+    "footprint": [
+      [
+        250.03,
+        375.85
+      ],
+      [
+        262.3,
+        376.8
+      ],
+      [
+        259.45,
+        413.3
+      ],
+      [
+        247.18,
+        412.35
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_179794158",
+    "name": "Tribuna Parabolica",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 5158.0,
+    "s0": 5132.0,
+    "s1": 5184.0,
+    "side": -1,
+    "d": 34.6,
+    "d0": 14.6,
+    "d1": 64.4,
+    "cx": 243.21,
+    "cz": 464.84,
+    "length": 81.95,
+    "width": 13.87,
+    "ux": 0.0982,
+    "uz": -0.9952,
+    "yawOffset": -0.5249,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 1136.3,
+    "footprint": [
+      [
+        254.13,
+        424.75
+      ],
+      [
+        246.08,
+        506.3
+      ],
+      [
+        232.29,
+        504.94
+      ],
+      [
+        240.33,
+        423.38
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457687",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5432.0,
+    "s0": 5424.0,
+    "s1": 5440.0,
+    "side": 1,
+    "d": 17.4,
+    "d0": 14.9,
+    "d1": 19.6,
+    "cx": 28.35,
+    "cz": 355.42,
+    "length": 17.75,
+    "width": 4.37,
+    "ux": 0.3011,
+    "uz": 0.9536,
+    "yawOffset": 0.0207,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 77.4,
+    "footprint": [
+      [
+        23.61,
+        347.62
+      ],
+      [
+        27.76,
+        346.3
+      ],
+      [
+        33.11,
+        363.22
+      ],
+      [
+        28.94,
+        364.53
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457670",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5454.0,
+    "s0": 5444.0,
+    "s1": 5464.0,
+    "side": 1,
+    "d": 18.0,
+    "d0": 15.6,
+    "d1": 20.0,
+    "cx": 23.23,
+    "cz": 335.91,
+    "length": 18.75,
+    "width": 4.39,
+    "ux": 0.2416,
+    "uz": 0.9704,
+    "yawOffset": -0.0113,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 82.3,
+    "footprint": [
+      [
+        18.84,
+        327.35
+      ],
+      [
+        23.1,
+        326.29
+      ],
+      [
+        27.63,
+        344.48
+      ],
+      [
+        23.37,
+        345.54
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457684",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5454.0,
+    "s0": 5444.0,
+    "s1": 5464.0,
+    "side": 1,
+    "d": 24.4,
+    "d0": 22.5,
+    "d1": 25.9,
+    "cx": 29.39,
+    "cz": 334.06,
+    "length": 17.61,
+    "width": 3.21,
+    "ux": 0.2509,
+    "uz": 0.968,
+    "yawOffset": -0.0209,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 56.5,
+    "footprint": [
+      [
+        28.73,
+        325.14
+      ],
+      [
+        33.15,
+        342.19
+      ],
+      [
+        30.04,
+        342.98
+      ],
+      [
+        25.63,
+        325.95
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457668",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5476.0,
+    "s0": 5468.0,
+    "s1": 5484.0,
+    "side": 1,
+    "d": 17.8,
+    "d0": 15.2,
+    "d1": 20.2,
+    "cx": 18.94,
+    "cz": 315.82,
+    "length": 17.65,
+    "width": 4.93,
+    "ux": -0.1719,
+    "uz": -0.9851,
+    "yawOffset": -0.0061,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 87.0,
+    "footprint": [
+      [
+        14.99,
+        307.55
+      ],
+      [
+        19.85,
+        306.7
+      ],
+      [
+        22.88,
+        324.08
+      ],
+      [
+        18.03,
+        324.93
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457682",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5476.0,
+    "s0": 5468.0,
+    "s1": 5484.0,
+    "side": 1,
+    "d": 24.3,
+    "d0": 22.5,
+    "d1": 25.9,
+    "cx": 25.21,
+    "cz": 314.08,
+    "length": 16.98,
+    "width": 3.14,
+    "ux": -0.1786,
+    "uz": -0.9839,
+    "yawOffset": -0.0129,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 53.4,
+    "footprint": [
+      [
+        25.24,
+        305.45
+      ],
+      [
+        28.27,
+        322.15
+      ],
+      [
+        25.18,
+        322.71
+      ],
+      [
+        22.14,
+        306.01
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457689",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5498.0,
+    "s0": 5488.0,
+    "s1": 5508.0,
+    "side": 1,
+    "d": 24.5,
+    "d0": 22.7,
+    "d1": 26.1,
+    "cx": 22.73,
+    "cz": 294.19,
+    "length": 17.59,
+    "width": 3.13,
+    "ux": -0.0943,
+    "uz": -0.9955,
+    "yawOffset": 0.0175,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 55.0,
+    "footprint": [
+      [
+        23.46,
+        285.3
+      ],
+      [
+        25.11,
+        302.8
+      ],
+      [
+        22.0,
+        303.09
+      ],
+      [
+        20.35,
+        285.58
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457690",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5498.0,
+    "s0": 5488.0,
+    "s1": 5508.0,
+    "side": 1,
+    "d": 17.5,
+    "d0": 15.4,
+    "d1": 19.4,
+    "cx": 15.76,
+    "cz": 295.2,
+    "length": 18.64,
+    "width": 3.92,
+    "ux": 0.1012,
+    "uz": 0.9949,
+    "yawOffset": 0.0106,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 73.1,
+    "footprint": [
+      [
+        12.87,
+        286.12
+      ],
+      [
+        16.77,
+        285.73
+      ],
+      [
+        18.65,
+        304.27
+      ],
+      [
+        14.75,
+        304.67
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457671",
+    "name": "Tribune",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5518.0,
+    "s0": 5508.0,
+    "s1": 5528.0,
+    "side": 1,
+    "d": 18.3,
+    "d0": 15.4,
+    "d1": 21.0,
+    "cx": 14.83,
+    "cz": 274.89,
+    "length": 18.33,
+    "width": 5.25,
+    "ux": 0.0464,
+    "uz": 0.9989,
+    "yawOffset": 0.0141,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 96.2,
+    "footprint": [
+      [
+        11.78,
+        265.85
+      ],
+      [
+        17.03,
+        265.61
+      ],
+      [
+        17.88,
+        283.92
+      ],
+      [
+        12.64,
+        284.17
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457681",
+    "name": "Tribuna Parabolica interna",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 5582.0,
+    "s0": 5552.0,
+    "s1": 5612.0,
+    "side": 1,
+    "d": 22.2,
+    "d0": 15.1,
+    "d1": 29.2,
+    "cx": 17.33,
+    "cz": 212.35,
+    "length": 58.94,
+    "width": 10.35,
+    "ux": -0.0597,
+    "uz": 0.9982,
+    "yawOffset": 0.0595,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 609.8,
+    "footprint": [
+      [
+        13.93,
+        182.62
+      ],
+      [
+        24.26,
+        183.24
+      ],
+      [
+        20.74,
+        242.07
+      ],
+      [
+        10.41,
+        241.45
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194457691",
+    "name": "Tribuna Parabolica interna",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "open_grandstand",
+    "s": 5636.0,
+    "s0": 5616.0,
+    "s1": 5656.0,
+    "side": 1,
+    "d": 26.6,
+    "d0": 20.6,
+    "d1": 32.7,
+    "cx": 21.33,
+    "cz": 159.2,
+    "length": 38.24,
+    "width": 8.52,
+    "ux": 0.0744,
+    "uz": -0.9972,
+    "yawOffset": 0.0952,
+    "height": 7.5,
+    "roofShape": "skillion",
+    "area": 325.7,
+    "footprint": [
+      [
+        18.51,
+        139.81
+      ],
+      [
+        27.0,
+        140.45
+      ],
+      [
+        24.16,
+        178.58
+      ],
+      [
+        15.67,
+        177.95
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_231026020",
+    "name": "Tribuna Vedano",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 5668.0,
+    "s0": 5596.0,
+    "s1": 5740.0,
+    "side": -1,
+    "d": 37.1,
+    "d0": 22.7,
+    "d1": 53.6,
+    "cx": -42.94,
+    "cz": 124.05,
+    "length": 145.16,
+    "width": 14.78,
+    "ux": -0.1127,
+    "uz": 0.9936,
+    "yawOffset": 0.1224,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 2145.0,
+    "footprint": [
+      [
+        -58.47,
+        195.33
+      ],
+      [
+        -43.78,
+        197.0
+      ],
+      [
+        -27.43,
+        52.76
+      ],
+      [
+        -42.1,
+        51.09
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194458106",
+    "name": "roof",
+    "building": "roof",
+    "kind": "tent",
+    "style": "modern_glass",
+    "s": 5764.0,
+    "s0": 5756.0,
+    "s1": 5772.0,
+    "side": 1,
+    "d": 38.5,
+    "d0": 30.6,
+    "d1": 46.4,
+    "cx": 35.11,
+    "cz": 33.95,
+    "length": 15.86,
+    "width": 12.35,
+    "ux": -0.9968,
+    "uz": -0.0798,
+    "yawOffset": 1.5708,
+    "height": 5.5,
+    "roofShape": "pyramidal",
+    "area": 195.8,
+    "footprint": [
+      [
+        27.7,
+        27.16
+      ],
+      [
+        43.5,
+        28.42
+      ],
+      [
+        42.52,
+        40.74
+      ],
+      [
+        26.72,
+        39.47
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_194458108",
+    "name": "Centro Medico",
+    "building": "hospital",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 5778.0,
+    "s0": 5768.0,
+    "s1": 5788.0,
+    "side": 1,
+    "d": 75.0,
+    "d0": 55.7,
+    "d1": 94.0,
+    "cx": 72.61,
+    "cz": 23.47,
+    "length": 37.83,
+    "width": 15.16,
+    "ux": 0.999,
+    "uz": 0.0449,
+    "yawOffset": 1.5247,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 486.2,
+    "footprint": [
+      [
+        54.06,
+        15.05
+      ],
+      [
+        91.85,
+        16.75
+      ],
+      [
+        91.35,
+        27.98
+      ],
+      [
+        69.08,
+        26.98
+      ],
+      [
+        68.9,
+        30.89
+      ],
+      [
+        64.22,
+        30.68
+      ],
+      [
+        53.38,
+        30.19
+      ]
+    ]
+  }
+]

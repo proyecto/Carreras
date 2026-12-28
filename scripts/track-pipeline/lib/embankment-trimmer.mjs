@@ -203,7 +203,8 @@ export function trimEmbankmentsAgainstWorld(opts) {
       const spanEnd = Math.max(emb.dEnd ?? spanPeak + 30, spanPeak + 24);
       const probeDs = [spanStart, (spanStart + spanPeak) * 0.5, spanPeak, (spanPeak + spanEnd) * 0.5, spanEnd];
       let curStart = null;
-      for (let s = a; s <= b; s += 8) {
+      let sawHit = false;
+      for (let s = a - rampM * 0.5; s <= b + rampM * 0.5; s += ds) {
         const idx = ((Math.round(s / ds) % n) + n) % n;
         const p0 = points[idx];
         const p1 = points[(idx + 1) % n];
@@ -216,10 +217,10 @@ export function trimEmbankmentsAgainstWorld(opts) {
         for (const dP of probeDs) {
           const ex = p0[0] + nx * dP;
           const ez = p0[2] + nz * dP;
-          for (let j = 0; j < n; j += 2) {
+          for (let j = 0; j < n; j++) {
             if (Math.min(Math.abs(j - idx), n - Math.abs(j - idx)) < 12) continue;
             const barJ = Math.max(barAllL[j] ?? 14, barAllR[j] ?? 14);
-            const minClear = Math.max(20, barJ + 4.0);
+            const minClear = Math.max(22, barJ + 5.0);
             const dx = points[j][0] - ex;
             const dz = points[j][2] - ez;
             if (dx * dx + dz * dz < minClear * minClear) {
@@ -230,11 +231,14 @@ export function trimEmbankmentsAgainstWorld(opts) {
           if (hitOther) break;
         }
         if (!hitOther) {
-          if (curStart === null) curStart = s;
-        } else if (curStart !== null) {
-          const endS = Math.max(curStart, s - rampM * 0.5 - 8);
-          if (endS - curStart >= 24) safeSpans.push([curStart, endS]);
-          curStart = null;
+          if (curStart === null) curStart = sawHit ? Math.max(a, s + rampM * 0.5 + 4) : Math.max(a, s);
+        } else {
+          sawHit = true;
+          if (curStart !== null) {
+            const endS = Math.min(b, s - rampM * 0.5 - 4);
+            if (endS - curStart >= 24) safeSpans.push([curStart, endS]);
+            curStart = null;
+          }
         }
       }
       if (curStart !== null && b - curStart >= 24) {

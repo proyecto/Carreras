@@ -262,6 +262,17 @@ function lapCross() {
       if (!GS.replayOn && typeof MotecTelemetry !== "undefined") {
         MotecTelemetry.onLapComplete(lt, !!V.lapInvalid);
       }
+      if (!GS.replayOn && !V.lapInvalid && typeof PersonalBest !== "undefined") {
+        const pbTrackId =
+          (typeof TRK !== "undefined" && TRK && TRK.id) ||
+          (typeof TRACKS !== "undefined" && TRACKS.active && TRACKS.active.id) ||
+          "";
+        const secs =
+          V.sectorTimes && V.sectorTimes.length === 3
+            ? [V.sectorTimes[0], V.sectorTimes[1], V.sectorTimes[2]]
+            : [];
+        PersonalBest.recordLap(pbTrackId, lt, secs);
+      }
       if (!GS.replayOn && !V.lapInvalid && typeof WeekendManager !== "undefined") {
         WeekendManager.saveRecord(
           (typeof TRACKS !== "undefined" && TRACKS.active && TRACKS.active.id) || "",

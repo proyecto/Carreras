@@ -461,4 +461,7 @@ function buildProceduralPitLane(trk, set) {
   }
 
   if (wall.ni > 0) set.add(wall.upload(), 0, 5);
+  if (typeof buildProceduralPitCrew3D === "function") {
+    buildProceduralPitCrew3D(trk, set);
+  }
 }

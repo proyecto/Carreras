@@ -57,6 +57,7 @@
     "engine/procedural-track/foliage-instanced.js",
     "engine/procedural-track/foliage.js",
     "engine/procedural-track/pit-entry-world.js",
+    "engine/procedural-track/pit-crew-3d.js",
     "engine/procedural-track/grid-and-pit.js",
     "engine/procedural-track/structures.js",
     "engine/procedural-track/structures-props.js",

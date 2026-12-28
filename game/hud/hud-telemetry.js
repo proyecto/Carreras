@@ -367,11 +367,26 @@ function hudUpdateTelemetry(d, rpm) {
   );
 
   const timingActive = typeof LAP !== "undefined" && LAP[3] === 1;
-  const bestLap = timingActive && LAP[2] > 0 ? LAP[2] : NaN;
+  let bestLap = timingActive && LAP[2] > 0 ? LAP[2] : NaN;
+  let bestPrefix = "";
+  if (!Number.isFinite(bestLap) && typeof PersonalBest !== "undefined" && typeof TRK !== "undefined" && TRK && TRK.id) {
+    if (d._pbTrackId !== TRK.id) {
+      d._pbTrackId = TRK.id;
+      const pb = PersonalBest.get(TRK.id);
+      d._pbLapTime = pb && Number.isFinite(pb.lapTime) ? pb.lapTime : NaN;
+    }
+    if (Number.isFinite(d._pbLapTime)) {
+      bestLap = d._pbLapTime;
+      bestPrefix = "PB ";
+    }
+  } else if (Number.isFinite(bestLap) && typeof TRK !== "undefined" && TRK && TRK.id) {
+    d._pbTrackId = TRK.id;
+    if (!Number.isFinite(d._pbLapTime) || bestLap < d._pbLapTime) d._pbLapTime = bestLap;
+  }
   const lapStart = timingActive && Number.isFinite(LAP[0]) ? LAP[0] : NaN;
   const raceStart =
     typeof GAME !== "undefined" && Number.isFinite(GAME.raceStartTime) ? GAME.raceStartTime : lapStart;
-  _setHudText(d.raceStats.best, _formatHudTime(bestLap));
+  _setHudText(d.raceStats.best, bestPrefix + _formatHudTime(bestLap));
   _setHudText(d.raceStats.current, _formatHudTime(timingActive ? Math.max(0, VEH.time - lapStart) : NaN));
   _setHudText(d.raceStats.elapsed, _formatHudTime(timingActive ? Math.max(0, VEH.time - raceStart) : NaN));
 
