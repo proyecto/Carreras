@@ -818,13 +818,6 @@
   ],
   "paddockProps": [
     {
-      "name": "Podio",
-      "model": "fia_control_tower",
-      "s": 36,
-      "side": 1,
-      "d": 17.31
-    },
-    {
       "name": "Serraglio dei cervi",
       "model": "ardennes_chalet",
       "s": 3388,

@@ -1,236 +1,271 @@
 "use strict";
 /**
- * engine/procedural-track/pit-crew-3d.js - Mecánicos e ingenieros 3D procedurales en boxes.
+ * engine/procedural-track/pit-crew-3d.js - Pit crew 3D fotorrealista esculpido desde pit_crew_atlas.jpg.
  *
  * Responsabilidad Única (SRP):
- * - Construir mecánicos 3D articulados (casco con visera, mono ignífugo por equipo,
- *   brazos, piernas y herramientas: pistolas neumáticas, gato rápido y piruleta FIA)
- *   en un único lote MeshBuilder (1 draw call) compatible con pit lanes con wrap-around.
+ * - Registrar el shader PBR con recorte alfa WGSL["mat_pit_crew_3d"] sobre _photoCrewTex.
+ * - Cargar las mallas 3D volumétricas cerradas (models/crowd/pit_crew_3d.json) generadas a
+ *   partir de los 4 modelos fotográficos 2D (mecánico burdeos, ingeniero, mecánico pistola plata, comisario).
+ * - Instanciar en un único lote MeshBuilder (con sombras 3D reales y soporte wrap-around) el
+ *   equipo completo del box del jugador, los mecánicos por garaje y los ingenieros del muro.
  */
 
-const _PIT_TEAM_PALETTES = [
-  { suit: [0.80, 0.12, 0.10], accent: [0.95, 0.85, 0.12], helmet: [0.92, 0.92, 0.94] }, // Scuderia rojo
-  { suit: [0.10, 0.14, 0.24], accent: [0.95, 0.72, 0.08], helmet: [0.12, 0.16, 0.28] }, // Azul marino/amarillo
-  { suit: [0.14, 0.16, 0.18], accent: [0.08, 0.78, 0.72], helmet: [0.85, 0.88, 0.90] }, // Plata/turquesa
-  { suit: [0.92, 0.42, 0.06], accent: [0.10, 0.12, 0.15], helmet: [0.95, 0.48, 0.08] }, // Papaya
-  { suit: [0.06, 0.34, 0.24], accent: [0.76, 0.92, 0.14], helmet: [0.08, 0.38, 0.26] }, // British Racing Green
-  { suit: [0.10, 0.32, 0.76], accent: [0.92, 0.16, 0.46], helmet: [0.92, 0.94, 0.96] }, // Azul/magenta
-  { suit: [0.88, 0.88, 0.90], accent: [0.82, 0.12, 0.14], helmet: [0.16, 0.16, 0.18] }, // Blanco/rojo
-  { suit: [0.16, 0.18, 0.20], accent: [0.22, 0.82, 0.28], helmet: [0.20, 0.84, 0.28] }, // Negro/verde flúor
-];
+if (typeof WGSL !== "undefined") {
+  WGSL["mat_pit_crew_3d"] = `
+#include mesh_vert
+@group(3) @binding(0) var tCrew: texture_2d<f32>;
+
+fn surfAlpha(in: V2F) -> f32 {
+  return textureSample(tCrew, sLin, in.uv).a;
+}
+
+fn surf(in: V2F, ff: bool) -> Surface {
+  let tex = textureSample(tCrew, sLin, in.uv);
+  if (tex.a < 0.35) { discard; }
+  var n = normalize(in.nrm);
+  if (!ff) { n = -n; }
+  var s = surfDefault(n);
+  let isBackHead = in.col.r < 0.50;
+  s.albedo = select(tex.rgb * in.col.rgb, mix(in.col.rgb, tex.rgb * in.col.rgb, 0.22), isBackHead);
+  s.rough = select(0.76, 0.34, isBackHead);
+  s.metal = select(0.04, 0.12, isBackHead);
+  s.ao = in.col.a;
+  return s;
+}
+`;
+}
+
+let _pitCrew3DData = null;
+let _pitCrew3DPromise = null;
 
 /**
- * Añade una caja 3D orientada en el plano XZ usando la base ortonormal (fx, fz) y (rx, rz).
- * @param {any} mb Instancia de MeshBuilder.
- * @param {number} cx Centro X.
- * @param {number} cy Centro Y.
- * @param {number} cz Centro Z.
- * @param {number} fx Componente X del vector frontal.
- * @param {number} fz Componente Z del vector frontal.
- * @param {number} rx Componente X del vector lateral derecho.
- * @param {number} rz Componente Z del vector lateral derecho.
- * @param {number} hx Semiancho lateral (eje R).
- * @param {number} hy Semialtura vertical (eje Y).
- * @param {number} hz Semiprofundidad frontal (eje F).
- * @returns {void}
+ * Descarga y cachea el JSON de mallas 3D esculpidas del pit crew.
+ * @returns {Promise<any | null>}
  */
-function _addOrientedBox(mb, cx, cy, cz, fx, fz, rx, rz, hx, hy, hz) {
-  const x0 = cx - rx * hx - fx * hz, z0 = cz - rz * hx - fz * hz;
-  const x1 = cx + rx * hx - fx * hz, z1 = cz + rz * hx - fz * hz;
-  const x2 = cx + rx * hx + fx * hz, z2 = cz + rz * hx + fz * hz;
-  const x3 = cx - rx * hx + fx * hz, z3 = cz - rz * hx + fz * hz;
-  const yb = cy - hy, yt = cy + hy;
-  // Tapa superior e inferior
-  mb.quad(x0, yt, z0, x3, yt, z3, x2, yt, z2, x1, yt, z1);
-  mb.quad(x0, yb, z0, x1, yb, z1, x2, yb, z2, x3, yb, z3);
-  // 4 caras laterales
-  mb.quad(x0, yb, z0, x0, yt, z0, x1, yt, z1, x1, yb, z1);
-  mb.quad(x1, yb, z1, x1, yt, z1, x2, yt, z2, x2, yb, z2);
-  mb.quad(x2, yb, z2, x2, yt, z2, x3, yt, z3, x3, yb, z3);
-  mb.quad(x3, yb, z3, x3, yt, z3, x0, yt, z0, x0, yb, z0);
+function _loadPitCrew3DData() {
+  if (_pitCrew3DData) return Promise.resolve(_pitCrew3DData);
+  if (_pitCrew3DPromise) return _pitCrew3DPromise;
+  if (typeof fetch !== "function") return Promise.resolve(null);
+  const ver =
+    typeof window !== "undefined" && window.CACHE_VERSION
+      ? "?v=" + encodeURIComponent(window.CACHE_VERSION)
+      : "";
+  _pitCrew3DPromise = fetch("models/crowd/pit_crew_3d.json" + ver)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && Array.isArray(data.slots)) _pitCrew3DData = data;
+      return _pitCrew3DData;
+    })
+    .catch((e) => {
+      globalThis.Logger?.warn("[pit-crew-3d] Error cargando pit_crew_3d.json:", e);
+      return null;
+    });
+  return _pitCrew3DPromise;
 }
 
 /**
- * Construye un mecánico 3D completo (botas, piernas, mono, casco con visera y herramienta opcional).
+ * Estampa una malla 3D esculpida (slot 0..3) en el MeshBuilder orientada hacia (fx, fz).
  * @param {any} mb Instancia de MeshBuilder.
- * @param {number} x Posición X en mundo.
- * @param {number} y Altura Y del suelo.
- * @param {number} z Posición Z en mundo.
- * @param {number} fx Dirección frontal X (hacia donde mira).
- * @param {number} fz Dirección frontal Z (hacia donde mira).
- * @param {{ suit: number[], accent: number[], helmet: number[] }} pal Paleta de equipo.
- * @param {string} role Rol: "gun" | "jack" | "lollipop" | "engineer" | "stand".
+ * @param {any} slotMesh Geometría del slot en pit_crew_3d.json.
+ * @param {number} x Coordenada X del suelo.
+ * @param {number} y Coordenada Y del suelo.
+ * @param {number} z Coordenada Z del suelo.
+ * @param {number} fx Componente X del vector frontal (+Z local).
+ * @param {number} fz Componente Z del vector frontal (+Z local).
+ * @param {number} [scale=1.0] Factor de escala de altura.
  * @returns {void}
  */
-function _addMechanic3D(mb, x, y, z, fx, fz, pal, role) {
+function _stampCrewMesh3D(mb, slotMesh, x, y, z, fx, fz, scale = 1.0) {
+  if (!slotMesh || !slotMesh.pos || !slotMesh.idx) return;
   const len = Math.hypot(fx, fz) || 1;
   fx /= len;
   fz /= len;
+  // Base ortonormal dextrógira: +X local = derecha (-fz, fx), +Y = arriba, +Z local = frente (fx, fz)
   const rx = -fz;
   const rz = fx;
-  const crouch = role === "gun" || role === "jack";
-  const legH = crouch ? 0.56 : 0.82;
-  const torsoH = 0.54;
-  const torsoY = y + legH + torsoH * 0.5;
-  const headY = y + legH + torsoH + 0.16;
+  const pos = slotMesh.pos;
+  const nrm = slotMesh.nrm;
+  const uv = slotMesh.uv;
+  const col = slotMesh.col;
+  const idx = slotMesh.idx;
+  const nv = slotMesh.nVerts | 0;
+  const baseV = mb.nv;
 
-  // Botas negras ignífugas
-  mb.mat(5).color(0.08, 0.08, 0.09);
-  _addOrientedBox(mb, x - rx * 0.11 + fx * 0.04, y + 0.06, z - rz * 0.11 + fz * 0.04, fx, fz, rx, rz, 0.065, 0.06, 0.13);
-  _addOrientedBox(mb, x + rx * 0.11 + fx * 0.04, y + 0.06, z + rz * 0.11 + fz * 0.04, fx, fz, rx, rz, 0.065, 0.06, 0.13);
+  mb.mat(0, 0, 0, 0);
+  for (let i = 0; i < nv; i++) {
+    const p3 = i * 3;
+    const u2 = i * 2;
+    const lx = pos[p3] * scale;
+    const ly = pos[p3 + 1] * scale;
+    const lz = pos[p3 + 2] * scale;
+    const wx = x + rx * lx + fx * lz;
+    const wy = y + ly;
+    const wz = z + rz * lx + fz * lz;
 
-  // Piernas con mono de equipo
-  mb.mat(5).color(pal.suit[0] * 0.88, pal.suit[1] * 0.88, pal.suit[2] * 0.88);
-  mb.cyl(x - rx * 0.11, y + 0.10, z - rz * 0.11, 0.075, y + legH + 0.04, 0.085, 6, true, true);
-  mb.cyl(x + rx * 0.11, y + 0.10, z + rz * 0.11, 0.075, y + legH + 0.04, 0.085, 6, true, true);
+    const lnx = nrm[p3];
+    const lny = nrm[p3 + 1];
+    const lnz = nrm[p3 + 2];
+    const wnx = rx * lnx + fx * lnz;
+    const wnz = rz * lnx + fz * lnz;
 
-  // Torso + franja de equipo en pecho/hombros
-  mb.mat(5).color(pal.suit[0], pal.suit[1], pal.suit[2]);
-  _addOrientedBox(mb, x, torsoY, z, fx, fz, rx, rz, 0.21, torsoH * 0.5, 0.125);
-  mb.mat(5).color(pal.accent[0], pal.accent[1], pal.accent[2]);
-  _addOrientedBox(mb, x, torsoY + 0.12, z, fx, fz, rx, rz, 0.22, 0.055, 0.132);
-
-  // Brazos extendidos hacia delante según el rol + guantes
-  const armFwd = crouch || role === "lollipop" ? 0.24 : 0.12;
-  const armY = torsoY + (role === "lollipop" ? 0.08 : -0.02);
-  mb.mat(5).color(pal.suit[0] * 0.94, pal.suit[1] * 0.94, pal.suit[2] * 0.94);
-  _addOrientedBox(mb, x - rx * 0.25 + fx * armFwd * 0.5, armY, z - rz * 0.25 + fz * armFwd * 0.5, fx, fz, rx, rz, 0.055, 0.065, 0.14 + armFwd * 0.5);
-  _addOrientedBox(mb, x + rx * 0.25 + fx * armFwd * 0.5, armY, z + rz * 0.25 + fz * armFwd * 0.5, fx, fz, rx, rz, 0.055, 0.065, 0.14 + armFwd * 0.5);
-  mb.mat(5).color(0.10, 0.10, 0.11);
-  _addOrientedBox(mb, x - rx * 0.22 + fx * (armFwd + 0.12), armY, z - rz * 0.22 + fz * (armFwd + 0.12), fx, fz, rx, rz, 0.05, 0.05, 0.06);
-  _addOrientedBox(mb, x + rx * 0.22 + fx * (armFwd + 0.12), armY, z + rz * 0.22 + fz * (armFwd + 0.12), fx, fz, rx, rz, 0.05, 0.05, 0.06);
-
-  // Casco FIA integral + visera oscura (o auriculares de radio si es ingeniero)
-  if (role === "engineer") {
-    mb.mat(5).color(0.82, 0.66, 0.54);
-    mb.cyl(x, headY - 0.11, z, 0.11, headY + 0.11, 0.105, 7, true, true);
-    mb.mat(5).color(0.10, 0.11, 0.13);
-    _addOrientedBox(mb, x, headY + 0.08, z, fx, fz, rx, rz, 0.135, 0.035, 0.05);
-    _addOrientedBox(mb, x - rx * 0.13, headY, z - rz * 0.13, fx, fz, rx, rz, 0.03, 0.065, 0.055);
-    _addOrientedBox(mb, x + rx * 0.13, headY, z + rz * 0.13, fx, fz, rx, rz, 0.03, 0.065, 0.055);
-  } else {
-    mb.mat(5).color(pal.helmet[0], pal.helmet[1], pal.helmet[2]);
-    mb.cyl(x, headY - 0.12, z, 0.135, headY + 0.13, 0.125, 8, true, true);
-    mb.mat(5).color(0.05, 0.06, 0.09);
-    _addOrientedBox(mb, x + fx * 0.095, headY + 0.01, z + fz * 0.095, fx, fz, rx, rz, 0.11, 0.055, 0.055);
+    mb.color(col[p3], col[p3 + 1], col[p3 + 2], 0.96);
+    mb.v(wx, wy, wz, wnx, lny, wnz, uv[u2], uv[u2 + 1]);
   }
-
-  // Herramientas 3D específicas del rol
-  if (role === "gun") {
-    mb.mat(5).color(0.18, 0.20, 0.24);
-    _addOrientedBox(mb, x + fx * 0.44, armY, z + fz * 0.44, fx, fz, rx, rz, 0.05, 0.065, 0.16);
-    mb.mat(5).color(0.95, 0.74, 0.08);
-    _addOrientedBox(mb, x + fx * 0.60, armY + 0.02, z + fz * 0.60, fx, fz, rx, rz, 0.03, 0.03, 0.06);
-  } else if (role === "jack") {
-    mb.mat(5).color(0.76, 0.14, 0.12);
-    _addOrientedBox(mb, x + fx * 0.56, y + 0.10, z + fz * 0.56, fx, fz, rx, rz, 0.22, 0.04, 0.14);
-    mb.mat(5).color(0.70, 0.72, 0.76);
-    mb.cyl(x + fx * 0.42, y + 0.12, z + fz * 0.42, 0.022, armY + 0.08, 0.022, 5, true, true);
-  } else if (role === "lollipop") {
-    const px = x + fx * 0.46;
-    const pz = z + fz * 0.46;
-    mb.mat(5).color(0.75, 0.78, 0.82);
-    mb.cyl(px, y + 0.85, pz, 0.022, y + 2.15, 0.022, 6, true, true);
-    mb.mat(6).color(0.95, 0.16, 0.12);
-    _addOrientedBox(mb, px, y + 2.15, pz, fx, fz, rx, rz, 0.26, 0.26, 0.035);
-    mb.mat(6).color(0.98, 0.98, 0.98);
-    _addOrientedBox(mb, px + fx * 0.025, y + 2.15, pz + fz * 0.025, fx, fz, rx, rz, 0.17, 0.06, 0.02);
+  for (let i = 0; i < idx.length; i += 3) {
+    mb.tri(baseV + idx[i], baseV + idx[i + 1], baseV + idx[i + 2]);
   }
 }
 
 /**
- * Construye todo el equipo de mecánicos e ingenieros 3D en boxes (1 draw call).
- * Soporta pit lanes que cruzan s = 0 (wrap-around, p. ej. Spa-Francorchamps).
+ * Calcula la lista de colocaciones 3D del pit crew para un circuito (con soporte wrap-around).
  * @param {any} trk Definición del circuito activo.
- * @param {any} set MeshSet principal del circuito procedural.
- * @returns {void}
+ * @returns {Array<{ x: number, y: number, z: number, fx: number, fz: number, slot: number, scale: number }>}
  */
-function buildProceduralPitCrew3D(trk, set) {
+function _collectPitCrewPlacements(trk) {
   const pit = trk && trk.pit;
-  if (
-    !pit ||
-    !Number.isFinite(pit.laneS0) ||
-    !Number.isFinite(pit.laneS1) ||
-    typeof trackPos !== "function" ||
-    typeof MeshBuilder === "undefined"
-  ) {
-    return;
-  }
-
+  if (!pit || !Number.isFinite(pit.laneS0) || !Number.isFinite(pit.laneS1)) return [];
   const pitTrk = typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : trk;
   const L =
     (pitTrk && pitTrk.L > 0 ? pitTrk.L : 0) ||
     (trk.N && trk.ds ? trk.N * trk.ds : 0) ||
     (Array.isArray(trk.points) && trk.ds ? trk.points.length * trk.ds : 0);
-  if (L <= 0) return;
+  if (L <= 0) return [];
 
   const span = (a, b) => (((b - a) % L) + L) % L;
   const laneSpan = span(pit.laneS0, pit.laneS1);
-  if (laneSpan < 20) return;
+  if (laneSpan < 20) return [];
 
   const side = pit.side < 0 ? -1 : 1;
   const wallD = Math.abs(pit.wallD || 10);
   const outerD = Math.abs(pit.outerD || wallD + 14);
   const hasFlatY = Number.isFinite(pit.flatGroundY);
-  const mb = new MeshBuilder(16384);
   const p = new Float64Array(5);
+  const placements = [];
 
-  const placeAt = (s, d, yawMode, pal, role) => {
+  const pushAt = (s, d, yawMode, slot, scale = 1.0) => {
     trackPos(s, side * d, p);
-    const py = hasFlatY ? pit.flatGroundY + 0.02 : p[1] + 0.02;
-    const tx = p[3], tz = p[4];
-    const nx = -tz * side, nz = tx * side; // Hacia el exterior (edificios de boxes)
-    let fx = tx, fz = tz;
-    if (yawMode === "back") { fx = -tx; fz = -tz; }
-    else if (yawMode === "inward") { fx = -nx; fz = -nz; }
-    else if (yawMode === "outward") { fx = nx; fz = nz; }
-    _addMechanic3D(mb, p[0], py, p[2], fx, fz, pal, role);
+    const py = hasFlatY ? pit.flatGroundY + 0.01 : p[1] + 0.01;
+    const tx = p[3];
+    const tz = p[4];
+    const nx = -tz * side;
+    const nz = tx * side;
+    let fx = tx;
+    let fz = tz;
+    if (yawMode === "back") {
+      fx = -tx;
+      fz = -tz;
+    } else if (yawMode === "inward") {
+      fx = -nx;
+      fz = -nz;
+    } else if (yawMode === "outward") {
+      fx = nx;
+      fz = nz;
+    }
+    placements.push({ x: p[0], y: py, z: p[2], fx, fz, slot, scale });
   };
 
-  // 1. Equipo completo de pit stop en el box del jugador (piruleta + gatos + 4 pistolas)
+  // 1. Equipo completo en el box del jugador (mecánicos con pistola + jefe delante)
   if (Number.isFinite(pit.boxS)) {
     const bS = pit.boxS;
     const bD = Number.isFinite(pit.boxD) ? Math.abs(pit.boxD) : (wallD + outerD) * 0.5 + 2.2;
-    const playerPal = _PIT_TEAM_PALETTES[0];
-    // Hombre de la piruleta + gato delantero mirando hacia el coche que llega
-    placeAt(bS + 3.6, bD + 0.25, "back", playerPal, "lollipop");
-    placeAt(bS + 2.9, bD - 0.35, "back", playerPal, "jack");
-    // Gato trasero esperando detrás
-    placeAt(bS - 3.3, bD + 0.20, "fwd", playerPal, "jack");
-    // 4 mecánicos de pistolas neumáticas (2 lado garaje, 2 lado fast lane bien apartados)
-    placeAt(bS + 1.35, bD + 2.15, "inward", playerPal, "gun");
-    placeAt(bS - 1.45, bD + 2.15, "inward", playerPal, "gun");
-    placeAt(bS + 1.35, bD - 2.35, "outward", playerPal, "gun");
-    placeAt(bS - 1.45, bD - 2.35, "outward", playerPal, "gun");
+    pushAt(bS + 3.4, bD + 0.25, "back", 0, 1.02);
+    pushAt(bS - 3.2, bD + 0.20, "fwd", 0, 0.99);
+    pushAt(bS + 1.4, bD + 2.15, "inward", 2, 1.0);
+    pushAt(bS - 1.4, bD + 2.15, "inward", 2, 0.98);
+    pushAt(bS + 1.4, bD - 2.35, "outward", 2, 1.0);
+    pushAt(bS - 1.4, bD - 2.35, "outward", 0, 0.99);
+    pushAt(bS + 0.4, wallD + 0.95, "outward", 1, 1.0);
   }
 
-  // 2. Mecánicos de otros equipos delante de los garajes + ingenieros en el pit wall
+  // 2. Mecánicos por garaje e ingenieros en el muro a lo largo de todo el pit lane
   const boxStart = Number.isFinite(pit.boxStartS) ? pit.boxStartS : pit.laneS0 + 24;
   const boxSpacing = Math.max(10, pit.boxSpacing || 18);
-  const boxCount = Math.min(24, pit.boxCount || 16);
+  const boxCount = Math.min(20, pit.boxCount || 14);
   for (let bi = 0; bi < boxCount; bi++) {
     const sBox = (boxStart + bi * boxSpacing) % L;
-    const prog = span(pit.laneS0, sBox);
-    if (prog > laneSpan - 8) continue;
-    const pal = _PIT_TEAM_PALETTES[bi % _PIT_TEAM_PALETTES.length];
-
-    // Saltar los mecánicos genéricos justo sobre el box del jugador (ya tiene crew completo)
-    const distToPlayer = Number.isFinite(pit.boxS)
+    if (span(pit.laneS0, sBox) > laneSpan - 8) continue;
+    const distPlayer = Number.isFinite(pit.boxS)
       ? Math.min(span(sBox, pit.boxS), span(pit.boxS, sBox))
       : 999;
-    if (distToPlayer > 7.5) {
-      placeAt(sBox - 2.2, outerD - 1.35, "inward", pal, "stand");
-      placeAt(sBox + 0.4, outerD - 1.65, "inward", pal, bi % 2 === 0 ? "gun" : "stand");
-      placeAt(sBox + 2.6, outerD - 1.25, "inward", pal, "stand");
+    if (distPlayer > 7.5) {
+      pushAt(sBox - 2.0, outerD - 1.35, "inward", bi % 2 === 0 ? 0 : 2, 0.98 + (bi % 3) * 0.02);
+      pushAt(sBox + 1.6, outerD - 1.55, "inward", bi % 2 === 0 ? 2 : 0, 1.0);
     }
-
-    // Ingeniero de telemetría con cascos junto a cada puesto del muro de boxes
-    if (bi % 2 === 0) {
-      placeAt(sBox + 0.6, wallD + 0.85, "outward", pal, "engineer");
+    if (bi % 2 === 0 && distPlayer > 5.0) {
+      pushAt(sBox + 0.6, wallD + 0.9, "outward", 1, 0.99);
     }
   }
+  return placements;
+}
 
-  if (mb.ni > 0) {
-    set.add(mb.upload(), 0, 5, 360);
+/**
+ * Construye y registra el pit crew 3D fotorrealista del circuito en 1 draw call (con sombras 3D).
+ * @param {any} trk Definición del circuito activo.
+ * @returns {void}
+ */
+function buildProceduralPitCrew3D(trk) {
+  if (
+    !trk ||
+    !trk.pit ||
+    typeof trackPos !== "function" ||
+    typeof MeshBuilder === "undefined" ||
+    typeof MeshSet === "undefined" ||
+    typeof mkFamily !== "function" ||
+    typeof R === "undefined" ||
+    !R ||
+    typeof WGSL === "undefined" ||
+    !WGSL["mat_pit_crew_3d"]
+  ) {
+    return;
   }
+
+  if (typeof _photoCrewTex !== "undefined" && !_photoCrewTex && !_photoCrewLoading && typeof _loadChromaAtlas === "function") {
+    _photoCrewLoading = true;
+    _loadChromaAtlas("models/crowd/pit_crew_atlas.jpg", 4, 1, 256, 512, (t) => {
+      _photoCrewTex = t;
+    });
+  }
+
+  const placements = _collectPitCrewPlacements(trk);
+  if (placements.length === 0) return;
+
+  const fam =
+    R.families.proc_pit_crew_3d ||
+    mkFamily("proc_pit_crew_3d", { src: "mat_pit_crew_3d", alpha: true, cull: "none" });
+  const drawList = R.drawables;
+
+  _loadPitCrew3DData().then((data) => {
+    if (!data || !Array.isArray(data.slots) || R.drawables !== drawList) return;
+    const crewSet = new MeshSet(fam);
+    let mb = new MeshBuilder(1 << 15);
+    const flush = () => {
+      if (mb.ni > 0) {
+        crewSet.add(mb.upload(), 0, 3, 420);
+        mb = new MeshBuilder(1 << 15);
+      }
+    };
+    for (let i = 0; i < placements.length; i++) {
+      const pl = placements[i];
+      const slotMesh = data.slots[pl.slot % data.slots.length];
+      if (!slotMesh) continue;
+      if (mb.nv + (slotMesh.nVerts || 0) > 58000) flush();
+      _stampCrewMesh3D(mb, slotMesh, pl.x, pl.y, pl.z, pl.fx, pl.fz, pl.scale);
+    }
+    flush();
+
+    let bg3 = null;
+    drawList.push({
+      draw(pass, ctxPass) {
+        if (!fam.bgl3 || typeof _photoCrewTex === "undefined" || !_photoCrewTex) return;
+        if (!bg3) {
+          bg3 = G.dev.createBindGroup({
+            layout: fam.bgl3,
+            entries: [{ binding: 0, resource: _photoCrewTex.createView() }],
+          });
+        }
+        pass.setBindGroup(3, bg3);
+        crewSet.draw(pass, ctxPass);
+      },
+    });
+  });
 }

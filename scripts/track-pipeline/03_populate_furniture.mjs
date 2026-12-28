@@ -177,24 +177,24 @@ function deriveAutoBillboards(corners, totalL, bannerCount) {
  * @returns {Array<object>}
  */
 function resolvePaddockProps(rawProps, corners, c2, ds) {
-  const n = c2.barL.length;
-  const totalL = n * ds;
+  const n = c2.barL.length, totalL = n * ds, pit = c2.pit;
+  const span = (a, b) => (((b - a) % totalL) + totalL) % totalL;
+  const pitSpan = pit && Number.isFinite(pit.entryS) && Number.isFinite(pit.exitS) ? span(pit.entryS, pit.exitS) : 0;
   return (rawProps || []).map((p) => {
     const out = { ...p };
     if (out.corner && Number.isFinite(out.deltaS)) {
       const c = (corners || []).find((item) => item.name.includes(out.corner));
       if (c) out.s = Math.round((((c.sApex + out.deltaS) % totalL) + totalL) % totalL);
-      delete out.corner;
-      delete out.deltaS;
+      delete out.corner; delete out.deltaS;
     }
+    const inPit = pit && pitSpan > 0 && (pit.side < 0 ? -1 : 1) === (out.side < 0 ? -1 : 1) && span(pit.entryS, out.s || 0) <= pitSpan;
+    if (inPit && Number.isFinite(out.d) && Math.abs(out.d) < (pit.outerD || 25) + 1.0) return null;
     const idx = ((Math.round((out.s || 0) / ds) % n) + n) % n;
-    const barD = out.side < 0 ? c2.barL[idx] : c2.barR[idx];
+    const barD = Math.max(out.side < 0 ? c2.barL[idx] : c2.barR[idx], inPit ? (pit.outerD || 25) + 1.0 : 0);
     const minD = round2(barD + propHalfDepth(out) + 2.0);
-    if (!Number.isFinite(out.d) || Math.abs(out.d) < minD) {
-      out.d = minD;
-    }
+    if (!Number.isFinite(out.d) || Math.abs(out.d) < minD) out.d = minD;
     return out;
-  });
+  }).filter(Boolean);
 }
 
 /**
