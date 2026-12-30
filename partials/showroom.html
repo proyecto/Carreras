@@ -15,7 +15,12 @@
     <div id="showroom-stage" class="sr-stage" title="Arrastra para girar 360° · Rueda para zoom">
       <button type="button" id="sr-prev-car" class="sr-nav-arrow sr-nav-left" onclick="showroomStepCar(-1)" aria-label="Modelo anterior">‹</button>
       <button type="button" id="sr-next-car" class="sr-nav-arrow sr-nav-right" onclick="showroomStepCar(1)" aria-label="Modelo siguiente">›</button>
-      <div class="sr-orbit-hint">Arrastra para girar 360° · ← / → cambia de modelo</div>
+      <div class="sr-cam-bar" role="group" aria-label="Cámara del concesionario">
+        <button type="button" id="sr-cam-ext" class="sr-cam-pill is-active" onclick="showroomSetCameraMode('exterior')" aria-pressed="true">🚗 Exterior 360°</button>
+        <button type="button" id="sr-cam-int" class="sr-cam-pill" onclick="showroomSetCameraMode('interior')" aria-pressed="false">🏎️ Interior · Piloto</button>
+        <button type="button" id="sr-cam-cab" class="sr-cam-pill" onclick="showroomSetCameraMode('cabin')" aria-pressed="false">👁️ Interior · Cabina</button>
+      </div>
+      <div id="sr-orbit-hint" class="sr-orbit-hint">Arrastra para girar 360° · Rueda para zoom · C cambia cámara · ← / → cambia modelo</div>
     </div>
 
     <div class="sr-bottom">

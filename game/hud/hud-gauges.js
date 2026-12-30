@@ -53,15 +53,22 @@ function hudDraw() {
       typeof _syncMirrorTo3D === "function" && _syncMirrorTo3D(HUD.cmirror, isCockpit);
     if (!fittedMirror) HUD.cmirror.style.display = "block";
   }
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const dashIn3D = !!(isCockpit && activeCar && activeCar.dash3d && activeCar.dash3d.render3d && activeCar._screens3D);
+  const centerIn3D = !!(isCockpit && activeCar && activeCar.centerScreen3d && activeCar.centerScreen3d.render3d && activeCar._screens3D);
   if (HUD.cm && HUD.vis) {
-    const fittedCenter =
-      typeof _syncCenterScreenTo3D === "function" && _syncCenterScreenTo3D(HUD.cm, isCockpit);
-    if (!fittedCenter) HUD.cm.style.display = "block";
+    if (centerIn3D) {
+      HUD.cm.style.display = "none";
+    } else {
+      const fittedCenter =
+        typeof _syncCenterScreenTo3D === "function" && _syncCenterScreenTo3D(HUD.cm, isCockpit);
+      if (!fittedCenter) HUD.cm.style.display = "block";
+    }
   }
   if (typeof _syncLeftMirrorTo3D === "function") _syncLeftMirrorTo3D(isCockpit);
   if (typeof _syncChronoDeltaTo3D === "function") _syncChronoDeltaTo3D(isCockpit);
   if (HUD.cdash) {
-    HUD.cdash.style.display = HUD.vis && isCockpit ? "block" : "none";
+    HUD.cdash.style.display = HUD.vis && isCockpit && !dashIn3D ? "block" : "none";
     if (HUD.vis && isCockpit) hudDrawDash();
   }
   if (typeof document !== "undefined" && document.body && typeof VEH !== "undefined") {
@@ -102,6 +109,9 @@ function hudDraw() {
 
   if (H.vis) {
     hudDrawMinimap();
+    if ((dashIn3D || centerIn3D) && typeof uploadCarCockpitScreens3D === "function") {
+      uploadCarCockpitScreens3D(activeCar, dashIn3D ? HUD.cdash : null, centerIn3D ? HUD.cm : null);
+    }
     if (typeof hudDrawLeaderboard === "function") hudDrawLeaderboard();
     if (typeof hudUpdateDigitalCluster === "function") hudUpdateDigitalCluster();
   }

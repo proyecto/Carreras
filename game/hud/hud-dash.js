@@ -12,7 +12,9 @@ function hudDrawDash() {
   const H = HUD,
     d = H.dash;
   if (!H.cdash || !d) return;
-  const fitted3D = _syncDashTo3DBezel(H.cdash);
+  const activeCar = typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
+  const isRender3D = !!(activeCar && activeCar.dash3d && activeCar.dash3d.render3d && activeCar._screens3D);
+  const fitted3D = isRender3D ? true : _syncDashTo3DBezel(H.cdash);
   if (fitted3D && H.cdash.width < 680) {
     H.cdash.width = 680;
     H.cdash.height = 334;
@@ -20,6 +22,16 @@ function hudDrawDash() {
   const W = H.cdash.width,
     Hh = H.cdash.height;
   d.clearRect(0, 0, W, Hh);
+
+  if (
+    activeCar &&
+    activeCar.dash3d &&
+    activeCar.dash3d.theme === "mclaren_bosch_ddu10" &&
+    typeof hudDrawMcLarenBoschDDU10 === "function"
+  ) {
+    hudDrawMcLarenBoschDDU10(d, W, Hh);
+    return;
+  }
 
   const baseW = _hdC.baseW ? _hdC.baseW.value : 340;
   const dduH = _hdC.dduH ? _hdC.dduH.value : 155;

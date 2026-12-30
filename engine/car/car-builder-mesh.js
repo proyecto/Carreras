@@ -292,6 +292,10 @@ async function buildStandardCar(ctx) {
         },
       });
 
+      if (typeof buildCarCockpitScreens3D === "function") {
+        buildCarCockpitScreens3D(CAR);
+      }
+
       m4ident(CAR._t);
       CAR.place(CAR._t, CAR._z4, CAR._z4);
       CAR.place(CAR._t, CAR._z4, CAR._z4);
@@ -304,6 +308,8 @@ async function buildStandardCar(ctx) {
         target.glass = CAR.glass;
         target.atlasBG = CAR.atlasBG;
         target.tris = CAR.tris;
+        target._screens3D = CAR._screens3D || null;
+        target._makeScreenTex = CAR._makeScreenTex || null;
       }
       globalThis.Logger?.log(
         `[${name}] Modelo inicializado con éxito. Triángulos: ${CAR.tris}`,

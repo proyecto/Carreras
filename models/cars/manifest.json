@@ -8,5 +8,15 @@
     "accent": "#18181c",
     "json": "models/cars/munich_sports_nachtfalke_gt3_r.json",
     "active": true
+  },
+  {
+    "id": "mclaren_720s_gt3",
+    "name": "McLaren 720S GT3 EVO",
+    "brand": "McLaren Automotive",
+    "subtitle": "McLaren · GT3 EVO · V8 4.0L Biturbo Motor Central RWD",
+    "specs": "1300kg · 527 CV · 667 Nm · V8 4.0L Biturbo · 8000 RPM · RWD",
+    "accent": "#ff5a00",
+    "json": "models/cars/mclaren_720s_gt3.json",
+    "active": true
   }
 ]

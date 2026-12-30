@@ -207,10 +207,9 @@ function uiOpenShowroom(brandName, startCarId) {
     SHOWROOM.cache.set(SHOWROOM.origCar.id, SHOWROOM.origCar);
   }
   SHOWROOM.active = true;
-  SHOWROOM.autoRotate = true;
   SHOWROOM.yaw = 0.65;
-  SHOWROOM.pitch = 0.16;
   SHOWROOM.dist = 4.8;
+  if (typeof showroomSetCameraMode === "function") showroomSetCameraMode("exterior");
   UI.st = typeof ST !== "undefined" && ST.SHOWROOM !== undefined ? ST.SHOWROOM : 7;
 
   if (typeof R !== "undefined" && R.mirror) {

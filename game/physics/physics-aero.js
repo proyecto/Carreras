@@ -76,8 +76,14 @@ function computeAeroForces(V, P, isPlayerVeh) {
   const maxDirtyMuF = _phV("aeroWake.maxDirtyAirFrontMuLoss", 0.16);
   const dirtyMuRefSpd = Math.max(1.0, _phV("aeroWake.dirtyMuRefSpeedMs", 55.0));
 
-  const aeroDown = 0.5 * 1.2 * (P.clA || 0) * V.vx * V.vx;
-  const aSplit = P.aeroSplitF !== undefined ? P.aeroSplitF : 0.4;
+  const pitchSens = P.aeroPitchSens !== undefined ? P.aeroPitchSens : 1.15;
+  const heaveSens = P.aeroHeaveSens !== undefined ? P.aeroHeaveSens : 1.8;
+  // Mapa aero sensible a cabeceo (pitch) y altura (ground-effect): al frenar (pitch < 0) el splitter sella más carga delante
+  const pitchShift = Math.max(-0.06, Math.min(0.08, -(V.pitch || 0) * pitchSens));
+  const heaveGain = 1.0 + Math.max(-0.08, Math.min(0.10, -(V.heave || 0) * heaveSens));
+  const aeroDown = 0.5 * 1.2 * (P.clA || 0) * heaveGain * V.vx * V.vx;
+  const baseSplit = P.aeroSplitF !== undefined ? P.aeroSplitF : 0.4;
+  const aSplit = Math.max(0.28, Math.min(0.58, baseSplit + pitchShift));
   const dmg = isPlayerVeh && V.damage ? V.damage : null;
   const dmgAeroF = dmg ? 1 - Math.min(0.32, (dmg.front || 0) * 0.32) : 1;
   const dmgAeroR = dmg ? 1 - Math.min(0.25, (dmg.rear || 0) * 0.25) : 1;

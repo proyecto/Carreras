@@ -63,7 +63,8 @@ function _syncDashTo3DBezel(el) {
   if (!cvs) return false;
   const rect = _getCanvasContentRect(cvs);
   if (rect.width < 10 || rect.height < 10) return false;
-  const hasWheelSteer = !!(activeCar && (activeCar.steerPivot || activeCar.slotSteer > 0));
+  const isFixedDash = !!(activeCar && activeCar.dash3d && activeCar.dash3d.fixed);
+  const hasWheelSteer = !isFixedDash && !!(activeCar && (activeCar.steerPivot || activeCar.slotSteer > 0));
   const steerRad = hasWheelSteer ? (GS.steer || 0) * 3.2 : 0;
   let cy = (dr.y0 + dr.y1) * 0.5;
   let cz = (dr.z0 + dr.z1) * 0.5;

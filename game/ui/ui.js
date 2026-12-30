@@ -378,6 +378,9 @@ function uiKey(e) {
     } else if (c === "ArrowRight" || c === "KeyD") {
       showroomStepCar(1);
       e.preventDefault();
+    } else if (c === "KeyC") {
+      if (typeof showroomCycleCamera === "function") showroomCycleCamera();
+      e.preventDefault();
     } else if (c === "Enter") {
       uiCloseShowroom(true);
       e.preventDefault();

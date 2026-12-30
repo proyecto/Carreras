@@ -39,7 +39,16 @@ function gameStep() {
       if (VEH.gear < maxG) VEH.gear++;
     }
     if (edge & K_GEAR_DN) {
-      if (VEH.gear > 0) VEH.gear--;
+      if (VEH.gear > 1) {
+        // Protección de reducciones secuencial GT3 (bloquea si las RPM resultantes superan el corte)
+        const vp = VEH.vp || (typeof VP !== "undefined" ? VP : null);
+        const wSpd = Math.abs(((VEH.omega[2] + VEH.omega[3]) * 0.5));
+        const nextRpm = vp && vp.gears ? wSpd * vp.gears[VEH.gear - 2] * vp.final * 9.5493 : 0;
+        const lim = vp && vp.revLimitRpm ? vp.revLimitRpm * 0.985 : 9500;
+        if (nextRpm <= lim) VEH.gear--;
+      } else if (VEH.gear === 1 && Math.abs(VEH.vx) < 2.5) {
+        VEH.gear = 0;
+      }
     }
     if (edge & K_TC) {
       VEH.tcLevel = ((VEH.tcLevel !== undefined ? VEH.tcLevel : 3) + 1) % 6;

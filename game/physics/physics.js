@@ -109,11 +109,34 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   V.rpm += (rpmE - V.rpm) * 0.25;
   const ex = rpmE / 1000,
     ek = (ex - P.torquePeakStart) / P.torquePeakSpan,
-    eT =
+    eTRaw =
       P.torqueBase +
       P.torquePeak * Math.sin((ek < 0 ? 0 : ek > 1 ? 1 : ek) * PI) -
       (ex > P.torqueDropRpm ? (ex - P.torqueDropRpm) * P.torqueDrop : 0);
-  let Tdrive = throttle * (eT > 0 ? eT : 0) * ratio * P.eff;
+  // Dinámica de sobrealimentación Twin-Turbo (spool/lag real + anti-lag en cambios)
+  let eT = eTRaw > 0 ? eTRaw : 0;
+  if (P.turboBoostBar > 0) {
+    const tShare = P.turboTorqueShare !== undefined ? P.turboTorqueShare : 0.36;
+    const spoolRpm = Math.max(0.15, Math.min(1.0, (rpmE - 2200) / Math.max(1500, (P.revLimitRpm || 8200) * 0.48)));
+    const targetBoost = throttle * spoolRpm;
+    const prevBoost = Number.isFinite(V.turboBoost) ? V.turboBoost : 0;
+    const spoolRate = targetBoost > prevBoost ? (P.turboSpoolRate || 4.8) : (P.turboDecayRate || 6.5);
+    V.turboBoost = prevBoost + (targetBoost - prevBoost) * Math.min(1, dt * spoolRate);
+    eT *= (1 - tShare) + tShare * V.turboBoost;
+  } else {
+    V.turboBoost = 0;
+  }
+  // Mapa de acelerador (MAP 1: Lineal, MAP 2: Agresivo, MAP 3: Lluvia progresivo)
+  const tMap = V.throttleMap || P.throttleMap || 1;
+  const thrEff =
+    throttle <= 0
+      ? 0
+      : tMap === 2
+        ? Math.pow(throttle, 0.76)
+        : tMap === 3
+          ? Math.pow(throttle, 1.45)
+          : throttle;
+  let Tdrive = thrEff * eT * ratio * P.eff;
   if (dmg && dmg.engine > 0) Tdrive *= 1 - Math.min(0.18, dmg.engine * 0.18);
 
   // Consumo real de gasolina y masa dinámica
@@ -143,8 +166,11 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   const tcMult = tcLvl === 0 ? 99 : 1.22 - tcLvl * 0.04;
   const driveMuF = P.mu * ((ZMU[V.wzone[0]] || 1) + (ZMU[V.wzone[1]] || 1)) * 0.5;
   const driveMuR = P.mu * ((ZMU[V.wzone[2]] || 1) + (ZMU[V.wzone[3]] || 1)) * 0.5;
-  // Diferencial autoblocante: abierto => la rueda menos cargada limita la tracción; bloqueado => suma de ambas
-  const diffLock = Number.isFinite(P.diffLock) ? P.diffLock : 1.0;
+  // Diferencial autoblocante con discos de fricción y precarga estática (iRacing/GT3 spec)
+  const baseDiffLock = Number.isFinite(P.diffLock) ? P.diffLock : 1.0;
+  const facesMult = Number.isFinite(P.diffFrictionFaces) ? Math.min(1.15, 0.7 + P.diffFrictionFaces * 0.035) : 1.0;
+  const preloadBias = Number.isFinite(P.diffPreloadNm) ? Math.min(0.18, P.diffPreloadNm * 0.0025) : 0;
+  const diffLock = Math.max(0.25, Math.min(1.0, baseDiffLock * facesMult + preloadBias * (1 - throttle)));
   const maxDriveGrip =
     (P.driveF === 1.0
       ? (2 * Math.min(V.fz[0], V.fz[1]) * (1 - diffLock) + (V.fz[0] + V.fz[1]) * diffLock) * driveMuF

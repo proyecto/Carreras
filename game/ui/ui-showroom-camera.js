@@ -35,6 +35,7 @@ const SHOWROOM = {
   yaw: _srV("showroom.initialYaw", 0.65),
   pitch: _srV("showroom.initialPitch", 0.16),
   dist: _srV("showroom.initialDist", 4.8),
+  intFov: 0.96,
   autoRotate: true,
   dragging: false,
   lastX: 0,
@@ -115,14 +116,20 @@ function showroomBindPointer() {
     const dy = e.clientY - SHOWROOM.lastY;
     SHOWROOM.lastX = e.clientX;
     SHOWROOM.lastY = e.clientY;
-    SHOWROOM.yaw -= dx * _srV("showroom.dragYawSens", 0.0085);
-    SHOWROOM.pitch = Math.max(
-      _srV("showroom.pitchMin", 0.04),
-      Math.min(
-        _srV("showroom.pitchMax", 0.65),
-        SHOWROOM.pitch + dy * _srV("showroom.dragPitchSens", 0.006),
-      ),
-    );
+    const isInside = SHOWROOM.camMode === "interior" || SHOWROOM.camMode === "cabin";
+    if (isInside) {
+      SHOWROOM.yaw = Math.max(-2.35, Math.min(2.35, SHOWROOM.yaw + dx * 0.0055));
+      SHOWROOM.pitch = Math.max(-0.68, Math.min(0.52, SHOWROOM.pitch - dy * 0.0045));
+    } else {
+      SHOWROOM.yaw -= dx * _srV("showroom.dragYawSens", 0.0085);
+      SHOWROOM.pitch = Math.max(
+        _srV("showroom.pitchMin", 0.04),
+        Math.min(
+          _srV("showroom.pitchMax", 0.65),
+          SHOWROOM.pitch + dy * _srV("showroom.dragPitchSens", 0.006),
+        ),
+      );
+    }
   });
   const endDrag = () => {
     SHOWROOM.dragging = false;
@@ -134,6 +141,10 @@ function showroomBindPointer() {
     (e) => {
       if (!SHOWROOM.active) return;
       e.preventDefault();
+      if (SHOWROOM.camMode === "interior" || SHOWROOM.camMode === "cabin") {
+        SHOWROOM.intFov = Math.max(0.55, Math.min(1.22, (SHOWROOM.intFov || 0.96) + e.deltaY * 0.0006));
+        return;
+      }
       SHOWROOM.dist = Math.max(
         _srV("showroom.distMin", 3.2),
         Math.min(
@@ -146,50 +157,108 @@ function showroomBindPointer() {
   );
 }
 
+/**
+ * Cambia el modo de cámara del concesionario 3D ('exterior', 'interior' o 'cabin')
+ * y sincroniza los botones de la barra de cámara y el texto de ayuda.
+ * @param {string} mode - Modo de cámara deseado.
+ * @returns {void}
+ */
 function showroomSetCameraMode(mode) {
-  SHOWROOM.camMode = mode === "interior" ? "interior" : "exterior";
-  if (SHOWROOM.camMode === "interior") {
+  const valid = mode === "interior" || mode === "cabin" ? mode : "exterior";
+  SHOWROOM.camMode = valid;
+  if (valid === "interior") {
     SHOWROOM.autoRotate = false;
-    SHOWROOM.yaw = 0;
-    SHOWROOM.pitch = -0.06;
+    SHOWROOM.yaw = 0.0;
+    SHOWROOM.pitch = -0.14;
+    SHOWROOM.intFov = 0.96;
+  } else if (valid === "cabin") {
+    SHOWROOM.autoRotate = false;
+    SHOWROOM.yaw = -0.82;
+    SHOWROOM.pitch = -0.22;
+    SHOWROOM.intFov = 1.02;
   } else {
     SHOWROOM.autoRotate = true;
     SHOWROOM.pitch = _srV("showroom.initialPitch", 0.16);
   }
+  const isInside = valid !== "exterior";
   const btn = $("sr-btn-cam");
   if (btn) {
-    const isInt = SHOWROOM.camMode === "interior";
-    btn.textContent = isInt ? "👁️ Exterior" : "👁️ Interior";
-    btn.setAttribute("aria-pressed", isInt ? "true" : "false");
+    btn.textContent = isInside ? "🚗 Exterior" : "👁️ Interior";
+    btn.setAttribute("aria-pressed", isInside ? "true" : "false");
+  }
+  const pillMap = [
+    ["sr-cam-ext", "exterior"],
+    ["sr-cam-int", "interior"],
+    ["sr-cam-cab", "cabin"],
+  ];
+  for (let i = 0; i < pillMap.length; i++) {
+    const p = $(pillMap[i][0]);
+    if (!p) continue;
+    const active = valid === pillMap[i][1];
+    p.classList.toggle("is-active", active);
+    p.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  const hint = $("sr-orbit-hint");
+  if (hint) {
+    hint.textContent = isInside
+      ? "Arrastra para mirar por el habitáculo · Rueda para zoom · C cambia cámara"
+      : "Arrastra para girar 360° · Rueda para zoom · C cambia cámara · ← / → cambia modelo";
   }
   if (typeof GS !== "undefined") GS.cut = true;
 }
 
+/**
+ * Alterna entre vista exterior e interior del piloto en el concesionario.
+ * @returns {void}
+ */
 function showroomToggleCamera() {
-  showroomSetCameraMode(SHOWROOM.camMode === "interior" ? "exterior" : "interior");
+  showroomSetCameraMode(SHOWROOM.camMode === "exterior" ? "interior" : "exterior");
+}
+
+/**
+ * Cicla entre las tres cámaras del concesionario: Exterior 360° -> Interior Piloto -> Interior Cabina.
+ * @returns {void}
+ */
+function showroomCycleCamera() {
+  const next =
+    SHOWROOM.camMode === "exterior"
+      ? "interior"
+      : SHOWROOM.camMode === "interior"
+        ? "cabin"
+        : "exterior";
+  showroomSetCameraMode(next);
 }
 
 function showroomCamera(q, dt) {
   if (!SHOWROOM.active) return;
-  if (SHOWROOM.camMode === "interior" && typeof GS !== "undefined" && GS.body) {
+  if ((SHOWROOM.camMode === "interior" || SHOWROOM.camMode === "cabin") && typeof GS !== "undefined" && GS.body) {
     const B = GS.body;
     const activeCar = SHOWROOM.carModel || (typeof CARS !== "undefined" ? CARS.active : null);
     const cam = activeCar && activeCar.cockpitCam ? activeCar.cockpitCam : null;
-    const ex = (cam ? cam[0] : -0.15) - 0.16;
-    const ey = (cam ? cam[1] : 0.96) + 0.03;
-    const ez = cam ? cam[2] : -0.34;
-    const lookYaw = Math.max(-1.1, Math.min(1.1, SHOWROOM.yaw || 0));
-    const lookPitch = Math.max(-0.55, Math.min(0.45, SHOWROOM.pitch || -0.06));
-    const tx = ex + Math.cos(lookYaw) * Math.cos(lookPitch) * 3.5;
+    let ex, ey, ez;
+    if (SHOWROOM.camMode === "cabin") {
+      // Vista panorámica 3/4 desde el lado copiloto hacia el puesto de conducción y consola
+      ex = (cam ? cam[0] : -0.18) - 0.14;
+      ey = (cam ? cam[1] : 0.94) - 0.02;
+      ez = cam ? -cam[2] + 0.08 : 0.42;
+    } else {
+      ex = (cam ? cam[0] : -0.18) - 0.14;
+      ey = (cam ? cam[1] : 0.95) + 0.02;
+      ez = cam ? cam[2] : -0.35;
+    }
+    const lookYaw = Math.max(-2.35, Math.min(2.35, SHOWROOM.yaw || 0));
+    const lookPitch = Math.max(-0.68, Math.min(0.52, SHOWROOM.pitch || -0.14));
+    const cp = Math.cos(lookPitch);
+    const tx = ex + Math.cos(lookYaw) * cp * 3.5;
     const ty = ey + Math.sin(lookPitch) * 3.5;
-    const tz = ez + Math.sin(lookYaw) * Math.cos(lookPitch) * 3.5;
+    const tz = ez + Math.sin(lookYaw) * cp * 3.5;
     q[0] = B[0] * ex + B[4] * ey + B[8] * ez + B[12];
     q[1] = B[1] * ex + B[5] * ey + B[9] * ez + B[13];
     q[2] = B[2] * ex + B[6] * ey + B[10] * ez + B[14];
     q[3] = B[0] * tx + B[4] * ty + B[8] * tz + B[12];
     q[4] = B[1] * tx + B[5] * ty + B[9] * tz + B[13];
     q[5] = B[2] * tx + B[6] * ty + B[10] * tz + B[14];
-    q[6] = 1.02;
+    q[6] = SHOWROOM.intFov || 0.96;
     q[7] = 0;
     return;
   }
