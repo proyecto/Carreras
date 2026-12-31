@@ -174,13 +174,21 @@ const TyreModel = (() => {
       const psi = (vehicle.tyrePressure[i] || CONFIG.coldPressureBar) * BAR_TO_PSI;
       const overPsi = Math.max(0, psi - 28.2);
       const underPsi = Math.max(0, 26.8 - psi);
-      const camberInnerBias = 4.2 * spdK;
+      // Camber real del coche/garaje (rad -> grados) conectado al calentamiento asimétrico Interior vs Exterior
+      const vpRef = vehicle.vp || (typeof VP !== "undefined" ? VP : null);
+      const camberRad =
+        vehicle.setup && Number.isFinite(i < 2 ? vehicle.setup.camberFront : vehicle.setup.camberRear)
+          ? Math.abs(i < 2 ? vehicle.setup.camberFront : vehicle.setup.camberRear) * (Math.PI / 180)
+          : Math.abs((vpRef && vpRef.camberRad) || -0.035);
+      const camberDeg = Math.min(5.0, Math.max(0.5, camberRad * (180 / Math.PI)));
+      const camberInnerBias = camberDeg * 2.15 * spdK;
+      const camberOuterCool = camberDeg * 1.15 * spdK;
       const tgtI =
         surfaceTarget + camberInnerBias + innerLoad * 4.5 + underPsi * 3.0;
       const tgtM =
-        surfaceTarget + overPsi * 3.8 + slip * 3.0 - underPsi * 1.5;
+        surfaceTarget + overPsi * 4.0 + slip * 3.0 - underPsi * 1.5;
       const tgtO =
-        surfaceTarget - 2.2 * spdK + outerLoad * 8.0 + underPsi * 3.0;
+        surfaceTarget - camberOuterCool + outerLoad * 8.2 + underPsi * 3.0;
       const imoBlend = Math.min(1, surfaceBlend * 1.15);
       const k3 = i * 3;
       vehicle.tyreIMO[k3] += (tgtI - vehicle.tyreIMO[k3]) * imoBlend;
@@ -268,6 +276,20 @@ const TyreModel = (() => {
       }
     } else if (compId === "wet") {
       grip *= 0.84; // Neumático de lluvia en seco se degrada y rinde menos
+    }
+
+    // Penalización por desequilibrio térmico IMO (blistering >116°C o spread I-O excesivo por mal camber/presión)
+    if (vehicle.tyreIMO && vehicle.tyreIMO.length >= (wheelIndex + 1) * 3) {
+      const k3 = wheelIndex * 3;
+      const tI = vehicle.tyreIMO[k3];
+      const tM = vehicle.tyreIMO[k3 + 1];
+      const tO = vehicle.tyreIMO[k3 + 2];
+      const spreadIO = Math.abs(tI - tO);
+      const peakZone = Math.max(tI, tM, tO);
+      let imoPenalty = 0;
+      if (spreadIO > 16) imoPenalty += Math.min(0.035, (spreadIO - 16) * 0.0022);
+      if (peakZone > 116) imoPenalty += Math.min(0.045, (peakZone - 116) * 0.0028);
+      if (imoPenalty > 0) grip *= 1 - imoPenalty;
     }
 
     // Penalización por suciedad / marbles recogidos fuera de la trazada

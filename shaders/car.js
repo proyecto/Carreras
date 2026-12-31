@@ -56,6 +56,13 @@ fn surf(in: V2F, ff: bool) -> Surface {
       paintCol = mix(paintCol, vec3f(0.93, 0.94, 0.95), plateInner * 0.96);
       paintCol = mix(paintCol, accentCol, plateHeader * plateInner * 0.96);
     }
+    // Tinte dinámico de librea (O.p1.rgb = color objetivo, O.p1.w = intensidad 0..1)
+    let livK = sat(O.p1.w);
+    if (livK > 0.01) {
+      let baseLum = max(0.12, lum(paintCol));
+      let tinted = O.p1.rgb * mix(1.0, clamp(baseLum * 1.65, 0.35, 1.35), select(0.25, 0.78, hasTex));
+      paintCol = mix(paintCol, tinted, livK);
+    }
     s.albedo = paintCol;
     s.metal = select(0.22, max(0.12, metIn), hasPbr);
     s.rough = select(0.12, clamp(rghIn, 0.05, 0.18), hasPbr);
@@ -101,18 +108,25 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.rough = select(0.30, max(0.10, rghIn), hasPbr);
     s.coat = select(0.70, coatIn, hasPbr);
   } else if (id == 47u) {
-    // Ópticas frontales LED Matrix / DRL (potenciadas de noche con bloom HDR)
+    // Ópticas frontales LED Matrix / DRL (potenciadas de noche, atardecer y lluvia con bloom HDR)
     let nightK = step(0.5, F.sunDir.w);
-    s.albedo = select(vec3f(0.95, 0.97, 1.0), baseCol, hasTex);
-    s.emissive = mix(0.75, 2.4, nightK);
+    let wetK = sat(F.car2.z);
+    let duskK = smoothstep(0.28, 0.08, F.sunDir.y);
+    let hlBoost = max(nightK, max(wetK * 0.85, duskK * 0.65));
+    s.albedo = select(vec3f(0.95, 0.98, 1.0), baseCol, hasTex);
+    s.emissive = mix(0.80, 3.2, hlBoost);
   } else if (id == 48u) {
-    // Pilotos traseros LED + luz de freno reactiva (O.p0.x = freno activo)
+    // Pilotos traseros LED + luz de freno reactiva (O.p0.x) + estrobo FIA de lluvia (F.car2.z)
     let brk = sat(O.p0.x);
     let nightK = step(0.5, F.sunDir.w);
+    let wetK = sat(F.car2.z);
+    let rainStrobe = wetK * step(0.5, fract(F.misc.x * 4.0));
     let tailCol = select(vec3f(0.72, 0.02, 0.02), baseCol, hasTex);
-    s.albedo = mix(tailCol, vec3f(1.0, 0.06, 0.04), brk);
-    s.emissive = mix(mix(0.38, 0.9, nightK), mix(1.0, 2.2, nightK), brk);
-    s.coat = 0.80;
+    s.albedo = mix(tailCol, vec3f(1.0, 0.05, 0.03), max(brk, rainStrobe * 0.85));
+    let baseEm = mix(0.42, 1.05, max(nightK, wetK * 0.7));
+    let brkEm = mix(1.45, 3.4, nightK);
+    s.emissive = max(mix(baseEm, brkEm, brk), rainStrobe * 2.6);
+    s.coat = 0.85;
   } else if (id == 5u || id == 6u) {
     // Titanio de escapes / cromo y metales mecanizados
     s.albedo = select(select(vec3f(0.62, 0.56, 0.44), in.col.rgb, hasPbr), baseCol, hasTex);
@@ -144,6 +158,133 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.rough = mix(s.rough, 0.25, 0.5);
   }
 
+  return s;
+}
+`;
+
+  // Material PBR extendido para modelos Sketchfab/glTF con mapas Normal y MetallicRoughness
+  WGSL["mat_car_pbr"] = `// Material PBR con Normal Map (espacio tangente vía dpdx/dpdy) y MetallicRoughness Map
+#include mesh_vert
+@group(3) @binding(0) var tAtlas: texture_2d<f32>;
+@group(3) @binding(1) var tNormal: texture_2d<f32>;
+@group(3) @binding(2) var tMR: texture_2d<f32>;
+
+fn perturbNormalCar(N: vec3f, p: vec3f, uv: vec2f, mapN: vec3f) -> vec3f {
+  let dp1 = dpdx(p);
+  let dp2 = dpdy(p);
+  let duv1 = dpdx(uv);
+  let duv2 = dpdy(uv);
+  let dp2perp = cross(dp2, N);
+  let dp1perp = cross(N, dp1);
+  let T = dp2perp * duv1.x + dp1perp * duv2.x;
+  let B = dp2perp * duv1.y + dp1perp * duv2.y;
+  let lenSq = max(dot(T, T), dot(B, B));
+  if (lenSq < 1e-8) { return N; }
+  let invmax = inverseSqrt(lenSq);
+  return normalize(T * (mapN.x * invmax) + B * (mapN.y * invmax) + N * mapN.z);
+}
+
+fn surf(in: V2F, ff: bool) -> Surface {
+  var s = surfDefault(normalize(in.nrm));
+  if (!ff) { s.normal = -s.normal; }
+
+  let id = matId(in.mat);
+  let rghIn = matA(in.mat);
+  let metIn = matB(in.mat);
+  let coatIn = matC(in.mat);
+  let hasPbr = (rghIn + metIn + coatIn) > 0.005;
+  let uv = in.uv;
+  let tx = textureSample(tAtlas, sLin, uv);
+  let hasTex = textureDimensions(tAtlas).x > 4u;
+  let baseCol = select(in.col.rgb, tx.rgb * in.col.rgb, hasTex);
+
+  // Normal Map (espacio tangente glTF) cuando tNormal > 4px
+  if (textureDimensions(tNormal).x > 4u) {
+    let nTex = textureSample(tNormal, sLin, uv).xyz * 2.0 - 1.0;
+    let mapN = normalize(vec3f(nTex.xy * 0.85, max(0.15, nTex.z)));
+    s.normal = perturbNormalCar(s.normal, in.wpos, uv, mapN);
+  }
+  // MetallicRoughness Map glTF (G = roughness, B = metallic) cuando tMR > 4px
+  let hasMR = textureDimensions(tMR).x > 4u;
+  let mrSample = textureSample(tMR, sLin, uv);
+  let texRgh = select(rghIn, mrSample.g * max(0.25, rghIn), hasMR);
+  let texMet = select(metIn, mrSample.b * max(0.25, metIn), hasMR);
+
+  if (id == 10u) {
+    s.albedo = vec3f(0.84, 0.87, 0.90);
+    s.rough = 0.035;
+    s.metal = 0.97;
+  } else if (id == 8u || id == 16u || id == 43u) {
+    var paintCol = baseCol;
+    let livK = sat(O.p1.w);
+    if (livK > 0.01) {
+      let baseLum = max(0.12, lum(paintCol));
+      let tinted = O.p1.rgb * clamp(baseLum * 1.65, 0.35, 1.35);
+      paintCol = mix(paintCol, tinted, livK);
+    }
+    s.albedo = paintCol;
+    s.metal = select(0.22, clamp(texMet, 0.08, 0.92), hasPbr || hasMR);
+    s.rough = select(0.14, clamp(texRgh, 0.05, 0.42), hasPbr || hasMR);
+    s.coat = select(0.92, max(0.82, coatIn), hasPbr);
+    s.ao = smoothstep(-0.02, 0.36, in.ext.y) * 0.30 + 0.70;
+  } else if (id == 4u) {
+    s.albedo = baseCol;
+    s.metal = 0.02;
+    s.rough = clamp(select(0.72, texRgh, hasMR), 0.45, 0.92);
+    s.ao = 0.88;
+  } else if (id == 2u) {
+    s.albedo = baseCol;
+    s.metal = select(0.85, clamp(texMet, 0.35, 0.96), hasMR || hasPbr);
+    s.rough = select(0.22, clamp(texRgh, 0.08, 0.45), hasMR || hasPbr);
+    s.coat = 0.45;
+  } else if (id == 0u) {
+    let glow = sat(O.p0.y);
+    let nightK = step(0.5, F.sunDir.w);
+    let hotCol = mix(vec3f(0.95, 0.14, 0.01), vec3f(1.0, 0.56, 0.08), glow);
+    s.albedo = mix(baseCol, hotCol, glow * 0.88);
+    s.metal = mix(0.84, 0.20, glow);
+    s.rough = mix(0.26, 0.42, glow);
+    s.emissive = glow * glow * mix(1.6, 3.2, nightK);
+  } else if (id == 9u || id == 25u) {
+    s.albedo = baseCol;
+    s.metal = select(0.14, clamp(texMet, 0.05, 0.45), hasMR);
+    s.rough = select(0.28, clamp(texRgh, 0.12, 0.55), hasMR);
+    s.coat = 0.68;
+  } else if (id == 47u && in.ext.x >= -0.5) {
+    let nightK = step(0.5, F.sunDir.w);
+    let wetK = sat(F.car2.z);
+    let duskK = smoothstep(0.28, 0.08, F.sunDir.y);
+    let hlBoost = max(nightK, max(wetK * 0.85, duskK * 0.65));
+    s.albedo = select(vec3f(0.95, 0.98, 1.0), baseCol, hasTex);
+    s.emissive = mix(0.80, 3.2, hlBoost);
+  } else if (id == 48u || (id == 47u && in.ext.x < -0.5)) {
+    let brk = sat(O.p0.x);
+    let nightK = step(0.5, F.sunDir.w);
+    let wetK = sat(F.car2.z);
+    let rainStrobe = wetK * step(0.5, fract(F.misc.x * 4.0));
+    let tailCol = vec3f(0.82, 0.03, 0.02);
+    s.albedo = mix(tailCol, vec3f(1.0, 0.05, 0.03), max(brk, rainStrobe * 0.85));
+    let baseEm = mix(0.48, 1.10, max(nightK, wetK * 0.7));
+    let brkEm = mix(1.45, 3.4, nightK);
+    s.emissive = max(mix(baseEm, brkEm, brk), rainStrobe * 2.6);
+    s.coat = 0.85;
+  } else {
+    s.albedo = baseCol;
+    s.metal = select(0.08, clamp(texMet, 0.02, 0.90), hasMR || hasPbr);
+    s.rough = select(0.52, clamp(texRgh, 0.14, 0.92), hasMR || hasPbr);
+    s.ao = smoothstep(-0.05, 0.40, in.ext.y) * 0.25 + 0.75;
+  }
+
+  let ghostK = sat(O.p0.w);
+  if (ghostK > 0.01) {
+#ifdef PASS_GBUF
+    if (ghostK > 0.98 || ign(in.pos.xy, F.misc.y) < ghostK) { discard; }
+#else
+    discard;
+#endif
+    s.albedo = mix(s.albedo, vec3f(0.30, 0.86, 1.0), 0.48);
+    s.emissive = max(s.emissive, 0.18);
+  }
   return s;
 }
 `;

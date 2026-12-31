@@ -76,6 +76,14 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
     Array.isArray(trk.kerbColors) && trk.kerbColors[1]
       ? trk.kerbColors[1]
       : [0.9, 0.9, 0.9];
+  const kerbColC =
+    Array.isArray(trk.kerbColors) && trk.kerbColors[2]
+      ? trk.kerbColors[2]
+      : null;
+  const fiaVergeColor =
+    Array.isArray(trk.fiaVergeColor) && trk.fiaVergeColor.length >= 3
+      ? trk.fiaVergeColor
+      : null;
   const accentA =
     Array.isArray(trk.runoffAccentColors) && trk.runoffAccentColors[0]
       ? trk.runoffAccentColors[0]
@@ -257,7 +265,7 @@ function buildProceduralRoadAndRunoffs(ctx, mb, set) {
             i, side, kType, rI, rJ,
             xi, yi, zi, xj, yj, zj,
             nxi, nzi, nxj, nzj,
-            bankI, bankJ, kerbColA, kerbColB,
+            bankI, bankJ, kerbColA, kerbColB, kerbColC, fiaVergeColor,
             kerbMb, asphaltMb, useSurfTex, segS, nextS,
           },
           addRunoffBand,

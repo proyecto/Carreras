@@ -73,7 +73,9 @@ const SpotterHud = (() => {
     try {
       const target = duck ? 0.36 : 1.0;
       SND.m.gain.setTargetAtTime(target, SND.c.currentTime, 0.06);
-    } catch {}
+    } catch (err) {
+      globalThis.Logger?.warn("[SpotterHud] Error ajustando ganancia de motor:", err);
+    }
   }
 
   function _speakText(text, priority = false) {
@@ -310,11 +312,15 @@ const SpotterHud = (() => {
         if (typeof localStorage !== "undefined") {
           localStorage.setItem(STORAGE_KEY, _enabled ? "1" : "0");
         }
-      } catch {}
+      } catch (err) {
+        globalThis.Logger?.warn("[SpotterHud] No se pudo persistir preferencia:", err);
+      }
       if (!_enabled && typeof window !== "undefined" && window.speechSynthesis) {
         try {
           window.speechSynthesis.cancel();
-        } catch {}
+        } catch (err) {
+          globalThis.Logger?.warn("[SpotterHud] Error cancelando síntesis de voz:", err);
+        }
         _duckEngine(false);
       }
     },

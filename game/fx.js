@@ -344,17 +344,17 @@ function fxStep() {
   // Chispas metálicas del fondo plano cuando la suspensión toca tope (compresión Eau Rouge / pianos a alta velocidad)
   const bot = V.bottoming || 0;
   const spdSpark = Math.sqrt(V.vx * V.vx + V.vy * V.vy);
-  const minBot = _fxC.sparkMinBottoming ? _fxC.sparkMinBottoming.value : 0.3;
-  const minSparkSpd = _fxC.sparkMinSpeedMs ? _fxC.sparkMinSpeedMs.value : 42.0;
+  const minBot = _fxC.sparkMinBottoming ? Math.min(0.22, _fxC.sparkMinBottoming.value) : 0.22;
+  const minSparkSpd = _fxC.sparkMinSpeedMs ? Math.min(36.0, _fxC.sparkMinSpeedMs.value) : 36.0;
   if (bot > minBot && spdSpark > minSparkSpd) {
     const c = Math.cos(V.yaw),
       s = Math.sin(V.yaw),
       wvx = V.vx * c - V.vy * s,
       wvz = V.vx * s + V.vy * c;
     const K = 1 / 65536;
-    const sparkCount = bot > 0.5 ? 4 : 2;
+    const sparkCount = bot > 0.45 ? 5 : 3;
     for (let rep = 0; rep < sparkCount; rep++) {
-      if (fxRnd() < bot * 0.9 * 65536) {
+      if (fxRnd() < Math.min(1.0, bot * 1.1) * 65536) {
         const q = FX.pNext * 12,
           p = FX.p;
         FX.pNext = (FX.pNext + 1) % PT_N;
@@ -371,6 +371,57 @@ function fxStep() {
         p[q + 8] = 0.045 + fxRnd() * K * 0.045;
         p[q + 9] = fxRnd() * K * 6.28;
         p[q + 10] = 3; // Chispa incandescente
+        p[q + 11] = fxRnd() * K;
+      }
+    }
+  }
+  // Humo de bloqueo y chispas de fondo plano en rivales cercanos (inmersión en frenadas fuertes como Prima Variante)
+  if (typeof gridManagerInstance !== "undefined" && gridManagerInstance.rivals) {
+    const K = 1 / 65536;
+    const rivals = gridManagerInstance.rivals;
+    for (let r = 0; r < rivals.length; r++) {
+      const rv = rivals[r] && rivals[r].veh;
+      if (!rv || !rv.wx) continue;
+      const dx = rv.x - V.x,
+        dz = rv.z - V.z;
+      if (dx * dx + dz * dz > 85 * 85) continue;
+      const rSpd = Math.sqrt(rv.vx * rv.vx + rv.vy * rv.vy);
+      if (rv.brk > 0.82 && rSpd > 24 && fxRnd() < 0.28 * 65536) {
+        const wi = fxRnd() & 1; // Rueda delantera izq/der
+        const q = FX.pNext * 12,
+          p = FX.p;
+        FX.pNext = (FX.pNext + 1) % PT_N;
+        const rc = Math.cos(rv.yaw),
+          rs = Math.sin(rv.yaw);
+        p[q] = rv.wx[wi];
+        p[q + 1] = rv.wy[wi] + 0.08;
+        p[q + 2] = rv.wz[wi];
+        p[q + 3] = (rv.vx * rc - rv.vy * rs) * 0.2 + (fxRnd() * K - 0.5) * 1.0;
+        p[q + 4] = 0.55 + fxRnd() * K * 0.6;
+        p[q + 5] = (rv.vx * rs + rv.vy * rc) * 0.2 + (fxRnd() * K - 0.5) * 1.0;
+        p[q + 6] = 0;
+        p[q + 7] = 0.7 + fxRnd() * K * 0.6;
+        p[q + 8] = 0.18 + fxRnd() * K * 0.14;
+        p[q + 9] = fxRnd() * K * 6.28;
+        p[q + 10] = 0; // Humo blanco de bloqueo
+        p[q + 11] = fxRnd() * K;
+      } else if ((rv.bottoming || 0) > 0.28 && rSpd > 40 && fxRnd() < 0.35 * 65536) {
+        const q = FX.pNext * 12,
+          p = FX.p;
+        FX.pNext = (FX.pNext + 1) % PT_N;
+        const rc = Math.cos(rv.yaw),
+          rs = Math.sin(rv.yaw);
+        p[q] = rv.x - rc * 0.6 + (fxRnd() * K - 0.5) * 0.8;
+        p[q + 1] = rv.y + 0.06;
+        p[q + 2] = rv.z - rs * 0.6 + (fxRnd() * K - 0.5) * 0.8;
+        p[q + 3] = (rv.vx * rc - rv.vy * rs) * 0.3 - rc * 5.0;
+        p[q + 4] = 0.9 + fxRnd() * K * 1.8;
+        p[q + 5] = (rv.vx * rs + rv.vy * rc) * 0.3 - rs * 5.0;
+        p[q + 6] = 0;
+        p[q + 7] = 0.15 + fxRnd() * K * 0.2;
+        p[q + 8] = 0.04 + fxRnd() * K * 0.04;
+        p[q + 9] = fxRnd() * K * 6.28;
+        p[q + 10] = 3; // Chispa fondo plano
         p[q + 11] = fxRnd() * K;
       }
     }

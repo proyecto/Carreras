@@ -42,11 +42,15 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     vin[2] += Math.min(sInRate * dt, Math.max(-sInRate * dt, rawSteer - vin[2]));
   }
   const sIn = vin[2];
-  const sInProg = keys & K_PADS ? sIn : Math.sign(sIn) * Math.pow(Math.abs(sIn), 1.25);
+  const sInProg = keys & K_PADS ? sIn : Math.sign(sIn) * Math.pow(Math.abs(sIn), 1.28);
   const sMax = Math.min(0.6, Math.max(0.024, 0.6 / (1 + speed * 0.08 + speed * speed * 0.0028)));
+  // Auto-alineamiento (SAT) + asistencia progresiva de contravolante para derrapes GT3 en teclado/mando
+  const rearSlipLat = V.vy - V.r * P.b;
+  const satLimit = isPlayerVeh ? 0.115 : 0.085;
+  const satCoeff = isPlayerVeh && Math.abs(rearSlipLat) > 0.65 ? 0.32 : 0.24;
   const satGain =
     speed > 8.0 && Math.abs(V.vy) > 0.35
-      ? Math.max(-0.085, Math.min(0.085, Math.atan2(V.vy - V.r * P.b, Math.max(speed, 4.0)) * 0.24))
+      ? Math.max(-satLimit, Math.min(satLimit, Math.atan2(rearSlipLat, Math.max(speed, 4.0)) * satCoeff))
       : 0;
   const dmg = V.damage ? V.damage : null;
   const dmgSteerPull = dmg

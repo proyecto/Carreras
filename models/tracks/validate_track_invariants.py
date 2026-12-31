@@ -449,6 +449,17 @@ def _check_aux_roads_and_crowds(trk: dict[str, Any], errors: list[str]) -> None:
     islands = trk.get("escapeIslands") or []
     if n < 4:
         return
+    # Verificar que toda escapatoria (escapeIsland) abre realmente la barrera en su punto medio
+    for isl in islands:
+        if not isinstance(isl, dict) or isl.get("sEntry") is None or isl.get("sExit") is None:
+            continue
+        i_side = -1 if float(isl.get("side", -1)) < 0 else 1
+        b_arr = bstyle_l if i_side < 0 else bstyle_r
+        s_mid = (float(isl["sEntry"]) + float(isl["sExit"])) * 0.5
+        if len(b_arr) == n and b_arr[int(round(s_mid / ds)) % n] != "none":
+            errors.append(
+                f"Escapatoria '{isl.get('name', 'escape')}' bloqueada por barrera sólida en s={s_mid:.0f}."
+            )
     for sc in trk.get("standingCrowds") or []:
         if not isinstance(sc, dict) or sc.get("s0") is None or sc.get("s1") is None:
             continue

@@ -5,6 +5,79 @@
  * - Cargar y mostrar coches seleccionados en el Showroom 3D.
  * - Actualizar el HUD de especificaciones y gestionar la navegación por marcas y modelos.
  */
+/**
+ * Paleta oficial de decoraciones (liveries) seleccionables en el Showroom 3D y usadas por rivales IA.
+ */
+const SHOWROOM_LIVERIES = [
+  { id: "factory", name: "Fábrica", css: "linear-gradient(135deg,#e2e8f0,#64748b)", rgb: [1, 1, 1], strength: 0.0 },
+  { id: "papaya", name: "Papaya GT", css: "#ff7a00", rgb: [0.98, 0.42, 0.02], strength: 0.88 },
+  { id: "silver", name: "Plata Flecha", css: "#cbd5e1", rgb: [0.76, 0.80, 0.84], strength: 0.84 },
+  { id: "corsa", name: "Rojo Corsa", css: "#dc2626", rgb: [0.85, 0.07, 0.07], strength: 0.88 },
+  { id: "gulf", name: "Azul Gulf", css: "#38bdf8", rgb: [0.16, 0.68, 0.92], strength: 0.86 },
+  { id: "brg", name: "Verde Racing", css: "#15803d", rgb: [0.06, 0.42, 0.18], strength: 0.88 },
+  { id: "stealth", name: "Negro Stealth", css: "#18181b", rgb: [0.07, 0.08, 0.10], strength: 0.88 },
+  { id: "yellow", name: "Amarillo Modena", css: "#eab308", rgb: [0.94, 0.72, 0.04], strength: 0.88 },
+];
+
+const _LIVERY_STORE_KEY = "carreras_livery_v1";
+const _liveryMap = (() => {
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(_LIVERY_STORE_KEY) : null;
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+})();
+
+/**
+ * Devuelve el descriptor de livery activo para un coche concreto.
+ * @param {string} carId Identificador del vehículo.
+ * @returns {{ id: string, name: string, css: string, rgb: number[], strength: number }} Livery seleccionada.
+ */
+function getCarLiveryTint(carId) {
+  const lid = (carId && _liveryMap[carId]) || "factory";
+  return SHOWROOM_LIVERIES.find((l) => l.id === lid) || SHOWROOM_LIVERIES[0];
+}
+
+/**
+ * Devuelve una livery determinista para un rival IA según su índice de parrilla (evita clones idénticos).
+ * @param {number} rivalIdx Índice del rival en parrilla.
+ * @returns {{ id: string, name: string, css: string, rgb: number[], strength: number }} Livery del rival.
+ */
+function getRivalLiveryTint(rivalIdx) {
+  const pool = SHOWROOM_LIVERIES.slice(1);
+  return pool[Math.abs(rivalIdx | 0) % pool.length];
+}
+
+/**
+ * Selecciona y persiste una decoración (livery) para el coche actual del Showroom 3D.
+ * @param {string} carId Identificador del vehículo.
+ * @param {string} liveryId Identificador de la livery en SHOWROOM_LIVERIES.
+ * @returns {void}
+ */
+function showroomSelectLivery(carId, liveryId) {
+  if (!carId) return;
+  _liveryMap[carId] = liveryId || "factory";
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(_LIVERY_STORE_KEY, JSON.stringify(_liveryMap));
+    }
+  } catch {
+    /* ignore storage quota */
+  }
+  if (typeof SHOWROOM !== "undefined" && SHOWROOM.carModel && SHOWROOM.carModel.slotBody !== undefined && typeof objParams === "function") {
+    const liv = getCarLiveryTint(carId);
+    const bp = objParams(SHOWROOM.carModel.slotBody);
+    if (bp) {
+      bp[4] = liv.rgb[0];
+      bp[5] = liv.rgb[1];
+      bp[6] = liv.rgb[2];
+      bp[7] = liv.strength;
+    }
+  }
+  showroomRenderHUD();
+}
+
 function showroomRenderHUD() {
   const grp = SHOWROOM.brands[SHOWROOM.brandIdx];
   if (!grp) return;
@@ -52,6 +125,23 @@ function showroomRenderHUD() {
       b.textContent = c.name.replace(new RegExp("^" + grp.brand + "\\s*", "i"), "") || c.name;
       b.onclick = () => showroomSelectIndex(idx);
       pillsEl.appendChild(b);
+    });
+  }
+
+  const livEl = $("sr-liveries");
+  if (livEl && car) {
+    const activeLiv = getCarLiveryTint(car.id);
+    livEl.innerHTML = "";
+    SHOWROOM_LIVERIES.forEach((liv) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sr-livery-btn" + (liv.id === activeLiv.id ? " is-active" : "");
+      btn.style.background = liv.css;
+      btn.title = `Livery: ${liv.name}`;
+      btn.setAttribute("aria-label", `Livery ${liv.name}`);
+      btn.setAttribute("aria-checked", String(liv.id === activeLiv.id));
+      btn.onclick = () => showroomSelectLivery(car.id, liv.id);
+      livEl.appendChild(btn);
     });
   }
 }

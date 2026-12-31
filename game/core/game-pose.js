@@ -89,6 +89,15 @@ function gamePose() {
   bp[1] = V.gear === 0 ? 1 : 0;
   bp[2] = 1;
   bp[3] = 0;
+  if (typeof getCarLiveryTint === "function") {
+    const liv = getCarLiveryTint(C.id);
+    bp[4] = liv.rgb[0];
+    bp[5] = liv.rgb[1];
+    bp[6] = liv.rgb[2];
+    bp[7] = liv.strength;
+  } else {
+    bp[7] = 0;
+  }
   for (let i = 0; i < 4; i++) {
     const w = V.omega[i];
     const wp = objParams(C.slotWheel[i]);

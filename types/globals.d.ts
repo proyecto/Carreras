@@ -23,6 +23,10 @@ interface PitSpec {
   exitOuterProfile?: Array<[number, number]>;
   boxS: number;
   boxD?: number;
+  boxCount?: number;
+  boxStartS?: number;
+  boxSpacing?: number;
+  wallColor?: [number, number, number];
   speedLimitKmh?: number;
   s0?: number;
   s1?: number;

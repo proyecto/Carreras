@@ -14,7 +14,9 @@ const GamepadFFB = (() => {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
       if (saved && typeof saved === "object") _cfg = Object.assign(_cfg, saved);
     }
-  } catch {}
+  } catch (err) {
+    globalThis.Logger?.warn("[GamepadFFB] No se pudo leer configuración FFB:", err);
+  }
 
   function save(patch) {
     _cfg = Object.assign(_cfg, patch || {});
@@ -22,7 +24,9 @@ const GamepadFFB = (() => {
       if (typeof localStorage !== "undefined") {
         localStorage.setItem(KEY, JSON.stringify(_cfg));
       }
-    } catch {}
+    } catch (err) {
+    globalThis.Logger?.warn("[GamepadFFB] No se pudo leer configuración FFB:", err);
+  }
     return _cfg;
   }
 
@@ -68,7 +72,9 @@ const GamepadFFB = (() => {
         strongMagnitude: strong,
         weakMagnitude: weak,
       });
-    } catch {}
+    } catch (err) {
+    globalThis.Logger?.warn("[GamepadFFB] No se pudo leer configuración FFB:", err);
+  }
   }
 
   return {

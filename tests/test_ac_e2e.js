@@ -209,6 +209,14 @@ async function runAcE2ETestSuite() {
   // -------------------------------------------------------------------------
   // 6. Sombras estáticas, Audio, HUD, Parrilla de 5 rivales y 4 reinicios consecutivos
   // -------------------------------------------------------------------------
+  // Fijar PRNG determinista en el contexto VM ANTES de GAME.init() para eliminar flakes de parrilla/IA
+  let _e2eSeed = 0x51a7c3d1;
+  ctx.Math = Object.create(Math);
+  ctx.Math.random = () => {
+    _e2eSeed = (Math.imul(_e2eSeed, 1664525) + 1013904223) >>> 0;
+    return _e2eSeed / 4294967296;
+  };
+
   ctx.GAME.rivalEnabled = true;
   ctx.GAME.rivalCount = 5;
 

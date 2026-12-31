@@ -174,7 +174,7 @@ function uiShowCredits(show) {
   const pCred = document.getElementById("panel-credits");
   if (show && pOpt) pOpt.style.display = "none";
   if (pMain) pMain.style.display = show ? "none" : "block";
-  if (pCred) pCred.style.display = show ? "block" : "none";
+  if (pCred) pCred.style.display = show ? "flex" : "none";
 
   if (show) {
     uiRenderCredits();

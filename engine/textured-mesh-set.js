@@ -45,12 +45,20 @@
       const isOpaqueShadow = ctx.kind === KIND.SHADOW && !this.fam.def.alpha;
 
       if (!this.defaultBG) {
-        const wt = getWhiteTexture();
-        if (!wt) return;
-        this.defaultBG = G.dev.createBindGroup({
-          layout: this.fam.bgl3,
-          entries: [{ binding: 0, resource: wt.createView() }],
-        });
+        for (let j = 0; j < this.items.length; j++) {
+          if (this.items[j] && this.items[j].texBG) {
+            this.defaultBG = this.items[j].texBG;
+            break;
+          }
+        }
+        if (!this.defaultBG) {
+          const wt = getWhiteTexture();
+          if (!wt) return;
+          this.defaultBG = G.dev.createBindGroup({
+            layout: this.fam.bgl3,
+            entries: [{ binding: 0, resource: wt.createView() }],
+          });
+        }
       }
 
       let pipeSet = false;

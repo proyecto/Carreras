@@ -350,6 +350,13 @@ function poseRival(CR, VR, gsR, kr, al) {
         (kr & K_S && VR.gear !== 0) || (kr & K_W && VR.gear === 0) ? 1 : 0;
       bpR[1] = VR.gear === 0 ? 1 : 0;
       bpR[2] = 1;
+      if (typeof getRivalLiveryTint === "function") {
+        const rLiv = getRivalLiveryTint(CR._rivalIdx ?? CR.slotBody ?? 0);
+        bpR[4] = rLiv.rgb[0];
+        bpR[5] = rLiv.rgb[1];
+        bpR[6] = rLiv.rgb[2];
+        bpR[7] = rLiv.strength;
+      }
     }
   }
   if (CR.slotWheel && typeof objParams === "function") {

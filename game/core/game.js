@@ -141,6 +141,11 @@ function onKeyDown(e) {
   ) {
     // Manejado arriba
   }
+  if (e.code === "KeyM" && !e.repeat && typeof toggleCockpitCenterScreenMode === "function") {
+    toggleCockpitCenterScreenMode();
+    e.preventDefault();
+    return;
+  }
   const k = KEYMAP[e.code];
   if (k) {
     GS.held |= k;

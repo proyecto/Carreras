@@ -123,8 +123,14 @@ function renderFrame() {
     m4inv(R.cube.view, R.cube.vp);
     R.passData.set(R.cube.view, 11 * 64);
   }
+  const needRearScreen =
+    typeof GS !== "undefined" &&
+    GS.cam === 3 &&
+    typeof GAME !== "undefined" &&
+    GAME.centerScreenMode === "rear";
   const doMirrorRender =
-    !!(R.mirrorCtx && R.mirror && R.mirror.active) &&
+    !!(R.mirror && (R.mirror.active || needRearScreen)) &&
+    (!!R.mirrorCtx || needRearScreen) &&
     (!largeGrid || R.frameIdx % 2 === 0);
   if (doMirrorRender) mirrorSetup();
   dev.queue.writeBuffer(R.frameBuf, 0, FR.data);
@@ -177,7 +183,7 @@ function renderFrame() {
     p.end();
   }
   postFrame(enc);
-  if (doMirrorRender) {
+  if (doMirrorRender && R.mirrorCtx && R.mirror.active) {
     D.mirrorOut.colorAttachments[0].view = R.mirrorCtx
       .getCurrentTexture()
       .createView();

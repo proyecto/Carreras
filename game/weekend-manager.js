@@ -25,7 +25,9 @@ const WeekendManager = (() => {
       rec[key] = { bestTime: Math.round(lapTime * 1000) / 1000, date: Date.now() };
       try {
         localStorage.setItem(REC_KEY, JSON.stringify(rec));
-      } catch {}
+      } catch (err) {
+        globalThis.Logger?.warn("[WeekendManager] No se pudo guardar récord local:", err);
+      }
       return true;
     }
     return false;

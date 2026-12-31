@@ -1,126 +1,109 @@
 # 🏎️ Carreras WebGPU
 
-Simulador de carreras y competición de alto rendimiento desarrollado en **JavaScript moderno y WebGPU**, sin librerías externas de runtime, optimizado para ejecutarse a 60–120 FPS estables con **cero asignaciones de memoria por frame** (*Zero-Allocation Simulation Loop*).
+Simulador de carreras GT3 de alto rendimiento desarrollado en **JavaScript moderno y WebGPU**, con **cero dependencias de runtime**, paso físico fijo a **120 Hz** y bucle **zero-allocation** por frame.
 
-El simulador cuenta con físicas realistas de neumáticos (Pacejka Magic Formula), física independiente por vehículo para cada rival de la parrilla, aerodinámica activa, transferencias de masas, audio espacial 3D, iluminación diferida con sombras en cascada (CSM), espejo retrovisor con exposición y mapeo tonal AgX compartidos, TAA, motion blur cinematográfico, showroom 3D, soporte multilingüe y multijugador P2P.
+Combina físicas avanzadas de competición (Pacejka Magic Formula, aerodinámica sensible a *pitch/heave*, simulación biturbo, diferencial con precarga, transferencia de masas, desgaste térmico y daños), pipeline WebGPU diferido (*Deferred Shading* + CSM + PBR + TAA + AgX), un **pipeline automático de circuitos reales** (OSM + TUMFTM + DEM + Esri World Imagery), un **importador de coches Sketchfab en un único `.glb` autocontenido**, Showroom 3D con cámaras interiores libres, telemetría MoTeC, modo Replay y multijugador P2P por WebRTC.
 
 ---
 
 ## 📋 Características Principales
 
-- **Física Numérica a 120 Hz**: Integrador de paso fijo de 120 Hz desacoplado del refresco visual con simulación de 4 ruedas independientes, modelo Pacejka de deriva lateral, elipse de adherencia, transferencia longitudinal y lateral de masas, compuestos de neumático, desgaste, paradas en boxes (`game/pit-system.js`) y control de tracción (TCS).
-- **Parrilla IA Competitiva con Física Propia**: Múltiples rivales controlados por IA con trazada adaptativa, frenada proactiva, adelantamientos en recta y curva, defensa de posición y física individual (`veh.vp`) cargada desde la ficha real de cada modelo.
+- **Física Numérica GT3 a 120 Hz** (`game/physics/`):
+  - 4 ruedas independientes con modelo Pacejka, transferencia longitudinal/lateral de masas, compuestos de neumático, desgaste, paradas en boxes (`game/pit-system.js`) y física independiente por vehículo para cada rival IA.
+  - Simulación **biturbo** (*spool/lag*), **aerodinámica sensible a cabeceo y altura (*pitch/heave*)**, **diferencial con precarga y discos de fricción**, **Downshift Protection**, **3 mapas de acelerador (`MAP 1/2/3`)**, **TC**, **ABS**, **Brake Bias** y respuesta diferenciada por tipo de piano (*stepped*, plano FIA y salchicha).
+- **Cabinas 3D Reales y Telemetría Viva**:
+  - Pantallas 3D integradas en el salpicadero con Z-buffer por hardware (`engine/car/car-screens-3d.js`) situadas físicamente detrás del volante animado.
+  - Cuadro **Bosch Motorsport DDU 10** de 4 páginas en el McLaren 720S GT3 EVO (`RACE 1`, `RACE 2`, `QUALI`, `PIT SPEED LIMITER` automático + LEDs de revoluciones y bloqueo).
+  - Récords personales por circuito/coche (`PersonalBest`), visor de telemetría (`📊 Telemetría`), modo `🎬 Replay` y simulación automática de clasificación final cuando el jugador queda **DNF**.
+- **Concesionario 3D (Showroom), Garaje y Créditos**:
+  - Selector flotante de **3 cámaras** (`🚗 Exterior 360°`, `🏎️ Interior · Piloto` y `👁️ Interior · Cabina`, ciclando también con `C`) con mirada libre y zoom por rueda dentro del habitáculo.
+  - Panel de **Garaje / Setup** en vivo (presets de circuito, carga aerodinámica, presiones, reparto de frenada, etc.).
+  - Panel **`📜 Créditos`** (`config/credits.json`) para acreditar automáticamente autores y licencias CC-BY de modelos 3D (Sketchfab) y fuentes cartográficas.
+- **Pipeline WebGPU Moderno**:
+  - Renderizado diferido (*Deferred Shading*) con G-Buffer de 4 objetivos, Reverse-Z infinito (`depth32float`), sombras ortográficas en cascada (CSM), PBR (GGX Smith) + SH (L2), retrovisor virtual con exposición/AgX compartidos, TAA bicúbico, motion blur, bloom y calidad gráfica configurable (`Alta / Media / Baja`).
+  - Soporte nativo de **`.glb` autocontenidos con texturas embebidas (`bufferView`)**, vegetación instanciada con balanceo de viento (`F.wind`) y **Pit Crew 3D esculpido** (`engine/procedural-track/pit-crew-3d.js`).
+- **Pipeline Automático de Circuitos Reales** (`scripts/track-pipeline/`):
+  - Importación determinista desde **OpenStreetMap + TUMFTM + DEM + Esri World Imagery**: trazado, elevaciones, taludes, pit lane, escapatorias, vegetación, edificios, puentes, gradas y arquitectura satelital (`sat_building_analyzer.py`), validados geométricamente en modo estricto (`models/tracks/validate_track.py --strict`).
 - **Audio Procedimental y Espacial 3D**:
-  - Motor del jugador sintetizado en tiempo real mediante `AudioWorklet`.
-  - Pool de 5 voces espaciales 3D para los coches rivales con paneo estéreo, atenuación por distancia y desplazamiento Doppler.
-  - Síntesis de colisiones vehículo-vehículo y vehículo-barrera mediante ruido texturizado con saturación asimétrica (`WaveShaperNode`) y filtrado multibanda (chasis, chapa metálica y guardarraíl).
-- **Pipeline WebGPU de Última Generación**:
-  - Renderizado diferido (*Deferred Shading*) con G-Buffer de 4 objetivos de color y Reverse-Z infinito (`depth32float`).
-  - Sombras ortográficas en cascada (CSM) con *texel snapping*.
-  - Iluminación PBR (GGX Smith) y Armónicos Esféricos SH (L2).
-  - Retrovisor virtual en tiempo real con pase dedicado sincronizado con la auto-exposición (`tExp`), balance de blancos y mapeo tonal AgX del frame actual.
-  - Post-proceso completo: TAA bicúbico, desenfoque de movimiento McGuire, bloom y mapeo tonal AgX.
-  - Carga optimizada de modelos GLB (compresión `meshopt`), texturas DDS y vegetación/foliage instanciado con GPU culling y Hi-Z.
-- **Configuración Externalizada (`ConfigLoader`)**: 60 archivos JSON bajo `config/` declarados en `config/manifest.json` y precargados en vivo antes del arranque, cubriendo física, IA, audio, HUD, UI, shaders, cámara, parrilla, red y props.
-- **Menú, Showroom 3D y Personalización**:
-  - Showroom 3D interactivo para inspeccionar coches y configurar carrera, parrilla y reglajes (`game/garage-setup.js`).
-  - Reasignación dinámica de controles de teclado con persistencia en `localStorage` y soporte para mandos (Gamepad API).
-  - Selector multilingüe dinámico (Español / Inglés).
-- **Arquitectura de Software Formal**: Patrones de diseño centralizados en `engine/patterns/` y librería modular de coches en `scripts/lib/cars/` (ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
-- **Reglamento FIA Completo**: Director de Carrera (`game/race-director.js`) con *Track Limits* (3 avisos), Banderas Amarilla y Azul, sanción por colisión por alcance, adelantamiento bajo bandera amarilla, *Jump Start*, línea blanca de salida de boxes, *Working Lane* y retirada automática de coches `DNF` tras 1 vuelta.
-- **Daños Localizados y Garaje Interactivo**: Diagrama SVG cenital de daños en 6 zonas + 4 neumáticos en el HUD inferior, reparación real en boxes (para jugador y bots), y catálogo de piezas GT3 intercambiables en vivo (`models/cars/parts/`: volantes, asientos, retrovisores, llantas, frenos, alerones y splitters).
-- **Circuitos Propios Activos**: *Atlantic Superspeedway* (óvalo 28° con techo metálico, Jumbotron y público 24-sprites 6×4) y *Autodromo di Brianza* (5,8 km con trazado real estilo Monza, pianos tricolores, boxes 3D y bosque de `models/trees/`).
+  - Motor del jugador sintetizado en tiempo real (`AudioWorklet`) según arquitectura (`flat6`, `v8_tt`, `v8_cross`, etc.), pool espacial 3D con efecto Doppler para rivales, *backfires*, pianos y colisiones multibanda.
+- **Reglamento FIA, Spotter y Multijugador P2P**:
+  - Director de Carrera (`game/race-director.js`) con *Track Limits*, banderas, sanciones, salida lanzada/parada, *Working Lane* y spotter/copiloto por voz opcional.
+  - Multijugador P2P directo por WebRTC (`node server.js`).
 
 ---
 
 ## 📁 Estructura del Proyecto
 
 ```text
-├── index.html                  # Punto de entrada y caché de versión de assets
+├── index.html                  # Punto de entrada y CACHE_VERSION de assets
 ├── server.js                   # Servidor HTTP local + señalización WebRTC P2P
-├── config/                     # 60 JSONs de configuración (manifest.json)
-│   ├── engine/                 # Configuración de renderer, shaders, mirror, DRS, props...
-│   ├── game/                   # Física, IA, audio, HUD, UI, parrilla, red...
-│   └── world/                  # Parámetros globales de entorno y pista
-├── engine/                     # Motor WebGPU y carga de assets
+├── config/                     # JSONs de configuración (manifest.json, scripts.json, credits.json)
+├── partials/                   # Parciales HTML modulares (options, credits, showroom, race-finish)
+├── engine/                     # Motor WebGPU, carga de assets y mundo procedural
 │   ├── renderer/               # Inicialización, frame loop y pases del renderer
-│   ├── car/                    # Construcción y ensamblaje 3D de coches (GLB / AC)
-│   ├── vegetation/             # Bosques, árboles e instanciado de follaje
-│   ├── landmark/               # Edificios y elementos singulares de circuito
-│   ├── props/                  # Semáforo 3D, pit-box, pórticos y mobiliario
-│   ├── patterns/               # Implementación modular de patrones de diseño
-│   └── config-loader.js        # Precarga y resolución de JSONs de config/
-├── game/                       # Lógica de juego, física, IA, audio, HUD y UI
-│   ├── core/                   # Arranque (boot.js) y bucle de simulación
-│   ├── hud/                    # Radar, leaderboard, telemetría y avisos
-│   └── ui/                     # Showroom, configuración de carrera y resultados
-├── models/                     # Activos 3D y fichas de vehículos y circuitos
-│   ├── cars/                   # 39 coches (JSON + GLB + manifest.json)
-│   └── tracks/                 # 6 circuitos (JSON + GLB/DDS + manifest.json)
-├── shaders/                    # Shaders WGSL (PBR, lighting, post, AgX, mirror, sky...)
-├── locales/                    # Traducciones (ES / EN)
-├── scripts/                    # Utilidades de conversión AC, optimización DDS y meshopt
-├── tests/                      # Suite de pruebas automatizadas y smoke test de arranque
-└── types/                      # Declaraciones TypeScript (globals.d.ts) para typecheck
+│   ├── car/                    # Carga GLB (texturas embebidas/URI), mallas y pantallas 3D cockpit
+│   ├── procedural-track/       # Calzada, pit lane, boxes 3D, puentes, gradas, follaje y pit crew 3D
+│   ├── props/                  # Semáforo 3D, cajones de pit, gradas y mobiliario
+│   ├── vegetation/             # Atlas de árboles e instanciado GPU
+│   └── patterns/               # Implementación modular de patrones de diseño
+├── game/                       # Lógica de juego, física 120 Hz, IA, audio, HUD y UI
+│   ├── core/                   # Arranque (boot.js), bucle principal y reinicio
+│   ├── physics/                # Dinámica vehicular, aero, suspensión y colisiones
+│   ├── ai/                     # Conducción, trazada y adelantamientos de rivales IA
+│   ├── audio/                  # Síntesis de motor, espacialización 3D y efectos
+│   ├── hud/                    # Bosch DDU, radar, telemetría, daños y leaderboard
+│   └── ui/                     # Showroom 3D, garaje, opciones, créditos y resultados
+├── models/                     # Activos 3D y fichas JSON
+│   ├── cars/                   # Catálogo GT3 (manifest.json + fichas JSON + models/*.glb)
+│   ├── tracks/                 # Circuitos compilados, TRACK_RULES.md y validate_track.py
+│   ├── crowd/                  # Pit Crew 3D y público
+│   └── stands/ / pit-buildings/ / bridges/
+├── tracks/                     # Fuentes y artefactos intermedios de circuitos procedurales (spa, monza...)
+├── scripts/                    # Pipeline de circuitos, escultor CAD McLaren e importador Sketchfab
+│   ├── track-pipeline/         # Fases 00..05 + extractores OSM/DEM/Satélite
+│   ├── car-models/             # Generador CAD procedural (mclaren_720s_gt3/)
+│   └── import_sketchfab_car.py # Conversor de .zip/.glb de Sketchfab a 1 único .glb optimizado
+├── shaders/                    # Shaders WGSL (PBR, lighting, post, AgX, mirror, sky, cockpit 3D...)
+├── tests/                      # Suite automatizada de pruebas (790 aserciones)
+└── types/                      # Declaraciones TypeScript (globals.d.ts)
 ```
 
 ---
 
-## 🚗 Catálogo de Vehículos (39 Modelos)
+## 🚗 Catálogo de Vehículos Activos (3 Modelos GT3)
 
-Todos los modelos y sus parámetros físicos están definidos en `models/cars/manifest.json`:
+Definidos en [models/cars/manifest.json](models/cars/manifest.json):
 
-- **GT3 & Competición (RWD)**:
-  - **Alfa Romeo**: Alfa Romeo 4C GT3 2024
-  - **Aston Martin**: Aston Martin Vantage GT3 EVO
-  - **Audi**: Audi R8 LMS · Audi R8 LMS EVO · Audi R8 LMS EVO II GT3
-  - **Bentley**: Bentley Continental GT3
-  - **BMW**: BMW M4 GT3 · 2011 BMW Z4 GT3 (Armgarage)
-  - **Chevrolet**: Camaro GT3 · Corvette C6 Z06 R GT3 · Corvette C7 GT3-R Callaway · Corvette Z06 GT3.R
-  - **Ferrari**: Ferrari 296 GT3 2025 · Ferrari 296XX (830 bhp) · Ferrari 488 GT3 2020
-  - **Ford**: Ford Mustang GT3
-  - **Lamborghini**: Gallardo '04 GT3 Reiter Extenso · Gallardo R-EX
-  - **Lexus**: Lexus RC F GT3 2019
-  - **Marcos**: Marcos MarcoRelly GTS
-  - **McLaren**: 650S GT3 · 650S GT3 Nov'Angel · 720S GT3 · 720S GT3 (TRR) · WB39 720S GT3 EVO
-  - **Mercedes-Benz**: Mercedes-AMG GT3 EVO · Mercedes 190E EVO R 2026
-  - **Nissan**: Nissan GT-R GT3 · Nissan GT-R GT3 TR 2013
-  - **Porsche**: 911 (997.2) GT3-R EVO 2013 · 911 GT3 R 2019 (991.2) · 992 GT3 R · 992 GT3 R EVO · Porsche RGT3
-  - **Toyota**: Toyota GR GT3
-- **Hypercars & Track Specials**:
-  - **Lamborghini**: Lamborghini Revuelto Wind Tune (1.303 bhp · AWD)
-  - **McLaren**: McLaren Senna GTR LM "Gulf" (832 bhp · RWD)
-- **Turismos / Copa (FWD)**:
-  - **MINI**: Mini Cooper JCW Challenge (F56) Evo (265 cv · FWD)
-  - **Volkswagen**: VW Golf GTI WTCR 2019 (350 bhp · FWD)
+| Vehículo | Marca | Motor | Potencia / Peso | Modelo 3D |
+| :--- | :--- | :--- | :--- | :--- |
+| **Nachtfalke GT3 R** | Munich Sports | Flat-6 4.2L NA (`flat6`) | 565 CV · 1250 kg | GLB nativo |
+| **McLaren 720S GT3 EVO** | McLaren Automotive | V8 4.0L Biturbo (`v8_tt`) | 527 CV · 1300 kg | CAD procedural + Bosch DDU 10 3D |
+| **Mercedes-AMG GT3 Evo (C190)** | Mercedes-AMG | V8 6.2L NA (`v8_cross`) | 550 CV · 1285 kg | Único `.glb` con 24 texturas embebidas (Sketchfab CC-BY-4.0) |
 
 ---
 
-## 🏁 Circuitos Disponibles (6 Circuitos)
+## 🏁 Circuitos Activos (3 Circuitos)
 
-Definidos en `models/tracks/manifest.json`:
+Definidos en [models/tracks/manifest.json](models/tracks/manifest.json):
 
-1. **2022 Monaco F1 Grand Prix** (*Circuit de Monaco*) — `3.287 km` · 14 curvas · Monte Carlo, Mónaco.
-2. **Barcelona City Circuit** — `5.038 km` · 18 curvas · Barcelona, España.
-3. **Monza 2026 - F1** (*Autodromo di Monza*) — `5.753 km` · 15 curvas · Monza, Italia.
-4. **Nordschleife** (*Nürburgring Nordschleife*) — `20.656 km` · 39 curvas · Nürburg, Alemania.
-5. **Paul Ricard 2021** (*Circuit du Castellet*) — `5.774 km` · 11 curvas · Le Castellet, Francia.
-6. **Imola 1995-2005** (*Autodromo Enzo e Dino Ferrari*) — `4.879 km` · 8 curvas · Imola, Italia.
+1. **Atlantic Superspeedway** (`atlantic_superspeedway`) — `4.077 km` · Óvalo peraltado a 28° de 4 carriles con boxes.
+2. **Spa-Francorchamps** (`spa_ardennes_basic`) — `6.995 km` · 18 curvas · Trazado real TUMFTM + DEM + OSM, boxes F1 de 3 plantas, boxes antiguos de resistencia, bosque de las Ardenas y pit crew 3D.
+3. **Autodromo Nazionale Monza** (`monza_gp`) — `5.794 km` · 10 curvas · Trazado real TUMFTM + DEM + OSM, *Palazzina Box* con podio circular colgante, muro verde de boxes, torre cilíndrica acristalada, puentes históricos del antiguo Óvalo, escapatoria asfaltada en Prima Variante y 38 gradas mapeadas desde OSM + satélite.
 
 ---
 
 ## 🎮 Controles
 
-### Teclado (Reconfigurable en el Menú de Opciones)
+### Teclado (Reconfigurable en `⚙️ Opciones`)
 
-| Acción | Tecla Primaria | Tecla Alternativa |
+| Acción | Tecla Primaria | Alternativa |
 | :--- | :--- | :--- |
 | **Acelerar** | `W` | `Flecha Arriba` |
 | **Frenar / Marcha Atrás** | `S` | `Flecha Abajo` |
-| **Girar a la Izquierda** | `A` | `Flecha Izquierda` |
-| **Girar a la Derecha** | `D` | `Flecha Derecha` |
+| **Girar Izquierda / Derecha** | `A` / `D` | `Flecha Izq.` / `Der.` |
+| **Subir / Bajar Marcha** | `E` / `Q` | - |
 | **Freno de Mano** | `Espacio` | - |
-| **Cambiar Cámara** | `C` | - |
+| **Cambiar Cámara (en pista y concesionario)** | `C` | - |
 | **Mirar Hacia Atrás** | `V` | - |
 | **Restablecer Coche** | `R` | - |
 | **Silenciar Audio** | `M` | - |
@@ -129,8 +112,7 @@ Definidos en `models/tracks/manifest.json`:
 ### Mando / Gamepad
 
 - **Dirección**: Stick Analógico Izquierdo
-- **Acelerador**: Gatillo Derecho (RT / R2)
-- **Freno**: Gatillo Izquierdo (LT / L2)
+- **Acelerador / Freno**: Gatillo Derecho (RT / R2) / Gatillo Izquierdo (LT / L2)
 - **Freno de mano**: Botón A / Cruz
 - **Cambiar cámara**: Botón Y / Triángulo
 - **Pausa**: Botón Start / Options
@@ -139,7 +121,7 @@ Definidos en `models/tracks/manifest.json`:
 
 ## 🚀 Cómo Ejecutar el Proyecto
 
-Dado que el juego utiliza WebGPU, debe servirse a través de un servidor HTTP local (no abrir mediante `file://`):
+WebGPU requiere servirse por HTTP local (no abrir directamente como `file://`):
 
 ```bash
 # Opción 1: Servidor Node.js nativo con Señalización Multijugador P2P (Recomendado)
@@ -148,74 +130,54 @@ node server.js
 # Opción 2: Servidor de desarrollo Vite
 npm run dev
 
-# Opción 3: Python 3
-python3 -m http.server 8000
+# Opción 3: Editor 2D de circuitos + servidor local
+npm run editor
 ```
 
-A continuación, abre en un navegador compatible con WebGPU (Google Chrome, Microsoft Edge):
+Abre en Google Chrome o Microsoft Edge con WebGPU habilitado:
 
 ```text
 http://localhost:8000
 ```
 
----
+### Parámetros de URL
 
-## 🌐 Multijugador P2P en Tiempo Real (2 Jugadores)
-
-El simulador cuenta con juego en red de baja latencia (**15–35 ms**) mediante **WebRTC DataChannels** (Peer-to-Peer directo):
-
-- **Sin Servidor de Partida**: La física de ambos vehículos y las colisiones se calculan localmente a 120 Hz, intercambiando paquetes binarios compactos (`Float32Array` de 48 bytes a 60 Hz).
-- **Cómo Jugar con un Amigo**:
-  1. Inicia el servidor con `node server.js`.
-  2. Abre **🌐 Multijugador** en el menú principal u Opciones.
-  3. Pulsa **"Crear Sala (Host)"** y comparte el enlace generado (ej. `http://localhost:8000/?room=RACE-742`).
-  4. Al abrir el enlace, ambos navegadores se conectan automáticamente con colisiones reales, rebufo y medidor de ping en el HUD.
-
-### Parámetros de URL Disponibles
-
-- `?room=<codigo-sala>`: Se une automáticamente a la sala multijugador P2P indicada.
-- `?car=<id-coche>`: Carga directamente el coche indicado (ej. `?car=trr_gt3_ford_mustang_gt3`).
-- `?track=<id-circuito>`: Carga el circuito indicado (ej. `?track=acu_barcelona-city`).
-- `?rival=1` o `?rival=0`: Activa o desactiva rivales IA en carrera.
-- `?rivalCar=<id-coche>`: Especifica qué modelo conduce el rival.
+- `?room=<codigo-sala>`: Conexión automática a una sala multijugador P2P.
+- `?car=<id-coche>`: Carga directa de un coche (ej. `?car=mclaren_720s_gt3`, `?car=mercedes_amg_gt3_evo`).
+- `?track=<id-circuito>`: Carga directa de un circuito (ej. `?track=spa_ardennes_basic`, `?track=monza_gp`).
+- `?rival=1` / `?rival=0` y `?rivalCar=<id-coche>`: Activa/desactiva rivales IA y elige su modelo.
 
 ---
 
-## 🧪 Pruebas Automatizadas y Scripts
-
-El proyecto cuenta con comprobación estática de tipos, una batería de **1.864 aserciones automáticas** en Node.js (shaders, coches, circuitos, físicas a 120 Hz, controles, IA rival, módulos SOLID, patrones de diseño, red y pipeline AC) y un *smoke test* completo de arranque en VM:
+## 🛠️ Pipelines y Pruebas Automatizadas
 
 ```bash
-# Comprobación de tipos (TypeScript --noEmit)
-npm run typecheck
-
-# Suite completa de tests (1.864 aserciones)
+# Suite completa de tests (790 aserciones: shaders WGSL, coches, circuitos, física 120 Hz, IA, E2E y audio)
 npm test
 
-# Smoke test de arranque del simulador
-node tests/test_boot_smoke.js
-
-# Suites individuales
+# Suites específicas
 npm run test:cars
 npm run test:tracks
 npm run test:physics
 
-# Compresión meshopt de modelos GLB
-npm run compress:glb
+# Comprobación estática de tipos
+npm run typecheck
+
+# Validación geométrica 2D estricta de un circuito + mapa cenital
+python3 models/tracks/validate_track.py models/tracks/monza_gp.json --strict
+
+# Analizador satelital de arquitectura de gradas y boxes para un circuito
+python3 scripts/track-pipeline/lib/sat_building_analyzer.py tracks/monza
+
+# Importar un coche de Sketchfab (.zip o .glb) a un único .glb optimizado con texturas embebidas
+python3 scripts/import_sketchfab_car.py /ruta/al/coche.zip models/cars/models/<id>.glb --max-tex 1024
+
+# Eliminar un circuito generado y limpiar sus referencias
+npm run clean:track -- <trackId> --dry-run
 ```
 
 ---
 
-## 🏛️ Patrones de Diseño (`engine/patterns.js`)
+## 📜 Créditos y Licencias
 
-1. **Singleton**: `GameEngineContext`, `VehicleCatalog`, `TrackCatalog`, `EventBusSingleton`.
-2. **Factory**: `VehicleFactory`, `DrawableFactory`, `RivalCarFactory`.
-3. **Interface**: `InterfaceValidator` para validar contratos `IVehicle`, `ITrack`, `IState` e `IInputSource`.
-4. **Adapter**: `KeyboardInputAdapter`, `GamepadInputAdapter`, `StorageAdapter`.
-5. **Proxy**: `CarAssetProxy` (memoización *lazy* de buffers 3D) e `I18nProxy` (fallback de localización).
-6. **Bridge**: `VehicleRenderBridge` (desacopla simulación matemática de la visualización WebGPU).
-7. **Observer**: `EventBus` (Pub/Sub desacoplado para vueltas, colisiones `collision:vehicle` / `collision:wall` y estado).
-8. **Iterator**: `TrackWaypointIterator` (recorrido de línea de carrera) y `CatalogIterator` (filtrado de coches).
-9. **State**: `GameStateManager` con `StateInicio`, `StateJuego`, `StatePausa`, `StateBench`, `StateReplay`, `StateResult` y `StatePose`.
-10. **Template Method**: `SimulationLoopTemplate` y `RaceSimulationLoop`.
-11. **Strategy**: `AIDrivingStrategies` (RacingLine, Overtake, Defensive) y `CameraStrategies` (Chase, Bonnet, TV).
+Todas las atribuciones de modelos 3D de terceros (como *Design Studio Poland* en Sketchfab bajo `CC-BY-4.0`) y fuentes cartográficas (`OpenStreetMap ODbL`, `TUMFTM`, `Esri World Imagery`) se mantienen en [config/credits.json](config/credits.json) y son accesibles desde el botón **`📜 Créditos`** del menú principal.

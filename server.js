@@ -80,7 +80,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {
       "Content-Type": contentType,
       "Content-Length": stats.size,
-      "Cache-Control": "no-cache",
+      "Cache-Control": ext === ".html" ? "no-store, no-cache, must-revalidate" : "no-cache",
     });
     const stream = fs.createReadStream(filePath);
     stream.on("error", () => res.destroy());

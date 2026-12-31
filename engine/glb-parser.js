@@ -42,11 +42,15 @@ const GLBParser = {
       }
     }
 
+    const isGlassMat =
+      /glass|cristal|windscreen|windshield|window/i.test(mn) &&
+      !/net|frame|trim|seal|rubber|mould|wiper/i.test(mn);
+
     const role = isSteerNode
       ? "steer"
       : isWheelNode
         ? "wheel"
-        : isGlassNode || /glass|cristal|windscreen/i.test(mn)
+        : isGlassNode || isGlassMat
           ? "glass"
           : "body";
 

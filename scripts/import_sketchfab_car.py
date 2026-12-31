@@ -18,6 +18,7 @@ Responsabilidad Única (SRP):
 from __future__ import annotations
 
 import argparse
+import shutil
 import json
 import math
 import os
@@ -98,6 +99,20 @@ def _compress_image(img_bytes: bytes, needs_alpha: bool, max_dim: int, tmp_dir: 
     with open(src, "wb") as f:
         f.write(img_bytes)
     vf = f"scale='min({max_dim},iw)':'min({max_dim},ih)':force_original_aspect_ratio=decrease"
+    cwebp_bin = shutil.which("cwebp")
+    if cwebp_bin:
+        scaled = os.path.join(tmp_dir, f"scaled_{idx}.png")
+        dst_webp = os.path.join(tmp_dir, f"out_{idx}.webp")
+        try:
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", vf, scaled], check=True)
+            q_val = "82" if needs_alpha else "76"
+            subprocess.run([cwebp_bin, "-quiet", "-q", q_val, "-m", "4", scaled, "-o", dst_webp], check=True)
+            with open(dst_webp, "rb") as f:
+                out_b = f.read()
+            if len(out_b) > 0:
+                return out_b, "image/webp"
+        except Exception:
+            pass
     if needs_alpha:
         dst = os.path.join(tmp_dir, f"out_{idx}.png")
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", vf, "-compression_level", "9", dst]
@@ -160,22 +175,30 @@ def convert_sketchfab_car(in_path: str, out_glb: str, max_tex: int = 1024) -> di
         def xform(v: tuple[float, float, float]) -> tuple[float, float, float]:
             return (v[0], v[2], -v[1]) if z_up else v
 
-        # 1. Identificar qué imágenes son baseColorTexture y cuáles requieren canal alfa
+        # 1. Identificar imágenes usadas (baseColorTexture, normalTexture y metallicRoughnessTexture)
         mats = gltf.get("materials") or []
         texs = gltf.get("textures") or []
         imgs = gltf.get("images") or []
         bvs = gltf.get("bufferViews") or []
 
-        used_img_alpha: dict[int, bool] = {}
+        used_img_spec: dict[int, tuple[bool, int]] = {}
+        def _mark_tex(t_ref: dict[str, Any] | None, needs_alpha: bool, dim: int) -> None:
+            if not t_ref or "index" not in t_ref:
+                return
+            t_obj = texs[t_ref["index"]]
+            if "source" not in t_obj:
+                return
+            si = t_obj["source"]
+            prev_a, prev_d = used_img_spec.get(si, (False, 0))
+            used_img_spec[si] = (prev_a or needs_alpha, max(prev_d, dim))
+
+        pbr_aux_dim = max(256, max_tex // 2)
         for m in mats:
             pbr = m.get("pbrMetallicRoughness") or {}
-            bt = pbr.get("baseColorTexture")
-            if bt and "index" in bt:
-                t_obj = texs[bt["index"]]
-                if "source" in t_obj:
-                    si = t_obj["source"]
-                    is_alpha = (m.get("alphaMode") in ("BLEND", "MASK")) or ("window" in (m.get("name") or "").lower()) or ("sticker" in (m.get("name") or "").lower())
-                    used_img_alpha[si] = used_img_alpha.get(si, False) or is_alpha
+            is_alpha = (m.get("alphaMode") in ("BLEND", "MASK")) or ("window" in (m.get("name") or "").lower()) or ("sticker" in (m.get("name") or "").lower())
+            _mark_tex(pbr.get("baseColorTexture"), is_alpha, max_tex)
+            _mark_tex(m.get("normalTexture"), False, pbr_aux_dim)
+            _mark_tex(pbr.get("metallicRoughnessTexture"), False, pbr_aux_dim)
 
         # 2. Leer primitivas, calcular hub exacto de la rueda delantera derecha (x>0, z>0)
         fr_xs: list[float] = []
@@ -242,15 +265,15 @@ def convert_sketchfab_car(in_path: str, out_glb: str, max_tex: int = 1024) -> di
             new_bvs.append(bv_obj)
             return len(new_bvs) - 1
 
-        # Comprimir solo las texturas baseColor usadas
+        # Comprimir texturas PBR (baseColor, normal y metallicRoughness) en WebP/JPEG embebido
         img_remap: dict[int, int] = {}
-        for old_i, needs_alpha in sorted(used_img_alpha.items()):
+        for old_i, (needs_alpha, dim) in sorted(used_img_spec.items()):
             im = imgs[old_i]
             if "bufferView" not in im:
                 continue
             bv = bvs[im["bufferView"]]
             raw_img = bin_data[bv.get("byteOffset", 0) : bv.get("byteOffset", 0) + bv["byteLength"]]
-            comp_bytes, mime = _compress_image(raw_img, needs_alpha, max_tex, tmp_dir, old_i)
+            comp_bytes, mime = _compress_image(raw_img, needs_alpha, dim, tmp_dir, old_i)
             bv_i = add_bv(comp_bytes)
             img_remap[old_i] = len(new_imgs)
             new_imgs.append({"bufferView": bv_i, "mimeType": mime})
@@ -270,7 +293,17 @@ def convert_sketchfab_car(in_path: str, out_glb: str, max_tex: int = 1024) -> di
                 si = texs[bt["index"]].get("source")
                 if si in img_remap:
                     pbr_out["baseColorTexture"] = {"index": img_remap[si]}
+            mrt = pbr_in.get("metallicRoughnessTexture")
+            if mrt and "index" in mrt:
+                si = texs[mrt["index"]].get("source")
+                if si in img_remap:
+                    pbr_out["metallicRoughnessTexture"] = {"index": img_remap[si]}
             m_out: dict[str, Any] = {"name": m.get("name", "mat"), "pbrMetallicRoughness": pbr_out}
+            nt = m.get("normalTexture")
+            if nt and "index" in nt:
+                si = texs[nt["index"]].get("source")
+                if si in img_remap:
+                    m_out["normalTexture"] = {"index": img_remap[si]}
             if "alphaMode" in m:
                 m_out["alphaMode"] = m["alphaMode"]
             if "doubleSided" in m:

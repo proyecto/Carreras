@@ -1,5 +1,10 @@
 "use strict";
-// Builder GPU de vehículos Assetto Corsa con texturas DDS/PNG por material
+/**
+ * car-builder-ac.js - Builder WebGPU de vehículos texturizados (mods AC y GLB Sketchfab).
+ * Responsabilidad Única (SRP):
+ * - Decodificar texturas externas (DDS/PNG) o embebidas (bufferView) a GPUTexture.
+ * - Agrupar mallas de carrocería, cristales, ruedas y volante por textura y subirlas a GPU.
+ */
 /**
  * Decodifica una imagen PNG/JPEG embebida en un bufferView GLB a una textura WebGPU.
  * @param {ArrayBuffer} buf - Buffer binario completo del GLB.
@@ -8,20 +13,21 @@
  * @param {string} [mimeType] - Tipo MIME de la imagen (image/jpeg o image/png).
  * @returns {Promise<GPUTexture | null>} Textura GPU o null si falla.
  */
-async function _decodeEmbeddedGlbTexture(buf, binOffset, bv, mimeType) {
+async function _decodeEmbeddedGlbTexture(buf, binOffset, bv, mimeType, isSrgb = true) {
   if (!bv || typeof createImageBitmap !== "function" || typeof Blob === "undefined") return null;
   try {
     const bytes = new Uint8Array(buf, binOffset + (bv.byteOffset || 0), bv.byteLength);
     const bmp = await createImageBitmap(new Blob([bytes], { type: mimeType || "image/jpeg" }));
     const tex = G.dev.createTexture({
       size: [bmp.width, bmp.height, 1],
-      format: "rgba8unorm",
+      format: isSrgb ? "rgba8unorm-srgb" : "rgba8unorm",
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
-    G.q.copyExternalImageToTexture({ source: bmp }, { texture: tex }, [bmp.width, bmp.height]);
+    G.dev.queue.copyExternalImageToTexture({ source: bmp }, { texture: tex }, [bmp.width, bmp.height]);
     if (typeof bmp.close === "function") bmp.close();
     return tex;
-  } catch {
+  } catch (err) {
+    globalThis.Logger?.warn("[car-builder-ac] Error decodificando textura embebida GLB:", err);
     return null;
   }
 }
@@ -47,10 +53,30 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               Array.isArray(p.gltf.images) &&
               p.gltf.images.some((im) => im && (im.uri || im.bufferView !== undefined)),
           );
+          const hasPbrMaps = loadedParts.some(
+            (p) =>
+              p &&
+              p.gltf &&
+              Array.isArray(p.gltf.materials) &&
+              p.gltf.materials.some(
+                (m) =>
+                  m &&
+                  ((m.normalTexture && m.normalTexture.index !== undefined) ||
+                    (m.pbrMetallicRoughness &&
+                      m.pbrMetallicRoughness.metallicRoughnessTexture &&
+                      m.pbrMetallicRoughness.metallicRoughnessTexture.index !== undefined)),
+              ),
+          );
           if (hasUriTextures) {
             const famName = `car_${id.replace(/[^a-zA-Z0-9_]/g, "_")}`;
-            const actualShader =
-              typeof WGSL !== "undefined" && shaderSrc && WGSL[shaderSrc]
+            const usePbrShader =
+              hasPbrMaps &&
+              typeof WGSL !== "undefined" &&
+              !!WGSL.mat_car_pbr &&
+              (!shaderSrc || shaderSrc === "mat_car_default");
+            const actualShader = usePbrShader
+              ? "mat_car_pbr"
+              : typeof WGSL !== "undefined" && shaderSrc && WGSL[shaderSrc]
                 ? shaderSrc
                 : "mat_car_default";
             const fam = (CAR.fam = mkFamily(famName, {
@@ -72,13 +98,35 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               if (!part || !part.gltf) continue;
               const imgsP = part.gltf.images || [];
               const bvsP = part.gltf.bufferViews || [];
+              const texsP = part.gltf.textures || [];
+              const matsP = part.gltf.materials || [];
+              // Detectar qué imágenes embebidas son mapas lineales (normal / metallicRoughness) vs color sRGB
+              const linearImgIdx = new Set();
+              for (const mP of matsP) {
+                if (!mP) continue;
+                const nt = mP.normalTexture;
+                if (nt && nt.index !== undefined && texsP[nt.index] && texsP[nt.index].source !== undefined) {
+                  linearImgIdx.add(texsP[nt.index].source);
+                }
+                const mrt = mP.pbrMetallicRoughness && mP.pbrMetallicRoughness.metallicRoughnessTexture;
+                if (mrt && mrt.index !== undefined && texsP[mrt.index] && texsP[mrt.index].source !== undefined) {
+                  linearImgIdx.add(texsP[mrt.index].source);
+                }
+              }
               for (let ii = 0; ii < imgsP.length; ii++) {
                 const img = imgsP[ii];
                 if (img && img.uri) {
                   uniqueUrls.add(img.uri.includes("/") ? img.uri : texDir + img.uri);
                 } else if (img && img.bufferView !== undefined && bvsP[img.bufferView]) {
                   const key = `__bv_${pi}_${ii}`;
-                  embeddedJobs.push({ key, buf: part.buf, binOffset: part.binOffset, bv: bvsP[img.bufferView], mime: img.mimeType });
+                  embeddedJobs.push({
+                    key,
+                    buf: part.buf,
+                    binOffset: part.binOffset,
+                    bv: bvsP[img.bufferView],
+                    mime: img.mimeType,
+                    isSrgb: !linearImgIdx.has(ii),
+                  });
                 }
               }
             }
@@ -88,18 +136,37 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                 texMap.set(tUrl, await ACGlbRuntime.loadGpuTexture(tUrl));
               }),
               ...embeddedJobs.map(async (job) => {
-                const t = await _decodeEmbeddedGlbTexture(job.buf, job.binOffset, job.bv, job.mime);
+                const t = await _decodeEmbeddedGlbTexture(job.buf, job.binOffset, job.bv, job.mime, job.isSrgb);
                 if (t) texMap.set(job.key, t);
               }),
             ]);
 
             const bgCache = new Map();
             const fallbackTex = CarFactory.createAtlasTexture(null, 4, 4, 40);
-            const getBG = (tUrl) => {
+            const flatNrmTex = usePbrShader ? CarFactory.createAtlasTexture(null, 4, 4, 128) : null;
+            const neutralMrTex = usePbrShader ? CarFactory.createAtlasTexture(null, 4, 4, 255) : null;
+            const getBG = (keyStr) => {
               if (!fam.bgl3) return null;
-              const k = tUrl || "__notex__";
+              const k = keyStr || "__notex__";
               if (bgCache.has(k)) return bgCache.get(k);
-              const t = tUrl ? texMap.get(tUrl) || fallbackTex : fallbackTex;
+              if (usePbrShader) {
+                const partsK = k.split("|");
+                const tBase = partsK[0] ? texMap.get(partsK[0]) || fallbackTex : fallbackTex;
+                const tNrm = partsK[1] ? texMap.get(partsK[1]) || flatNrmTex : flatNrmTex;
+                const tMr = partsK[2] ? texMap.get(partsK[2]) || neutralMrTex : neutralMrTex;
+                if (!tBase || !tNrm || !tMr) return null;
+                const bg = G.dev.createBindGroup({
+                  layout: fam.bgl3,
+                  entries: [
+                    { binding: 0, resource: tBase.createView() },
+                    { binding: 1, resource: tNrm.createView() },
+                    { binding: 2, resource: tMr.createView() },
+                  ],
+                });
+                bgCache.set(k, bg);
+                return bg;
+              }
+              const t = keyStr ? texMap.get(keyStr) || fallbackTex : fallbackTex;
               if (!t) return null;
               const bg = G.dev.createBindGroup({
                 layout: fam.bgl3,
@@ -108,6 +175,7 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               bgCache.set(k, bg);
               return bg;
             };
+            set.defaultBG = getBG("__notex__");
 
             const bodyBuckets = new Map();
             const wheelBuckets = new Map();
@@ -143,16 +211,22 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                   const mat = p.material !== undefined ? mats[p.material] : null;
                   const info = GLBParser._classifyPrim(nodeName, mat);
                   const pbr = (mat && mat.pbrMetallicRoughness) || {};
-                  let texUrl = "";
-                  if (pbr.baseColorTexture && pbr.baseColorTexture.index !== undefined) {
-                    const gTex = texs[pbr.baseColorTexture.index];
+                  const resolveTexKey = (texInfo) => {
+                    if (!texInfo || texInfo.index === undefined) return "";
+                    const gTex = texs[texInfo.index];
                     const gImg = gTex && gTex.source !== undefined ? imgs[gTex.source] : null;
                     if (gImg && gImg.uri) {
-                      texUrl = gImg.uri.includes("/") ? gImg.uri : texDir + gImg.uri;
-                    } else if (gImg && gImg.bufferView !== undefined) {
-                      texUrl = `__bv_${partIdx}_${gTex.source}`;
+                      return gImg.uri.includes("/") ? gImg.uri : texDir + gImg.uri;
                     }
-                  }
+                    if (gImg && gImg.bufferView !== undefined) {
+                      return `__bv_${partIdx}_${gTex.source}`;
+                    }
+                    return "";
+                  };
+                  const baseKey = resolveTexKey(pbr.baseColorTexture);
+                  const nrmKey = usePbrShader ? resolveTexKey(mat && mat.normalTexture) : "";
+                  const mrKey = usePbrShader ? resolveTexKey(pbr.metallicRoughnessTexture) : "";
+                  const texUrl = usePbrShader ? `${baseKey}|${nrmKey}|${mrKey}` : baseKey;
 
                   const bvP = bvs[aPos.bufferView];
                   const pos = new Float32Array(
@@ -336,6 +410,10 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               },
             });
 
+            if (typeof buildCarCockpitScreens3D === "function") {
+              buildCarCockpitScreens3D(CAR);
+            }
+
             m4ident(CAR._t);
             CAR.place(CAR._t, CAR._z4, CAR._z4);
             CAR.place(CAR._t, CAR._z4, CAR._z4);
@@ -347,6 +425,8 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               target.glass = CAR.glass;
               target.atlasBG = CAR.atlasBG;
               target.tris = CAR.tris;
+              target._screens3D = CAR._screens3D || null;
+              target._makeScreenTex = CAR._makeScreenTex || null;
               if (CAR.steeringWheelPos) target.steeringWheelPos = CAR.steeringWheelPos;
               if (CAR.slotSteer) target.slotSteer = CAR.slotSteer;
             }

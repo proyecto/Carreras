@@ -125,9 +125,12 @@ function resolveWheelLongitudinal(
       fx = Math.sign(fxd) * cap * 0.8;
       latCap = cap * 0.34;
     } else if (isBrakingOver && absLvl > 0) {
-      // ABS regulable 1..5: modulación pulsante (~14 Hz)
+      // ABS regulable 1..5: modulación pulsante (~14 Hz); niveles agresivos (1..2) permiten micro-bloqueo en rueda descargada
       absPulse = true;
       const pulse = 0.5 + 0.5 * Math.sin(V.time * 88 + i * 1.7);
+      if (absLvl <= 2 && Math.abs(vl) > 4.0 && Math.abs(fxd) > cap * (1.22 + absLvl * 0.14) && pulse < 0.26) {
+        locked = true;
+      }
       const targetLong = 0.965 - absLvl * 0.016 - pulse * (0.04 + absLvl * 0.012);
       fx = Math.sign(fxd) * cap * Math.max(0.76, targetLong);
       const minLat = front ? 0.52 + absLvl * 0.045 : 0.66 + absLvl * 0.035;

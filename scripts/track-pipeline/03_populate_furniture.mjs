@@ -469,6 +469,8 @@ export function populateFurniture(trackDir) {
     signageBanners,
     signageBoards,
     standingCrowds,
+    kerbColors: fCfg.kerbColors || tCfg.kerbColors || null,
+    fiaVergeColor: fCfg.fiaVergeColor || tCfg.fiaVergeColor || null,
     runoffAccentColors: fCfg.runoffAccentColors || tCfg.runoffAccentColors || null,
     caravanPark: fCfg.caravanPark || autoCaravanPark || null,
     caravanParks:

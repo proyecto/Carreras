@@ -286,6 +286,35 @@
   border-color: rgba(255, 255, 255, 0.35);
 }
 
+.sr-liveries {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+
+.sr-livery-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.sr-livery-btn:hover {
+  transform: scale(1.14);
+  border-color: #fff;
+}
+
+.sr-livery-btn.is-active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.38);
+  transform: scale(1.12);
+}
+
 .sr-orbit-hint {
   position: absolute;
   bottom: 10px;

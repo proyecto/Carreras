@@ -108,7 +108,10 @@ function showroomBindPointer() {
     SHOWROOM.lastY = e.clientY;
     try {
       stage.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch (err) {
+      // Algunos navegadores bloquean pointerCapture en eventos sintéticos o táctiles
+      globalThis.Logger?.warn?.("[Showroom] setPointerCapture ignorado:", err);
+    }
   });
   stage.addEventListener("pointermove", (e) => {
     if (!SHOWROOM.active || !SHOWROOM.dragging) return;

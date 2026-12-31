@@ -266,74 +266,14 @@ function createProceduralTrackContext(trk) {
     }
     return addY;
   };
-  // Muestras de corredores de escapatoria (escapeIslands) para hundir el terreno bajo el asfalto
-  const escapeClearPts = [];
-  if (Array.isArray(trk.escapeIslands)) {
-    for (const isl of trk.escapeIslands) {
-      const wps = isl && isl.escapeWaypoints;
-      if (!Array.isArray(wps) || wps.length < 2) continue;
-      const halfRW = (isl.roadWidth ?? 11.0) * 0.5;
-      const clearR = halfRW + 14.0;
-      for (let i = 0; i < wps.length - 1; i++) {
-        const a = wps[i], b = wps[i + 1];
-        for (let k = 0; k < 6; k++) {
-          const t = k / 6;
-          escapeClearPts.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, clearR);
-        }
-      }
-      const last = wps[wps.length - 1];
-      escapeClearPts.push(last[0], last[1], clearR);
-    }
-  }
-  if (trk.pit) {
-    for (const [pwps, wM] of [
-      [trk.pit.entryWaypoints, trk.pit.entryRoadWidth || 9.5],
-      [trk.pit.exitWaypoints, trk.pit.exitRoadWidth || 8.5],
-    ]) {
-      if (!Array.isArray(pwps) || pwps.length < 2) continue;
-      const clearR = wM * 0.5 + 10.0;
-      for (let i = 0; i < pwps.length - 1; i++) {
-        const a = pwps[i], b = pwps[i + 1];
-        for (let k = 0; k < 4; k++) {
-          const t = k / 4;
-          escapeClearPts.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, clearR);
-        }
-      }
-      const lastP = pwps[pwps.length - 1];
-      escapeClearPts.push(lastP[0], lastP[1], clearR);
-    }
-  }
-  // Aplanar colinas y taludes bajo todas las gradas y edificios OSM (ninguna grada enterrada)
-  const clearStands = [...(Array.isArray(trk.stands) ? trk.stands : [])];
-  if (trk.stand && Number.isFinite(trk.stand.s0) && Number.isFinite(trk.stand.s1)) clearStands.push(trk.stand);
-  const dsValClr = trk.ds || 4;
-  for (const st of clearStands) {
-    if (!st || !Number.isFinite(st.s0) || !Number.isFinite(st.s1)) continue;
-    const stSide = st.side < 0 ? -1 : 1;
-    const dMid = (Math.abs(st.d0 || 14) + Math.abs(st.d1 || (st.d0 || 14) + 18)) * 0.5;
-    const rClear = Math.max(14, Math.abs((st.d1 || 32) - (st.d0 || 14)) * 0.65 + 10);
-    for (let s = st.s0 - 6; s <= st.s1 + 6; s += 10) {
-      const idx = ((Math.round(s / dsValClr) % n) + n) % n;
-      const p0 = trk.points[idx], p1 = trk.points[(idx + 1) % n];
-      const tx = p1[0] - p0[0], tz = (p1.length >= 3 ? p1[2] : p1[1]) - (p0.length >= 3 ? p0[2] : p0[1]);
-      const tl = Math.hypot(tx, tz) || 1;
-      const nx = (stSide < 0 ? tz : -tz) / tl, nz = (stSide < 0 ? -tx : tx) / tl;
-      escapeClearPts.push(p0[0] + nx * dMid, (p0.length >= 3 ? p0[2] : p0[1]) + nz * dMid, rClear);
-    }
-  }
-  for (const b of trk.osmBuildings || []) {
-    if (!b || !Number.isFinite(b.cx) || !Number.isFinite(b.cz)) continue;
-    escapeClearPts.push(b.cx, b.cz, Math.max(12, Math.hypot(b.length || 12, b.width || 10) * 0.55 + 6));
-  }
+  // Muestras de corredores de escapatoria, pit lane, gradas y edificios OSM (terrain-clearance.js)
+  const escapeClearPts =
+    typeof collectTerrainClearanceCorridors === "function"
+      ? collectTerrainClearanceCorridors(trk, n)
+      : [];
   const tGrid = trk.terrainGrid && Array.isArray(trk.terrainGrid.y) && trk.terrainGrid.w > 1 ? trk.terrainGrid : null;
-  const sampleBakedDem = (x, z) => {
-    if (!tGrid) return NaN;
-    const fx = (x - tGrid.x0) / tGrid.cell, fz = (z - tGrid.z0) / tGrid.cell;
-    const ix = Math.floor(fx), iz = Math.floor(fz);
-    if (ix < 0 || iz < 0 || ix >= tGrid.w - 1 || iz >= tGrid.h - 1) return NaN;
-    const tx = fx - ix, tz = fz - iz, g = tGrid.y, o = iz * tGrid.w + ix;
-    return (g[o] * (1 - tx) + g[o + 1] * tx) * (1 - tz) + (g[o + tGrid.w] * (1 - tx) + g[o + tGrid.w + 1] * tx) * tz;
-  };
+  const sampleBakedDem = (x, z) =>
+    typeof sampleBakedDemGrid === "function" ? sampleBakedDemGrid(tGrid, x, z) : NaN;
   const sampleBaseTerrain = (x, z) => {
     let bestD2 = Infinity;
     let bestY = minY;

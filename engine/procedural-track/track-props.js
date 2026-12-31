@@ -1,11 +1,9 @@
 "use strict";
-/*
- * engine/procedural-track/track-props.js
- * Constructores genéricos impulsados por los catálogos reutilizables de models/:
- *   - models/bridges/  (puentes peatonales y arcos de sector/publicidad)
- *   - models/paddock/  (torre de control FIA y carpas de paddock/fan zone)
- *   - models/fences/   (vallas de seguridad FIA catch-fencing)
- *   - models/signage/  (vallas publicitarias trackside)
+/**
+ * track-props.js - Constructores genéricos 3D impulsados por catálogos de models/.
+ * Responsabilidad Única (SRP):
+ * - Construir puentes peatonales, puentes de hormigón y arcos publicitarios sobre pista.
+ * - Construir torres de control, boxes antiguos, carpas, vallas FIA y cartelería trackside.
  */
 
 function _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfL, halfW, y0, y1, col, matId = 5) {

@@ -207,8 +207,11 @@ struct LOut { @location(0) col: vec4f }
     col += sun * nlc * fc * min(dGGX(nh, ac) * vSmith(nv, nlc, ac), 90.0);
   }
   col += sun * nlc * (dif + spec) * coatAtt;
-  // Faros LED/xenón delanteros + halo rojo de pilotos/freno en carreras nocturnas
-  if (isNight) {
+  // Faros LED/xenón delanteros + halo rojo de pilotos/freno en noche, atardecer y lluvia (F.car2.z)
+  let isWet = F.car2.z > 0.5;
+  let isDusk = F.sunDir.y < 0.24;
+  let headLightK = select(select(0.0, select(0.45, 0.65, isWet), isWet || isDusk), 1.0, isNight);
+  if (headLightK > 0.01) {
     let pCar = (F.carInv * vec4f(wp, 1.0)).xyz;
     let carFwd = normalize(F.carMat[0].xyz);
     if (pCar.x > 0.6 && pCar.x < 120.0) {
@@ -225,17 +228,18 @@ struct LOut { @location(0) col: vec4f }
         let vMask = smoothstep(2.4, -0.5, dVert) * smoothstep(-2.0, -0.1, pCar.y);
         let atten = 1.0 / (1.0 + dFwd * 0.036 + dFwd * dFwd * 0.0012);
         let ndl = sat(dot(N, normalize(-carFwd + vec3f(0.0, 0.42, 0.0))) * 0.75 + 0.25);
-        let hl = vec3f(4.4, 4.7, 5.4) * (beamL + beamR) * vMask * atten * ndl;
+        let hl = vec3f(4.4, 4.7, 5.4) * (beamL + beamR) * vMask * atten * ndl * headLightK;
         col += (diffC + spec * 0.85) * hl * coatAtt;
       }
     } else if (pCar.x < -1.5 && pCar.x > -14.0) {
-      // Halo rojo de pilotos traseros y frenada proyectado sobre el asfalto
+      // Halo rojo de pilotos traseros, frenada y luz estroboscópica FIA de lluvia sobre el asfalto
       let dBack = -pCar.x - 1.6;
       let spB = dBack * 0.35 + 1.1;
       let latB = exp(-(pCar.z * pCar.z) / (spB * spB * 0.5));
-      let brkBoost = mix(0.45, 1.85, sat(F.car.x));
+      let rainPulse = select(0.0, 0.55 * step(0.5, fract(F.misc.x * 4.0)), isWet);
+      let brkBoost = mix(0.45, 2.05, sat(F.car.x)) + rainPulse;
       let attB = 1.0 / (1.0 + dBack * 0.22 + dBack * dBack * 0.06);
-      let tl = vec3f(2.4, 0.06, 0.03) * latB * attB * brkBoost * smoothstep(1.2, -0.2, pCar.y);
+      let tl = vec3f(2.4, 0.06, 0.03) * latB * attB * brkBoost * headLightK * smoothstep(1.2, -0.2, pCar.y);
       col += diffC * tl * coatAtt;
     }
   }

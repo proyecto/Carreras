@@ -28,6 +28,17 @@
   "trackR": 1.726,
   "cockpitCam": [-0.48, 0.955, -0.398],
   "steerPivot": [-0.09, 0.714, -0.398],
+  "dash3d": {
+    "render3d": true,
+    "fixed": true,
+    "style": "mclaren",
+    "x": 0.154,
+    "y": 0.77,
+    "z": -0.399,
+    "w": 0.114,
+    "h": 0.084,
+    "tilt": 0.09
+  },
   "physics": {
     "m": 1465,
     "Izz": 2340,

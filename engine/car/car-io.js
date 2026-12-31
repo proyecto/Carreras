@@ -1,5 +1,10 @@
 "use strict";
-// Carga declarativa JSON/GLB e hidratación de especificaciones de vehículos
+/**
+ * car-io.js - Carga declarativa JSON/GLB e hidratación de especificaciones de vehículos.
+ * Responsabilidad Única (SRP):
+ * - Cargar fichas de coches (.json) y binarios 3D (.glb) de forma isomórfica (Navegador/Node).
+ * - Normalizar hubs, dimensiones y banderas de texturizado antes de delegar a CarFactory.
+ */
 const CarFactoryIO = {
   /**
    * Crea un vehículo a partir de un objeto de especificación declarativa (JSON o plain JS object).

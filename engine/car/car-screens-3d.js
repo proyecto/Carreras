@@ -25,6 +25,50 @@ fn surf(in: V2F, ff: bool) -> Surface {
   return s;
 }
 `;
+
+  // Modo cámara retrovisora trasera CAS-M3 proyectado directamente desde V.mirrorHdr (0 copias CPU)
+  WGSL["mat_car_screen_mirror"] = `
+#include mesh_vert
+@group(3) @binding(0) var tMirror: texture_2d<f32>;
+
+fn surf(in: V2F, ff: bool) -> Surface {
+  var n = normalize(in.nrm);
+  if (!ff) { n = -n; }
+  var s = surfDefault(n);
+  let muv = vec2f(1.0 - in.uv.x, in.uv.y);
+  let hdr = textureSample(tMirror, sLin, muv).rgb;
+  let nightK = step(0.5, F.sunDir.w);
+  let expVal = mix(0.62, 1.35, nightK);
+  let mapped = hdr * expVal / (vec3f(1.0) + hdr * expVal);
+  // Borde sutil verde/cian CAS-M3 en el perímetro de la pantalla
+  let bx = min(in.uv.x, 1.0 - in.uv.x);
+  let by = min(in.uv.y, 1.0 - in.uv.y);
+  let border = 1.0 - smoothstep(0.015, 0.032, min(bx, by));
+  s.albedo = mix(pow(max(mapped, vec3f(0.0)), vec3f(1.0 / 2.2)), vec3f(0.10, 0.85, 0.55), border * 0.45);
+  s.rough = 0.12;
+  s.metal = 0.02;
+  s.emissive = 0.30;
+  return s;
+}
+`;
+}
+
+/**
+ * Alterna el modo de la pantalla central 3D del cockpit entre mapa de circuito ("map") y cámara trasera CAS-M3 ("rear").
+ * @returns {string} Nuevo modo activo ("map" | "rear").
+ */
+function toggleCockpitCenterScreenMode() {
+  if (typeof GAME === "undefined") return "map";
+  GAME.centerScreenMode = GAME.centerScreenMode === "rear" ? "map" : "rear";
+  if (typeof hudMsg === "function") {
+    hudMsg(
+      GAME.centerScreenMode === "rear"
+        ? "📹 Pantalla central: Cámara trasera CAS-M3"
+        : "🗺️ Pantalla central: Mapa de circuito y rivales",
+      2.2,
+    );
+  }
+  return GAME.centerScreenMode;
 }
 
 /**
@@ -114,11 +158,24 @@ function buildCarCockpitScreens3D(CAR) {
     screens.push({ kind: "dash", set, tex: null, bg: null, w: 0, h: 0 });
   }
 
+  const famMirror =
+    WGSL["mat_car_screen_mirror"] &&
+    (R.families.car_screen_mirror ||
+      mkFamily("car_screen_mirror", {
+        src: "mat_car_screen_mirror",
+        cull: "none",
+        noShadow: true,
+        noCube: true,
+      }));
+
   if (hasCenter3D) {
     const cs = CAR.centerScreen3d;
     const set = new MeshSet(fam);
-    set.add(_buildScreenQuad3D(cs.x, cs.y0, cs.y1, cs.z0, cs.z1, cs.tilt ?? 0.12), CAR.slotBody, 1);
-    screens.push({ kind: "center", set, tex: null, bg: null, w: 0, h: 0 });
+    const quad = _buildScreenQuad3D(cs.x, cs.y0, cs.y1, cs.z0, cs.z1, cs.tilt ?? 0.12);
+    set.add(quad, CAR.slotBody, 1);
+    const mirrorSet = famMirror ? new MeshSet(famMirror) : null;
+    if (mirrorSet) mirrorSet.add(quad, CAR.slotBody, 1);
+    screens.push({ kind: "center", set, mirrorSet, mirrorBg: null, tex: null, bg: null, w: 0, h: 0 });
   }
 
   CAR._screens3D = screens;
@@ -128,8 +185,30 @@ function buildCarCockpitScreens3D(CAR) {
     draw(pass, ctx) {
       if (ctx.kind !== KIND.GBUF || ctx.isMirror || !fam.bgl3) return;
       if (typeof GS === "undefined" || GS.cam !== 3) return;
+      const rearMode = typeof GAME !== "undefined" && GAME.centerScreenMode === "rear";
       for (let i = 0; i < screens.length; i++) {
         const sc = screens[i];
+        if (
+          sc.kind === "center" &&
+          rearMode &&
+          sc.mirrorSet &&
+          famMirror &&
+          famMirror.bgl3 &&
+          typeof V !== "undefined" &&
+          V &&
+          V.mirrorHdr
+        ) {
+          if (!sc.mirrorBg || sc._mirrorView !== V.mirrorHdr) {
+            sc._mirrorView = V.mirrorHdr;
+            sc.mirrorBg = G.dev.createBindGroup({
+              layout: famMirror.bgl3,
+              entries: [{ binding: 0, resource: V.mirrorHdr }],
+            });
+          }
+          pass.setBindGroup(3, sc.mirrorBg);
+          sc.mirrorSet.draw(pass, ctx);
+          continue;
+        }
         if (!sc.tex) continue;
         if (!sc.bg) {
           sc.bg = G.dev.createBindGroup({

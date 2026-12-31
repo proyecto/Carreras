@@ -41,7 +41,7 @@ function addProceduralSteppedKerb(p, addRunoffBand) {
     i, side, kType, rI, rJ,
     xi, yi, zi, xj, yj, zj,
     nxi, nzi, nxj, nzj,
-    bankI, bankJ, kerbColA, kerbColB,
+    bankI, bankJ, kerbColA, kerbColB, kerbColC, fiaVergeColor,
     kerbMb, asphaltMb, useSurfTex, segS, nextS,
   } = p;
 
@@ -49,8 +49,17 @@ function addProceduralSteppedKerb(p, addRunoffBand) {
   const matId = useSurfTex ? 1 : 5;
   const uvScale = useSurfTex ? kerbWidth : 0;
   const vTile = 2.2;
-  const isOdd = Math.floor(i / 4) % 2 === 0;
-  const rawCol = isOdd ? kerbColA : kerbColB;
+  const blockIdx = Math.floor(i / 4);
+  const isOdd = blockIdx % 2 === 0;
+  const rawCol = kerbColC
+    ? blockIdx % 3 === 0
+      ? kerbColA
+      : blockIdx % 3 === 1
+        ? kerbColB
+        : kerbColC
+    : isOdd
+      ? kerbColA
+      : kerbColB;
 
   // Desgaste longitudinal orgánico por bloque (goma en vértices y variación entre bloques)
   const blockWave = 0.5 + 0.5 * Math.sin(i * 0.73 + side * 2.1);
@@ -92,14 +101,17 @@ function addProceduralSteppedKerb(p, addRunoffBand) {
   let outerI = rI + kerbWidth;
   let outerJ = rJ + kerbWidth;
 
-  // 4) Apéndice interior azul turquesa FIA (kType === 2 o kType === 3 en Bus Stop)
+  // 4) Apéndice interior FIA pintado (turquesa en Spa o verde FIA en Monza/Imola)
   if (kType === 2) {
     outerI = rI + 2.6;
     outerJ = rJ + 2.6;
+    const vergeCol = Array.isArray(fiaVergeColor) && fiaVergeColor.length >= 3
+      ? fiaVergeColor
+      : [0.11, 0.54, 0.60];
     addRunoffBand(
       xi, yi, zi, xj, yj, zj, nxi, nzi, nxj, nzj, side,
       rI + kerbWidth, outerI, rJ + kerbWidth, outerJ,
-      _weatheredKerbColor([0.11, 0.54, 0.60], baseWear * 0.7), 0.030, 0.030, bankI, bankJ,
+      _weatheredKerbColor(vergeCol, baseWear * 0.7), 0.030, 0.030, bankI, bankJ,
       asphaltMb, matId, 238, useSurfTex ? 3.8 : 0, segS, nextS,
     );
   }

@@ -298,6 +298,16 @@ function aiRacecraft({
     }
   }
 
+  // Anticipación en frenadas fuertes de chicane (Prima Variante, Les Combes, Bus Stop):
+  // abre ligeramente la línea lateral y modula antes para evitar frenazos bruscos en fila india.
+  if (!isPlayer && speed > 44.0 && aheadK > 0.016 && closestAhead < 38.0 && blockingOther) {
+    const chicaneSide = blockingOther.d >= V.d ? -1 : 1;
+    const desiredShift = chicaneSide * Math.min(2.3, (safeL + safeR) * 0.22);
+    if (Math.abs(wantOff) < 0.8) wantOff = desiredShift;
+    const gapFactor = Math.max(0.74, Math.min(0.96, closestAhead / 38.0));
+    aiSpeedCap = Math.min(aiSpeedCap, Math.max(16.0, speed * gapFactor));
+  }
+
   const prevOff = V.aiLaneOff || 0;
   const rawStep = passingClean
     ? _aiV("laneChangeStepPassBase", 0.36) +

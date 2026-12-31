@@ -199,35 +199,41 @@ class RaceDirector {
         const z = playerVeh.wzone[i];
         if (z !== ZONE.ASPHALT && z !== ZONE.KERB && z !== ZONE.PIT) offWheels++;
       }
-      if (offWheels === 4) {
-        let inEscapeCut = false;
-        const escs = TRK.escapeIslands;
-        if (Array.isArray(escs) && escs.length > 0) {
-          const ps = playerVeh.s || 0;
-          const pd = playerVeh.d || 0;
-          for (let e = 0; e < escs.length; e++) {
-            const isl = escs[e];
-            if (isl && ps >= isl.sEntry + 22 && ps <= isl.sExit - 10 && pd * isl.side > (TRK.hw || 6.0) + 1.5) {
-              inEscapeCut = true;
-              break;
-            }
+      // Detectar corte directo por escapatoria asfaltada (escapeIslands, ej. Prima Variante Monza) incluso sobre asfalto
+      let inEscapeCut = false;
+      const escs = TRK.escapeIslands;
+      if (Array.isArray(escs) && escs.length > 0) {
+        const ps = playerVeh.s || 0;
+        const pd = playerVeh.d || 0;
+        for (let e = 0; e < escs.length; e++) {
+          const isl = escs[e];
+          if (isl && ps >= isl.sEntry + 18 && ps <= isl.sExit - 8 && pd * isl.side > (TRK.hw || 6.0) + 2.2) {
+            inEscapeCut = true;
+            break;
           }
         }
+      }
+      if (inEscapeCut) {
         playerVeh.lapInvalid = true;
-        if (inEscapeCut) {
-          playerVeh.offTrackCooldown = 6.5;
+        playerVeh.offTrackCooldown = 6.5;
+        if (spd > 28.0) {
+          // Corte de chicane sin desacelerar (>100 km/h): sanción inmediata estilo iRacing
           playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + tlPenalty;
-          playerVeh.trackLimitToast = `ESCAPATORIA · PENALIZACIÓN +${Math.round(tlPenalty)}s · VUELTA ANULADA`;
+          playerVeh.trackLimitToast = `CORTE DE CHICANE · PENALIZACIÓN +${Math.round(tlPenalty)}s · VUELTA ANULADA`;
         } else {
-          playerVeh.offTrackCooldown = tlCooldown;
-          playerVeh.trackLimitWarnings = (playerVeh.trackLimitWarnings || 0) + 1;
-          if (playerVeh.trackLimitWarnings >= tlWarnLimit) {
-            playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + tlPenalty;
-            playerVeh.trackLimitWarnings = 0;
-            playerVeh.trackLimitToast = `PENALIZACIÓN +${Math.round(tlPenalty)}s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
-          } else {
-            playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/${tlWarnLimit} · VUELTA ANULADA`;
-          }
+          playerVeh.trackLimitToast = "ESCAPATORIA · VUELTA ANULADA (REINCORPORACIÓN SEGURA)";
+        }
+        playerVeh.trackLimitToastTimer = tlToastDur;
+      } else if (offWheels === 4) {
+        playerVeh.lapInvalid = true;
+        playerVeh.offTrackCooldown = tlCooldown;
+        playerVeh.trackLimitWarnings = (playerVeh.trackLimitWarnings || 0) + 1;
+        if (playerVeh.trackLimitWarnings >= tlWarnLimit) {
+          playerVeh.penaltyTime = (playerVeh.penaltyTime || 0) + tlPenalty;
+          playerVeh.trackLimitWarnings = 0;
+          playerVeh.trackLimitToast = `PENALIZACIÓN +${Math.round(tlPenalty)}s · TOTAL +${Math.round(playerVeh.penaltyTime)}s`;
+        } else {
+          playerVeh.trackLimitToast = `TRACK LIMIT ${playerVeh.trackLimitWarnings}/${tlWarnLimit} · VUELTA ANULADA`;
         }
         playerVeh.trackLimitToastTimer = tlToastDur;
       }
