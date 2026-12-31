@@ -1,9 +1,35 @@
 "use strict";
 // Builder GPU de vehículos Assetto Corsa con texturas DDS/PNG por material
+/**
+ * Decodifica una imagen PNG/JPEG embebida en un bufferView GLB a una textura WebGPU.
+ * @param {ArrayBuffer} buf - Buffer binario completo del GLB.
+ * @param {number} binOffset - Offset de inicio del chunk BIN dentro de `buf`.
+ * @param {object} bv - Descriptor bufferView glTF.
+ * @param {string} [mimeType] - Tipo MIME de la imagen (image/jpeg o image/png).
+ * @returns {Promise<GPUTexture | null>} Textura GPU o null si falla.
+ */
+async function _decodeEmbeddedGlbTexture(buf, binOffset, bv, mimeType) {
+  if (!bv || typeof createImageBitmap !== "function" || typeof Blob === "undefined") return null;
+  try {
+    const bytes = new Uint8Array(buf, binOffset + (bv.byteOffset || 0), bv.byteLength);
+    const bmp = await createImageBitmap(new Blob([bytes], { type: mimeType || "image/jpeg" }));
+    const tex = G.dev.createTexture({
+      size: [bmp.width, bmp.height, 1],
+      format: "rgba8unorm",
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+    });
+    G.q.copyExternalImageToTexture({ source: bmp }, { texture: tex }, [bmp.width, bmp.height]);
+    if (typeof bmp.close === "function") bmp.close();
+    return tex;
+  } catch {
+    return null;
+  }
+}
+
 async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bodyV, shaderSrc }) {
   if (
     !(partUrls.length > 0 &&
-      (config.textureDir || !bodyV) &&
+      (config.textureDir || config.embeddedTextures || !bodyV) &&
       typeof ACGlbRuntime !== "undefined" &&
       ACGlbRuntime.parseGlbFromUrl &&
       ACGlbRuntime.TexturedMeshSet)
@@ -19,7 +45,7 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
               p &&
               p.gltf &&
               Array.isArray(p.gltf.images) &&
-              p.gltf.images.some((im) => im && im.uri),
+              p.gltf.images.some((im) => im && (im.uri || im.bufferView !== undefined)),
           );
           if (hasUriTextures) {
             const famName = `car_${id.replace(/[^a-zA-Z0-9_]/g, "_")}`;
@@ -38,22 +64,34 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
             const glass = (CAR.glass = new GlassSet());
             const texDir = config.textureDir || `models/cars/textures/${id}/`;
 
-            // Precarga concurrente de todas las texturas únicas del vehículo
+            // Precarga concurrente de todas las texturas únicas (externas URI o embebidas bufferView)
             const uniqueUrls = new Set();
-            for (const part of loadedParts) {
+            const embeddedJobs = [];
+            for (let pi = 0; pi < loadedParts.length; pi++) {
+              const part = loadedParts[pi];
               if (!part || !part.gltf) continue;
-              for (const img of part.gltf.images || []) {
+              const imgsP = part.gltf.images || [];
+              const bvsP = part.gltf.bufferViews || [];
+              for (let ii = 0; ii < imgsP.length; ii++) {
+                const img = imgsP[ii];
                 if (img && img.uri) {
                   uniqueUrls.add(img.uri.includes("/") ? img.uri : texDir + img.uri);
+                } else if (img && img.bufferView !== undefined && bvsP[img.bufferView]) {
+                  const key = `__bv_${pi}_${ii}`;
+                  embeddedJobs.push({ key, buf: part.buf, binOffset: part.binOffset, bv: bvsP[img.bufferView], mime: img.mimeType });
                 }
               }
             }
             const texMap = new Map();
-            await Promise.all(
-              Array.from(uniqueUrls).map(async (tUrl) => {
+            await Promise.all([
+              ...Array.from(uniqueUrls).map(async (tUrl) => {
                 texMap.set(tUrl, await ACGlbRuntime.loadGpuTexture(tUrl));
               }),
-            );
+              ...embeddedJobs.map(async (job) => {
+                const t = await _decodeEmbeddedGlbTexture(job.buf, job.binOffset, job.bv, job.mime);
+                if (t) texMap.set(job.key, t);
+              }),
+            ]);
 
             const bgCache = new Map();
             const fallbackTex = CarFactory.createAtlasTexture(null, 4, 4, 40);
@@ -76,7 +114,8 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
             const gl = new MeshBuilder(1 << 11);
             let totalTris = 0;
 
-            for (const part of loadedParts) {
+            for (let partIdx = 0; partIdx < loadedParts.length; partIdx++) {
+              const part = loadedParts[partIdx];
               if (!part || !part.gltf || !part.buf) continue;
               const { gltf, buf, binOffset } = part;
               const bvs = gltf.bufferViews || [];
@@ -110,6 +149,8 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                     const gImg = gTex && gTex.source !== undefined ? imgs[gTex.source] : null;
                     if (gImg && gImg.uri) {
                       texUrl = gImg.uri.includes("/") ? gImg.uri : texDir + gImg.uri;
+                    } else if (gImg && gImg.bufferView !== undefined) {
+                      texUrl = `__bv_${partIdx}_${gTex.source}`;
                     }
                   }
 

@@ -18,5 +18,15 @@
     "accent": "#ff5a00",
     "json": "models/cars/mclaren_720s_gt3.json",
     "active": true
+  },
+  {
+    "id": "mercedes_amg_gt3_evo",
+    "name": "Mercedes-AMG GT3 Evo",
+    "brand": "Mercedes-AMG",
+    "subtitle": "Mercedes-AMG · GT3 Evo (C190) · V8 6.2L Atmosférico RWD",
+    "specs": "1285kg · 550 CV · 650 Nm · V8 6.2L NA · 7400 RPM · RWD",
+    "accent": "#00d2be",
+    "json": "models/cars/mercedes_amg_gt3_evo.json",
+    "active": true
   }
 ]

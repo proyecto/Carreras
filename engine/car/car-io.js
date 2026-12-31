@@ -105,6 +105,9 @@ const CarFactoryIO = {
       shaderSrc: spec.shaderSrc || "mat_car_default",
       atlasB64,
       textureUrl,
+      textureDir: spec.textureDir || "",
+      embeddedTextures: !!spec.embeddedTextures,
+      textureCount: spec.textureCount || 0,
       glbUrl,
       glbParts,
       sound: spec.sound || null,
@@ -232,9 +235,9 @@ const CarFactoryIO = {
       spec = await res.json();
     }
 
-    // Los mods AC con textureDir cargan su GLB + texturas DDS directamente en CAR.build() sin doble descarga
+    // Los mods AC con textureDir o GLB con texturas embebidas cargan directamente en CAR.build() sin doble descarga
     const isTexturedAcMod = !!(
-      spec.textureDir &&
+      (spec.textureDir || spec.embeddedTextures) &&
       spec.textureCount > 0 &&
       typeof ACGlbRuntime !== "undefined"
     );

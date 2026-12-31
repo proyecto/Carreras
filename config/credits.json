@@ -7,6 +7,16 @@
       "title": "Vehículos 3D",
       "items": [
         {
+          "name": "Mercedes-AMG GT3 Evo (2020)",
+          "author": "Design Studio Poland",
+          "authorUrl": "https://sketchfab.com/DesignStudioPoland",
+          "source": "Sketchfab",
+          "modelUrl": "https://sketchfab.com/3d-models/mercedes-amg-gt3-evo-84fe56d07ff141cda7bc824c45b68a82",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "notes": "Modelo 3D en un único GLB con texturas embebidas, ruedas y volante animados."
+        },
+        {
           "name": "McLaren 720S GT3 EVO",
           "author": "Carreras WebGPU (Generador CAD Procedural)",
           "authorUrl": "",
