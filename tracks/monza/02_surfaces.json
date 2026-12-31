@@ -5,7 +5,35 @@
     "runoffs": true,
     "kerbs": true
   },
-  "runoffZonesL": [],
+  "escapeIslands": [
+    {
+      "name": "Escapatoria Prima Variante T1-T2",
+      "source": "video_gtwc_monza",
+      "side": -1,
+      "sEntry": 900,
+      "sExit": 1068,
+      "roadWidth": 11,
+      "escapeWaypoints": [
+        [75.5, -906.0],
+        [73.5, -938.0],
+        [76.0, -972.0],
+        [85.5, -1004.0],
+        [98.0, -1028.0]
+      ]
+    }
+  ],
+  "runoffZonesL": [
+    {
+      "name": "Bypass Prima Variante T1-T2",
+      "s0": 900,
+      "s1": 1068,
+      "ramp": 20,
+      "extra": 4.0,
+      "style": "asphalt_bypass",
+      "barrier": "none",
+      "offSurface": 6
+    }
+  ],
   "runoffZonesR": [],
   "catchFences": []
 }

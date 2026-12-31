@@ -1,0 +1,63 @@
+{
+  "runoffAccentColors": [
+    [0.12, 0.50, 0.22],
+    [0.84, 0.14, 0.12]
+  ],
+  "bridges": [
+    {
+      "name": "Autodromo Nazionale Monza Footbridge",
+      "model": "fia_pedestrian_bridge",
+      "s": 5755,
+      "bodyColor": [0.92, 0.93, 0.94],
+      "glassColor": [0.22, 0.28, 0.34],
+      "accentColor": [0.14, 0.56, 0.22],
+      "stripeColor": [0.84, 0.14, 0.12],
+      "bannerSlot": 0
+    },
+    {
+      "name": "Arco Rojo Salida Prima Variante",
+      "model": "sponsor_gantry",
+      "s": 1090,
+      "color": [0.84, 0.12, 0.10],
+      "bannerSlot": 1
+    },
+    {
+      "name": "Puente Óvalo Histórico · Curva Grande",
+      "model": "concrete_oval_bridge",
+      "s": 2040
+    },
+    {
+      "name": "Arco Rojo Salida Roggia",
+      "model": "sponsor_gantry",
+      "s": 2295,
+      "color": [0.84, 0.12, 0.10],
+      "bannerSlot": 2
+    },
+    {
+      "name": "Arco Rojo Lesmo 1-2",
+      "model": "sponsor_gantry",
+      "s": 2760,
+      "color": [0.84, 0.12, 0.10],
+      "bannerSlot": 0
+    },
+    {
+      "name": "Puente Óvalo Histórico · Serraglio",
+      "model": "concrete_oval_bridge",
+      "s": 3608
+    },
+    {
+      "name": "OSM Footbridge Recta Trasera",
+      "model": "fia_pedestrian_bridge",
+      "s": 4440,
+      "bodyColor": [0.88, 0.89, 0.91],
+      "bannerSlot": 1
+    },
+    {
+      "name": "OSM Footbridge Pre-Parabolica",
+      "model": "fia_pedestrian_bridge",
+      "s": 4732,
+      "bodyColor": [0.88, 0.89, 0.91],
+      "bannerSlot": 2
+    }
+  ]
+}

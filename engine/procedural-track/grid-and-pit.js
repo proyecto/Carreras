@@ -359,9 +359,10 @@ function buildProceduralPitLane(trk, set) {
     ]);
   }
   const wall = new MeshBuilder();
+  const wc = Array.isArray(pit.wallColor) && pit.wallColor.length === 3 ? pit.wallColor : [0.42, 0.45, 0.49];
   wall
     .mat(5)
-    .color(0.42, 0.45, 0.49)
+    .color(wc[0], wc[1], wc[2])
     .sweep(
       wallPath,
       [

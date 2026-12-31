@@ -336,7 +336,13 @@ function buildProceduralPitBuilding(trk, set) {
       : [];
   const model = models.find((item) => item.id === trk.pitBuildingModel);
   if (typeof buildProceduralTexturedPitBuilding === "function") {
-    if (buildProceduralTexturedPitBuilding(trk, set, (model && model.params) || {})) {
+    const mergedPitParams = {
+      ...((model && model.params) || {}),
+      ...(trk.pitBuildingParams && typeof trk.pitBuildingParams === "object"
+        ? trk.pitBuildingParams
+        : {}),
+    };
+    if (buildProceduralTexturedPitBuilding(trk, set, mergedPitParams)) {
       return;
     }
   }

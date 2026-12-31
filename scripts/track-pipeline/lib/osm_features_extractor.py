@@ -19,6 +19,7 @@ from osm_buildings_extractor import extract_osm_buildings_and_bridges
 from osm_camping_extractor import extract_osm_caravan_parks
 from osm_escape_extractor import extract_osm_and_sat_escapes
 from osm_pit_extractor import _build_aligner, _project_point, extract_osm_pit_lane
+from sat_building_analyzer import analyze_track_architecture
 
 EARTH_R = 6371000.0
 
@@ -313,6 +314,7 @@ def extract_all_osm_features(
     buildings, bridges = extract_osm_buildings_and_bridges(
         track_dir, osm, nodes, to_xz, pts, ds, _extract_relation_outer_polys,
     )
+    sat_arch_stats = analyze_track_architecture(track_dir, osm_coords, force=force)
     caravan_parks = extract_osm_caravan_parks(
         track_dir, osm, nodes, to_xz, pts, ds, _extract_relation_outer_polys,
     )
@@ -326,5 +328,6 @@ def extract_all_osm_features(
         "caravanParks": len(caravan_parks),
         "cornerNames": len(corner_names),
         "pitExtracted": pit_path is not None,
+        "satArchAnalyzed": sat_arch_stats.get("analyzed", 0),
         **escape_stats,
     }

@@ -32,7 +32,11 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
       ? window.PIT_BUILDING_MODELS
       : [];
   const catModel = catalog.find((m) => m && m.id === (trk.pitBuildingModel || "standard_pit_building"));
-  const p = { ...((catModel && catModel.params) || {}), ...(modelParams || {}) };
+  const p = {
+    ...((catModel && catModel.params) || {}),
+    ...(trk.pitBuildingParams && typeof trk.pitBuildingParams === "object" ? trk.pitBuildingParams : {}),
+    ...(modelParams || {}),
+  };
   const surfacesUrl = (catModel && catModel.surfacesTexture) || "models/pit-buildings/pit_garage_surfaces.jpg";
 
   const side = pit.side < 0 ? -1 : 1;
@@ -62,6 +66,8 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
   const accentCores = p.accentCores && p.accentCores.everyBays > 0 ? p.accentCores : null;
   const gableRoof = !!p.gableRoof;
   const gableRise = p.gableRiseM || 1.6;
+  const slantedFacade = !!p.slantedFacade;
+  const podiumOverhang = !!p.podiumOverhang;
   const pilHalf = 0.44;
   const dPillarBack = dFront + 0.90;
   const hasFlatY = Number.isFinite(pit.flatGroundY);
@@ -249,17 +255,18 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
     _addPaddockQuadChecked(mb, bb1, bb0, bb3, bb2, uvVipGlass[0], uvVipGlass[1], [0.498, 0.62], [0.002, 0.62], -toTrackNx, 0, -toTrackNz);
     _addPaddockQuadChecked(mb, bf3, bf2, bb2, bb3, uvConcrete[0], uvConcrete[1], uvConcrete[2], uvConcrete[3], 0, 1, 0);
 
-    // Fachada superior VIP Paddock Club (Planta 1)
+    // Fachada superior VIP Paddock Club (Planta 1 — recta o acristalada inclinada hacia pista estilo Monza)
     const dVip = dFront + 0.35;
+    const dVipTop = slantedFacade ? dFront - 0.95 : dVip;
     const vp0 = ptAt(sBayL, dVip, hSlabTop, posA);
     const vp1 = ptAt(sBayR, dVip, hSlabTop, posB);
-    const vp2 = ptAt(sBayR, dVip, hVipTop, posB);
-    const vp3 = ptAt(sBayL, dVip, hVipTop, posA);
-    _addPaddockQuadChecked(mb, vp0, vp1, vp2, vp3, uvVipGlass[0], uvVipGlass[1], uvVipGlass[2], uvVipGlass[3], toTrackNx, 0, toTrackNz);
+    const vp2 = ptAt(sBayR, dVipTop, hVipTop, posB);
+    const vp3 = ptAt(sBayL, dVipTop, hVipTop, posA);
+    _addPaddockQuadChecked(mb, vp0, vp1, vp2, vp3, uvVipGlass[0], uvVipGlass[1], uvVipGlass[2], uvVipGlass[3], toTrackNx, slantedFacade ? -0.25 : 0, toTrackNz);
 
     if (upperFloors >= 2) {
-      // Banda metálica antracita entre Planta 1 y Planta 2 + galería abierta superior con pilares claros
-      const dBand = dFront - 0.45;
+      // Banda metálica entre Planta 1 y Planta 2 + galería abierta superior con pilares claros
+      const dBand = slantedFacade ? dFront - 1.15 : dFront - 0.45;
       mbLit.mat(5, 210, 20, 0).color(cladCol[0], cladCol[1], cladCol[2], 1);
       const b0 = ptAt(sb0, dBand, hVipTop, posA), b1 = ptAt(sb1, dBand, hVipTop, posB);
       const b2 = ptAt(sb1, dBand, hFloor2Base, posB), b3 = ptAt(sb0, dBand, hFloor2Base, posA);
@@ -267,18 +274,19 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
       const bIn0 = ptAt(sb0, dVip + 0.8, hFloor2Base, posA), bIn1 = ptAt(sb1, dVip + 0.8, hFloor2Base, posB);
       _addPaddockQuadChecked(mbLit, b3, b2, bIn1, bIn0, [0, 0], [1, 0], [1, 1], [0, 1], 0, 1, 0);
 
-      // Barandilla oscura de la terraza superior (Planta 2)
+      // Barandilla de la terraza superior (Planta 2: aluminio claro en fachada inclinada, oscura en estándar)
       const hR2 = hFloor2Base + 1.05;
       const r20 = ptAt(sb0, dBand + 0.08, hFloor2Base, posA), r21 = ptAt(sb1, dBand + 0.08, hFloor2Base, posB);
       const r22 = ptAt(sb1, dBand + 0.08, hR2, posB), r23 = ptAt(sb0, dBand + 0.08, hR2, posA);
-      mbLit.mat(5, 195, 30, 0).color(0.16, 0.17, 0.19, 1);
+      mbLit.mat(5, 195, 30, 0).color(slantedFacade ? 0.78 : 0.16, slantedFacade ? 0.80 : 0.17, slantedFacade ? 0.84 : 0.19, 1);
       _addPaddockQuadChecked(mbLit, r20, r21, r22, r23, [0, 0], [1, 0], [1, 1], [0, 1], toTrackNx, 0, toTrackNz);
 
-      // Fondo acristalado retranqueado de la 3ª planta
-      const dVip2 = dFront + 1.65;
+      // Fondo acristalado de la 3ª planta (inclinado en estilo Monza)
+      const dVip2 = slantedFacade ? dFront + 0.45 : dFront + 1.65;
+      const dVip2Top = slantedFacade ? dFront - 0.85 : dVip2;
       const v20 = ptAt(sBayL, dVip2, hFloor2Base, posA), v21 = ptAt(sBayR, dVip2, hFloor2Base, posB);
-      const v22 = ptAt(sBayR, dVip2, hTopGalleryTop, posB), v23 = ptAt(sBayL, dVip2, hTopGalleryTop, posA);
-      _addPaddockQuadChecked(mb, v20, v21, v22, v23, uvVipGlass[0], uvVipGlass[1], uvVipGlass[2], uvVipGlass[3], toTrackNx, 0, toTrackNz);
+      const v22 = ptAt(sBayR, dVip2Top, hTopGalleryTop, posB), v23 = ptAt(sBayL, dVip2Top, hTopGalleryTop, posA);
+      _addPaddockQuadChecked(mb, v20, v21, v22, v23, uvVipGlass[0], uvVipGlass[1], uvVipGlass[2], uvVipGlass[3], toTrackNx, slantedFacade ? -0.22 : 0, toTrackNz);
 
       // Pilares claros verticales en ritmo regular en la galería de 3ª planta
       mbLit.mat(5, 190, 20, 0).color(upPilCol[0], upPilCol[1], upPilCol[2], 1);
@@ -305,24 +313,31 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
       }
     }
 
-    // Cornisa superior y cubierta (plana FIA o a dos aguas blanca estilo Spa)
-    const dRoofFront = dFront - 1.55;
+    // Cornisa superior y cubierta (usa roofCol real en cubiertas claras/planas o a dos aguas)
+    const dRoofFront = slantedFacade ? dFront - 2.15 : dFront - 1.55;
     const hCornBase = upperFloors >= 2 ? hTopGalleryTop : hVipTop;
     const rf0 = ptAt(sb0, dRoofFront, hCornBase, posA), rf1 = ptAt(sb1, dRoofFront, hCornBase, posB);
     const rf2 = ptAt(sb1, dRoofFront, hRoofTop, posB), rf3 = ptAt(sb0, dRoofFront, hRoofTop, posA);
     const rv0 = ptAt(sb0, dVip, hCornBase, posA), rv1 = ptAt(sb1, dVip, hCornBase, posB);
     const rb2 = ptAt(sb1, dBack, hRoofTop, posB), rb3 = ptAt(sb0, dBack, hRoofTop, posA);
-    _addPaddockQuadChecked(mb, rf0, rf1, rf2, rf3, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], toTrackNx, 0, toTrackNz);
-    _addPaddockQuadChecked(mb, rf0, rf1, rv1, rv0, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], 0, -1, 0);
-    if (gableRoof) {
-      const dMidRoof = (dRoofFront + dBack) * 0.5;
-      const hRidge = hRoofTop + gableRise;
-      const rm0 = ptAt(sb0, dMidRoof, hRidge, posA), rm1 = ptAt(sb1, dMidRoof, hRidge, posB);
-      mbLit.mat(5, 220, 0, 0).color(roofCol[0], roofCol[1], roofCol[2], 1);
-      _addPaddockQuadChecked(mbLit, rf3, rf2, rm1, rm0, [0, 0], [1, 0], [1, 1], [0, 1], toTrackNx * 0.25, 0.96, toTrackNz * 0.25);
-      _addPaddockQuadChecked(mbLit, rm0, rm1, rb2, rb3, [0, 0], [1, 0], [1, 1], [0, 1], -toTrackNx * 0.25, 0.96, -toTrackNz * 0.25);
+    if (slantedFacade) {
+      mbLit.mat(5, 200, 18, 0).color(roofCol[0], roofCol[1], roofCol[2], 1);
+      _addPaddockQuadChecked(mbLit, rf0, rf1, rf2, rf3, [0, 0], [1, 0], [1, 1], [0, 1], toTrackNx, 0, toTrackNz);
+      _addPaddockQuadChecked(mbLit, rf0, rf1, rv1, rv0, [0, 0], [1, 0], [1, 1], [0, 1], 0, -1, 0);
+      _addPaddockQuadChecked(mbLit, rf3, rf2, rb2, rb3, [0, 0], [1, 0], [1, 1], [0, 1], 0, 1, 0);
     } else {
-      _addPaddockQuadChecked(mb, rf3, rf2, rb2, rb3, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], 0, 1, 0);
+      _addPaddockQuadChecked(mb, rf0, rf1, rf2, rf3, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], toTrackNx, 0, toTrackNz);
+      _addPaddockQuadChecked(mb, rf0, rf1, rv1, rv0, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], 0, -1, 0);
+      if (gableRoof) {
+        const dMidRoof = (dRoofFront + dBack) * 0.5;
+        const hRidge = hRoofTop + gableRise;
+        const rm0 = ptAt(sb0, dMidRoof, hRidge, posA), rm1 = ptAt(sb1, dMidRoof, hRidge, posB);
+        mbLit.mat(5, 220, 0, 0).color(roofCol[0], roofCol[1], roofCol[2], 1);
+        _addPaddockQuadChecked(mbLit, rf3, rf2, rm1, rm0, [0, 0], [1, 0], [1, 1], [0, 1], toTrackNx * 0.25, 0.96, toTrackNz * 0.25);
+        _addPaddockQuadChecked(mbLit, rm0, rm1, rb2, rb3, [0, 0], [1, 0], [1, 1], [0, 1], -toTrackNx * 0.25, 0.96, -toTrackNz * 0.25);
+      } else {
+        _addPaddockQuadChecked(mb, rf3, rf2, rb2, rb3, uvDarkCorn[0], uvDarkCorn[1], uvDarkCorn[2], uvDarkCorn[3], 0, 1, 0);
+      }
     }
 
     // Fachada trasera exterior hacia el paddock (con cimentación -6 m para asentarse siempre en ladera)
@@ -349,6 +364,70 @@ function buildProceduralTexturedPitBuilding(trk, fallbackSet, modelParams = {}) 
     const e2 = ptAt(sEnd, dBack, hRoofTop, posB);
     const e3 = ptAt(sEnd, dFront - 0.14, hRoofTop, posA);
     _addPaddockQuadChecked(mb, e0, e1, e2, e3, uvConcrete[0], uvConcrete[1], uvConcrete[2], uvConcrete[3], etx, 0, etz);
+  }
+
+  // Podio colgante icónico estilo Monza: platillo circular blanco suspendido + barandilla blanca + paneles traseros
+  if (podiumOverhang) {
+    const sPod = Number.isFinite(p.podiumS) ? p.podiumS : s0 + totalLen * 0.44;
+    const dWall = Math.max(8.0, Math.abs(pit.wallD || dFront - 14.0));
+    const dPodTip = Math.max(dWall + 0.5, dFront - 15.0);
+    const yPodFloor = hSlabTop + 0.55;
+    const podHalfW = 2.8;
+    const pStart = ptAt(sPod, dFront - 0.5, yPodFloor, posA);
+    const pTip = ptAt(sPod, dPodTip, yPodFloor, posB);
+    // Pasarela estructural suspendida blanca/plata sobre el pit lane
+    mbLit.mat(5, 195, 22, 0).color(0.88, 0.89, 0.91, 1);
+    const br0 = ptAt(sPod - podHalfW, dFront, yPodFloor, posA), br1 = ptAt(sPod + podHalfW, dFront, yPodFloor, posB);
+    const br2 = ptAt(sPod + podHalfW, dPodTip, yPodFloor, posB), br3 = ptAt(sPod - podHalfW, dPodTip, yPodFloor, posA);
+    const bt0 = ptAt(sPod - podHalfW, dFront, yPodFloor - 0.52, posA), bt1 = ptAt(sPod + podHalfW, dFront, yPodFloor - 0.52, posB);
+    const bt2 = ptAt(sPod + podHalfW, dPodTip, yPodFloor - 0.52, posB), bt3 = ptAt(sPod - podHalfW, dPodTip, yPodFloor - 0.52, posA);
+    _addPaddockQuadChecked(mbLit, br0, br1, br2, br3, [0, 0], [1, 0], [1, 1], [0, 1], 0, 1, 0);
+    _addPaddockQuadChecked(mbLit, bt3, bt2, bt1, bt0, [0, 0], [1, 0], [1, 1], [0, 1], 0, -1, 0);
+    // Platillo circular escalonado blanco + anillo de barandilla perimetral blanco
+    mbLit.mat(5, 190, 20, 0).color(0.90, 0.91, 0.93, 1);
+    mbLit.cyl(pTip[0], pTip[1] - 0.62, pTip[2], 5.2, pTip[1] + 0.16, 5.4, 22, true, true);
+    mbLit.mat(5, 175, 25, 0).color(0.24, 0.26, 0.30, 1);
+    mbLit.cyl(pTip[0], pTip[1] - 0.88, pTip[2], 3.8, pTip[1] - 0.60, 4.8, 18, true, false);
+    mbLit.mat(5, 190, 20, 0).color(0.92, 0.93, 0.95, 1);
+    for (let k = 0; k < 12; k++) {
+      const ang = (k * Math.PI * 2) / 12;
+      mbLit.cyl(pTip[0] + Math.cos(ang) * 5.15, pTip[1] + 0.12, pTip[2] + Math.sin(ang) * 5.15, 0.06, pTip[1] + 1.25, 0.06, 5, false, false);
+    }
+    mbLit.cyl(pTip[0], pTip[1] + 1.15, pTip[2], 5.22, pTip[1] + 1.28, 5.22, 22, false, false);
+    // Dos paneles verticales blancos translúcidos característicos sobre el podio de Monza
+    mbLit.mat(5, 185, 15, 0).color(0.93, 0.94, 0.96, 1);
+    for (const sOff of [-1.7, 1.7]) {
+      const pa0 = ptAt(sPod + sOff - 1.35, dPodTip + 1.2, yPodFloor + 0.15, posA);
+      const pa1 = ptAt(sPod + sOff + 1.35, dPodTip + 1.2, yPodFloor + 0.15, posB);
+      const pa2 = ptAt(sPod + sOff + 1.35, dPodTip + 1.2, yPodFloor + 4.35, posB);
+      const pa3 = ptAt(sPod + sOff - 1.35, dPodTip + 1.2, yPodFloor + 4.35, posA);
+      _addPaddockQuadChecked(mbLit, pa0, pa1, pa2, pa3, [0, 0], [1, 0], [1, 1], [0, 1], 0, 0, 1);
+    }
+    // Pabellón superior blanco de Dirección de Carrera en el extremo del edificio de boxes (estilo Monza)
+    const pavS0 = s1 - Math.min(48, totalLen * 0.22), pavS1 = s1 - 4;
+    const pv0 = ptAt(pavS0, dFront + 1.2, hRoofTop, posA), pv1 = ptAt(pavS1, dFront + 1.2, hRoofTop, posB);
+    const pv2 = ptAt(pavS1, dFront + 1.2, hRoofTop + 4.2, posB), pv3 = ptAt(pavS0, dFront + 1.2, hRoofTop + 4.2, posA);
+    const pb2 = ptAt(pavS1, dBack - 2.0, hRoofTop + 4.2, posB), pb3 = ptAt(pavS0, dBack - 2.0, hRoofTop + 4.2, posA);
+    mbLit.mat(5, 195, 18, 0).color(0.88, 0.89, 0.91, 1);
+    _addPaddockQuadChecked(mbLit, pv0, pv1, pv2, pv3, [0, 0], [1, 0], [1, 1], [0, 1], 0, 0, 1);
+    _addPaddockQuadChecked(mbLit, pv3, pv2, pb2, pb3, [0, 0], [1, 0], [1, 1], [0, 1], 0, 1, 0);
+  }
+
+  // Torre cilíndrica acristalada de cronometraje (ej. icónica torre Fontana junto al puente de Monza)
+  if (p.timingTower && Number.isFinite(p.timingTower.s)) {
+    const tt = p.timingTower;
+    const tSide = tt.side < 0 ? -1 : 1;
+    trackPos(tt.s, tSide * Math.abs(tt.d || 20.5), posA);
+    const tx = posA[0], ty = posA[1] - 1.0, tz = posA[2];
+    const tH = tt.height || 22.0, tR = tt.radius || 3.4;
+    mbLit.mat(5, 150, 45, 0).color(0.20, 0.25, 0.30, 1);
+    mbLit.cyl(tx, ty, tz, tR, ty + tH, tR, 18, false, true);
+    mbLit.mat(5, 200, 18, 0).color(0.86, 0.88, 0.90, 1);
+    for (let fl = 1; fl <= 6; fl++) {
+      const fy = ty + fl * (tH / 6.2);
+      mbLit.cyl(tx, fy - 0.22, tz, tR + 0.16, fy + 0.22, tR + 0.16, 18, true, true);
+    }
+    mbLit.cyl(tx, ty + tH, tz, tR + 0.35, ty + tH + 0.65, tR + 0.35, 18, true, true);
   }
 
   // Si no se pasa fallbackSet (ej. circuitos GLB híbridos como Speedring), creamos un MeshSet ligero para mbLit

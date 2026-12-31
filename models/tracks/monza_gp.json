@@ -3146,12 +3146,12 @@
     9.7,
     9.7,
     9.7,
-    9.7,
-    9.7,
-    9.7,
-    9.7,
-    9.7,
-    12.22,
+    10.12,
+    11.11,
+    12.29,
+    13.28,
+    13.7,
+    13.7,
     15.72,
     19.22,
     22.72,
@@ -6049,55 +6049,55 @@
     2,
     2,
     2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
-    2,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
     2,
     2,
     2,
@@ -8958,48 +8958,48 @@
     0,
     0,
     0,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
-    7.7,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     7.7,
     7.7,
     7.7,
@@ -11853,55 +11853,55 @@
     "grass",
     "grass",
     "grass",
-    "grass",
-    "grass",
-    "grass",
-    "grass",
-    "grass",
-    "grass",
-    "grass",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
-    "gravel",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
+    "asphalt_bypass",
     "gravel",
     "gravel",
     "gravel",
@@ -14755,55 +14755,55 @@
     "armco",
     "armco",
     "armco",
-    "armco",
-    "armco",
-    "armco",
-    "armco",
-    "armco",
-    "armco",
-    "armco",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
-    "tecpro",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
     "tecpro",
     "tecpro",
     "tecpro",
@@ -17657,55 +17657,55 @@
     0.7,
     0.67,
     0.69,
-    0.73,
-    0.75,
-    0.76,
-    0.76,
-    0.79,
-    0.82,
-    0.84,
-    0.82,
-    0.78,
-    0.7,
-    0.62,
-    0.54,
-    0.48,
-    0.39,
-    0.24,
-    0.13,
-    0.1,
-    0.12,
-    0.2,
-    0.32,
-    0.38,
-    0.32,
-    0.22,
-    0.22,
-    0.32,
-    0.4,
-    0.42,
-    0.4,
-    0.35,
-    0.34,
-    0.41,
-    0.48,
-    0.53,
-    0.56,
-    0.57,
-    0.56,
-    0.52,
-    0.48,
-    0.48,
-    0.51,
-    0.52,
-    0.51,
-    0.5,
-    0.51,
-    0.53,
-    0.56,
-    0.57,
-    0.57,
-    0.57,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0.58,
     0.63,
     0.76,
@@ -24912,55 +24912,55 @@
     0.55,
     0.55,
     0.55,
-    0.55,
-    0.55,
-    0.55,
-    0.55,
-    0.55,
-    0.55,
-    0.55,
-    0.55,
-    0.54,
-    0.48,
-    0.4,
-    0.34,
-    0.3,
-    0.25,
-    0.17,
-    0.11,
-    0.1,
-    0.11,
-    0.16,
-    0.22,
-    0.26,
-    0.22,
-    0.17,
-    0.17,
-    0.22,
-    0.27,
-    0.28,
-    0.27,
-    0.24,
-    0.24,
-    0.3,
-    0.36,
-    0.36,
-    0.35,
-    0.34,
-    0.34,
-    0.32,
-    0.3,
-    0.3,
-    0.33,
-    0.36,
-    0.38,
-    0.39,
-    0.38,
-    0.36,
-    0.35,
-    0.34,
-    0.34,
-    0.34,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0.34,
     0.37,
     0.42,
@@ -30557,39 +30557,94 @@
   ],
   "bridges": [
     {
-      "name": "OSM Footbridge",
+      "name": "Autodromo Nazionale Monza Footbridge",
       "model": "fia_pedestrian_bridge",
-      "s": 3600,
+      "s": 5755,
+      "bodyColor": [
+        0.92,
+        0.93,
+        0.94
+      ],
+      "glassColor": [
+        0.22,
+        0.28,
+        0.34
+      ],
+      "accentColor": [
+        0.14,
+        0.56,
+        0.22
+      ],
+      "stripeColor": [
+        0.84,
+        0.14,
+        0.12
+      ],
       "bannerSlot": 0
     },
     {
-      "name": "OSM Footbridge",
-      "model": "fia_pedestrian_bridge",
-      "s": 4440,
+      "name": "Arco Rojo Salida Prima Variante",
+      "model": "sponsor_gantry",
+      "s": 1090,
+      "color": [
+        0.84,
+        0.12,
+        0.1
+      ],
       "bannerSlot": 1
     },
     {
-      "name": "OSM Footbridge",
-      "model": "fia_pedestrian_bridge",
-      "s": 4732,
+      "name": "Puente Óvalo Histórico · Curva Grande",
+      "model": "concrete_oval_bridge",
+      "s": 2040
+    },
+    {
+      "name": "Arco Rojo Salida Roggia",
+      "model": "sponsor_gantry",
+      "s": 2295,
+      "color": [
+        0.84,
+        0.12,
+        0.1
+      ],
       "bannerSlot": 2
     },
     {
-      "name": "Pórtico Recta T2",
+      "name": "Arco Rojo Lesmo 1-2",
       "model": "sponsor_gantry",
-      "s": 1751.4,
+      "s": 2760,
+      "color": [
+        0.84,
+        0.12,
+        0.1
+      ],
       "bannerSlot": 0
     },
     {
-      "name": "Pórtico Recta T6",
-      "model": "sponsor_gantry",
-      "s": 3376.4,
+      "name": "Puente Óvalo Histórico · Serraglio",
+      "model": "concrete_oval_bridge",
+      "s": 3608
+    },
+    {
+      "name": "OSM Footbridge Recta Trasera",
+      "model": "fia_pedestrian_bridge",
+      "s": 4440,
+      "bodyColor": [
+        0.88,
+        0.89,
+        0.91
+      ],
       "bannerSlot": 1
     },
     {
-      "name": "Pórtico Recta T9",
-      "model": "sponsor_gantry",
-      "s": 4596,
+      "name": "OSM Footbridge Pre-Parabolica",
+      "model": "fia_pedestrian_bridge",
+      "s": 4732,
+      "bodyColor": [
+        0.88,
+        0.89,
+        0.91
+      ],
       "bannerSlot": 2
     }
   ],
@@ -31494,7 +31549,38 @@
       "style": "flag"
     }
   ],
-  "escapeIslands": [],
+  "escapeIslands": [
+    {
+      "name": "Escapatoria Prima Variante T1-T2",
+      "source": "video_gtwc_monza",
+      "side": -1,
+      "sEntry": 900,
+      "sExit": 1068,
+      "roadWidth": 11,
+      "escapeWaypoints": [
+        [
+          75.5,
+          -906
+        ],
+        [
+          73.5,
+          -938
+        ],
+        [
+          76,
+          -972
+        ],
+        [
+          85.5,
+          -1004
+        ],
+        [
+          98,
+          -1028
+        ]
+      ]
+    }
+  ],
   "standingCrowds": [
     {
       "name": "Pelouse T1",
@@ -39719,13 +39805,18 @@
     "bldS1": 240,
     "bldD0": 27.2,
     "bldD1": 51.2,
-    "nBays": 19
+    "nBays": 27,
+    "wallColor": [
+      0.14,
+      0.56,
+      0.22
+    ]
   },
   "stand": {},
   "stands": [
     {
       "name": "Tribuna Laterale Destra",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 40,
       "s1": 260,
       "d0": 18.3,
@@ -39736,11 +39827,48 @@
       "rows": 24,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.34,
+          0.64
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.34,
+            0.64
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribuna Centrale",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 276,
       "s1": 344,
       "d0": 24.1,
@@ -39751,11 +39879,48 @@
       "rows": 24,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.34,
+          0.64
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.34,
+            0.64
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribuna Laterale Sinistra",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 360,
       "s1": 432,
       "d0": 20,
@@ -39766,11 +39931,48 @@
       "rows": 23,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.34,
+          0.64
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.34,
+            0.64
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "tribune",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 368,
       "s1": 440,
       "d0": 21.4,
@@ -39781,11 +39983,48 @@
       "rows": 12,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribuna Piscina",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 468,
       "s1": 552,
       "d0": 17.6,
@@ -39796,7 +40035,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.34,
+          0.64
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.34,
+            0.64
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribuna Alta Velocità",
@@ -39811,11 +40087,48 @@
       "rows": 12,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": true,
+        "openBack": true,
+        "roofColor": [
+          0.88,
+          0.88,
+          0.9
+        ],
+        "fasciaColor": [
+          0.14,
+          0.48,
+          0.28
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.48,
+            0.28
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.76,
+          0.78,
+          0.82
+        ]
+      }
     },
     {
       "name": "grandstand",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 680,
       "s1": 728,
       "d0": 18,
@@ -39826,11 +40139,48 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribuna Alta Velocità",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 752,
       "s1": 844,
       "d0": 24.3,
@@ -39841,11 +40191,48 @@
       "rows": 12,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.48,
+          0.28
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.48,
+            0.28
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribuna Alta Velocità",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 848,
       "s1": 900,
       "d0": 41.2,
@@ -39856,7 +40243,44 @@
       "rows": 12,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.48,
+          0.28
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.48,
+            0.28
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "grandstand",
@@ -39871,11 +40295,48 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.225,
+          0.58,
+          0.341
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Prima Variante Esterna",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 948,
       "s1": 1132,
       "d0": 41.5,
@@ -39886,7 +40347,44 @@
       "rows": 24,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.779,
+          0.789,
+          0.754
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Seconda Variante",
@@ -39901,7 +40399,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.139,
+          0.58,
+          0.331
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Roggia",
@@ -39916,7 +40451,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.58,
+          0.482,
+          0.295
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Ascari Tre",
@@ -39931,7 +40503,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.238,
+          0.58,
+          0.416
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Ascari Due",
@@ -39946,7 +40555,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.415,
+          0.58,
+          0.45
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Amici Autodromo",
@@ -39961,7 +40607,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.828,
+          0.828,
+          0.848
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Ascari Uno",
@@ -39976,7 +40659,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.58,
+          0.484,
+          0.337
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Ascari",
@@ -39991,7 +40711,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.88,
+          0.88,
+          0.9
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Uscita Ascari A",
@@ -40006,7 +40763,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.46,
+          0.58,
+          0.383
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Uscita Ascari B",
@@ -40021,7 +40815,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.699,
+          0.704,
+          0.684
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Museo",
@@ -40036,11 +40867,48 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.729,
+          0.729,
+          0.749
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Laterale Parabolica",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 4872,
       "s1": 4944,
       "d0": 17.7,
@@ -40051,11 +40919,48 @@
       "rows": 13,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.803,
+          0.803,
+          0.823
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Laterale Parabolica",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 4948,
       "s1": 5000,
       "d0": 18.7,
@@ -40066,11 +40971,48 @@
       "rows": 13,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.575,
+          0.6,
+          0.577
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Laterale Parabolica",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 5004,
       "s1": 5040,
       "d0": 18.4,
@@ -40081,11 +41023,48 @@
       "rows": 13,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.56,
+          0.58,
+          0.481
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.418,
+            0.428,
+            0.301
+          ],
+          [
+            0.825,
+            0.827,
+            0.795
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Laterale Parabolica",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 5044,
       "s1": 5080,
       "d0": 18.7,
@@ -40096,11 +41075,48 @@
       "rows": 13,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.751,
+          0.751,
+          0.771
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.419,
+            0.424,
+            0.296
+          ],
+          [
+            0.825,
+            0.826,
+            0.794
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Laterale Parabolica",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 5084,
       "s1": 5120,
       "d0": 18.2,
@@ -40111,11 +41127,48 @@
       "rows": 13,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.72,
+          0.72,
+          0.74
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.424,
+            0.424,
+            0.296
+          ],
+          [
+            0.826,
+            0.826,
+            0.794
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Parabolica",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 5132,
       "s1": 5184,
       "d0": 32.25,
@@ -40126,7 +41179,44 @@
       "rows": 15,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.34,
+          0.64
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.34,
+            0.64
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40141,7 +41231,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.749,
+          0.749,
+          0.769
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40156,7 +41283,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.82,
+          0.82,
+          0.84
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40171,7 +41335,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.734,
+          0.734,
+          0.754
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40186,7 +41387,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.862,
+          0.862,
+          0.882
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40201,7 +41439,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.82,
+          0.82,
+          0.84
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40216,7 +41491,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.848,
+          0.848,
+          0.868
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40231,7 +41543,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.575,
+          0.58,
+          0.553
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribune",
@@ -40246,11 +41595,48 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.572,
+          0.58,
+          0.551
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Parabolica interna",
-      "model": "modular_tent_grandstand",
+      "model": "modular_open_grandstand",
       "s0": 5552,
       "s1": 5612,
       "d0": 15.1,
@@ -40261,7 +41647,44 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.88,
+          0.88,
+          0.9
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Parabolica interna",
@@ -40276,11 +41699,48 @@
       "rows": 11,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.712,
+          0.722,
+          0.719
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
     },
     {
       "name": "Tribuna Vedano",
-      "model": "modular_tent_grandstand",
+      "model": "standard_grandstand",
       "s0": 5596,
       "s1": 5740,
       "d0": 22.7,
@@ -40291,7 +41751,44 @@
       "rows": 16,
       "rowDepth": 0.95,
       "rowRise": 0.42,
-      "baseY": 1.2
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.14,
+          0.48,
+          0.28
+        ],
+        "seatColors": [
+          [
+            0.14,
+            0.48,
+            0.28
+          ],
+          [
+            0.9,
+            0.91,
+            0.93
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
     }
   ],
   "poses": [
@@ -51288,8 +52785,49 @@
     0
   ],
   "pitBuildingModel": "standard_pit_building",
+  "pitBuildingParams": {
+    "upperFloors": 2,
+    "hTotal": 14.2,
+    "roofColor": [
+      0.88,
+      0.89,
+      0.91
+    ],
+    "claddingColor": [
+      0.86,
+      0.87,
+      0.89
+    ],
+    "upperPillarColor": [
+      0.9,
+      0.91,
+      0.93
+    ],
+    "slantedFacade": true,
+    "podiumOverhang": true,
+    "podiumS": 36,
+    "timingTower": {
+      "s": -34,
+      "side": -1,
+      "d": 20.5,
+      "height": 22,
+      "radius": 3.4
+    }
+  },
   "crowdModels": [],
   "standModel": "modular_tent_grandstand",
+  "runoffAccentColors": [
+    [
+      0.12,
+      0.5,
+      0.22
+    ],
+    [
+      0.84,
+      0.14,
+      0.12
+    ]
+  ],
   "caravanPark": {
     "name": "Trackside Parking",
     "source": "osm_way_221129024",

@@ -126,6 +126,7 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
   const osmBuildings = [];
   let pitPatch = null;
   let pitBuildingModel = null;
+  let pitBuildingParams = null;
   let bestPitCand = null;
 
   const list = Array.isArray(osmBuildingsRaw) ? osmBuildingsRaw : [];
@@ -155,11 +156,13 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
       const rawDepth = Number.isFinite(b.width) ? b.width : (b.d1 || d0 + 14) - d0;
       const depth = Math.max(10, Math.min(28, rawDepth));
       const d1 = round2(d0 + depth);
-      const isCovered = b.style === "covered_grandstand";
+      const arch = b.satArch && typeof b.satArch === "object" ? b.satArch : null;
+      const isCovered = arch ? arch.covered === true : b.style === "covered_grandstand";
+      const modelId = (arch && arch.model) || (isCovered ? "modular_tent_grandstand" : "modular_open_grandstand");
       const rows = Math.max(8, Math.min(24, Math.round(depth / 0.95)));
-      stands.push({
+      const standEntry = {
         name: b.name || "Grandstand",
-        model: isCovered ? "modular_tent_grandstand" : "modular_open_grandstand",
+        model: modelId,
         s0,
         s1,
         d0,
@@ -171,7 +174,20 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
         rowDepth: 0.95,
         rowRise: 0.42,
         baseY: 1.2,
-      });
+      };
+      if (arch) {
+        standEntry.params = {
+          withRoof: arch.withRoof !== false,
+          tentRoof: arch.tentRoof === true,
+          openBack: arch.openBack === true,
+          ...(Array.isArray(arch.roofColor) ? { roofColor: arch.roofColor } : {}),
+          ...(Array.isArray(arch.fasciaColor) ? { fasciaColor: arch.fasciaColor } : {}),
+          ...(Array.isArray(arch.seatColors) ? { seatColors: arch.seatColors } : {}),
+          ...(Array.isArray(arch.concreteColor) ? { concreteColor: arch.concreteColor } : {}),
+          ...(Array.isArray(arch.structureColor) ? { structureColor: arch.structureColor } : {}),
+        };
+      }
+      stands.push(standEntry);
       if (d0 < maxBar + 14) {
         catchFences.push({
           model: "fia_catch_fence",
@@ -274,14 +290,31 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
     const { s0, s1, span } = unwrapSpan(bestPitCand.s0, bestPitCand.s1, totalL);
     const bldD0 = round2(Math.max(bestPitCand.d0 || 0, Math.abs(pit.outerD) + 1.0));
     const depth = Math.max(13, Math.min(24, (bestPitCand.d1 || bldD0 + 15) - bldD0));
+    const pitArch = bestPitCand.satArch && typeof bestPitCand.satArch === "object" ? bestPitCand.satArch : null;
     pitPatch = {
       bldS0: s0,
       bldS1: s1,
       bldD0,
       bldD1: round2(bldD0 + depth),
-      nBays: Math.max(10, Math.min(36, Math.round(span / 12))),
+      nBays: pitArch && Number.isFinite(pitArch.nBays) ? pitArch.nBays : Math.max(10, Math.min(36, Math.round(span / 12))),
+      ...(pitArch && Array.isArray(pitArch.pitWallColor) ? { wallColor: pitArch.pitWallColor } : {}),
     };
     pitBuildingModel = "standard_pit_building";
+    if (pitArch) {
+      pitBuildingParams = {
+        upperFloors: pitArch.upperFloors || 1,
+        hTotal: pitArch.hTotal || 10.5,
+        ...(Array.isArray(pitArch.roofColor) ? { roofColor: pitArch.roofColor } : {}),
+        ...(Array.isArray(pitArch.claddingColor) ? { claddingColor: pitArch.claddingColor } : {}),
+        ...(Array.isArray(pitArch.upperPillarColor) ? { upperPillarColor: pitArch.upperPillarColor } : {}),
+        ...(pitArch.gableRoof ? { gableRoof: true } : {}),
+        ...(pitArch.slantedFacade ? { slantedFacade: true } : {}),
+        ...(pitArch.podiumOverhang ? { podiumOverhang: true } : {}),
+        ...(Number.isFinite(pitArch.podiumS) ? { podiumS: pitArch.podiumS } : {}),
+        ...(pitArch.timingTower ? { timingTower: pitArch.timingTower } : {}),
+        ...(pitArch.accentCores ? { accentCores: pitArch.accentCores } : {}),
+      };
+    }
   } else if (pit && Number.isFinite(pit.laneS0) && Number.isFinite(pit.laneS1) && Number.isFinite(pit.outerD)) {
     const { s0, s1, span } = unwrapSpan(pit.laneS0, pit.laneS1, totalL);
     if (span >= 80 && span <= 900) {
@@ -310,6 +343,7 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
   return {
     pitPatch,
     pitBuildingModel,
+    pitBuildingParams,
     standModel: stands.length > 0 ? "modular_tent_grandstand" : null,
     stands,
     catchFences,

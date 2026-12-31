@@ -193,7 +193,45 @@
         30.38,
         -34.08
       ]
-    ]
+    ],
+    "satArch": {
+      "upperFloors": 2,
+      "hTotal": 14.2,
+      "nBays": 27,
+      "roofColor": [
+        0.88,
+        0.89,
+        0.91
+      ],
+      "claddingColor": [
+        0.86,
+        0.87,
+        0.89
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": true,
+      "podiumOverhang": true,
+      "podiumS": 36.0,
+      "pitWallColor": [
+        0.14,
+        0.56,
+        0.22
+      ],
+      "timingTower": {
+        "s": -34.0,
+        "side": -1,
+        "d": 20.5,
+        "height": 22.0,
+        "radius": 3.4
+      },
+      "accentCores": null,
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_34404645",
@@ -235,7 +273,48 @@
         -20.55,
         -265.02
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.34,
+        0.64
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.34,
+          0.64
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194739932",
@@ -403,7 +482,45 @@
         48.56,
         -251.14
       ]
-    ]
+    ],
+    "satArch": {
+      "upperFloors": 2,
+      "hTotal": 14.2,
+      "nBays": 12,
+      "roofColor": [
+        0.88,
+        0.89,
+        0.91
+      ],
+      "claddingColor": [
+        0.86,
+        0.87,
+        0.89
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": true,
+      "podiumOverhang": true,
+      "podiumS": 36.0,
+      "pitWallColor": [
+        0.14,
+        0.56,
+        0.22
+      ],
+      "timingTower": {
+        "s": 210.0,
+        "side": -1,
+        "d": 20.5,
+        "height": 22.0,
+        "radius": 3.4
+      },
+      "accentCores": null,
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_193647796",
@@ -445,7 +562,48 @@
         -21.66,
         -282.05
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.34,
+        0.64
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.34,
+          0.64
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194739931",
@@ -655,7 +813,48 @@
         -7.38,
         -362.27
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.34,
+        0.64
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.34,
+          0.64
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194742580",
@@ -697,7 +896,48 @@
         57.1,
         -364.8
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231257063",
@@ -739,7 +979,48 @@
         23.32,
         -553.07
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.34,
+        0.64
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.34,
+          0.64
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231026018",
@@ -781,7 +1062,48 @@
         82.72,
         -654.09
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "tent",
+      "model": "modular_tent_grandstand",
+      "withRoof": true,
+      "tentRoof": true,
+      "openBack": true,
+      "roofColor": [
+        0.88,
+        0.88,
+        0.9
+      ],
+      "fasciaColor": [
+        0.14,
+        0.48,
+        0.28
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.48,
+          0.28
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.76,
+        0.78,
+        0.82
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_1529562455",
@@ -823,7 +1145,48 @@
         34.92,
         -679.01
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_300711478",
@@ -907,7 +1270,48 @@
         93.6,
         -751.51
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.48,
+        0.28
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.48,
+          0.28
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231026025",
@@ -949,7 +1353,48 @@
         138.74,
         -890.47
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.48,
+        0.28
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.48,
+          0.28
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_561721691",
@@ -991,7 +1436,48 @@
         158.83,
         -972.22
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.225,
+        0.58,
+        0.341
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231026019",
@@ -1037,7 +1523,48 @@
         43.95,
         -980.55
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.779,
+        0.789,
+        0.754
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_221128989",
@@ -1288,7 +1815,48 @@
         923.65,
         -1580.35
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.139,
+        0.58,
+        0.331
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231265140",
@@ -1330,7 +1898,48 @@
         954.04,
         -1599.81
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.58,
+        0.482,
+        0.295
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_193465597",
@@ -1976,7 +2585,48 @@
         395.4,
         -762.38
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.238,
+        0.58,
+        0.416
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457674",
@@ -2018,7 +2668,48 @@
         312.54,
         -637.9
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.415,
+        0.58,
+        0.45
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457677",
@@ -2060,7 +2751,48 @@
         300.22,
         -610.5
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.828,
+        0.828,
+        0.848
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457685",
@@ -2102,7 +2834,48 @@
         297.68,
         -584.43
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.58,
+        0.484,
+        0.337
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231260684",
@@ -2148,7 +2921,48 @@
         296.77,
         -574.42
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.88,
+        0.88,
+        0.9
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457688",
@@ -2190,7 +3004,48 @@
         270.58,
         -380.61
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.46,
+        0.58,
+        0.383
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194739934",
@@ -2274,7 +3129,48 @@
         269.06,
         -340.06
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.699,
+        0.704,
+        0.684
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194739935",
@@ -2416,7 +3312,48 @@
         266.36,
         -313.56
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.729,
+        0.729,
+        0.749
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_193647799",
@@ -2500,7 +3437,48 @@
         263.72,
         233.74
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.803,
+        0.803,
+        0.823
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457667",
@@ -2542,7 +3520,48 @@
         258.96,
         291.43
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.575,
+        0.6,
+        0.577
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457675",
@@ -2584,7 +3603,48 @@
         254.82,
         329.89
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.56,
+        0.58,
+        0.481
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.418,
+          0.428,
+          0.301
+        ],
+        [
+          0.825,
+          0.827,
+          0.795
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457672",
@@ -2626,7 +3686,48 @@
         251.32,
         370.29
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.751,
+        0.751,
+        0.771
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.419,
+          0.424,
+          0.296
+        ],
+        [
+          0.825,
+          0.826,
+          0.794
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457692",
@@ -2668,7 +3769,48 @@
         247.18,
         412.35
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.72,
+        0.72,
+        0.74
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.424,
+          0.424,
+          0.296
+        ],
+        [
+          0.826,
+          0.826,
+          0.794
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_179794158",
@@ -2710,7 +3852,48 @@
         240.33,
         423.38
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.34,
+        0.64
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.34,
+          0.64
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457687",
@@ -2752,7 +3935,48 @@
         28.94,
         364.53
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.749,
+        0.749,
+        0.769
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457670",
@@ -2794,7 +4018,48 @@
         23.37,
         345.54
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.82,
+        0.82,
+        0.84
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457684",
@@ -2836,7 +4101,48 @@
         25.63,
         325.95
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.734,
+        0.734,
+        0.754
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457668",
@@ -2878,7 +4184,48 @@
         18.03,
         324.93
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.862,
+        0.862,
+        0.882
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457682",
@@ -2920,7 +4267,48 @@
         22.14,
         306.01
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.82,
+        0.82,
+        0.84
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457689",
@@ -2962,7 +4350,48 @@
         20.35,
         285.58
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.848,
+        0.848,
+        0.868
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457690",
@@ -3004,7 +4433,48 @@
         14.75,
         304.67
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.575,
+        0.58,
+        0.553
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457671",
@@ -3046,7 +4516,48 @@
         12.64,
         284.17
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.572,
+        0.58,
+        0.551
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457681",
@@ -3088,7 +4599,48 @@
         10.41,
         241.45
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.88,
+        0.88,
+        0.9
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194457691",
@@ -3130,7 +4682,48 @@
         15.67,
         177.95
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.712,
+        0.722,
+        0.719
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_231026020",
@@ -3172,7 +4765,48 @@
         -42.1,
         51.09
       ]
-    ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.14,
+        0.48,
+        0.28
+      ],
+      "seatColors": [
+        [
+          0.14,
+          0.48,
+          0.28
+        ],
+        [
+          0.9,
+          0.91,
+          0.93
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
   },
   {
     "source": "osm_way_194458106",

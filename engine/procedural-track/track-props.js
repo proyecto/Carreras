@@ -57,7 +57,7 @@ function buildProceduralBridges(ctx, set) {
     if (!br || !Number.isFinite(br.s)) continue;
     const model = catalog.find((m) => m && m.id === br.model);
     const p = (model && model.params) || {};
-    const type = (model && model.type) || (br.model === "fia_pedestrian_bridge" ? "pedestrian_bridge" : "sponsor_gantry");
+    const type = (model && model.type) || (br.model === "concrete_oval_bridge" ? "concrete_oval_bridge" : br.model === "fia_pedestrian_bridge" ? "pedestrian_bridge" : "sponsor_gantry");
 
     const idx = ((Math.floor(br.s / dsVal) % n) + n) % n;
     const spanL = roadEdgeAt(idx, -1) + (p.pillarMargin || 2.2);
@@ -82,13 +82,18 @@ function buildProceduralBridges(ctx, set) {
       mb.cyl(px, cy - 0.5, pz, pRad, cy + topH, pRad * 0.92, 8, true, true);
     }
 
-    if (type === "pedestrian_bridge") {
+    if (type === "concrete_oval_bridge") {
+      const concCol = br.bodyColor || [0.56, 0.56, 0.54];
+      _addOrientedPrism(mb, cx, cy, cz, tx, tz, 4.8, halfSpan + 3.2, clearH, clearH + 2.4, concCol);
+      _addOrientedPrism(mb, cx, cy, cz, tx, tz, 5.1, halfSpan + 3.4, clearH + 2.4, clearH + 3.4, [0.36, 0.36, 0.35]);
+      for (const side of [-1, 1]) _addOrientedPrism(mb, cx + nx * side * (halfSpan + 1.4), cy, cz + nz * side * (halfSpan + 1.4), tx, tz, 4.6, 1.8, -1.5, clearH + 0.2, concCol);
+    } else if (type === "pedestrian_bridge") {
       const halfD = (p.deckDepth || 4.2) * 0.5;
       const deckH = p.deckHeight || 3.1;
-      const bodyCol = p.bodyColor || [0.16, 0.18, 0.21];
-      const glassCol = p.glassColor || [0.10, 0.17, 0.24];
-      const accCol = p.accentColor || [0.82, 0.11, 0.11];
-      const strCol = p.stripeColor || [0.92, 0.74, 0.06];
+      const bodyCol = br.bodyColor || p.bodyColor || [0.16, 0.18, 0.21];
+      const glassCol = br.glassColor || p.glassColor || [0.10, 0.17, 0.24];
+      const accCol = br.accentColor || p.accentColor || [0.82, 0.11, 0.11];
+      const strCol = br.stripeColor || p.stripeColor || [0.92, 0.74, 0.06];
       // Estructura principal inferior y techo
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD, halfSpan + 0.6, clearH, clearH + 0.85, bodyCol);
       _addOrientedPrism(mb, cx, cy, cz, tx, tz, halfD + 0.15, halfSpan + 0.7, clearH + deckH - 0.55, clearH + deckH, bodyCol);
