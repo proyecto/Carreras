@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "intro": "Reconocimiento a los creadores de modelos 3D (Sketchfab y comunidad), datos cartográficos y recursos abiertos utilizados en Carreras WebGPU.",
+  "categories": [
+    {
+      "id": "cars",
+      "title": "Vehículos 3D",
+      "items": [
+        {
+          "name": "McLaren 720S GT3 EVO",
+          "author": "Carreras WebGPU (Generador CAD Procedural)",
+          "authorUrl": "",
+          "source": "Propio",
+          "modelUrl": "",
+          "license": "Proyecto",
+          "licenseUrl": "",
+          "notes": "Modelo 3D procedural + física calibrada con especificaciones GT3 EVO."
+        },
+        {
+          "name": "Munich Sports Nachtfalke GT3 R",
+          "author": "Carreras WebGPU",
+          "authorUrl": "",
+          "source": "Propio",
+          "modelUrl": "",
+          "license": "Proyecto",
+          "licenseUrl": "",
+          "notes": "Vehículo GT3 base del simulador."
+        }
+      ]
+    },
+    {
+      "id": "props",
+      "title": "Objetos y Escenarios 3D",
+      "items": [
+        {
+          "name": "Pit Crew 3D, Boxes, Gradas y Mobiliario de Circuito",
+          "author": "Carreras WebGPU",
+          "authorUrl": "",
+          "source": "Propio",
+          "modelUrl": "",
+          "license": "Proyecto",
+          "licenseUrl": "",
+          "notes": "Los modelos 3D externos de Sketchfab que se importen aquí aparecerán acreditados automáticamente con su autor, enlace y licencia CC."
+        }
+      ]
+    },
+    {
+      "id": "geodata",
+      "title": "Cartografía y Datos de Circuitos",
+      "items": [
+        {
+          "name": "OpenStreetMap (Trazados, Edificios, Gradas y Vegetación)",
+          "author": "OpenStreetMap Contributors",
+          "authorUrl": "https://www.openstreetmap.org/copyright",
+          "source": "OpenStreetMap",
+          "modelUrl": "https://www.openstreetmap.org/",
+          "license": "ODbL 1.0",
+          "licenseUrl": "https://opendatacommons.org/licenses/odbl/",
+          "notes": "Huellas de circuitos, edificios, gradas y masas forestales reales."
+        },
+        {
+          "name": "TUMFTM Racetrack Database",
+          "author": "TU Munich — Institute of Automotive Technology (FTM)",
+          "authorUrl": "https://github.com/TUMFTM/racetrack-database",
+          "source": "GitHub",
+          "modelUrl": "https://github.com/TUMFTM/racetrack-database",
+          "license": "LGPL-3.0",
+          "licenseUrl": "https://github.com/TUMFTM/racetrack-database/blob/master/LICENSE",
+          "notes": "Líneas centrales y anchuras de referencia para circuitos internacionales."
+        },
+        {
+          "name": "Esri World Imagery",
+          "author": "Esri, Maxar, Earthstar Geographics & GIS User Community",
+          "authorUrl": "https://www.esri.com/",
+          "source": "Esri",
+          "modelUrl": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+          "license": "Esri Attribution",
+          "licenseUrl": "https://www.esri.com/en-us/legal/terms/full-master-agreement",
+          "notes": "Análisis satelital offline de escapatorias, vegetación y cubiertas."
+        }
+      ]
+    }
+  ]
+}

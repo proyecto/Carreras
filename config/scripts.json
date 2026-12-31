@@ -182,6 +182,7 @@
     "game/hud/hud-minimap.js",
     "game/hud/hud.js",
     "game/ui/ui-options.js",
+    "game/ui/ui-credits.js",
     "game/ui/ui-network.js",
     "game/ui/ui-selectors.js",
     "game/ui/ui-showroom-camera.js",

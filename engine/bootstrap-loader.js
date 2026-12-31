@@ -11,6 +11,7 @@
 
   const PARTIALS = [
     ["slot-options", "partials/options.html"],
+    ["slot-credits", "partials/credits.html"],
     ["slot-showroom", "partials/showroom.html"],
     ["slot-race-finish", "partials/race-finish.html"],
   ];

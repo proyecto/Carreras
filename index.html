@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="styles/options.css?v=racing_mirror_f1_v393">
   <link rel="stylesheet" href="styles/multiplayer.css?v=racing_mirror_f1_v393">
   <script>
-    window.CACHE_VERSION = 'racing_mirror_f1_v702';
+    window.CACHE_VERSION = 'racing_mirror_f1_v703';
     window.addEventListener('error', function (e) {
       var st = document.getElementById('loading-status');
       var info = document.getElementById('loading-car-track');
@@ -147,12 +147,14 @@
           <button id="b-replay" type="button" onclick="if(typeof ReplaySystem!=='undefined')ReplaySystem.enter()">🎬 Replay</button>
           <button id="b1" type="button" data-i18n="btn_bench">Benchmark</button>
           <button id="b-opt" type="button" onclick="uiShowOptions(true)" data-i18n="btn_options">⚙️ Opciones</button>
+          <button id="b-credits" type="button" onclick="uiShowCredits(true)">📜 Créditos</button>
         </div>
         <div id="menu-version-badge" class="menu-version-badge" aria-label="Versión cargada"></div>
       </div>
 
-      <!-- Parcial cargado dinámicamente: partials/options.html -->
+      <!-- Parciales cargados dinámicamente: partials/options.html y partials/credits.html -->
       <div id="slot-options"></div>
+      <div id="slot-credits"></div>
     </div>
   </div>
 

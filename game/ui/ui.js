@@ -397,6 +397,16 @@ function uiKey(e) {
     return;
   }
 
+  // Si el panel de créditos está visible
+  const pCred = document.getElementById("panel-credits");
+  if (pCred && pCred.style.display !== "none") {
+    if (c === "Escape") {
+      if (typeof uiShowCredits === "function") uiShowCredits(false);
+      e.preventDefault();
+    }
+    return;
+  }
+
   if (typeof CONTROLS !== "undefined" && CONTROLS.isKey("mute", c)) {
     sndMute(!SND.mute);
     return;
