@@ -176,6 +176,9 @@ function gamePose() {
       : typeof RACE_START !== "undefined"
         ? RACE_START
         : null;
+  if (typeof RacingLine3D !== "undefined") {
+    RacingLine3D.update(V);
+  }
   const o2 = FO.car2;
   if (rs && rs.active && rs.state === "countdown") {
     f[o2] = rs.lightsCount;

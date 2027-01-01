@@ -274,6 +274,16 @@ function runFeaturesTestSuite() {
   RS.exit();
   assert(RS.isActive() === false && RS.isPhotoMode() === false, "Salida limpia de Replay y Modo Foto");
 
+  // 9. Trazada Óptima 3D Dinámica (RacingLine3D)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "engine/procedural-track/racing-line-3d.js"), "utf8"),
+    ctx,
+  );
+  const RL = ctx.RacingLine3D;
+  assert(RL.setMode("off") === "off" && RL.cycleMode() === "braking" && RL.cycleMode() === "full", "Ciclo de modos de RacingLine3D (off -> braking -> full)");
+  assert(RL.evaluateColor(40, 60, 0).color === "green", "Velocidad inferior a la óptima se muestra en verde");
+  assert(RL.evaluateColor(72, 50, 0.5).color === "red", "Exceso de velocidad en frenada se muestra en rojo");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }
