@@ -100,7 +100,8 @@
     "exhaustTone": 0.96,
     "gearWhine": 0.44,
     "architecture": "v6_tt",
-    "cDiv": 14
+    "cDiv": 14,
+    "turbo": { "baseHz": 2400, "rpmSpan": 2100, "maxRpm": 7200, "gain": 0.065, "flutter": 0.78 }
   },
   "model": "models/cars/models/nissan_gtr_nismo_gt3.glb",
   "models": [

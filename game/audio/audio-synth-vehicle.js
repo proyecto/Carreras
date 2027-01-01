@@ -82,31 +82,52 @@ function sndProcessVehicle(C, m) {
   F[38] = Math.pow(rv, 1.3) * 0.5 * dg;
   for (let i = 0; i < m; i++) t1[i] = wA[i] - wB[i];
   svf(t1, cb, m, 12, 0, 0);
-  const loo = (st[LOO] += (ctl[7] * 0.001 - st[LOO]) * K50);
+  const rawLoo = ctl[7];
+  const isGravel = rawLoo >= 1000;
+  const looTgt = (isGravel ? rawLoo - 1000 : rawLoo) * 0.001;
+  const loo = (st[LOO] += (looTgt - st[LOO]) * K50);
   if (loo > 0.003) {
-    F[41] = loo * 0.5 * dg;
+    F[41] = loo * (isGravel ? 0.68 : 0.5) * dg;
     svf(wB, cb, m, 13, 1, 1);
-    const dn = 0.004 + 0.02 * loo;
-    for (let i = 0; i < m; i++) t2[i] = (wA[i] > 1 - dn ? 1 : 0) * loo * 3;
+    const dn = (isGravel ? 0.012 : 0.004) + (isGravel ? 0.036 : 0.02) * loo;
+    const pingGain = isGravel ? 4.4 : 3.0;
+    for (let i = 0; i < m; i++) t2[i] = (wA[i] > 1 - dn ? 1 : 0) * loo * pingGain;
     F[44] = dg;
     svf(t2, cb, m, 14, 1, 1);
   }
-  const krb = (st[KRB] += (ctl[8] * 0.001 - st[KRB]) * K20);
+  const rawKrb = ctl[8];
+  const isSausage = rawKrb >= 1000;
+  const krbTgt = (isSausage ? rawKrb - 1000 : rawKrb) * 0.001;
+  const krb = (st[KRB] += (krbTgt - st[KRB]) * K20);
   if (krb > 0.003 || Z[30] > 1e-5 || Z[30] < -1e-5) {
     let kp = st[KPH];
-    const kf = spd / 0.6 / sr;
+    const pitchSpacing = isSausage ? 1.15 : 0.6;
+    const kf = spd / pitchSpacing / sr;
+    const pulseGain = isSausage ? 10.5 : 7.0;
     for (let i = 0; i < m; i++) {
       kp += kf;
       if (kp >= 1) {
         kp -= 1;
-        t2[i] = krb * 7;
-      } else t2[i] = 0;
+        t2[i] = krb * pulseGain;
+      } else t2[i] = isSausage && kp < 0.14 ? krb * 2.2 : 0;
     }
     st[KPH] = kp;
-    F[47] = dg;
-    F[50] = dg * 0.5;
+    F[47] = dg * (isSausage ? 1.35 : 1.0);
+    F[50] = dg * (isSausage ? 0.35 : 0.5);
     svf(t2, cb, m, 15, 1, 1);
     svf(t2, cb, m, 16, 1, 1);
+  }
+  // Agua golpeando pasos de rueda y spray en mojado (ctl[15] = humedad 0..1000)
+  const wetAmt = ctl[15] * 0.001;
+  if (wetAmt > 0.03 && spd > 4.0) {
+    const wetSpd = Math.min(1.3, spd / 55.0);
+    const splashG = wetAmt * wetSpd * wetSpd * 0.24 * dg;
+    for (let i = 0; i < m; i++) {
+      const droplet = wA[i] * wB[i];
+      L2[i] += (wA[i] * 0.6 + droplet * 0.4) * splashG;
+      R2[i] += (wB[i] * 0.6 - droplet * 0.4) * splashG;
+      cb[i] += droplet * splashG * 0.55;
+    }
   }
   const hits = ctl[14] | 0;
   if (hits !== st[HIT]) {

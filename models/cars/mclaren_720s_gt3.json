@@ -109,7 +109,8 @@
     "exhaustTone": 1.15,
     "gearWhine": 0.48,
     "architecture": "v8_tt",
-    "cDiv": 15
+    "cDiv": 15,
+    "turbo": { "baseHz": 2900, "rpmSpan": 2200, "maxRpm": 8000, "gain": 0.062, "flutter": 0.72 }
   },
   "model": "models/cars/models/mclaren_720s_gt3.glb",
   "models": [

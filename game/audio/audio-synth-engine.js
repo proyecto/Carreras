@@ -127,10 +127,13 @@ function sndProcessEngine(C, m, view) {
         sr;
       let tph = st[TPH];
       const tg = turboBoost * (tb.gain || 0.045);
+      const wgHiss = turboBoost > 0.72 ? (turboBoost - 0.72) * 0.14 : 0;
       for (let i = 0; i < m; i++) {
         tph += tf;
         if (tph >= 1) tph -= 1;
-        eg[i] += Math.sin(6.283185307 * tph) * tg;
+        const s1 = Math.sin(6.283185307 * tph);
+        const s2 = Math.sin(12.566370614 * tph) * 0.25;
+        eg[i] += (s1 + s2) * tg + wB[i] * wgHiss * tg;
       }
       st[TPH] = tph;
     }

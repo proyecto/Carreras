@@ -59,7 +59,7 @@ function sndResolveCarSound(carModel) {
     nCyl: base.nCyl,
     cylGains: base.cylGains,
     drvBase: base.drvBase,
-    turbo: base.turbo || null,
+    turbo: cs.turbo || base.turbo || null,
     hybridWhine: !!base.hybridWhine,
     gearWhine: cs.gearWhine != null ? cs.gearWhine : base.gearWhine,
     backfireGain:
@@ -107,7 +107,8 @@ function sndControl() {
   let sl = 0,
     sr = 0,
     loose = 0,
-    kerb = 0;
+    kerb = 0,
+    hasGravel = false;
   const _tc = (typeof _auC !== "undefined" && _auC && _auC.tyreCue) || {};
   const usBoost = (V.understeer || 0) * (_tc.understeerBoost ? _tc.understeerBoost.value : 0.42);
   const lockSlip = _tc.lockedSlip ? _tc.lockedSlip.value : 0.92;
@@ -117,9 +118,10 @@ function sndControl() {
     const z = V.wzone[i];
     const locked = V.wheelLocked && V.wheelLocked[i] ? lockSlip : 0;
     const s = Math.max(V.slip[i], locked, i < 2 ? usBoost : 0);
-    if (z === ZONE.GRASS || z === ZONE.GRAVEL || z === ZONE.ROUGH)
+    if (z === ZONE.GRASS || z === ZONE.GRAVEL || z === ZONE.ROUGH) {
+      if (z === ZONE.GRAVEL) hasGravel = true;
       loose += z === ZONE.GRAVEL ? gravGain : 0.25;
-    else {
+    } else {
       if (z === ZONE.KERB) kerb += kerbGain;
       if (s > 0.03) {
         if (i & 1) {
@@ -165,8 +167,17 @@ function sndControl() {
   c[4] = sp * 100;
   c[5] = sl * kvTire * 1000;
   c[6] = sr * kvTire * 1000;
-  c[7] = loose * kv * 1000;
-  c[8] = kerb * kv * 1000;
+  // Distinguir grava real (>1000) y sausage kerbs 3D (>1000) en los controles de superficie
+  let isSausageKerb = false;
+  if (kerb > 0.02 && typeof TRK !== "undefined" && TRK && TRK.N) {
+    const ki = ((Math.floor((V.s || 0) / (TRK.ds || 4)) % TRK.N) + TRK.N) % TRK.N;
+    const kArr = (V.d || 0) < 0 ? TRK.kerbL : TRK.kerbR;
+    if (kArr && kArr[ki] === 3) isSausageKerb = true;
+  }
+  const looseVal = Math.min(999, loose * kv * 1000);
+  const kerbVal = Math.min(999, kerb * kv * 1000);
+  c[7] = hasGravel && looseVal > 5 ? 1000 + looseVal : looseVal;
+  c[8] = isSausageKerb && kerbVal > 5 ? 1000 + kerbVal : kerbVal;
   c[9] = dist * 10;
   c[10] = dop * 10000;
   c[11] = lsp * 100;
@@ -181,7 +192,14 @@ function sndControl() {
   c[12] = Math.min(1000, 1000 / (1 + (pd * pd) / 2025) + wallEcho * 320);
   c[13] = ((px * -fw[2] + pz * fw[0]) / (pd * fl)) * 1000;
   c[14] = _SND_EXTRA.busBound ? 0 : V.hits & 1023;
-  c[15] = 0;
+  // Humedad local del asfalto en pasos de rueda (0..1000)
+  const wetAudio =
+    typeof WeatherSystem !== "undefined" && typeof WeatherSystem.getLocalWetness === "function"
+      ? WeatherSystem.getLocalWetness(V.s || 0, V.d || 0)
+      : typeof GAME !== "undefined" && GAME.weather === "wet"
+        ? 0.9
+        : 0;
+  c[15] = Math.round(Math.max(0, Math.min(1, wetAudio)) * 1000);
 }
 function sndWorkletSource(coreCfg) {
   return (
