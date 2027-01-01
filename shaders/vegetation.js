@@ -176,15 +176,14 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.albedo = lc * mix(0.62, 1.0, ao * ao);
     // a corta distancia los quads forman el interior sombrío bajo las hojas geométricas
     let nearK = smoothstep(VEG_L0 * 0.8, VEG_L1 * 1.5, in.ext.w);
-    // translucidez (subsurface): hojas perimetrales atravesadas por el sol adquieren tono verde vivo a contraluz
-    // (el pase de luz devuelve ~1,7 × sss del sol de frente: ~20% atraviesa)
-    s.sss = (0.26 + 0.12 * sat(-nvd * 2.0)) * (0.12 + 0.88 * ao * ao) * mix(0.45, 1.0, nearK);
+    // translucidez (subsurface): hojas perimetrales atravesadas por el sol adquieren tono verde-dorado vivo a contraluz
+    let closeBoost = 1.0 + (1.0 - smoothstep(14.0, 55.0, in.ext.w)) * 0.42;
+    s.sss = (0.30 + 0.16 * sat(-nvd * 2.0)) * (0.14 + 0.86 * ao * ao) * mix(0.50, 1.0, nearK) * closeBoost;
     // contraluz: mirando hacia el sol, las hojas periféricas adquieren reflejo verde-dorado
-    let back = smoothstep(0.15, 0.8, dot(-Vd, F.sunDir.xyz)) * ao * ao;
-    s.albedo = mix(s.albedo, s.albedo * vec3f(1.28, 1.22, 0.66), back * 0.7);
+    let back = smoothstep(0.12, 0.78, dot(-Vd, F.sunDir.xyz)) * ao * ao;
+    s.albedo = mix(s.albedo, s.albedo * vec3f(1.34, 1.26, 0.64), back * 0.76);
     // dispersión luminosa periférica: resplandor dorado en hojas exteriores contra la fuente solar
-    // (evita auto-oclusión excesiva; radiancia = albedo × emissive × 16 ≈ 25% de la luz solar directa)
-    s.emissive = 0.05 * smoothstep(0.35, 0.9, dot(-Vd, F.sunDir.xyz)) * ao * ao * ao * smoothstep(1.5, 5.0, in.ext.z);
+    s.emissive = 0.065 * smoothstep(0.30, 0.88, dot(-Vd, F.sunDir.xyz)) * ao * ao * ao * smoothstep(1.2, 4.5, in.ext.z);
     // brillo especular: cutícula cerosa brillante en ciertas hojas; el resto mate
     s.rough = mix(0.95, 0.7, smoothstep(0.7, 0.85, cell) * ao); s.ao = max(ao, 0.58) * mix(0.88, 1.0, nearK);
     // envés de la hoja: ligeramente más claro y mate
@@ -201,7 +200,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let h0 = textureSample(tNoise, sLin, q).b * 0.72 + textureSample(tNoise, sLin, q2).b * 0.28;
     let hx = textureSample(tNoise, sLin, q + vec2f(e, 0.0)).b * 0.72 + textureSample(tNoise, sLin, q2 + vec2f(e * 3.1, 0.0)).b * 0.28;
     let hy = textureSample(tNoise, sLin, q + vec2f(0.0, e)).b * 0.72 + textureSample(tNoise, sLin, q2 + vec2f(0.0, e * 2.3)).b * 0.28;
-    let g = vec2f(hx - h0, hy - h0) / e * 0.034 * depth;
+    let g = vec2f(hx - h0, hy - h0) / e * 0.048 * depth;
     let dp1 = dpdx(in.wpos); let dp2 = dpdy(in.wpos); let du1 = dpdx(q); let du2 = dpdy(q);
     let p2 = cross(dp2, N); let p1 = cross(N, dp1);
     let T = p2 * du1.x + p1 * du2.x; let B = p2 * du1.y + p1 * du2.y; let im = inverseSqrt(max(max(dot(T, T), dot(B, B)), 1e-12));

@@ -275,12 +275,12 @@ function buildProceduralFoliage(ctx, set) {
           addTreeInstance(targetMb, activeMesh, model, treeX, treeBaseY, treeZ, scale, rot, tint, lumMult);
         }
 
-        // Arbustos altos / sotobosque denso en la linde del bosque para cerrar el horizonte tras la valla
-        if (row === 0 && hash01(i, side, 131) < 0.88) {
-          const bushRadius = 1.8 + hash01(i, side, 157) * 1.6;
-          const bushHeight = 1.6 + hash01(i, side, 163) * 1.8;
-          const bushClear = bushRadius * 1.45 + 2.0;
-          const bushOff = Math.max(barAtSide + bushClear, offset - (1.8 + hash01(i, side, 137) * 2.5));
+        // Arbustos altos / sotobosque denso en la linde del bosque + helechos bajos junto al guardarraíl
+        if (row === 0 && hash01(i, side, 131) < 0.92) {
+          const bushRadius = 1.7 + hash01(i, side, 157) * 1.6;
+          const bushHeight = 1.5 + hash01(i, side, 163) * 1.8;
+          const bushClear = bushRadius * 1.2 + 1.5;
+          const bushOff = Math.max(barAtSide + bushClear, offset - (2.2 + hash01(i, side, 137) * 2.8));
           const bushAlong = alongJitter + (hash01(i, side, 149) - 0.5) * 5.0;
           const bx = point[0] + nx * side * bushOff + tx * bushAlong;
           const bz =
@@ -310,6 +310,23 @@ function buildProceduralFoliage(ctx, set) {
                   shadeSeed,
                   tint,
                 );
+              }
+            }
+          }
+          // Segunda capa baja de helechos/matorral pegada tras la valla (elimina el corte plano césped->tronco)
+          if (bushBuilder && hash01(i, side, 173) < 0.62) {
+            const lowR = 0.95 + hash01(i, side, 179) * 0.75;
+            const lowH = 0.65 + hash01(i, side, 181) * 0.65;
+            const lowOff = barAtSide + lowR + 1.45 + hash01(i, side, 191) * 1.4;
+            const lx = point[0] + nx * side * lowOff + tx * (alongJitter + 2.1);
+            const lz =
+              (point.length >= 3 ? point[2] : point[1]) +
+              nz * side * lowOff +
+              tz * (alongJitter + 2.1);
+            if (!isExcluded(lx, lz)) {
+              const lHit = sampleTerrain(lx, lz);
+              if (lHit.dist >= lHit.barMax + lowR + 1.1) {
+                bushBuilder.addCluster(chunkIdx, lx, lHit.y - 0.12, lz, lowR, lowH, hash01(i, side, 193), tint);
               }
             }
           }
