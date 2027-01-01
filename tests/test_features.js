@@ -234,6 +234,25 @@ function runFeaturesTestSuite() {
   DS.clearDamage(dmg);
   assert(DS.computeRepairSeconds(dmg) === 0 && DS.getDduAlerts(dmg).length === 0, "clearDamage limpia todos los daños");
 
+  // 7. Retrovisor Virtual Configurable y Radar ACC de Punto Ciego (CockpitMirrorHUD)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/hud/hud-cockpit-mirror.js"), "utf8"),
+    ctx,
+  );
+  const CMH = ctx.CockpitMirrorHUD;
+  assert(CMH.setMode("panoramic") === "panoramic", "Modo retrovisor panoramic activado");
+  assert(CMH.cycleMode() === "cas_m3", "Ciclo de retrovisor pasa a cámara trasera CAS-M3");
+  const proxSide = CMH.evaluateProximity(
+    { x: 0, z: 0, yaw: 0 },
+    [{ veh: { x: 1.2, z: 2.6 } }],
+  );
+  assert(proxSide.active === true && proxSide.right === true && proxSide.left === false, "Radar ACC detecta rival en paralelo en punto ciego derecho");
+  const proxFar = CMH.evaluateProximity(
+    { x: 0, z: 0, yaw: 0 },
+    [{ veh: { x: 40, z: 0 } }],
+  );
+  assert(proxFar.active === false, "Radar ACC se oculta cuando no hay rivales cercanos");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

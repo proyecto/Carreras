@@ -45,6 +45,7 @@ function hudRead() {
 
 function hudDraw() {
   if (typeof LiveTelemetryHUD !== "undefined") LiveTelemetryHUD.draw();
+  if (typeof CockpitMirrorHUD !== "undefined") CockpitMirrorHUD.draw();
   const hdCfg = HUD_GAUGES_CFG.hudDraw || {};
   const isCockpit =
     typeof GS !== "undefined" &&
