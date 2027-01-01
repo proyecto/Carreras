@@ -284,6 +284,25 @@ function runFeaturesTestSuite() {
   assert(RL.evaluateColor(40, 60, 0).color === "green", "Velocidad inferior a la óptima se muestra en verde");
   assert(RL.evaluateColor(72, 50, 0.5).color === "red", "Exceso de velocidad en frenada se muestra en rojo");
 
+  // 10. Neumático Transitorio, Flatspots, Micro-Baches y Par Mz (TyreTransient)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/physics/tyre-transient.js"), "utf8"),
+    ctx,
+  );
+  const TT = ctx.TyreTransient;
+  const tv = { s: 100, d: 0, ax: -8, spin: new Float32Array(4) };
+  TT.reset(tv);
+  const a1 = TT.relaxSlipAngle(tv, 0, 0.15, 25, 1 / 120);
+  const a2 = TT.relaxSlipAngle(tv, 0, 0.15, 25, 1 / 120);
+  assert(a1 > 0 && a2 > a1 && a2 < 0.15, "Longitud de relajación suaviza la carga lateral de la carcasa");
+  const gBefore = TT.stepFlatspot(tv, 0, false, 50, 0.1);
+  for (let i = 0; i < 30; i++) TT.stepFlatspot(tv, 0, true, 55, 0.05);
+  const gAfter = TT.stepFlatspot(tv, 0, false, 50, 0.05);
+  assert(gAfter < gBefore && tv.flatspot[0] > 0.1, "Bloqueo a alta velocidad genera flatspot y reduce agarre");
+  TT.clearFlatspots(tv);
+  assert(tv.flatspot[0] === 0, "Cambio de neumáticos en boxes elimina los flatspots");
+  assert(Math.abs(TT.computeAligningTorque(4000, 4000, 0.08)) > Math.abs(TT.computeAligningTorque(4000, 4000, 0.30)), "Par Mz cae en subviraje severo");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

@@ -111,14 +111,19 @@ function gameCamera() {
       q[7] = -q[7];
     }
   } else if (GS.cam === 3) {
-    // Cámara Cockpit: interior del habitáculo (asiento del piloto, lado izquierdo)
+    // Cámara Cockpit con física de cabeza del piloto (inercia G, Lock-to-Horizon suave y vibración por baches/pianos)
     const B = GS.body;
-    const ex = -0.15,
-      ey = 0.96,
-      ez = -0.34;
+    const headLat = Math.max(-0.045, Math.min(0.045, -(V.ay || 0) * 0.0022));
+    const headLon = Math.max(-0.035, Math.min(0.035, -(V.ax || 0) * 0.0018));
+    const flatPeak = V.flatspot ? Math.max(V.flatspot[0], V.flatspot[1]) : 0;
+    const vibAmp = Math.min(0.012, (V.kerbJolt || 0) * 0.006 + flatPeak * 0.005) * Math.min(1, GS.speed / 25);
+    const vibY = vibAmp * Math.sin((V.time || 0) * 48.0);
+    const ex = -0.15 + headLon,
+      ey = 0.96 + vibY,
+      ez = -0.34 + headLat;
     const tx = 8.0 * lb,
-      ty = 0.85,
-      tz = -0.34;
+      ty = 0.85 + vibY * 0.5,
+      tz = -0.34 + headLat * 1.6;
     q[0] = B[0] * ex + B[4] * ey + B[8] * ez + B[12];
     q[1] = B[1] * ex + B[5] * ey + B[9] * ez + B[13];
     q[2] = B[2] * ex + B[6] * ey + B[10] * ez + B[14];
@@ -126,7 +131,8 @@ function gameCamera() {
     q[4] = B[1] * tx + B[5] * ty + B[9] * tz + B[13];
     q[5] = B[2] * tx + B[6] * ty + B[10] * tz + B[14];
     q[6] = 1.05;
-    q[7] = -(V.gRoll + V.roll) * 0.8 * lb;
+    // Lock-to-Horizon amortiguado: absorbe el 45% del balanceo de chasis como hace el oído interno
+    q[7] = -(V.gRoll * 0.55 + V.roll * 0.45) * lb;
   } else {
     // Cámara de TV: cámaras fijas en borde de pista con teleobjetivo y seguimiento dinámico
     let best = GS.tvCur,

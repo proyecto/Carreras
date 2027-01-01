@@ -127,6 +127,7 @@
     "game/physics/physics-state.js",
     "game/physics/damage-system.js",
     "game/physics/physics-tyres.js",
+    "game/physics/tyre-transient.js",
     "game/physics/physics-aero.js",
     "game/physics/physics-suspension.js",
     "game/physics/physics-brakes.js",

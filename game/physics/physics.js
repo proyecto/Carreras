@@ -239,7 +239,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   if (!V.brakeTemp || V.brakeTemp.length !== 4) V.brakeTemp = new Float32Array(4).fill(120);
   if (!V.wheelLocked || V.wheelLocked.length !== 4) V.wheelLocked = new Uint8Array(4);
   let absTriggered = 0,
-    frontUndersteer = 0;
+    frontUndersteer = 0,
+    fyFL = 0,
+    fyFR = 0,
+    alphaFrontSum = 0;
 
   for (let i = 0; i < 4; i++) {
     const front = i < 2,
@@ -259,7 +262,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       zone === ZONE.ASPHALT && typeof GAME !== "undefined" && GAME.trackGrip > 0
         ? GAME.trackGrip
         : 1.0;
-    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * fzSafe;
+    const flatspotGripMult = V.flatspot ? 1.0 - Math.min(0.16, V.flatspot[i] * 0.16) : 1.0;
+    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * flatspotGripMult * fzSafe;
 
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + (wearBase + V.slip[i] * wearSlip) * tyreWearRate * Math.min(2.0, speed / 45) * dt);
@@ -281,8 +285,15 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     );
     V.wheelLocked[i] = lon.locked ? 1 : 0;
     if (lon.absPulse) absTriggered = 1;
+    if (isPlayerVeh && typeof TyreTransient !== "undefined") {
+      TyreTransient.stepFlatspot(V, i, lon.locked, speed, dt);
+    }
 
-    const alpha = Math.atan2(vt, Math.max(Math.abs(vl), 1.2));
+    const alphaRaw = Math.atan2(vt, Math.max(Math.abs(vl), 1.2));
+    const alpha =
+      typeof TyreTransient !== "undefined"
+        ? TyreTransient.relaxSlipAngle(V, i, alphaRaw, vl, dt)
+        : alphaRaw;
     let fy = -cap * Math.sin(P.C * Math.atan(P.B * alpha));
     if (front && speed > 10 && Math.abs(alpha) > 0.16) {
       const overAlpha = Math.abs(alpha) - 0.16;
@@ -294,6 +305,9 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
     }
     fy = fy * lowW + (1 - lowW) * ((-vt * P.m * 0.25) / 0.07);
     fy = Math.min(lon.latCap, Math.max(-lon.latCap, fy));
+    if (i === 0) fyFL = fy;
+    else if (i === 1) fyFR = fy;
+    if (front) alphaFrontSum += alpha;
 
     const sl = Math.max(
       lon.spinning ? 0.55 + 0.45 * Math.min(1, Math.max(0, 1 - Math.abs(vl) / 14)) : 0,
@@ -322,6 +336,10 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   // --- Integración del chasis, grava, suelo, colisiones, boxes, cinemática y vueltas
   V.absActive += (absTriggered - V.absActive) * 0.35;
   V.understeer += (frontUndersteer - V.understeer) * 0.25;
+  V.steerMz =
+    typeof TyreTransient !== "undefined"
+      ? TyreTransient.computeAligningTorque(fyFL, fyFR, alphaFrontSum * 0.5)
+      : 0;
   const trailMod = Math.max(0.45, Math.min(1.15, (effBrakeF - 0.5) / 0.16 + absLvl * 0.06));
   const brakeStab = brake > 0 && !hand ? effM * (1.5 + 0.11 * Math.abs(V.vx)) * brake * trailMod : 0;
   Mz -= (0.5 * 1.2 * (0.8 + (P.clA || 0) * 0.4) * P.L * P.L * Math.abs(V.vx) + effM * 1.8 + brakeStab) * V.r;

@@ -124,6 +124,9 @@ function createVehicleState() {
     tyrePressure: new Float32Array(4).fill(coldTyrePressure),
     tyreCoreTemp: new Float32Array(4).fill(ambientTyreTemp),
     tyreSurfaceTemp: new Float32Array(4).fill(ambientTyreTemp),
+    flatspot: new Float32Array(4),
+    slipAlphaEff: new Float32Array(4),
+    steerMz: 0,
     tcLevel: 3,
     absLevel: 3,
     brakeBias: 0.62,
@@ -347,6 +350,7 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
     if (resetTyres && V.tyreWear) V.tyreWear.fill(0);
   }
   if (resetTyres && typeof TyreModel !== "undefined") TyreModel.reset(V);
+  if (resetTyres && typeof TyreTransient !== "undefined") TyreTransient.reset(V);
   if (resetTyres && V.brakeTemp) V.brakeTemp.fill(120);
   if (resetTyres) {
     V.trackLimitWarnings = 0;

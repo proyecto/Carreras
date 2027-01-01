@@ -288,6 +288,9 @@
           veh.tyreCompound = compound;
           if (veh.tyreWear) veh.tyreWear.fill(0);
         }
+        const tTrans = /** @type {any} */ (globalThis).TyreTransient;
+        if (tTrans) tTrans.clearFlatspots(veh);
+        else if (veh.flatspot) veh.flatspot.fill(0);
         if (!Array.isArray(veh.tyreStints)) veh.tyreStints = [];
         veh.tyreStints.push({
           compound,

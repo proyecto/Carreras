@@ -68,6 +68,8 @@ function stepWheelSuspension(V, P, effM, g, dt, speed, dFzAeroF, dFzAeroR) {
       }
     } else if (wz === ZONE.GRAVEL || wz === ZONE.GRASS || wz === ZONE.ROUGH) {
       bump = 0.007 * Math.sin(V.s * 3.8 + i * 1.9) * spdRamp;
+    } else if (typeof TyreTransient !== "undefined") {
+      bump = TyreTransient.roadMicroBumpM(V, i, speed);
     }
     const zeta = (V.suspVel[i] < 0 ? rebZeta : bmpZeta) * suspDamp;
     const acc = (xEq + bump - V.susp[i]) * (wn * wn) - 2 * zeta * wn * V.suspVel[i];
