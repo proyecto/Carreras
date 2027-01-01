@@ -303,6 +303,25 @@ function runFeaturesTestSuite() {
   assert(tv.flatspot[0] === 0, "Cambio de neumáticos en boxes elimina los flatspots");
   assert(Math.abs(TT.computeAligningTorque(4000, 4000, 0.08)) > Math.abs(TT.computeAligningTorque(4000, 4000, 0.30)), "Par Mz cae en subviraje severo");
 
+  // 11. Ciclo Solar Progresivo (SolarCycle)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "engine/solar-cycle.js"), "utf8"),
+    ctx,
+  );
+  const SC = ctx.SolarCycle;
+  const sDir = new Float32Array(3), sCol = new Float32Array(3);
+  const nightNoon = SC.evaluateAtHour(12.8, sDir, sCol);
+  assert(!nightNoon && sDir[1] > 0.7, "Mediodía tiene sol alto y modo diurno");
+  const nightGolden = SC.evaluateAtHour(17.8, sDir, sCol);
+  assert(!nightGolden && sCol[0] > sCol[2] * 1.4, "Hora dorada produce iluminación cálida");
+  const nightMidnight = SC.evaluateAtHour(22.5, sDir, sCol);
+  assert(nightMidnight === true, "Hora 22:30 activa iluminación nocturna y faros");
+  SC.setMode("dynamic");
+  const h0 = SC.getHour();
+  ctx.R = { sun: new Float32Array(3), sunCol: new Float32Array(3) };
+  SC.step(0.4);
+  assert(SC.getHour() > h0, "Modo solar dinámico avanza progresivamente la hora solar");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

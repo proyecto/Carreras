@@ -278,15 +278,25 @@ function fxStep() {
         p[q + 4] = 0.5 + fxRnd() * K * 0.7;
         p[q + 5] = wvz * 0.18 + (fxRnd() * K - 0.5) * 1.1;
         p[q + 6] = 0;
-        p[q + 7] = hard ? 0.8 + fxRnd() * K * 0.9 : 0.8 + fxRnd() * K * 0.7;
-        p[q + 8] = 0.16 + fxRnd() * K * 0.14;
+        p[q + 7] = hard
+          ? (isLocked ? 1.35 + fxRnd() * K * 1.15 : 0.95 + fxRnd() * K * 0.95)
+          : 0.8 + fxRnd() * K * 0.7;
+        p[q + 8] = isLocked
+          ? 0.24 + fxRnd() * K * 0.16
+          : 0.18 + fxRnd() * K * 0.14;
         p[q + 9] = fxRnd() * K * 6.28;
         p[q + 10] = hard ? 0 : zone === ZONE.GRAVEL ? 1 : 2;
         p[q + 11] = fxRnd() * K;
       }
   }
-  // Estela de spray de agua en lluvia (jugador + rivales cercanos sobre asfalto)
-  if (typeof GAME !== "undefined" && GAME.weather === "wet") {
+  // Estela de spray de agua en lluvia (jugador + rivales cercanos sobre asfalto, sensible a WeatherSystem y Dry Line)
+  const globalWet =
+    typeof WeatherSystem !== "undefined"
+      ? WeatherSystem.getWetness()
+      : typeof GAME !== "undefined" && GAME.weather === "wet"
+        ? 0.9
+        : 0.0;
+  if (globalWet > 0.12) {
     const K = 1 / 65536;
     const emitSprayFor = (veh, isPlayer) => {
       if (!veh || !veh.wx) return;
@@ -295,13 +305,18 @@ function fxStep() {
       if (!isPlayer) {
         const dx = veh.x - V.x,
           dz = veh.z - V.z;
-        if (dx * dx + dz * dz > 120 * 120) return;
+        if (dx * dx + dz * dz > 135 * 135) return;
       }
+      const localWet =
+        typeof WeatherSystem !== "undefined"
+          ? WeatherSystem.getLocalWetness(veh.s || 0, veh.d || 0)
+          : globalWet;
+      if (localWet < 0.08) return;
       const c = Math.cos(veh.yaw),
         s = Math.sin(veh.yaw),
         wvx = veh.vx * c - veh.vy * s,
         wvz = veh.vx * s + veh.vy * c;
-      const spdK = Math.min(1.0, (spd - 10) / 55);
+      const spdK = Math.min(1.0, (spd - 10) / 52) * Math.min(1.0, localWet * 1.25);
       const startIdx = isPlayer ? 0 : 2; // Rivales emiten desde eje trasero para máxima eficiencia
       for (let i = startIdx; i < 4; i++) {
         const z0 = veh.wzone ? veh.wzone[i] : ZONE.ASPHALT;
@@ -312,23 +327,41 @@ function fxStep() {
           z0 !== ZONE.CONCRETE
         )
           continue;
-        if (fxRnd() < (isPlayer ? 0.45 : 0.65) * spdK * 65536) {
+        if (fxRnd() < (isPlayer ? 0.55 : 0.78) * spdK * 65536) {
           const q = FX.pNext * 12,
             p = FX.p;
           FX.pNext = (FX.pNext + 1) % PT_N;
-          p[q] = veh.wx[i] - c * 0.35 + (fxRnd() * K - 0.5) * 0.3;
-          p[q + 1] = veh.wy[i] + 0.14 + fxRnd() * K * 0.16;
-          p[q + 2] = veh.wz[i] - s * 0.35 + (fxRnd() * K - 0.5) * 0.3;
-          p[q + 3] = wvx * 0.28 + (fxRnd() * K - 0.5) * 1.4;
-          p[q + 4] = 0.65 + spdK * 1.65 + fxRnd() * K * 0.7;
-          p[q + 5] = wvz * 0.28 + (fxRnd() * K - 0.5) * 1.4;
+          p[q] = veh.wx[i] - c * 0.35 + (fxRnd() * K - 0.5) * 0.32;
+          p[q + 1] = veh.wy[i] + 0.14 + fxRnd() * K * 0.18;
+          p[q + 2] = veh.wz[i] - s * 0.35 + (fxRnd() * K - 0.5) * 0.32;
+          p[q + 3] = wvx * 0.28 + (fxRnd() * K - 0.5) * 1.5;
+          p[q + 4] = 0.72 + spdK * 1.9 + fxRnd() * K * 0.75;
+          p[q + 5] = wvz * 0.28 + (fxRnd() * K - 0.5) * 1.5;
           p[q + 6] = 0;
-          p[q + 7] = 0.42 + fxRnd() * K * 0.48;
-          p[q + 8] = 0.24 + spdK * 0.28;
+          p[q + 7] = 0.48 + fxRnd() * K * 0.55;
+          p[q + 8] = 0.28 + spdK * 0.34;
           p[q + 9] = fxRnd() * K * 6.28;
-          p[q + 10] = 4; // Spray de agua
+          p[q + 10] = 4; // Spray de agua (rooster tail)
           p[q + 11] = fxRnd() * K;
         }
+      }
+      // Penacho central de difusor en lluvia intensa y alta velocidad
+      if (localWet > 0.35 && spd > 32 && fxRnd() < 0.6 * spdK * 65536) {
+        const q = FX.pNext * 12,
+          p = FX.p;
+        FX.pNext = (FX.pNext + 1) % PT_N;
+        p[q] = veh.x - c * 2.15 + (fxRnd() * K - 0.5) * 0.5;
+        p[q + 1] = veh.y + 0.32 + fxRnd() * K * 0.25;
+        p[q + 2] = veh.z - s * 2.15 + (fxRnd() * K - 0.5) * 0.5;
+        p[q + 3] = wvx * 0.22 + (fxRnd() * K - 0.5) * 1.8;
+        p[q + 4] = 1.1 + spdK * 2.1;
+        p[q + 5] = wvz * 0.22 + (fxRnd() * K - 0.5) * 1.8;
+        p[q + 6] = 0;
+        p[q + 7] = 0.65 + fxRnd() * K * 0.55;
+        p[q + 8] = 0.42 + spdK * 0.45;
+        p[q + 9] = fxRnd() * K * 6.28;
+        p[q + 10] = 4;
+        p[q + 11] = fxRnd() * K;
       }
     };
     emitSprayFor(V, true);

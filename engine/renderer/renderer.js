@@ -118,6 +118,10 @@ const FRAME_FIELDS = [
   ["lamp5", "v"],
   ["lamp6", "v"],
   ["lamp7", "v"],
+  ["rival0", "v"],
+  ["rival1", "v"],
+  ["rival2", "v"],
+  ["rival3", "v"],
 ];
 const FR = { o: {}, data: null, size: 0 };
 (function () {

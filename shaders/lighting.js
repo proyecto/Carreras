@@ -114,6 +114,27 @@ fn carAO(wp: vec3f, n: vec3f) -> f32 {
   let wo = sat(1.0 - dw / 0.46);
   return 1.0 - max(occ * occ * 0.97, wo * wo * 0.95) * sat(1.6 - h * 1.15);
 }
+// Oclusión analítica de contacto bajo los 4 rivales más cercanos (F.rival0..3)
+fn rivalAO(wp: vec3f, n: vec3f) -> f32 {
+  if (n.y < 0.35) { return 1.0; }
+  let rivals = array<vec4f, 4>(F.rival0, F.rival1, F.rival2, F.rival3);
+  var ao = 1.0;
+  for (var ri = 0; ri < 4; ri++) {
+    let rv = rivals[ri];
+    if (rv.y < -9000.0) { continue; }
+    let d = wp - rv.xyz;
+    if (abs(d.y) > 0.7 || abs(d.x) > 4.5 || abs(d.z) > 4.5) { continue; }
+    let cy = cos(rv.w); let sy = sin(rv.w);
+    let lx = d.x * cy + d.z * sy;
+    let lz = -d.x * sy + d.z * cy;
+    let q = vec2f(abs(lx) - 1.78, abs(lz) - 0.76);
+    let dOut = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0);
+    let h = max(0.28 - d.y, 0.03);
+    let occ = sat(1.0 - (dOut + 0.02) / (h * 2.5 + 0.24));
+    ao = min(ao, 1.0 - occ * occ * 0.92 * sat(1.5 - h));
+  }
+  return ao;
+}
 // Muestreo a media resolución con ponderación por profundidad
 fn halfSample(uv: vec2f, z: f32) -> vec2f {
   let hs = F.screen.xy * 0.5; let p = uv * hs - 0.5; let b = floor(p); let f = p - b;
@@ -189,7 +210,7 @@ struct LOut { @location(0) col: vec4f }
   let dist = distance(F.camPos.xyz, wp);
   var sh = 0.0;
   if (nl > -0.3 || sss > 0.0) { sh = sunShadowK(wp, N * select(1.0, 0.25, sss > 0.0), in.pos.xy, nl, select(1.0, 0.0, coat > 0.5)); }
-  let cao = carAO(wp, N);
+  let cao = min(carAO(wp, N), rivalAO(wp, N));
   let sun = F.sunCol.rgb * sh * mix(1.0, cao, 0.88);
   let f0 = mix(vec3f(0.04), albedo, metal); let diffC = albedo * (1.0 - metal);
   let al = rough * rough;
@@ -241,6 +262,25 @@ struct LOut { @location(0) col: vec4f }
       let attB = 1.0 / (1.0 + dBack * 0.22 + dBack * dBack * 0.06);
       let tl = vec3f(2.4, 0.06, 0.03) * latB * attB * brkBoost * headLightK * smoothstep(1.2, -0.2, pCar.y);
       col += diffC * tl * coatAtt;
+    }
+    // Faros delanteros de los 4 rivales más cercanos iluminando el asfalto en noche/atardecer/lluvia
+    let rivalsL = array<vec4f, 4>(F.rival0, F.rival1, F.rival2, F.rival3);
+    for (var ri = 0; ri < 4; ri++) {
+      let rv = rivalsL[ri];
+      if (rv.y < -9000.0) { continue; }
+      let dr = wp - rv.xyz;
+      if (abs(dr.y) > 3.5 || dot(dr.xz, dr.xz) > 3600.0) { continue; }
+      let cy = cos(rv.w); let sy = sin(rv.w);
+      let lx = dr.x * cy + dr.z * sy;
+      let lz = -dr.x * sy + dr.z * cy;
+      if (lx > 1.4 && lx < 58.0) {
+        let dfR = lx - 1.6;
+        let spR = dfR * 0.22 + 0.9;
+        let bm = exp(-(lz * lz) / (spR * spR * 0.5));
+        let attR = 1.0 / (1.0 + dfR * 0.055 + dfR * dfR * 0.0022);
+        let rHl = vec3f(3.6, 3.9, 4.5) * bm * attR * headLightK * smoothstep(2.2, -0.4, dr.y);
+        col += (diffC + spec * 0.55) * rHl * coatAtt;
+      }
     }
   }
   // Destello cálido sobre el asfalto por chispas del fondo plano o llamarada de escape (F.car2.w)

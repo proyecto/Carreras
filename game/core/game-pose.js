@@ -4,6 +4,7 @@
  * Responsabilidad Única (SRP):
  * - Actualizar las matrices de chasis, suspensión, ruedas, dirección y coche fantasma sin asignaciones por frame.
  */
+const _nearRivalIdx = new Int32Array(4);
 function gamePose() {
   const V = VEH,
     inShowroom =
@@ -178,6 +179,52 @@ function gamePose() {
         : null;
   if (typeof RacingLine3D !== "undefined") {
     RacingLine3D.update(V);
+  }
+  if (typeof SolarCycle !== "undefined") {
+    SolarCycle.step(typeof RT !== "undefined" ? RT[1] || 1 / 60 : 1 / 60);
+  }
+  // Subir posiciones de los 4 rivales más cercanos para sombras de contacto y faros en lighting.js
+  if (typeof FO !== "undefined" && FO.rival0 !== undefined) {
+    const rBase = FO.rival0;
+    const rList =
+      typeof gridManagerInstance !== "undefined" &&
+      gridManagerInstance &&
+      gridManagerInstance.rivals
+        ? gridManagerInstance.rivals
+        : null;
+    for (let k = 0; k < 4; k++) {
+      const ro = rBase + k * 4;
+      f[ro] = 0;
+      f[ro + 1] = -9999.0;
+      f[ro + 2] = 0;
+      f[ro + 3] = 0;
+    }
+    if (rList && rList.length > 0 && GAME.rivalEnabled !== false) {
+      let d0 = 1e9, d1 = 1e9, d2 = 1e9, d3 = 1e9;
+      let i0 = -1, i1 = -1, i2 = -1, i3 = -1;
+      for (let ri = 0; ri < rList.length; ri++) {
+        const rv = rList[ri] && rList[ri].veh;
+        if (!rv || rv.retired) continue;
+        const dx = rv.x - GS.cx, dz = rv.z - GS.cz;
+        const dd = dx * dx + dz * dz;
+        if (dd > 150 * 150) continue;
+        if (dd < d0) { d3 = d2; i3 = i2; d2 = d1; i2 = i1; d1 = d0; i1 = i0; d0 = dd; i0 = ri; }
+        else if (dd < d1) { d3 = d2; i3 = i2; d2 = d1; i2 = i1; d1 = dd; i1 = ri; }
+        else if (dd < d2) { d3 = d2; i3 = i2; d2 = dd; i2 = ri; }
+        else if (dd < d3) { d3 = dd; i3 = ri; }
+      }
+      _nearRivalIdx[0] = i0; _nearRivalIdx[1] = i1; _nearRivalIdx[2] = i2; _nearRivalIdx[3] = i3;
+      for (let k = 0; k < 4; k++) {
+        const idx = _nearRivalIdx[k];
+        if (idx < 0) continue;
+        const rv = rList[idx].veh;
+        const ro = rBase + k * 4;
+        f[ro] = rv.x;
+        f[ro + 1] = rv.y;
+        f[ro + 2] = rv.z;
+        f[ro + 3] = rv.yaw;
+      }
+    }
   }
   const o2 = FO.car2;
   if (rs && rs.active && rs.state === "countdown") {

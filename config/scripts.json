@@ -28,6 +28,7 @@
     "engine/renderer/renderer-frame.js",
     "engine/post.js",
     "engine/sky.js",
+  "engine/solar-cycle.js",
     "engine/forward.js",
     "engine/perf.js",
     "engine/patterns/event-bus.js",
