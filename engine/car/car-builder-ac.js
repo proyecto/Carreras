@@ -286,13 +286,24 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
                       gl.tri(base + idx[i], base + idx[i + 1], base + idx[i + 2]);
                     }
                   } else {
-                    const isSteer = /steer|volante/i.test(nodeName || "");
-                    const isRim = !isSteer && info.role === "wheel" && /rim|llanta/i.test(nodeName || "");
+                    const steerRe = CAR._steerRe || (CAR.steerMeshPattern ? (CAR._steerRe = new RegExp(CAR.steerMeshPattern, "i")) : null);
+                    const isSteer = /steer|volante/i.test(nodeName || "") || (steerRe ? steerRe.test(nodeName || "") : false);
+                    let isRealWheel = !isSteer && info.role === "wheel";
+                    if (isRealWheel && aPos.min && aPos.max) {
+                      const wx = aPos.max[0] - aPos.min[0];
+                      const wy = aPos.max[1] - aPos.min[1];
+                      const wz = aPos.max[2] - aPos.min[2];
+                      const wcx = (aPos.max[0] + aPos.min[0]) * 0.5;
+                      if (wx > 0.90 || wy > 0.90 || wz > 0.65 || Math.abs(wcx) > 0.35) {
+                        isRealWheel = false;
+                      }
+                    }
+                    const isRim = isRealWheel && /rim|llanta/i.test(nodeName || "");
                     const bMap = isSteer
                       ? (CAR._steerBuckets || (CAR._steerBuckets = new Map()))
                       : isRim
                         ? (CAR._rimBuckets || (CAR._rimBuckets = new Map()))
-                        : info.role === "wheel"
+                        : isRealWheel
                           ? wheelBuckets
                           : bodyBuckets;
                     const key = texUrl || "__notex__";

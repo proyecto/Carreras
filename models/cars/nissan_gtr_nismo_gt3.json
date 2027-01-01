@@ -26,8 +26,21 @@
   "wheelbase": 2.509,
   "trackF": 1.66,
   "trackR": 1.66,
-  "cockpitCam": [-0.25, 1.02, -0.373],
-  "steerPivot": [0.189, 0.854, -0.373],
+  "cockpitCam": [-0.36, 1.045, -0.381],
+  "steerPivot": [0.026, 0.852, -0.381],
+  "steerMeshPattern": "EXT_Rim_Decals_(32_34|33_35|34_36)",
+  "dash3d": {
+    "render3d": true,
+    "fixed": true,
+    "style": "mclaren",
+    "theme": "mclaren_bosch_ddu10",
+    "x": 0.332,
+    "y": 0.900,
+    "z": -0.377,
+    "w": 0.110,
+    "h": 0.068,
+    "tilt": 0.08
+  },
   "physics": {
     "m": 1465,
     "Izz": 2360,

@@ -106,6 +106,7 @@ const CarFactoryIO = {
       centerScreen3d: spec.centerScreen3d || null,
       chronoDelta3d: spec.chronoDelta3d || null,
       steerPivot: spec.steerPivot || null,
+      steerMeshPattern: spec.steerMeshPattern || null,
       hubs,
       shaderSrc: spec.shaderSrc || "mat_car_default",
       atlasB64,
