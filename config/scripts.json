@@ -82,6 +82,7 @@
     "engine/procedural-track/camping-roundabout.js",
     "engine/procedural-track/track-props-fences.js",
     "engine/procedural-track/track-props.js",
+  "engine/procedural-track/trackside-fia.js",
     "engine/procedural-track-world.js",
     "engine/ac-dds-loader.js",
     "engine/textured-mesh-set.js",
