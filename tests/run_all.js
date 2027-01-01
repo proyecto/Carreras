@@ -10,6 +10,7 @@ const { runRivalTestSuite } = require("./test_rival");
 const { runAcE2ETestSuite } = require("./test_ac_e2e");
 const { runAudioTestSuite } = require("./test_audio");
 const { runFeaturesTestSuite } = require("./test_features");
+const { runCatalogE2ETestSuite } = require("./test_e2e_catalog");
 const { totalAsserts: patternsAsserts } = require("./test_patterns");
 const { totalAsserts: networkAsserts } = require("./test_network");
 const { totalAsserts: solidAsserts } = require("./test_solid_modules");
@@ -71,6 +72,10 @@ let totalFailed = 0;
     const featuresRes = runFeaturesTestSuite();
     totalPassed += featuresRes.passed;
     totalFailed += featuresRes.failed;
+
+    const catalogE2eRes = await runCatalogE2ETestSuite();
+    totalPassed += catalogE2eRes.passed;
+    totalFailed += catalogE2eRes.failed;
 
     totalPassed += patternsAsserts;
     totalPassed += networkAsserts;
