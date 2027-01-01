@@ -33,12 +33,11 @@ fn vert(in: VIn) -> VSOut {
   let dEdge = z.r * 32.0 - 8.0; let tall = smoothstep(0.12, 0.6, z.b + bn * 4.0 * z.b * (1.0 - z.b));
   let forest = textureSampleLevel(tForest, sClamp, (xz - F.wm.xy + 1.0) / (vec2f(textureDimensions(tForest)) * 2.0), 0.0).r;
   let patchN = textureSampleLevel(tNoise, sLin, xz * 0.013, 0.0).rg;
-  var ok = wmIn(xz) && dEdge > 1.5 && z.g < 0.485 && z.a < 0.48 && h2.y > forest * 0.75;
-  // altura: segada junto a la cinta asfáltica; crecida y en matas en terreno rústico y sotobosque
-  let clump = smoothstep(0.25, 0.7, patchN.x) * 0.8 + 0.35;
-  // (la segada crece ligeramente con la distancia: a 40–70 m la brizna aún tiene 3–5 píxeles de altura y da relieve al césped)
-  var ht = mix((0.07 + 0.075 * h2.x) * (1.0 + 0.35 * sat(d / 22.0) + 0.9 * sat((d - 24.0) / 40.0)), (0.34 + 0.5 * h2.x * h2.x + 0.25 * h.y) * clump, tall);
-  ht *= mix(1.0, 0.5, forest) * smoothstep(1.5, 2.7, dEdge);
+  var ok = wmIn(xz) && dEdge > 0.85 && z.g < 0.485 && z.a < 0.48 && h2.y > forest * 0.72;
+  // altura: segada junto a la cinta asfáltica (empezando más cerca del piano); crecida y en matas en terreno rústico
+  let clump = smoothstep(0.22, 0.68, patchN.x) * 0.85 + 0.35;
+  var ht = mix((0.085 + 0.085 * h2.x) * (1.0 + 0.35 * sat(d / 22.0) + 0.9 * sat((d - 24.0) / 40.0)), (0.36 + 0.52 * h2.x * h2.x + 0.26 * h.y) * clump, tall);
+  ht *= mix(1.0, 0.5, forest) * smoothstep(0.85, 2.05, dEdge);
   var fade = max(smoothstep(GR.q.x, GR.q.y, d), 1.0 - extP) * (1.0 - smoothstep(GR.q.z, GR.q.w, d)) * extS;
   if (K == 0u) {
     // matas en grupos irregulares: claros sin mata (ruido de baja frecuencia) + huecos aleatorios
@@ -114,7 +113,7 @@ fn vert(in: VIn) -> VSOut {
 }
 fn surf(in: V2F, ff: bool) -> Surface {
   var s = surfDefault(normalize(in.nrm));
-  s.albedo = in.col.rgb; s.ao = in.col.a; s.rough = 0.88; s.sss = 0.2 * in.ext.y;
+  s.albedo = in.col.rgb; s.ao = in.col.a; s.rough = 0.84; s.sss = 0.32 * in.ext.y;
   if (in.mat == 1u) {
     let t = textureSample(tLeaf, sLin, in.uv);
     if (vegCover(t.a, 0.45) <= vegNoise(in.pos.xy)) { discard; }   // borde de ~1 píxel resuelto por el TAA (sin dentado de tarjeta)

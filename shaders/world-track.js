@@ -117,32 +117,34 @@ fn groundSurf(wpos: vec3f, Ng: vec3f, forest: f32) -> Surface {
     let wq = xz + (nA.rg - 0.5) * 2.4 + (nC.rg - 0.5) * 0.22;      // Dominio perturbado para evitar repetición de patrón
     let st = (textureSample(tNoise, sLin, wq * 2.9) + textureSample(tNoise, sLin, vec2f(xz.x * 0.342 - xz.y * 0.94, xz.x * 0.94 + xz.y * 0.342) * 2.13 + 0.61)) * 0.5;
     let st2 = textureSample(tNoise, sLin, vec2f(xz.x * 0.8 - xz.y * 0.6, xz.x * 0.6 + xz.y * 0.8) * 0.21 + 0.5);
-    // Huellas de rastrillado en la grava
-    let rk = xz.y * 13.96 + (nB.r + nA.g) * 9.0; let rkf = 0.0; let rake = 0.0;   
+    // Huellas de rastrillado en la grava (relieve real paralelo al trazado + ondulaciones aperiódicas)
+    let rk = (xz.x * 0.42 + xz.y * 0.91) * 11.5 + (nB.r + nA.g) * 6.5;
+    let rkf = near * (1.0 - smoothstep(14.0, 52.0, dist));
+    let rake = sin(rk) * rkf;
     
     let fur = textureSample(tNoise, sLin, vec2f(xz.x * 0.011 + nA.g * 0.2, xz.y * 0.29 + nB.r * 0.3));   // Ondulaciones irregulares aperiódicas
     let rake2 = (fur.r - 0.5) * 2.0; let rkf2 = 1.0;
-    // Marcas de neumáticos en la grava húmeda
+    // Marcas de neumáticos en la grava (rodadas profundas de salidas de pista)
     let tq = vec2f(xz.x * 0.94 + xz.y * 0.34, -xz.x * 0.34 + xz.y * 0.94);
     let trk = textureSample(tNoise, sLin, vec2f(tq.x * 0.0047 + nA.r * 0.12, tq.y * 0.031 + nB.g * 0.1));
-    let ruts = smoothstep(0.6, 0.72, trk.r) * (1.0 - smoothstep(0.72, 0.84, trk.r));
-    // Piedras y guijarros dispersos
+    let ruts = smoothstep(0.56, 0.70, trk.r) * (1.0 - smoothstep(0.70, 0.84, trk.r));
+    // Piedras y guijarros dispersos con mayor contraste de volumen
     let peb = textureSample(tNoise, sLin, wq * 0.83 + 0.21);
-    let big = smoothstep(0.72, 0.86, peb.b);
-    var gc = COL_GRAVEL * (0.62 + 0.76 * st.b) * (0.86 + 0.28 * st2.r) * (0.97 + 0.05 * rake + 0.035 * rake2);
+    let big = smoothstep(0.68, 0.84, peb.b);
+    var gc = COL_GRAVEL * (0.62 + 0.76 * st.b) * (0.86 + 0.28 * st2.r) * (0.94 + 0.11 * rake + 0.05 * rake2);
     gc = mix(gc, gc * vec3f(1.08, 0.98, 0.86), nB.g);
     gc = mix(gc, gc * vec3f(0.78, 0.8, 0.84), smoothstep(0.5, 0.7, st2.g) * 0.5);            // Manchas grisáceas
-    gc = mix(gc, gc * mix(0.82, 1.3, smoothstep(0.35, 0.65, peb.a)), big * 0.6);
+    gc = mix(gc, gc * mix(0.76, 1.38, smoothstep(0.35, 0.65, peb.a)), big * 0.72);
     // Gravilla: cantos rodados de ~8 mm a ~22 mm con sombreado de junta
     let gr1 = textureSample(tNoise, sLin, wq * 5.3 + 0.11);
     let gr2 = textureSample(tNoise, sLin, vec2f(xz.x * 0.8 + xz.y * 0.6, -xz.x * 0.6 + xz.y * 0.8) * 1.9 + 0.43);
-    gc *= (0.74 + 0.42 * smoothstep(0.25, 0.85, gr1.b)) * (0.84 + 0.26 * smoothstep(0.3, 0.85, gr2.b)) * (0.92 + 0.16 * gr1.a);
+    gc *= (0.72 + 0.46 * smoothstep(0.25, 0.85, gr1.b)) * (0.82 + 0.30 * smoothstep(0.3, 0.85, gr2.b)) * (0.92 + 0.16 * gr1.a);
     // Manchas de humedad y arena visible a distancia
-    gc *= (0.74 + 0.5 * nA.r) * (0.86 + 0.28 * nB.b) * (1.0 - 0.3 * ruts);
-    alb = mix(alb, gc, gm); rough = mix(rough, 0.95, gm); sss *= 1.0 - gm;
-    let gg = (st.rg - 0.5) * 2.0 * near2 + ((gr1.rg - 0.5) * 2.4 + (gr2.rg - 0.5) * 1.6) * near2 + (peb.rg - 0.5) * 1.2 * near + vec2f(0.0, cos(rk) * 0.2 * rkf) + (fur.rg - 0.5) * 0.5 + (trk.rg - 0.5) * 0.5 * ruts;
+    gc *= (0.74 + 0.5 * nA.r) * (0.86 + 0.28 * nB.b) * (1.0 - 0.36 * ruts);
+    alb = mix(alb, gc, gm); rough = mix(rough, 0.94 - big * 0.08, gm); sss *= 1.0 - gm;
+    let gg = (st.rg - 0.5) * 2.4 * near2 + ((gr1.rg - 0.5) * 3.1 + (gr2.rg - 0.5) * 2.0) * near2 + (peb.rg - 0.5) * 1.5 * near + vec2f(cos(rk) * 0.24, cos(rk) * 0.52) * rkf + (fur.rg - 0.5) * 0.65 + (trk.rg - 0.5) * 0.75 * ruts;
     grad = mix(grad, gg, gm);
-    ao = mix(ao, (0.72 + 0.28 * st.b) * (0.9 + 0.1 * rake2) * (1.0 - 0.25 * ruts) * (0.72 + 0.28 * smoothstep(0.2, 0.7, gr1.b)), gm);
+    ao = mix(ao, (0.70 + 0.30 * st.b) * (0.86 + 0.14 * rake) * (0.9 + 0.1 * rake2) * (1.0 - 0.32 * ruts) * (0.70 + 0.30 * smoothstep(0.2, 0.7, gr1.b)), gm);
   }
   // ---- Hormigón / Pit lane ----
   let cw = max(fwidth(z.a) * 1.2, 0.004);
