@@ -338,9 +338,10 @@ function buildProceduralPitLane(trk, set) {
     }
   }
 
+  const commitGap = Number.isFinite(pit.commitS) ? span(pit.entryS, pit.commitS) : 0;
   const wallStartS = Number.isFinite(pit.wallStartS)
     ? pit.wallStartS
-    : Number.isFinite(pit.commitS)
+    : Number.isFinite(pit.commitS) && commitGap >= 45
       ? pit.commitS
       : pit.laneS0;
   const entryWallSpan = span(wallStartS, pit.laneS0);

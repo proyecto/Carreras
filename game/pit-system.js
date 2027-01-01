@@ -69,18 +69,19 @@
     const exitOuterD = pit.exitOuterD || outerD;
     const hasWorldEntry =
       Array.isArray(pit.entryWaypoints) && pit.entryWaypoints.length >= 2;
+    const entryStartS =
+      typeof pit.entrySplitS === "number" ? pit.entrySplitS : pit.entryS;
+    const commitGap =
+      typeof pit.commitS === "number" ? circSpan(entryStartS, pit.commitS, L) : 0;
     const wallStartS = hasWorldEntry
       ? pit.laneS0
       : typeof pit.wallStartS === "number"
         ? pit.wallStartS
-        : typeof pit.commitS === "number"
+        : typeof pit.commitS === "number" && commitGap >= 45
           ? pit.commitS
           : pit.laneS0;
     const wallEndS =
       typeof pit.wallEndS === "number" ? pit.wallEndS : pit.laneS1;
-
-    const entryStartS =
-      typeof pit.entrySplitS === "number" ? pit.entrySplitS : pit.entryS;
     const pCorr = circProgress(s, entryStartS, pit.exitS, L);
     if (pCorr < 0) return _EMPTY;
 
