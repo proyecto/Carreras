@@ -320,9 +320,11 @@ fn asphaltSurf(in: V2F) -> Surface {
   grad *= 1.0 - 0.6 * max(paint, tar);
   rough += 0.05 * (1.0 - near2);            // lejos: el relieve que desaparece se convierte en rugosidad
   var N = bumpXZ(Ng, grad);
-  // ---- tramos mojados ----
+  // ---- tramos mojados + carril seco progresivo (Dry Line) ----
   var wet = 0.0;
-  let effWet = max(in.col.g, sat(F.car2.z) * 0.85);
+  let dryLineStrength = select(sat(F.car2.x), 0.0, F.car2.y > 0.5);
+  let onIdealLine = exp(-dl * dl / (2.0 * 1.65 * 1.65));
+  let effWet = max(in.col.g, sat(F.car2.z) * 0.88) * (1.0 - dryLineStrength * onIdealLine * 0.82);
   if (effWet > 0.001) {
     // "profundidad" del agua: depresiones de baja frecuencia + surcos de rueda + borde de pista; contorno orgánico por ruido fino
     let lo = textureSample(tNoise, sLin, vec2f(s * 0.0125 + 0.37, d * 0.062)).r * 0.56 + textureSample(tNoise, sLin, vec2f(s * 0.031, d * 0.11 + 0.4)).g * 0.24 + textureSample(tNoise, sLin, xz * 0.047 + 0.13).r * 0.2;

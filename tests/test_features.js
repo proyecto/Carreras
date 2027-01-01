@@ -171,6 +171,29 @@ function runFeaturesTestSuite() {
   ctx.aiPitGuidance(aiVeh, 0, 0.5, 18, 7, 7);
   assert(aiVeh.aiPitMode === "PIT_OUT" && aiVeh.pitStops === 1 && aiVeh.tyreCompound === "medium", "IA completa parada en cajón, cambia compuesto y pasa a PIT_OUT");
 
+  // 4. Clima Dinámico y Secado Progresivo de la Trazada (WeatherSystem)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/weather-system.js"), "utf8"),
+    ctx,
+  );
+  const WS = ctx.WeatherSystem;
+  ctx.TRK.aiLine = new Float32Array(1250);
+  ctx.TRK.N = 1250;
+  ctx.TRK.ds = 4;
+  ctx.GAME.weather = "dynamic";
+  WS.reset("dynamic", 100);
+  assert(WS.getPhase() === "SECO" && WS.getWetness() === 0, "Clima dinámico arranca en SECO");
+  const pVeh = { s: 100, d: 0, vx: 50, vy: 0 };
+  for (let i = 0; i < 25; i++) WS.step(1.0, pVeh, 6);
+  assert(WS.getPhase() === "LLOVIZNA" && WS.getRainIntensity() > 0.1, "Clima dinámico evoluciona a LLOVIZNA");
+  for (let i = 0; i < 30; i++) WS.step(1.0, pVeh, 6);
+  assert(WS.getPhase() === "LLUVIA INTENSA" && WS.getWetness() > 0.4, "Clima dinámico llega a LLUVIA INTENSA y moja el asfalto");
+  for (let i = 0; i < 25; i++) WS.step(1.0, pVeh, 6);
+  assert(WS.getPhase() === "SECADO" && WS.getDryLine() > 0.1, "Tras cesar la lluvia entra en SECADO y forma carril seco (Dry Line)");
+  const wetOnLine = WS.getLocalWetness(100, 0);
+  const wetOffLine = WS.getLocalWetness(100, 4.5);
+  assert(wetOnLine < wetOffLine, `Carril seco menos mojado (${wetOnLine.toFixed(2)}) que exterior (${wetOffLine.toFixed(2)})`);
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

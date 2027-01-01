@@ -95,13 +95,19 @@ function uiUpdateNightDOM() {
 }
 
 function uiToggleWeather() {
-  UI.selWeather = UI.selWeather === "wet" ? "dry" : "wet";
+  UI.selWeather =
+    UI.selWeather === "dry"
+      ? "wet"
+      : UI.selWeather === "wet"
+        ? "dynamic"
+        : "dry";
   uiUpdateWeatherDOM();
   uiUpdatePrimaryBtn();
 }
 
 function uiUpdateWeatherDOM() {
-  const isWet = UI.selWeather === "wet";
+  const mode = UI.selWeather || "dry";
+  const isWet = mode === "wet" || mode === "dynamic";
   const pairs = [
     [$("btn-toggle-weather"), $("weather-toggle-icon"), $("weather-toggle-text")],
     [$("b-opt-weather"), $("opt-weather-icon"), $("opt-weather-text")],
@@ -111,8 +117,8 @@ function uiUpdateWeatherDOM() {
       btn.classList.toggle("is-rain", isWet);
       btn.setAttribute("aria-pressed", isWet ? "true" : "false");
     }
-    if (icon) icon.textContent = isWet ? "🌧️" : "☀️";
-    if (txt) txt.textContent = isWet ? "Lluvia" : "Sol";
+    if (icon) icon.textContent = mode === "wet" ? "🌧️" : mode === "dynamic" ? "🌦️" : "☀️";
+    if (txt) txt.textContent = mode === "wet" ? "Lluvia" : mode === "dynamic" ? "Dinámico" : "Sol";
   }
 }
 

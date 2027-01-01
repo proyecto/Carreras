@@ -205,6 +205,12 @@ function gameStep() {
   if (!isStartLocked && typeof ReplaySystem !== "undefined") {
     ReplaySystem.recordStep(VEH, PHYS_DT);
   }
+  // Clima dinámico y secado progresivo de la trazada (Dry Line)
+  if (!isStartLocked && typeof WeatherSystem !== "undefined") {
+    const activeRivals =
+      typeof GAME !== "undefined" && GAME.rivalEnabled !== false ? GAME.rivalCount || 0 : 0;
+    WeatherSystem.step(PHYS_DT, VEH, activeRivals);
+  }
   // Evolución progresiva del agarre de pista (Green 95.5% -> Fast 98% -> Optimum 100%)
   if (!isStartLocked && typeof GAME !== "undefined" && GAME.weather !== "wet") {
     const pSpd = Math.sqrt(VEH.vx * VEH.vx + VEH.vy * VEH.vy);

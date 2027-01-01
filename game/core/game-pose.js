@@ -181,11 +181,16 @@ function gamePose() {
     f[o2] = rs.lightsCount;
     f[o2 + 1] = 1.0;
   } else {
-    f[o2] = 0.0;
+    f[o2] =
+      typeof WeatherSystem !== "undefined" ? WeatherSystem.getDryLine() : 0.0;
     f[o2 + 1] = 0.0;
   }
   f[o2 + 2] =
-    typeof GAME !== "undefined" && GAME.weather === "wet" ? 1.0 : 0.0;
+    typeof WeatherSystem !== "undefined"
+      ? WeatherSystem.getWetness()
+      : typeof GAME !== "undefined" && GAME.weather === "wet"
+        ? 1.0
+        : 0.0;
   f[o2 + 3] = Math.min(1.0, Math.max(V.bottoming || 0, V.backfire || 0));
   const POSE_CFG =
     (typeof window !== "undefined" && window.__CFG_GAME_CORE_GAME_POSE) ||

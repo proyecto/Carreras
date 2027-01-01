@@ -266,13 +266,21 @@ const TyreModel = (() => {
     );
     let grip = compoundGrip * Math.max(0.65, (1 - tempLoss) * (1 - pressureLoss));
 
-    // Penalización por clima mojado (compuesto WET vs slicks + trazada engomada más resbaladiza en lluvia)
-    const isWet = typeof GAME !== "undefined" && GAME.weather === "wet";
+    // Penalización por clima mojado continuo + mayor agarre en el carril seco (Dry Line)
+    const localWet =
+      typeof WeatherSystem !== "undefined" && typeof WeatherSystem.getLocalWetness === "function"
+        ? WeatherSystem.getLocalWetness(vehicle.s || 0, vehicle.d || 0)
+        : typeof GAME !== "undefined" && GAME.weather === "wet"
+          ? 0.9
+          : 0;
     const compId = vehicle.tyreCompound || "medium";
-    if (isWet) {
-      grip *= compId === "wet" ? 0.91 : 0.60;
-      if (Math.abs(vehicle.d || 0) < 2.2) {
-        grip *= 0.92; // Trazada engomada más resbaladiza en mojado -> premia línea exterior
+    if (localWet > 0.03) {
+      const targetMult = compId === "wet" ? 0.91 : 0.60;
+      grip *= 1.0 - localWet * (1.0 - targetMult);
+      const dryLine =
+        typeof WeatherSystem !== "undefined" ? WeatherSystem.getDryLine() : 0;
+      if (dryLine < 0.25 && Math.abs(vehicle.d || 0) < 2.2) {
+        grip *= 1.0 - localWet * 0.08 * (1.0 - dryLine * 4.0);
       }
     } else if (compId === "wet") {
       grip *= 0.84; // Neumático de lluvia en seco se degrada y rinde menos
