@@ -22,7 +22,10 @@ struct VIn {
 fn vert(in: VIn) -> VSOut {
   var o: VSOut;
   let c = in.i1.x; let s = in.i1.y; let sc = in.i0.w;
-  let p = in.pos * sc;
+  // Culling por instancia en GPU: colapsar árboles muy lejanos fuera del radio útil (objetivo 120 FPS)
+  let camD = distance(in.i0.xyz, F.camPos.xyz);
+  let cullFade = 1.0 - smoothstep(460.0, 560.0, camD);
+  let p = in.pos * (sc * select(0.0, 1.0, cullFade > 0.01));
   // Inclinación orgánica sutil (±3°) + balanceo real por viento F.wind ponderado por altura
   let tiltX = sin(in.i0.x * 0.37 + in.i0.z * 0.23) * 0.052;
   let tiltZ = cos(in.i0.x * 0.29 - in.i0.z * 0.41) * 0.052;

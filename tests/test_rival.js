@@ -67,6 +67,7 @@ function runRivalTestSuite() {
     "game/physics/physics-laps.js",
     "game/physics/physics.js",
     "game/physics/physics-collision.js",
+    "game/physics/physics-collision-cars.js",
   ]
     .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
     .join("\n");

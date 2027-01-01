@@ -293,7 +293,8 @@
           lap: Math.max(1, (veh.laps || 0) + 1),
         });
         if (veh.damage && veh.pitRepairDamage !== false) {
-          if (typeof DamageSystem !== "undefined") DamageSystem.clearDamage(veh.damage);
+          const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
+          if (dmgSys) dmgSys.clearDamage(veh.damage);
           else {
             veh.damage.front = 0;
             veh.damage.rear = 0;
@@ -345,9 +346,10 @@
           Math.max(veh.fuel || 0, desiredFuel),
         );
         const litersToAdd = Math.max(0, targetFuel - (veh.fuel || 0));
+        const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
         const repairSec =
-          veh.pitRepairDamage !== false && typeof DamageSystem !== "undefined"
-            ? DamageSystem.computeRepairSeconds(veh.damage)
+          veh.pitRepairDamage !== false && dmgSys
+            ? dmgSys.computeRepairSeconds(veh.damage)
             : 0;
         const dur = Math.min(32.0, Math.max(3.0, 2.8 + litersToAdd * 0.045) + repairSec);
         veh.pitTargetFuel = targetFuel;
