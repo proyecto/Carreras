@@ -253,6 +253,27 @@ function runFeaturesTestSuite() {
   );
   assert(proxFar.active === false, "Radar ACC se oculta cuando no hay rivales cercanos");
 
+  // 8. Repetición Instantánea (30-60s), Cámaras TV/Heli/Onboard y Modo Foto (ReplaySystem)
+  ctx.VEH = { x: 0, y: 0, z: 0, yaw: 0, gPitch: 0, gRoll: 0, steer: 0, spin: new Float32Array(4), pspin: new Float32Array(4), vx: 40, vy: 0 };
+  ctx.GS = { frozen: false, freeCam: false, cam: 0, cut: false };
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/replay-system.js"), "utf8"),
+    ctx,
+  );
+  const RS = ctx.ReplaySystem;
+  RS.reset();
+  for (let i = 0; i < 800; i++) {
+    ctx.VEH.x = i * 2;
+    RS.recordStep(ctx.VEH, 0.05);
+  }
+  assert(RS.enter(30) === true && RS.isActive() === true, "Instant Replay rebobina los últimos 30 s");
+  assert(RS.getCameraMode() === "tv", "Replay inicia en cámara TV del circuito");
+  assert(RS.cycleCameraMode() === "heli", "Alterna a cámara Helicóptero");
+  assert(RS.cycleCameraMode() === "onboard", "Alterna a cámara Onboard");
+  assert(RS.togglePhotoMode(true) === true && RS.isPhotoMode() === true, "Modo Foto sin HUD activado");
+  RS.exit();
+  assert(RS.isActive() === false && RS.isPhotoMode() === false, "Salida limpia de Replay y Modo Foto");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

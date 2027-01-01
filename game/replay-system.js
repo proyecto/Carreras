@@ -22,9 +22,11 @@ const ReplaySystem = (() => {
   let _paused = false;
   let _speed = 1.0;
   let _playIdx = 0;
-  let _heliCam = false;
+  let _camMode = "tv"; // "tv" | "heli" | "onboard" | "chase"
+  let _photoMode = false;
   let _focusCarIdx = 0; // 0 = jugador, 1..N = rivales
   let _bar = null;
+  let _photoHud = null;
 
   function _getRivalVehs() {
     if (
@@ -93,38 +95,28 @@ const ReplaySystem = (() => {
   function _ensureBar() {
     if (_bar || typeof document === "undefined" || !document.head || !document.body) return _bar;
     const style = document.createElement("style");
-    style.textContent = `
-      #replay-bar {
-        position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-        z-index: 60; display: none; align-items: center; gap: 10px;
-        width: min(760px, 94vw); padding: 10px 14px; border-radius: 12px;
-        background: rgba(9, 13, 22, 0.92); border: 1px solid rgba(250, 204, 21, 0.5);
-        box-shadow: 0 12px 30px rgba(0,0,0,0.6); color: #f8fafc;
-        font: 700 12px/1 system-ui, sans-serif;
-      }
-      #replay-bar.is-open { display: flex; }
-      .rp-btn { background:#1e293b; color:#f8fafc; border:1px solid rgba(255,255,255,0.16); border-radius:7px; padding:6px 10px; font-weight:700; cursor:pointer; }
-      .rp-btn:hover { background:#334155; }
-      .rp-btn.is-on { background:#eab308; color:#0f172a; }
-      #rp-scrub { flex:1; accent-color:#eab308; cursor:pointer; }
-      #rp-time { font-family: ui-monospace, monospace; min-width: 72px; text-align:right; color:#fde047; }
-    `;
+    style.textContent =
+      `#replay-bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:10px;width:min(780px,94vw);padding:10px 14px;border-radius:12px;background:rgba(9,13,22,0.92);border:1px solid rgba(250,204,21,0.5);box-shadow:0 12px 30px rgba(0,0,0,0.6);color:#f8fafc;font:700 12px/1 system-ui,sans-serif}` +
+      `#replay-bar.is-open{display:flex}` +
+      `.rp-btn{background:#1e293b;color:#f8fafc;border:1px solid rgba(255,255,255,0.16);border-radius:7px;padding:6px 10px;font-weight:700;cursor:pointer}` +
+      `.rp-btn:hover{background:#334155}.rp-btn.is-on{background:#eab308;color:#0f172a}` +
+      `#rp-scrub{flex:1;accent-color:#eab308;cursor:pointer}` +
+      `#rp-time{font-family:ui-monospace,monospace;min-width:72px;text-align:right;color:#fde047}`;
     document.head.appendChild(style);
     _bar = document.createElement("div");
     _bar.id = "replay-bar";
     _bar.innerHTML =
+      `<button type="button" class="rp-btn" id="rp-rew" title="Rebobinar 10 s">⏪ -10s</button>` +
       `<button type="button" class="rp-btn" id="rp-play">⏸</button>` +
       `<button type="button" class="rp-btn" id="rp-spd">1.0x</button>` +
       `<input type="range" id="rp-scrub" min="0" max="100" value="0">` +
       `<span id="rp-time">0.0s</span>` +
-      `<button type="button" class="rp-btn" id="rp-cam">🎥 Cam</button>` +
-      `<button type="button" class="rp-btn" id="rp-heli">🚁 Heli</button>` +
+      `<button type="button" class="rp-btn" id="rp-cam">🎥 TV</button>` +
       `<button type="button" class="rp-btn" id="rp-car">🏎️ Coche</button>` +
+      `<button type="button" class="rp-btn" id="rp-photo" title="Modo Foto sin HUD [P]">📸 Foto</button>` +
       `<button type="button" class="rp-btn" id="rp-exit">✕ Salir</button>`;
-    _bar.querySelector("#rp-play").onclick = () => {
-      _paused = !_paused;
-      _syncBar();
-    };
+    _bar.querySelector("#rp-rew").onclick = () => rewindSeconds(10);
+    _bar.querySelector("#rp-play").onclick = () => { _paused = !_paused; _syncBar(); };
     _bar.querySelector("#rp-spd").onclick = () => {
       const speeds = [0.25, 0.5, 1.0, 2.0];
       _speed = speeds[(speeds.indexOf(_speed) + 1) % speeds.length];
@@ -134,43 +126,125 @@ const ReplaySystem = (() => {
       _playIdx = Math.max(0, Math.min(_count - 1, Number(e.target.value) || 0));
       _applyFrame();
     };
-    _bar.querySelector("#rp-cam").onclick = () => {
-      _heliCam = false;
-      if (typeof GS !== "undefined") {
-        GS.cam = (GS.cam + 1) % 4;
-        GS.cut = true;
-        GS.freeCam = false;
-      }
-      _syncBar();
-    };
-    _bar.querySelector("#rp-heli").onclick = () => {
-      _heliCam = !_heliCam;
-      if (typeof GS !== "undefined") GS.freeCam = _heliCam;
-      _syncBar();
-    };
+    _bar.querySelector("#rp-cam").onclick = () => cycleCameraMode();
     _bar.querySelector("#rp-car").onclick = () => {
       const rLen =
         typeof gridManagerInstance !== "undefined" && gridManagerInstance.rivals
           ? gridManagerInstance.rivals.length
           : 0;
       _focusCarIdx = (_focusCarIdx + 1) % (rLen + 1);
-      if (typeof GS !== "undefined") GS.freeCam = _focusCarIdx > 0 || _heliCam;
+      if (typeof GS !== "undefined") GS.freeCam = _focusCarIdx > 0 || _camMode === "heli";
       _applyFrame();
       _syncBar();
     };
+    _bar.querySelector("#rp-photo").onclick = () => togglePhotoMode();
     _bar.querySelector("#rp-exit").onclick = exit;
     document.body.appendChild(_bar);
     return _bar;
   }
 
+  /**
+   * Rebobina la reproducción N segundos hacia atrás.
+   * @param {number} [seconds=30] - Segundos a rebobinar.
+   * @returns {number} Nuevo índice de fotograma.
+   */
+  function rewindSeconds(seconds = 30) {
+    const frames = Math.round(Math.max(1, seconds) / SAMPLE_DT);
+    _playIdx = Math.max(0, _playIdx - frames);
+    _applyFrame();
+    _syncBar();
+    return _playIdx;
+  }
+
+  /**
+   * Alterna entre las cámaras de Replay: TV del circuito, Helicóptero, Onboard y Chase.
+   * @param {string} [mode] - Modo explícito opcional.
+   * @returns {string} Modo de cámara resultante.
+   */
+  function cycleCameraMode(mode) {
+    const modes = ["tv", "heli", "onboard", "chase"];
+    _camMode = mode && modes.includes(mode) ? mode : modes[(modes.indexOf(_camMode) + 1) % modes.length];
+    if (typeof GS !== "undefined") {
+      if (_camMode === "tv") {
+        GS.cam = 2;
+        GS.freeCam = false;
+      } else if (_camMode === "onboard") {
+        GS.cam = 3;
+        GS.freeCam = false;
+      } else if (_camMode === "chase") {
+        GS.cam = 0;
+        GS.freeCam = false;
+      } else {
+        GS.freeCam = true;
+      }
+      GS.cut = true;
+    }
+    _applyFrame();
+    _syncBar();
+    return _camMode;
+  }
+
+  /**
+   * Activa o desactiva el Modo Foto limpio sin HUD, con botón de captura PNG.
+   * @param {boolean} [force] - Estado explícito opcional.
+   * @returns {boolean} Nuevo estado del Modo Foto.
+   */
+  function togglePhotoMode(force) {
+    _photoMode = typeof force === "boolean" ? force : !_photoMode;
+    if (_photoMode) _paused = true;
+    if (typeof hudShow === "function") hudShow(!_photoMode);
+    if (typeof document !== "undefined") {
+      const hideIds = ["hud", "hud-live-telem", "hud-acc-radar", "hud-mirror-badge", "weekend-banner"];
+      for (const id of hideIds) {
+        const el = document.getElementById(id);
+        if (el) el.style.visibility = _photoMode ? "hidden" : "";
+      }
+      if (_photoMode && !_photoHud && document.body) {
+        _photoHud = document.createElement("div");
+        _photoHud.id = "replay-photo-hud";
+        _photoHud.style.cssText =
+          "position:fixed;bottom:16px;right:18px;z-index:65;display:flex;gap:8px;";
+        _photoHud.innerHTML =
+          `<button type="button" class="rp-btn is-on" id="rp-snap">📸 Capturar PNG</button>` +
+          `<button type="button" class="rp-btn" id="rp-photo-exit">✕ Salir Modo Foto</button>`;
+        _photoHud.querySelector("#rp-snap").onclick = captureScreenshot;
+        _photoHud.querySelector("#rp-photo-exit").onclick = () => togglePhotoMode(false);
+        document.body.appendChild(_photoHud);
+      }
+      if (_photoHud) _photoHud.style.display = _photoMode ? "flex" : "none";
+    }
+    _syncBar();
+    return _photoMode;
+  }
+
+  /**
+   * Captura una imagen PNG limpia del canvas WebGPU sin HUD.
+   * @returns {boolean} True si la captura se inició correctamente.
+   */
+  function captureScreenshot() {
+    if (typeof document === "undefined") return false;
+    const cv = document.getElementById("c") || document.querySelector("canvas");
+    if (!cv || typeof cv.toDataURL !== "function") return false;
+    try {
+      const url = cv.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `carreras_photo_${Date.now()}.png`;
+      a.click();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function _syncBar() {
     if (!_bar) return;
-    _bar.classList.toggle("is-open", _active);
+    _bar.classList.toggle("is-open", _active && !_photoMode);
     const playBtn = _bar.querySelector("#rp-play");
     const spdBtn = _bar.querySelector("#rp-spd");
     const scrub = _bar.querySelector("#rp-scrub");
     const tm = _bar.querySelector("#rp-time");
-    const heliBtn = _bar.querySelector("#rp-heli");
+    const camBtn = _bar.querySelector("#rp-cam");
     if (playBtn) playBtn.textContent = _paused ? "▶" : "⏸";
     if (spdBtn) spdBtn.textContent = `${_speed}x`;
     if (scrub) {
@@ -178,7 +252,10 @@ const ReplaySystem = (() => {
       scrub.value = String(Math.floor(_playIdx));
     }
     if (tm) tm.textContent = `${(_playIdx * SAMPLE_DT).toFixed(1)}s`;
-    if (heliBtn) heliBtn.classList.toggle("is-on", _heliCam);
+    if (camBtn) {
+      const lbl = { tv: "🎥 TV", heli: "🚁 Heli", onboard: "🏎️ Onboard", chase: "🎥 Chase" };
+      camBtn.textContent = lbl[_camMode] || "🎥 TV";
+    }
   }
 
   function _applyFrame() {
@@ -252,8 +329,8 @@ const ReplaySystem = (() => {
       tyaw = rv.yaw;
     }
 
-    if ((_heliCam || _focusCarIdx > 0) && typeof setCamera === "function") {
-      if (_heliCam) {
+    if ((_camMode === "heli" || _focusCarIdx > 0) && typeof setCamera === "function") {
+      if (_camMode === "heli") {
         setCamera(
           tx - Math.cos(tyaw) * 18 + 12,
           ty + 22,
@@ -307,19 +384,23 @@ const ReplaySystem = (() => {
     _savedSnapshot = null;
   }
 
-  function enter() {
+  function enter(rewindSec = 30) {
     if (_count < 4) return false;
     _ensureBar();
     _savedSnapshot = _captureLiveState();
     _active = true;
     _paused = false;
+    _photoMode = false;
     _speed = 1.0;
-    _heliCam = false;
+    _camMode = "tv";
     _focusCarIdx = 0;
-    _playIdx = 0;
+    const framesBack = Math.round(Math.max(5, Math.min(60, Number(rewindSec) || 30)) / SAMPLE_DT);
+    _playIdx = Math.max(0, _count - 1 - framesBack);
     if (typeof GS !== "undefined") {
       GS.frozen = true;
       GS.freeCam = false;
+      GS.cam = 2;
+      GS.cut = true;
     }
     if (typeof UI !== "undefined" && UI.el) UI.el.style.display = "none";
     const rf = typeof document !== "undefined" && document.getElementById("race-finish");
@@ -331,8 +412,9 @@ const ReplaySystem = (() => {
 
   function exit() {
     if (!_active) return;
+    if (_photoMode) togglePhotoMode(false);
     _active = false;
-    _heliCam = false;
+    _camMode = "tv";
     _focusCarIdx = 0;
     _restoreLiveState();
     if (typeof GS !== "undefined") {
@@ -354,10 +436,19 @@ const ReplaySystem = (() => {
     _syncBar();
   }
 
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("keydown", (e) => {
+      if (e.code === "F9" && !e.repeat) {
+        if (!_active) enter(30);
+        else exit();
+        e.preventDefault();
+        return;
+      }
       if (!_active) return;
-      if (e.code === "Space") {
+      if (e.code === "KeyP" && !e.repeat) {
+        togglePhotoMode();
+        e.preventDefault();
+      } else if (e.code === "Space") {
         _paused = !_paused;
         _syncBar();
         e.preventDefault();
@@ -384,7 +475,13 @@ const ReplaySystem = (() => {
     enter,
     exit,
     tick,
+    rewindSeconds,
+    cycleCameraMode,
+    togglePhotoMode,
+    captureScreenshot,
     isActive: () => _active,
+    isPhotoMode: () => _photoMode,
+    getCameraMode: () => _camMode,
     hasFrames: () => _count >= 4,
   };
 })();
