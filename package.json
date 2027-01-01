@@ -14,6 +14,7 @@
     "build:cars:affalterbach": "node scripts/build_affalterbach_silberpfeil_gt3.mjs && node scripts/build_affalterbach_silberpfeil_gt3_evo.mjs",
     "build:track": "node scripts/track-pipeline/build_track.mjs",
     "clean:track": "node scripts/clean_track.mjs",
+    "import:ac-car": "node scripts/import_ac_mod.mjs",
     "test": "node tests/run_all.js",
     "test:cars": "node tests/test_cars.js",
     "test:tracks": "node tests/test_tracks.js && node tests/test_track_surface_clearance.js",

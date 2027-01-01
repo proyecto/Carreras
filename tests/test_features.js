@@ -322,6 +322,31 @@ function runFeaturesTestSuite() {
   SC.step(0.4);
   assert(SC.getHour() > h0, "Modo solar dinámico avanza progresivamente la hora solar");
 
+  // 12. Importador 1-Click de Mods de Assetto Corsa (scripts/lib/ac-physics-parser.mjs)
+  const parserSrc = fs
+    .readFileSync(path.join(root, "scripts/lib/ac-physics-parser.mjs"), "utf8")
+    .replace(/export function /g, "function ");
+  const acCtx = vm.createContext({ Math, Number, String, Array, Object, JSON });
+  vm.runInContext(parserSrc, acCtx);
+  const acSpec = acCtx.buildCarrerasCarSpec({
+    uiCar: {
+      name: "Ferrari 296 GT3",
+      brand: "Ferrari",
+      class: "race",
+      specs: { bhp: "600 bhp", torque: "710 Nm", weight: "1250 kg", topspeed: "295 km/h" },
+    },
+    carIni: "[BASIC]\nTOTALMASS=1340 ; con piloto\n",
+    engineIni: "[ENGINE_DATA]\nLIMITER=8000\nMINIMUM=1600\n[TURBO_0]\nMAX_BOOST=1.45\n",
+    powerLut: "2000|420\n4500|690\n6000|710\n7800|580\n",
+    drivetrainIni: "[TRACTION]\nTYPE=RWD\n[GEARS]\nCOUNT=6\nGEAR_R=-3.2\nGEAR_1=3.05\nGEAR_2=2.28\nGEAR_3=1.81\nGEAR_4=1.46\nGEAR_5=1.20\nGEAR_6=0.98\nFINAL=3.52\n",
+    tyresIni: "[FRONT]\nRADIUS=0.342\nDX_REF=1.74\nDY_REF=1.70\n",
+    suspensionsIni: "[BASIC]\nWHEELBASE=2.660\nCG_LOCATION=0.46\n[FRONT]\nTRACK=1.71\n[REAR]\nTRACK=1.70\n",
+    aeroIni: "[WING_0]\nCHORD=1.0\nSPAN=1.9\nCD_GAIN=1.2\nCL_GAIN=1.4\n",
+  });
+  assert(acSpec.id === "ferrari_296_gt3" && acSpec.physics.m === 1340, "Importador AC extrae id y masa real de car.ini");
+  assert(acSpec.physics.gears.length === 6 && acSpec.physics.turboBoostBar === 1.45, "Importador AC parsea 6 marchas y turbo boost");
+  assert(acSpec.physics.revLimitRpm === 8000 && acSpec.hubs.length === 4 && acSpec.dash3d.render3d === true, "Importador AC calibra limitador, 4 hubs y dash3d");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }
