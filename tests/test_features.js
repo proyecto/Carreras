@@ -114,6 +114,63 @@ function runFeaturesTestSuite() {
   drivers = CM.getDriverStandings(st);
   assert(drivers[0].points === 43 && drivers[1].points === 43, "Empate a 43 puntos entre TÚ y V. Rossi");
 
+  // 2. Parrilla GT3 Multimarca Equilibrada (TeamFactory)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/team-factory.js"), "utf8"),
+    ctx,
+  );
+  const all8 = [
+    "mercedes_amg_gt3_evo",
+    "mclaren_720s_gt3",
+    "ford_mustang_gt3",
+    "bmw_m4_gt3",
+    "nissan_gtr_nismo_gt3",
+    "porsche_992_gt3_rs",
+    "lamborghini_huracan_gt3_evo",
+    "munich_sports_nachtfalke_gt3_r",
+  ];
+  const fakeDrivers = Array.from({ length: 30 }, (_, i) => ({
+    id: `drv_${i}`,
+    name: `Driver ${i}`,
+    tier: ["S", "A", "B", "C"][i % 4],
+  }));
+  const gridTeamPool = ctx.TeamFactory.buildRandomTeams(fakeDrivers, 42, all8);
+  const grid8 = ctx.TeamFactory.assignGridBoxes(gridTeamPool, 7, 42, all8, "porsche_992_gt3_rs");
+  const distinctCars = new Set(grid8.drivers.map((d) => d.carId));
+  distinctCars.add("porsche_992_gt3_rs");
+  assert(distinctCars.size === 8, `Parrilla de 8 coches cubre las 8 marcas GT3 (obtenidas: ${distinctCars.size})`);
+
+  // 3. Estrategia de Boxes IA (ai-pit.js)
+  ctx.GAME = { totalLaps: 6, weather: "sun" };
+  ctx.TRK = {
+    L: 5000,
+    pit: { entryS: 4700, laneS0: 4850, laneS1: 300, exitS: 450, side: 1, wallD: 12, outerD: 24, speedLimitKmh: 80 },
+  };
+  ctx.PitSystem = {
+    circSignedDist: (a, b, L) => {
+      let d = ((b - a) % L + L) % L;
+      if (d > L * 0.5) d -= L;
+      return d;
+    },
+    query: (s, d) => ({
+      inPitZone: s >= 4850 || s <= 300,
+      inCorridor: s > 300 && s <= 450,
+      outerLimit: 24,
+    }),
+    getRivalStall: () => ({ s: 100, d: 18, laneD: 14.5, side: 1 }),
+  };
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/ai/ai-pit.js"), "utf8"),
+    ctx,
+  );
+  const aiVeh = { s: 4600, d: 0, laps: 3, tyreWear: [0.65, 0.65, 0.65, 0.65], tyreCompound: "soft", aiPitMode: "RACE", pitStops: 0 };
+  ctx.aiPitGuidance(aiVeh, 0, 50, 0, 7, 7);
+  assert(aiVeh.aiPitMode === "PIT_IN" && aiVeh.aiRaceStop === true, "IA activa parada real PIT_IN por desgaste/ventana");
+  aiVeh.s = 100;
+  aiVeh.aiStopTimer = 0.01;
+  ctx.aiPitGuidance(aiVeh, 0, 0.5, 18, 7, 7);
+  assert(aiVeh.aiPitMode === "PIT_OUT" && aiVeh.pitStops === 1 && aiVeh.tyreCompound === "medium", "IA completa parada en cajón, cambia compuesto y pasa a PIT_OUT");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

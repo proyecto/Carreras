@@ -74,7 +74,15 @@
   function createFromDriver(opts) {
     const { index, slot, driver, baseModel, modelUsage, pose } = opts;
     const rModel = _cloneModel(baseModel, modelUsage || {});
+    if (rModel) rModel._rivalIdx = index || 0;
     const { veh, vin, gs } = _acquireVehicleSlot(index);
+    veh.pitStops = 0;
+    veh.aiDidRacePit = false;
+    veh.aiRaceStop = false;
+    veh.aiStopTimer = 0;
+    veh.tyreCompound =
+      (driver && driver.setup && driver.setup.tyre) ||
+      ["soft", "medium", "hard"][(index || 0) % 3];
 
     // Física propia del modelo real del rival (no heredar VP del coche del jugador)
     if (typeof VP !== "undefined") {

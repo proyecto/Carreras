@@ -218,10 +218,18 @@
     const pickedDrivers = [];
     const gridTeams = [];
 
-    // Box #0 -> Equipo del jugador (Tú + 1 compañero IA con el mismo coche que el jugador)
+    // Box #0 -> Equipo del jugador (solo añade compañero si la parrilla supera el número de marcas)
     const pSrc = shuffledTeams[0];
     const resolvedPlayerCar =
       playerCarId || (pSrc && pSrc.carId) || carIds[0] || null;
+    // Equilibrado multimarca real: priorizar que aparezcan todos los modelos GT3 del catálogo
+    const otherCars = _shuffle(
+      carIds.filter((id) => id !== resolvedPlayerCar),
+      rnd,
+    );
+    const orderedBrandCycle = otherCars.concat(resolvedPlayerCar ? [resolvedPlayerCar] : []);
+    const onePerBrand = carIds.length > 1 && n <= carIds.length;
+    const brandCursor = { idx: 0 };
     const playerTeam = pSrc
       ? Object.assign({}, pSrc, {
           boxIndex: 0,
@@ -231,7 +239,7 @@
       : null;
     if (playerTeam) {
       gridTeams.push(playerTeam);
-      const mate = pSrc.drivers && pSrc.drivers[0];
+      const mate = !onePerBrand && pSrc.drivers && pSrc.drivers[0];
       if (mate && pickedDrivers.length < n) {
         const assignedMate = df
           ? df.assignToTeam(mate, playerTeam, 0, true)
@@ -249,7 +257,7 @@
       }
     }
 
-    // Boxes #1..#14 -> Equipos completos de 2 corredores (ambos llevan el coche de su equipo)
+    // Boxes #1..#14 -> Reparto equilibrado entre todas las marcas GT3 activas
     for (
       let t = 1;
       t < shuffledTeams.length && t < maxTeams && pickedDrivers.length < n;
@@ -258,8 +266,9 @@
       const srcTeam = shuffledTeams[t];
       const boxIdx = t;
       const teamCar =
-        (srcTeam && srcTeam.carId) ||
-        (carIds.length > 0 ? carIds[t % carIds.length] : null);
+        orderedBrandCycle.length > 0
+          ? orderedBrandCycle[brandCursor.idx++ % orderedBrandCycle.length]
+          : (srcTeam && srcTeam.carId) || null;
       const gTeam = Object.assign({}, srcTeam, {
         boxIndex: boxIdx,
         carId: teamCar,
@@ -267,7 +276,8 @@
       });
       gridTeams.push(gTeam);
       const members = (srcTeam && srcTeam.drivers) || [];
-      for (let m = 0; m < members.length && pickedDrivers.length < n; m++) {
+      const limit = onePerBrand ? 1 : members.length;
+      for (let m = 0; m < limit && pickedDrivers.length < n; m++) {
         const assigned = df
           ? df.assignToTeam(members[m], gTeam, boxIdx, false)
           : Object.assign({}, members[m], {
