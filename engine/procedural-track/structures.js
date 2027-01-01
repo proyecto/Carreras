@@ -225,6 +225,23 @@ function buildProceduralGrandstand(trk, set, sampleTerrain = null) {
         d0: -Math.abs(stand.d0),
       },
     );
+    // Pantalla gigante LED broadcast junto a la grada principal
+    const scrStart = mb.nv;
+    const scrS = stand.s1 + 9.0;
+    const scrD = -(Math.abs(stand.d0) - 1.2);
+    mb.mat(1, 0, 0, 0).color(0.22, 0.24, 0.26);
+    mb.box(scrS - 2.6, 2.2, scrD, 0.35, 4.4, 0.35);
+    mb.box(scrS + 2.6, 2.2, scrD, 0.35, 4.4, 0.35);
+    mb.box(scrS, 6.4, scrD - 0.22, 7.4, 4.3, 0.42);
+    mb.mat(19, 0, 0, 0).color(1, 1, 1);
+    mb.quad(
+      scrS - 3.4, 4.5, scrD + 0.04,
+      scrS + 3.4, 4.5, scrD + 0.04,
+      scrS + 3.4, 8.3, scrD + 0.04,
+      scrS - 3.4, 8.3, scrD + 0.04,
+      0, 0, 1, 0, 1, 1, 0, 1,
+    );
+    toTrackMain(mb, scrStart);
   }
 
   // Gradas adicionales en chicanes, rectas y horquillas (coordenadas absolutas s0..s1)

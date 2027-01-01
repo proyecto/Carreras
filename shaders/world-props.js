@@ -79,8 +79,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let drip = smoothstep(0.55, 0.8, textureSample(tNoise, sLin, vec2f(pu.x * 2.1, 0.37)).b) * (1.0 - fy) * (1.0 - fy);
     c *= 1.0 - 0.3 * drip;
     let hgC = wp.y - wmHeight(wp.xz);
-    c = mix(c, c * 0.5 + vec3f(0.03, 0.026, 0.02), (1.0 - smoothstep(0.03, 0.55, hgC)) * (0.35 + 0.5 * n1.g) * step(hgC, 3.0));
-    s.albedo = mix(c, c * 0.4, max(j * 0.8, hole * 0.8)); s.rough = 0.74 + 0.2 * wth.g; s.ao *= 1.0 - max(j * 0.4, hole * 0.5);
+    let baseGrimeC = (1.0 - smoothstep(0.03, 0.72, hgC)) * step(hgC, 3.0);
+    c = mix(c, c * 0.45 + vec3f(0.025, 0.022, 0.018), baseGrimeC * (0.45 + 0.45 * n1.g));
+    s.albedo = mix(c, c * 0.4, max(j * 0.8, hole * 0.8)); s.rough = 0.74 + 0.2 * wth.g; s.ao *= (1.0 - max(j * 0.4, hole * 0.5)) * (1.0 - baseGrimeC * 0.36);
     bump = (vec3f(n2.r, n2.g, n2.b) - 0.5) * 0.1 * near;
   } else if (id == 4u || id == 15u || id == 12u) {
     var fade = smoothstep(150.0, 190.0, dist);
@@ -164,10 +165,30 @@ fn surf(in: V2F, ff: bool) -> Surface {
       s.albedo = c * (1.0 - 0.45 * sh); s.rough = mix(0.55, 0.38, fr); s.metal = mix(0.6, 0.85, fr) * (1.0 - rust * 0.5); s.ao *= 1.0 - 0.35 * sh;
     }
   } else if (id == 8u) {
+    // Asientos individuales de grada con variación tonal por butaca, respaldo moldeado y brillo plástico
+    let seatIdx = floor(in.uv.x / 0.52);
+    let seatHash = fract(sin(seatIdx * 127.1 + floor(wp.y * 1.4) * 311.7) * 43758.5453);
     let u = fract(in.uv.x / 0.52); let aa = max(fwidth(in.uv.x / 0.52), 0.004);
-    let gap = 1.0 - smoothstep(0.045, 0.045 + aa, min(u, 1.0 - u));
-    s.albedo = mix(in.col.rgb * (0.85 + 0.2 * n1.r), vec3f(0.035), gap * (1.0 - smoothstep(60.0, 140.0, dist)) + 0.12 * smoothstep(60.0, 140.0, dist));
-    s.rough = 0.42; s.ao *= 1.0 - gap * 0.4;
+    let gap = 1.0 - smoothstep(0.055, 0.055 + aa, min(u, 1.0 - u));
+    let cup = 0.86 + 0.22 * sin(u * 3.14159);
+    let seatCol = in.col.rgb * (0.76 + 0.44 * seatHash) * cup;
+    s.albedo = mix(seatCol, vec3f(0.025), gap * (1.0 - smoothstep(60.0, 145.0, dist)) + 0.14 * smoothstep(60.0, 145.0, dist));
+    s.rough = 0.34 + 0.16 * seatHash; s.ao *= (1.0 - gap * 0.48) * (0.78 + 0.22 * cup);
+  } else if (id == 19u) {
+    // Pantalla gigante LED broadcast junto a gradas (matriz de píxeles + bandas animadas + bandera FIA)
+    let pix = 0.78 + 0.22 * smoothstep(0.15, 0.45, abs(fract(in.uv.x * 28.0) - 0.5)) * smoothstep(0.15, 0.45, abs(fract(in.uv.y * 16.0) - 0.5));
+    let scan = 0.90 + 0.10 * sin(in.uv.y * 42.0 - F.misc.x * 4.5);
+    let fl = F.shadowSplit.w;
+    let blink = step(0.0, sin(F.wind.w * 9.0));
+    var scr = mix(vec3f(0.04, 0.09, 0.18), vec3f(0.10, 0.32, 0.65), step(0.72, in.uv.y));
+    let bar = step(0.08, in.uv.x) * step(in.uv.x, 0.45 + 0.32 * sin(F.misc.x * 0.8 + floor(in.uv.y * 6.0) * 1.7));
+    scr = mix(scr, vec3f(0.88, 0.92, 0.96), bar * step(0.18, fract(in.uv.y * 6.0)) * step(fract(in.uv.y * 6.0), 0.55) * step(in.uv.y, 0.70));
+    if (fl > 0.5 && fl < 1.5) { scr = mix(vec3f(0.15, 0.11, 0.0), vec3f(1.0, 0.80, 0.04), blink); }
+    else if (fl >= 1.5) { scr = mix(vec3f(0.02, 0.08, 0.20), vec3f(0.12, 0.62, 1.0), blink); }
+    let nightK = step(0.5, F.sunDir.w);
+    s.albedo = scr * pix * scan;
+    s.emissive = mix(0.85, 1.65, nightK) * pix;
+    s.rough = 0.22;
   } else if (id == 9u) {
     let ph = in.uv.y / 0.19 * 6.2832; let aa = fwidth(in.uv.y / 0.19);
     let k = 1.0 - smoothstep(0.25, 0.9, aa);
@@ -205,7 +226,10 @@ fn surf(in: V2F, ff: bool) -> Surface {
     let streak = textureSample(tNoise, sLin, vec2f(a * 0.9, wp.y * 0.06)).g;
     var c = in.col.rgb * (0.82 + 0.22 * n1.r) * (0.78 + 0.34 * streak) * (1.0 + 0.07 * sin(ph) * k);
     c = mix(c, c * 0.35, seam * 0.8);
-    s.albedo = c; s.rough = 0.36 + 0.2 * n2.g; s.metal = 0.45; s.ao *= 1.0 - seam * 0.3 - 0.12 * (0.5 - 0.5 * sin(ph)) * k;
+    let hgF = wp.y - wmHeight(wp.xz);
+    let baseGrimeF = (1.0 - smoothstep(0.04, 0.75, hgF)) * step(hgF, 3.0);
+    c = mix(c, c * 0.5 + vec3f(0.03, 0.026, 0.022), baseGrimeF * 0.55);
+    s.albedo = c; s.rough = 0.36 + 0.2 * n2.g; s.metal = 0.45; s.ao *= (1.0 - seam * 0.3 - 0.12 * (0.5 - 0.5 * sin(ph)) * k) * (1.0 - baseGrimeF * 0.32);
     s.normal = normalize(N + tg * cos(ph) * 0.3 * k);
   } else {
     s.albedo = in.col.rgb;
