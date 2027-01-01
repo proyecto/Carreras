@@ -292,15 +292,22 @@ async function bootSimulation(autoDrive) {
     if (typeof window !== "undefined") window.__nightMode = isNight;
 
     const weatherParam = typeof Q !== "undefined" ? Q.get("weather") : null;
-    const isWet =
+    const rawWeather =
       weatherParam !== null
-        ? weatherParam === "wet" || weatherParam === "rain" || weatherParam === "1"
+        ? weatherParam
         : typeof window !== "undefined" && typeof window.__weather === "string"
-          ? window.__weather === "wet"
-          : saved.weather === "wet";
-    GAME.weather = isWet ? "wet" : "dry";
-    GAME.trackGrip = isWet ? 0.97 : 0.97; // Green (97%) -> Fast (98.5%) -> Optimum (100%)
+          ? window.__weather
+          : saved.weather || "dry";
+    const resolvedWeather =
+      rawWeather === "wet" || rawWeather === "rain" || rawWeather === "1"
+        ? "wet"
+        : rawWeather === "dynamic"
+          ? "dynamic"
+          : "dry";
+    GAME.weather = resolvedWeather;
+    GAME.trackGrip = 0.97; // Green (97%) -> Fast (98.5%) -> Optimum (100%)
     GAME.trackRubberKm = 0;
+    if (typeof WeatherSystem !== "undefined") WeatherSystem.reset(resolvedWeather);
     if (typeof window !== "undefined") window.__weather = GAME.weather;
 
     if (rivalEnabled) {

@@ -15,7 +15,10 @@
  * @returns {string} Siguiente compuesto recomendado.
  */
 function aiNextCompound(current) {
-  if (typeof GAME !== "undefined" && GAME && GAME.weather === "rain") return "wet";
+  const wetNow =
+    (typeof WeatherSystem !== "undefined" && WeatherSystem.getWetness() > 0.35) ||
+    (typeof GAME !== "undefined" && GAME && GAME.weather === "wet");
+  if (wetNow) return "wet";
   if (current === "soft") return "medium";
   if (current === "medium") return "hard";
   return "medium";

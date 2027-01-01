@@ -27,6 +27,7 @@ const CockpitMirrorHUD = (() => {
   let _casBadge = null;
   let _lastOverlapL = false;
   let _lastOverlapR = false;
+  const _proxOut = { active: false, left: false, right: false };
 
   /**
    * Establece o alterna el modo de retrovisor en cabina.
@@ -128,7 +129,10 @@ const CockpitMirrorHUD = (() => {
     if (!playerVeh || !Array.isArray(rivals) || !rivals.length) {
       _lastOverlapL = false;
       _lastOverlapR = false;
-      return { active, left, right };
+      _proxOut.active = false;
+      _proxOut.left = false;
+      _proxOut.right = false;
+      return _proxOut;
     }
     const px = playerVeh.x || 0;
     const pz = playerVeh.z || 0;
@@ -153,7 +157,10 @@ const CockpitMirrorHUD = (() => {
     }
     _lastOverlapL = left;
     _lastOverlapR = right;
-    return { active, left, right };
+    _proxOut.active = active;
+    _proxOut.left = left;
+    _proxOut.right = right;
+    return _proxOut;
   }
 
   /**
@@ -170,7 +177,7 @@ const CockpitMirrorHUD = (() => {
       return;
     }
     _ensureDOM();
-    _applyMirrorLayout();
+    if (_mode === "cas_m3" || _mode === "off") _applyMirrorLayout();
 
     const isCockpit = typeof GS !== "undefined" && GS.cam === 3;
     if (_casBadge) {

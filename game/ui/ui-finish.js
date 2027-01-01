@@ -106,6 +106,7 @@ function rfBuildResults(payload) {
     {
       isPlayer: true,
       driverName: pDriver,
+      teamName: (typeof VEH !== "undefined" && VEH && VEH.teamName) || pCarName,
       carName: pCarName,
       finished: !playerDnf,
       dnf: playerDnf,
@@ -162,6 +163,11 @@ function rfBuildResults(payload) {
         rows.push({
           isPlayer: false,
           driverName: r.driverName || r.name || `Rival #${i + 1}`,
+          teamName:
+            (r.veh && r.veh.teamName) ||
+            (r.driver && r.driver.teamName) ||
+            r.carName ||
+            "GT3",
           carName:
             r.carName ||
             (r.model && (r.model.name || r.model.id)) ||

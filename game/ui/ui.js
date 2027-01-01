@@ -151,8 +151,8 @@ function uiInit() {
       ? GAME.weather
       : typeof window !== "undefined" && typeof window.__weather === "string"
         ? window.__weather
-        : saved.weather === "wet"
-          ? "wet"
+        : saved.weather === "wet" || saved.weather === "dynamic"
+          ? saved.weather
           : "dry";
   UI.selSessionMode =
     typeof GAME !== "undefined" && typeof GAME.sessionMode === "string"
@@ -185,7 +185,7 @@ function uiInit() {
         totalLaps: UI.selTotalLaps,
         night: !!UI.selNight,
         ghost: !!UI.selGhost,
-        weather: UI.selWeather === "wet" ? "wet" : "dry",
+        weather: UI.selWeather === "wet" || UI.selWeather === "dynamic" ? UI.selWeather : "dry",
         sessionMode: UI.selSessionMode || "race",
       });
       if (typeof window !== "undefined") {
@@ -197,7 +197,7 @@ function uiInit() {
         window.__totalLaps = UI.selTotalLaps;
         window.__nightMode = !!UI.selNight;
         window.__ghostEnabled = !!UI.selGhost;
-        window.__weather = UI.selWeather === "wet" ? "wet" : "dry";
+        window.__weather = UI.selWeather === "wet" || UI.selWeather === "dynamic" ? UI.selWeather : "dry";
         window.__sessionMode = UI.selSessionMode || "race";
       }
       UI.el.style.display = "none";

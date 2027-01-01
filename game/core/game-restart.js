@@ -26,6 +26,8 @@ function gameRestart() {
   if (typeof resetVehicleSectors === "function") resetVehicleSectors(V);
   if (typeof GAME !== "undefined" && GAME) {
     GAME.bestSectors = [Infinity, Infinity, Infinity];
+    if (typeof WeatherSystem !== "undefined") WeatherSystem.reset(GAME.weather || "dry");
+    if (typeof LiveTelemetryHUD !== "undefined") LiveTelemetryHUD.reset();
     if (GAME.weather === "wet" && typeof TyreModel !== "undefined") {
       TyreModel.setCompound(V, "wet");
       V.pitTargetCompound = "wet";
