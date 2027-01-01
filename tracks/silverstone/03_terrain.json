@@ -1,0 +1,19 @@
+{
+  "biome": "parkland",
+  "terrain": {
+    "type": "parkland"
+  },
+  "ambient": {
+    "sunYaw": 0.82,
+    "sunElev": 0.58
+  },
+  "foliage": {
+    "baseL": 0.14,
+    "baseR": 0.14,
+    "addL": [],
+    "clearL": [],
+    "addR": [],
+    "clearR": []
+  },
+  "embankments": []
+}

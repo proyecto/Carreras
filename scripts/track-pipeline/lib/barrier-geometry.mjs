@@ -228,3 +228,26 @@ export function enforceSmoothBarriers(bar, road, maxStepM = 4.0) {
     }
   }
 }
+
+/**
+ * Acota el muro de pista en el tramo de entrada a boxes (entryS..laneS0) para evitar
+ * que una escapatoria previa invada el corredor de boxes.
+ * @param {Array<number>} bar - Array de barrera del lado del pit (modificado in-place).
+ * @param {Array<number>} road - Array de semianchos de calzada de ese lado.
+ * @param {object|null} pit - Especificación de pit lane.
+ * @param {number} ds - Paso de muestreo en metros.
+ * @returns {void}
+ */
+export function clampPitEntryBarriers(bar, road, pit, ds) {
+  if (!pit || !Number.isFinite(pit.entryS) || !Number.isFinite(pit.laneS0)) return;
+  const n = bar.length;
+  const totalL = n * ds;
+  const maxD = Math.max((pit.outerD || 24.0) + 5.0, 33.0);
+  const span = (((pit.laneS0 - pit.entryS) % totalL) + totalL) % totalL;
+  const steps = Math.ceil(span / ds);
+  for (let k = 0; k <= steps; k++) {
+    const idx = Math.round((((pit.entryS + k * ds) % totalL) + totalL) % totalL / ds) % n;
+    const minD = road[idx] + 0.5;
+    if (bar[idx] > maxD) bar[idx] = round2(Math.max(minD, maxD));
+  }
+}

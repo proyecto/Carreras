@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Piratella",
+    "s0": 0.0,
+    "s1": 4868.0,
+    "sMid": 156.0
+  },
+  {
+    "name": "Acque Minerali",
+    "s0": 304.0,
+    "s1": 524.0,
+    "sMid": 432.0
+  },
+  {
+    "name": "Gresini",
+    "s0": 924.0,
+    "s1": 984.0,
+    "sMid": 960.0
+  },
+  {
+    "name": "Rivazza",
+    "s0": 1688.0,
+    "s1": 1876.0,
+    "sMid": 1780.0
+  },
+  {
+    "name": "Variante Bassa",
+    "s0": 2372.0,
+    "s1": 2516.0,
+    "sMid": 2380.0
+  },
+  {
+    "name": "Variante Tamburello",
+    "s0": 3160.0,
+    "s1": 3404.0,
+    "sMid": 3248.0
+  },
+  {
+    "name": "Variante Villeneuve",
+    "s0": 3796.0,
+    "s1": 3932.0,
+    "sMid": 3884.0
+  },
+  {
+    "name": "Tosa",
+    "s0": 4136.0,
+    "s1": 4256.0,
+    "sMid": 4204.0
+  }
+]

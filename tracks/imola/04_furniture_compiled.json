@@ -1,0 +1,3042 @@
+{
+  "schemaVersion": 1,
+  "phase": 3,
+  "pit": {
+    "bldS0": 2244,
+    "bldS1": 2700,
+    "bldD0": 25.2,
+    "bldD1": 38.2,
+    "nBays": 36,
+    "wallColor": [
+      0.14,
+      0.56,
+      0.22
+    ]
+  },
+  "startLightsS": null,
+  "pitBuildingModel": "standard_pit_building",
+  "pitBuildingParams": {
+    "upperFloors": 2,
+    "hTotal": 14.2,
+    "roofColor": [
+      0.88,
+      0.89,
+      0.91
+    ],
+    "claddingColor": [
+      0.86,
+      0.87,
+      0.89
+    ],
+    "upperPillarColor": [
+      0.9,
+      0.91,
+      0.93
+    ],
+    "slantedFacade": true,
+    "podiumOverhang": true,
+    "podiumS": 2278,
+    "timingTower": {
+      "s": 2202,
+      "side": -1,
+      "d": 20.5,
+      "height": 22,
+      "radius": 3.4
+    }
+  },
+  "crowdModels": [],
+  "standModel": "modular_tent_grandstand",
+  "standColors": null,
+  "streetLightModel": null,
+  "stand": {},
+  "stands": [
+    {
+      "name": "Tribuna D",
+      "model": "modular_open_grandstand",
+      "s0": 440,
+      "s1": 452,
+      "d0": 55.4,
+      "d1": 65.4,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.1296,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.268,
+          0.58,
+          0.285
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "Tribuna E",
+      "model": "modular_open_grandstand",
+      "s0": 456,
+      "s1": 520,
+      "d0": 52.4,
+      "d1": 62.4,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.074,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.257,
+          0.58,
+          0.218
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "Tribuna F",
+      "model": "modular_open_grandstand",
+      "s0": 520,
+      "s1": 560,
+      "d0": 43.25,
+      "d1": 53.25,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.4165,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.412,
+          0.58,
+          0.301
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "grandstand",
+      "model": "standard_grandstand",
+      "s0": 1528,
+      "s1": 1568,
+      "d0": 17.5,
+      "d1": 27.6,
+      "side": 1,
+      "straight": true,
+      "yawOffset": 0.0928,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.479,
+          0.534,
+          0.377
+        ],
+        "seatColors": [
+          [
+            0.479,
+            0.534,
+            0.377
+          ],
+          [
+            0.84,
+            0.853,
+            0.814
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    },
+    {
+      "name": "grandstand",
+      "model": "standard_grandstand",
+      "s0": 1568,
+      "s1": 1604,
+      "d0": 19.3,
+      "d1": 29.84,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.006,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    },
+    {
+      "name": "Tribuna I",
+      "model": "modular_open_grandstand",
+      "s0": 2244,
+      "s1": 2364,
+      "d0": 43.25,
+      "d1": 53.25,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.1763,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.233,
+          0.58,
+          0.259
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "Tribuna M",
+      "model": "modular_open_grandstand",
+      "s0": 2472,
+      "s1": 2556,
+      "d0": 43.25,
+      "d1": 53.25,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.1806,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.88,
+          0.88,
+          0.9
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "Tribuna A",
+      "model": "standard_grandstand",
+      "s0": 2584,
+      "s1": 2756,
+      "d0": 42.55,
+      "d1": 62.93,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0182,
+      "rows": 21,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_open_grandstand",
+      "s0": 2972,
+      "s1": 2996,
+      "d0": 64.1,
+      "d1": 74.1,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.5462,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.139,
+          0.58,
+          0.227
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_open_grandstand",
+      "s0": 3016,
+      "s1": 3040,
+      "d0": 37.3,
+      "d1": 47.3,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.5454,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.139,
+          0.58,
+          0.253
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "grandstand",
+      "model": "modular_open_grandstand",
+      "s0": 4188.24,
+      "s1": 4211.76,
+      "d0": 58.3,
+      "d1": 68.3,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.521,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.139,
+          0.58,
+          0.311
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "grandstand",
+      "model": "standard_grandstand",
+      "s0": 4191.19,
+      "s1": 4244.81,
+      "d0": 21.1,
+      "d1": 31.28,
+      "side": 1,
+      "straight": true,
+      "yawOffset": -0.7099,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    }
+  ],
+  "bridges": [
+    {
+      "name": "Viale dei Colli",
+      "model": "fia_pedestrian_bridge",
+      "s": 1516,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Pórtico Recta T6",
+      "model": "sponsor_gantry",
+      "s": 2005.6,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Pórtico Recta T13",
+      "model": "sponsor_gantry",
+      "s": 3628.2,
+      "bannerSlot": 1
+    }
+  ],
+  "catchFences": [
+    {
+      "model": "fia_catch_fence",
+      "s0": 434,
+      "s1": 458,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 450,
+      "s1": 526,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 514,
+      "s1": 566,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1522,
+      "s1": 1574,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1562,
+      "s1": 1610,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2238,
+      "s1": 2370,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2466,
+      "s1": 2562,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2578,
+      "s1": 2762,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4185.19,
+      "s1": 4250.81,
+      "side": 1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3684,
+      "s1": 3788,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3792,
+      "s1": 4028,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4028,
+      "s1": 4168,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4228,
+      "s1": 4476,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4452,
+      "s1": 4692,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 96,
+      "s1": 368,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 372,
+      "s1": 476,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 480,
+      "s1": 604,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 604,
+      "s1": 960,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 972,
+      "s1": 1168,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1184,
+      "s1": 1428,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1436,
+      "s1": 1524,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1656,
+      "s1": 1684,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1972,
+      "s1": 2196,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2732,
+      "s1": 2764,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3004,
+      "s1": 3080,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4088,
+      "s1": 4136,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4128,
+      "s1": 4312,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4312,
+      "s1": 4564,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4560,
+      "s1": 4656,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4652,
+      "s1": 4744,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 100,
+      "s1": 304,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 768,
+      "s1": 916,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1160,
+      "s1": 1540,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1540,
+      "s1": 1780,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1780,
+      "s1": 1876,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1900,
+      "s1": 1944,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1936,
+      "s1": 2096,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2160,
+      "s1": 2288,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3360,
+      "s1": 3640,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3080,
+      "s1": 3176,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 972,
+      "s1": 1064,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1616,
+      "s1": 1656,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1524,
+      "s1": 1652,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2104,
+      "s1": 2160,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4692,
+      "s1": 4800,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2764,
+      "s1": 2852,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 576,
+      "s1": 768,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4028,
+      "s1": 4052,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2648,
+      "s1": 2704,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4028,
+      "s1": 4168,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2996,
+      "s1": 3144,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2752,
+      "s1": 2976,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3528,
+      "s1": 3684,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2996,
+      "s1": 3056,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2936,
+      "s1": 2976,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2996,
+      "s1": 3212,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4000,
+      "s1": 4028,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4028,
+      "s1": 4096,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4004,
+      "s1": 4028,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 4664,
+      "s1": 4792,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 264,
+      "s1": 600,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 600,
+      "s1": 732,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2024,
+      "s1": 2128,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2552,
+      "s1": 2584,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 624,
+      "s1": 916,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1244,
+      "s1": 1512,
+      "side": -1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1160,
+      "s1": 1244,
+      "side": -1,
+      "withWall": true
+    }
+  ],
+  "paddockProps": [
+    {
+      "name": "Torre Aruba.it",
+      "model": "fia_control_tower",
+      "s": 2726,
+      "side": 1,
+      "d": 22.4
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 3498,
+      "side": -1,
+      "d": 73.7
+    },
+    {
+      "name": "residential",
+      "model": "ardennes_chalet",
+      "s": 3658,
+      "side": -1,
+      "d": 125.9,
+      "followTerrain": true,
+      "onEmbankment": true
+    }
+  ],
+  "osmBuildings": [
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -79.18,
+      "cz": 437.39,
+      "length": 17.98,
+      "width": 17.25,
+      "ux": -0.9942,
+      "uz": 0.1072,
+      "s": 28,
+      "side": 1,
+      "d0": 84.9,
+      "footprint": [
+        [
+          -89.05,
+          429.78
+        ],
+        [
+          -71.17,
+          427.86
+        ],
+        [
+          -69.32,
+          445
+        ],
+        [
+          -87.2,
+          446.93
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -207.09,
+      "cz": 373.94,
+      "length": 23.13,
+      "width": 12.61,
+      "ux": -0.9452,
+      "uz": 0.3266,
+      "s": 46,
+      "side": -1,
+      "d0": 31.5,
+      "footprint": [
+        [
+          -220.08,
+          371.77
+        ],
+        [
+          -198.22,
+          364.2
+        ],
+        [
+          -194.1,
+          376.13
+        ],
+        [
+          -215.96,
+          383.68
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -97.51,
+      "cz": 360.61,
+      "length": 20.61,
+      "width": 12.97,
+      "ux": 0.504,
+      "uz": -0.8637,
+      "s": 76,
+      "side": 1,
+      "d0": 50.7,
+      "footprint": [
+        [
+          -97.92,
+          348.44
+        ],
+        [
+          -86.72,
+          354.98
+        ],
+        [
+          -97.11,
+          372.77
+        ],
+        [
+          -108.31,
+          366.24
+        ]
+      ]
+    },
+    {
+      "name": "school",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -62.21,
+      "cz": 286.92,
+      "length": 67.4,
+      "width": 49.67,
+      "ux": -0.025,
+      "uz": 0.9997,
+      "s": 130,
+      "side": 1,
+      "d0": 71.4,
+      "footprint": [
+        [
+          -58.79,
+          253.31
+        ],
+        [
+          -36.53,
+          253.85
+        ],
+        [
+          -36.82,
+          265.46
+        ],
+        [
+          -41.79,
+          265.33
+        ],
+        [
+          -42.23,
+          283.46
+        ],
+        [
+          -50.37,
+          283.26
+        ],
+        [
+          -50.59,
+          292.48
+        ],
+        [
+          -38.53,
+          292.79
+        ],
+        [
+          -39.01,
+          312.58
+        ],
+        [
+          -41.7,
+          312.51
+        ],
+        [
+          -41.91,
+          321.12
+        ],
+        [
+          -61.06,
+          320.66
+        ],
+        [
+          -61,
+          317.71
+        ],
+        [
+          -86.3,
+          317.09
+        ],
+        [
+          -86.01,
+          305.04
+        ],
+        [
+          -59.7,
+          305.68
+        ],
+        [
+          -59.54,
+          298.86
+        ],
+        [
+          -87.32,
+          298.19
+        ],
+        [
+          -86.86,
+          279.26
+        ],
+        [
+          -55.76,
+          280.03
+        ],
+        [
+          -55.37,
+          264.17
+        ],
+        [
+          -59.05,
+          264.08
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 188.62,
+      "cz": 81.53,
+      "length": 26.71,
+      "width": 15.52,
+      "ux": 0.9998,
+      "uz": -0.0217,
+      "s": 758,
+      "side": 1,
+      "d0": 31.3,
+      "footprint": [
+        [
+          175.1,
+          74.06
+        ],
+        [
+          201.79,
+          73.48
+        ],
+        [
+          202.07,
+          86
+        ],
+        [
+          185.03,
+          86.37
+        ],
+        [
+          185.1,
+          89.37
+        ],
+        [
+          175.43,
+          89.57
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 455.41,
+      "cz": -39.67,
+      "length": 14.96,
+      "width": 12.58,
+      "ux": 0.2246,
+      "uz": 0.9744,
+      "s": 1080,
+      "side": -1,
+      "d0": 69.7,
+      "footprint": [
+        [
+          459.86,
+          -48.37
+        ],
+        [
+          463.22,
+          -33.8
+        ],
+        [
+          450.96,
+          -30.97
+        ],
+        [
+          447.61,
+          -45.54
+        ]
+      ]
+    },
+    {
+      "name": "church",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 642.03,
+      "cz": 10.51,
+      "length": 16.54,
+      "width": 9.71,
+      "ux": -0.1875,
+      "uz": -0.9823,
+      "s": 1224,
+      "side": 1,
+      "d0": 41.2,
+      "footprint": [
+        [
+          635.71,
+          3.29
+        ],
+        [
+          645.24,
+          1.47
+        ],
+        [
+          648.34,
+          17.72
+        ],
+        [
+          638.81,
+          19.54
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 753.33,
+      "cz": -29.2,
+      "length": 22.19,
+      "width": 16.44,
+      "ux": 0.987,
+      "uz": -0.1607,
+      "s": 1326,
+      "side": 1,
+      "d0": 78.6,
+      "footprint": [
+        [
+          744.55,
+          -36.09
+        ],
+        [
+          760.83,
+          -38.75
+        ],
+        [
+          761.45,
+          -34.94
+        ],
+        [
+          763.58,
+          -35.29
+        ],
+        [
+          764.99,
+          -26.61
+        ],
+        [
+          761.49,
+          -26.05
+        ],
+        [
+          762.11,
+          -22.3
+        ],
+        [
+          747.49,
+          -19.91
+        ],
+        [
+          746.78,
+          -24.25
+        ],
+        [
+          743,
+          -23.63
+        ],
+        [
+          742.13,
+          -28.97
+        ],
+        [
+          745.62,
+          -29.53
+        ]
+      ]
+    },
+    {
+      "name": "Zona A",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 815.46,
+      "cz": -283.82,
+      "length": 26.18,
+      "width": 11.37,
+      "ux": 0.9161,
+      "uz": -0.4008,
+      "s": 1536,
+      "side": -1,
+      "d0": 44.6,
+      "footprint": [
+        [
+          801.19,
+          -283.78
+        ],
+        [
+          805.84,
+          -273.4
+        ],
+        [
+          829.73,
+          -283.86
+        ],
+        [
+          825.27,
+          -293.94
+        ]
+      ]
+    },
+    {
+      "name": "Zona E",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 867.73,
+      "cz": -225.43,
+      "length": 13.01,
+      "width": 10,
+      "ux": 0.9098,
+      "uz": -0.4151,
+      "s": 1548,
+      "side": 1,
+      "d0": 19.3,
+      "footprint": [
+        [
+          871.57,
+          -232.68
+        ],
+        [
+          859.74,
+          -227.28
+        ],
+        [
+          863.89,
+          -218.19
+        ],
+        [
+          875.73,
+          -223.59
+        ]
+      ]
+    },
+    {
+      "name": "Zona D",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 878.4,
+      "cz": -230.33,
+      "length": 10.01,
+      "width": 9.92,
+      "ux": 0.4155,
+      "uz": 0.9096,
+      "s": 1562,
+      "side": 1,
+      "d0": 20.3,
+      "footprint": [
+        [
+          880.83,
+          -236.95
+        ],
+        [
+          884.99,
+          -227.85
+        ],
+        [
+          875.97,
+          -223.72
+        ],
+        [
+          871.81,
+          -232.82
+        ]
+      ]
+    },
+    {
+      "name": "Zona C",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 889.21,
+      "cz": -236.21,
+      "length": 10.46,
+      "width": 9.95,
+      "ux": 0.4095,
+      "uz": 0.9123,
+      "s": 1574,
+      "side": 1,
+      "d0": 19.4,
+      "footprint": [
+        [
+          891.61,
+          -243.02
+        ],
+        [
+          895.89,
+          -233.47
+        ],
+        [
+          886.82,
+          -229.41
+        ],
+        [
+          882.53,
+          -238.94
+        ]
+      ]
+    },
+    {
+      "name": "Zona B",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 900.03,
+      "cz": -241.16,
+      "length": 12.95,
+      "width": 10.46,
+      "ux": 0.9124,
+      "uz": -0.4094,
+      "s": 1586,
+      "side": 1,
+      "d0": 19.3,
+      "footprint": [
+        [
+          903.79,
+          -248.57
+        ],
+        [
+          891.98,
+          -243.28
+        ],
+        [
+          896.27,
+          -233.74
+        ],
+        [
+          908.08,
+          -239.04
+        ]
+      ]
+    },
+    {
+      "name": "Zona A",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 911.08,
+      "cz": -246.06,
+      "length": 10.46,
+      "width": 10.23,
+      "ux": 0.4099,
+      "uz": 0.9121,
+      "s": 1600,
+      "side": 1,
+      "d0": 19.3,
+      "footprint": [
+        [
+          904.27,
+          -248.73
+        ],
+        [
+          913.61,
+          -252.92
+        ],
+        [
+          917.89,
+          -243.38
+        ],
+        [
+          908.55,
+          -239.2
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1017.37,
+      "cz": -248.19,
+      "length": 27.2,
+      "width": 11.43,
+      "ux": -0.5645,
+      "uz": -0.8255,
+      "s": 1694,
+      "side": 1,
+      "d0": 50.5,
+      "footprint": [
+        [
+          1004.97,
+          -256.19
+        ],
+        [
+          1014.4,
+          -262.64
+        ],
+        [
+          1023.88,
+          -248.79
+        ],
+        [
+          1021.93,
+          -247.46
+        ],
+        [
+          1027.81,
+          -238.86
+        ],
+        [
+          1020.33,
+          -233.74
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1055.38,
+      "cz": -244.97,
+      "length": 17.57,
+      "width": 17.04,
+      "ux": -0.8299,
+      "uz": 0.5579,
+      "s": 1706,
+      "side": 1,
+      "d0": 78.8,
+      "footprint": [
+        [
+          1043.34,
+          -247.14
+        ],
+        [
+          1051.34,
+          -252.52
+        ],
+        [
+          1053.07,
+          -249.94
+        ],
+        [
+          1059.65,
+          -254.36
+        ],
+        [
+          1063.81,
+          -248.18
+        ],
+        [
+          1060.76,
+          -246.13
+        ],
+        [
+          1064.38,
+          -240.76
+        ],
+        [
+          1056.65,
+          -235.56
+        ],
+        [
+          1051.14,
+          -243.76
+        ],
+        [
+          1047.34,
+          -241.2
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1047.44,
+      "cz": -288.82,
+      "length": 14.83,
+      "width": 13.07,
+      "ux": 0.3892,
+      "uz": 0.9211,
+      "s": 1712,
+      "side": 1,
+      "d0": 43.2,
+      "footprint": [
+        [
+          1038.54,
+          -293.11
+        ],
+        [
+          1050.58,
+          -298.2
+        ],
+        [
+          1056.35,
+          -284.54
+        ],
+        [
+          1044.31,
+          -279.45
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1070.61,
+      "cz": -295.06,
+      "length": 15.75,
+      "width": 12.7,
+      "ux": -0.4335,
+      "uz": -0.9012,
+      "s": 1718,
+      "side": 1,
+      "d0": 60.8,
+      "footprint": [
+        [
+          1061.47,
+          -299.41
+        ],
+        [
+          1072.92,
+          -304.9
+        ],
+        [
+          1079.75,
+          -290.72
+        ],
+        [
+          1068.3,
+          -285.21
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1089.12,
+      "cz": -370.92,
+      "length": 19.23,
+      "width": 10.97,
+      "ux": -0.6621,
+      "uz": -0.7495,
+      "s": 1740,
+      "side": 1,
+      "d0": 80.9,
+      "footprint": [
+        [
+          1078.64,
+          -374.5
+        ],
+        [
+          1086.87,
+          -381.76
+        ],
+        [
+          1099.59,
+          -367.35
+        ],
+        [
+          1091.37,
+          -360.08
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1070.47,
+      "cz": -405.01,
+      "length": 34.82,
+      "width": 29.61,
+      "ux": 0.6121,
+      "uz": 0.7908,
+      "s": 1768,
+      "side": 1,
+      "d0": 67,
+      "footprint": [
+        [
+          1048.11,
+          -409.72
+        ],
+        [
+          1058.13,
+          -417.47
+        ],
+        [
+          1069.95,
+          -402.19
+        ],
+        [
+          1083.35,
+          -412.56
+        ],
+        [
+          1089.99,
+          -403.97
+        ],
+        [
+          1086.22,
+          -401.06
+        ],
+        [
+          1089.07,
+          -397.38
+        ],
+        [
+          1077.46,
+          -388.4
+        ],
+        [
+          1070.46,
+          -397.45
+        ],
+        [
+          1062.42,
+          -391.23
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1032.14,
+      "cz": -435.56,
+      "length": 20.27,
+      "width": 9.33,
+      "ux": 0.6591,
+      "uz": 0.7521,
+      "s": 1810,
+      "side": 1,
+      "d0": 55,
+      "footprint": [
+        [
+          1028.98,
+          -446.25
+        ],
+        [
+          1042.33,
+          -431.01
+        ],
+        [
+          1035.32,
+          -424.87
+        ],
+        [
+          1021.96,
+          -440.1
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 1050.92,
+      "cz": -447.39,
+      "length": 23.09,
+      "width": 12.02,
+      "ux": 0.6602,
+      "uz": 0.7511,
+      "s": 1812,
+      "side": 1,
+      "d0": 75.5,
+      "footprint": [
+        [
+          1038.79,
+          -452.1
+        ],
+        [
+          1047.82,
+          -460.03
+        ],
+        [
+          1063.06,
+          -442.69
+        ],
+        [
+          1054.03,
+          -434.77
+        ]
+      ]
+    },
+    {
+      "name": "Medical Center",
+      "style": "modern_glass",
+      "height": 10.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 935.34,
+      "cz": -503.21,
+      "length": 28.72,
+      "width": 24.79,
+      "ux": 0.9336,
+      "uz": -0.3583,
+      "s": 1862,
+      "side": 1,
+      "d0": 54,
+      "footprint": [
+        [
+          917.49,
+          -509.64
+        ],
+        [
+          928.64,
+          -512.45
+        ],
+        [
+          929.54,
+          -509.89
+        ],
+        [
+          945.29,
+          -516.82
+        ],
+        [
+          952.99,
+          -497.32
+        ],
+        [
+          938.71,
+          -491.23
+        ],
+        [
+          936.2,
+          -497.45
+        ],
+        [
+          923.98,
+          -492.73
+        ]
+      ]
+    },
+    {
+      "name": "Zona B",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 811.42,
+      "cz": -311.22,
+      "length": 52.86,
+      "width": 30.53,
+      "ux": 0.0511,
+      "uz": 0.9987,
+      "s": 2032,
+      "side": -1,
+      "d0": 44.2,
+      "footprint": [
+        [
+          797.42,
+          -286.24
+        ],
+        [
+          799.81,
+          -285.88
+        ],
+        [
+          801,
+          -284.23
+        ],
+        [
+          827.52,
+          -295.41
+        ],
+        [
+          821.9,
+          -305.01
+        ],
+        [
+          823.76,
+          -306.15
+        ],
+        [
+          818.24,
+          -315.32
+        ],
+        [
+          808.02,
+          -315.95
+        ],
+        [
+          806.54,
+          -335.96
+        ],
+        [
+          794.83,
+          -336.83
+        ]
+      ]
+    },
+    {
+      "name": "Zona C",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 785.52,
+      "cz": -311.06,
+      "length": 50.66,
+      "width": 20.49,
+      "ux": 0.0511,
+      "uz": 0.9987,
+      "s": 2050,
+      "side": -1,
+      "d0": 37.9,
+      "footprint": [
+        [
+          774.03,
+          -335.23
+        ],
+        [
+          794.46,
+          -336.88
+        ],
+        [
+          797.05,
+          -286.28
+        ],
+        [
+          776.82,
+          -286.92
+        ]
+      ]
+    },
+    {
+      "name": "Zona D",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 768.84,
+      "cz": -310.77,
+      "length": 48.4,
+      "width": 12.56,
+      "ux": -0.0578,
+      "uz": -0.9983,
+      "s": 2066,
+      "side": -1,
+      "d0": 34.1,
+      "footprint": [
+        [
+          764.15,
+          -288.85
+        ],
+        [
+          776.5,
+          -286.97
+        ],
+        [
+          773.71,
+          -335.29
+        ],
+        [
+          761.2,
+          -334.11
+        ]
+      ]
+    },
+    {
+      "name": "Zona E",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 756.05,
+      "cz": -311.24,
+      "length": 45.35,
+      "width": 12.63,
+      "ux": 0.065,
+      "uz": 0.9979,
+      "s": 2078,
+      "side": -1,
+      "d0": 31.4,
+      "footprint": [
+        [
+          748.77,
+          -332.03
+        ],
+        [
+          760.88,
+          -334.28
+        ],
+        [
+          763.83,
+          -289.02
+        ],
+        [
+          751.18,
+          -289
+        ]
+      ]
+    },
+    {
+      "name": "Zona F",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 739.68,
+      "cz": -309.79,
+      "length": 43.09,
+      "width": 19.87,
+      "ux": -0.0559,
+      "uz": -0.9984,
+      "s": 2092,
+      "side": -1,
+      "d0": 28.6,
+      "footprint": [
+        [
+          731.2,
+          -287.78
+        ],
+        [
+          739.8,
+          -288.8
+        ],
+        [
+          750.8,
+          -288.84
+        ],
+        [
+          748.39,
+          -331.86
+        ],
+        [
+          728.76,
+          -326.97
+        ]
+      ]
+    },
+    {
+      "name": "Zona G",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 709.34,
+      "cz": -304.2,
+      "length": 42.67,
+      "width": 40.91,
+      "ux": 0.062,
+      "uz": 0.9981,
+      "s": 2120,
+      "side": -1,
+      "d0": 28.6,
+      "footprint": [
+        [
+          726.22,
+          -283.88
+        ],
+        [
+          689.51,
+          -293.45
+        ],
+        [
+          703.28,
+          -316.39
+        ],
+        [
+          728.44,
+          -326.76
+        ],
+        [
+          730.87,
+          -287.57
+        ],
+        [
+          727.6,
+          -286.41
+        ]
+      ]
+    },
+    {
+      "name": "Zona H",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 712.81,
+      "cz": -281.76,
+      "length": 25,
+      "width": 10.02,
+      "ux": 0.9675,
+      "uz": 0.2527,
+      "s": 2128,
+      "side": -1,
+      "d0": 55.1,
+      "footprint": [
+        [
+          699.45,
+          -280.07
+        ],
+        [
+          705.07,
+          -288.97
+        ],
+        [
+          726.17,
+          -283.45
+        ],
+        [
+          723.93,
+          -279.99
+        ],
+        [
+          714.09,
+          -276.28
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 417.79,
+      "cz": -235.55,
+      "length": 18.48,
+      "width": 11.57,
+      "ux": -0.2056,
+      "uz": 0.9786,
+      "s": 2402,
+      "side": -1,
+      "d0": 79.7,
+      "footprint": [
+        [
+          414.03,
+          -245.78
+        ],
+        [
+          425.35,
+          -243.4
+        ],
+        [
+          421.55,
+          -225.31
+        ],
+        [
+          410.23,
+          -227.7
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 353.78,
+      "cz": -255.59,
+      "length": 20.54,
+      "width": 9.38,
+      "ux": -0.9812,
+      "uz": -0.1931,
+      "s": 2466,
+      "side": -1,
+      "d0": 63.7,
+      "footprint": [
+        [
+          344.62,
+          -262.17
+        ],
+        [
+          364.77,
+          -258.21
+        ],
+        [
+          362.95,
+          -249
+        ],
+        [
+          342.8,
+          -252.97
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -764.38,
+      "cz": 456.06,
+      "length": 16.94,
+      "width": 13,
+      "ux": 0.9293,
+      "uz": -0.3693,
+      "s": 4114,
+      "side": -1,
+      "d0": 31.8,
+      "footprint": [
+        [
+          -774.65,
+          453.15
+        ],
+        [
+          -758.91,
+          446.9
+        ],
+        [
+          -754.12,
+          458.98
+        ],
+        [
+          -769.85,
+          465.23
+        ]
+      ]
+    },
+    {
+      "name": "Zona C",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -861.6,
+      "cz": 535.71,
+      "length": 19.24,
+      "width": 10.16,
+      "ux": -0.9987,
+      "uz": -0.0501,
+      "s": 4212,
+      "side": 1,
+      "d0": 36.8,
+      "footprint": [
+        [
+          -851.74,
+          531.12
+        ],
+        [
+          -870.95,
+          530.15
+        ],
+        [
+          -871.4,
+          540.3
+        ],
+        [
+          -852.26,
+          541.26
+        ]
+      ]
+    },
+    {
+      "name": "Zona B",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -842.15,
+      "cz": 536.68,
+      "length": 18.88,
+      "width": 10.16,
+      "ux": 0.9988,
+      "uz": 0.0499,
+      "s": 4218,
+      "side": 1,
+      "d0": 24.9,
+      "footprint": [
+        [
+          -832.48,
+          532.08
+        ],
+        [
+          -851.31,
+          531.15
+        ],
+        [
+          -851.83,
+          541.29
+        ],
+        [
+          -832.97,
+          542.23
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -405.55,
+      "cz": 530.3,
+      "length": 21.68,
+      "width": 10.59,
+      "ux": 0.1475,
+      "uz": -0.9891,
+      "s": 4646,
+      "side": 1,
+      "d0": 42.2,
+      "footprint": [
+        [
+          -409.19,
+          518.8
+        ],
+        [
+          -398.71,
+          520.36
+        ],
+        [
+          -401.92,
+          541.79
+        ],
+        [
+          -412.38,
+          540.23
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -378.98,
+      "cz": 531.71,
+      "length": 24.04,
+      "width": 12.67,
+      "ux": 0.9879,
+      "uz": 0.1553,
+      "s": 4676,
+      "side": 1,
+      "d0": 43.5,
+      "footprint": [
+        [
+          -389.87,
+          523.59
+        ],
+        [
+          -366.13,
+          527.32
+        ],
+        [
+          -368.1,
+          539.83
+        ],
+        [
+          -391.84,
+          536.11
+        ]
+      ]
+    }
+  ],
+  "marshalPosts": [
+    {
+      "name": "Puesto FIA Frenada T1",
+      "model": "fia_marshal_post",
+      "s": 638,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T4",
+      "model": "fia_marshal_post",
+      "s": 1278,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T6",
+      "model": "fia_marshal_post",
+      "s": 1646,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T7",
+      "model": "fia_marshal_post",
+      "s": 2270,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T10",
+      "model": "fia_marshal_post",
+      "s": 2686,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T13",
+      "model": "fia_marshal_post",
+      "s": 3338,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA T14",
+      "model": "fia_marshal_post",
+      "s": 3916,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T16",
+      "model": "fia_marshal_post",
+      "s": 4268,
+      "side": 1,
+      "led": "green"
+    }
+  ],
+  "billboards": [
+    {
+      "model": "trackside_billboard",
+      "s": 240,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 854,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 1468,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2082,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 3
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2696,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3310,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3924,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 4538,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 3
+    }
+  ],
+  "signageBanners": [
+    {
+      "bg": "#0d3d22",
+      "top": "#f2c300",
+      "bot": "#d41e24",
+      "title": "GT3 CHAMPIONSHIP",
+      "sub": "ENDURANCE WORLD SERIES",
+      "flag": true
+    },
+    {
+      "bg": "#10284e",
+      "top": "#28a9e0",
+      "bot": "#f2c300",
+      "title": "SECTOR 1",
+      "sub": "FIA GRADE 1 CIRCUIT",
+      "flag": false
+    },
+    {
+      "bg": "#1b1f26",
+      "top": "#d41e24",
+      "bot": "#f2f4f7",
+      "title": "OFFICIAL TIMING",
+      "sub": "TELEMETRY · LIVE",
+      "check": true
+    },
+    {
+      "bg": "#7a1216",
+      "top": "#f2c300",
+      "bot": "#14171c",
+      "title": "MOTORSPORT ARENA",
+      "sub": "300 KM/H · FULL THROTTLE",
+      "flag": true
+    }
+  ],
+  "signageBoards": [
+    {
+      "bg": "#0e4225",
+      "acc": "#f2c300",
+      "main": "GT3 WORLD SERIES",
+      "sub": "FIA GRADE 1 · ENDURANCE",
+      "style": "flag"
+    },
+    {
+      "bg": "#b5181e",
+      "acc": "#ffffff",
+      "main": "24H CHAMPIONSHIP",
+      "sub": "OFFICIAL RACING SERIES",
+      "style": "check"
+    },
+    {
+      "bg": "#14161a",
+      "acc": "#f5c800",
+      "main": "PIRELLO  P ZERO",
+      "sub": "OFFICIAL TYRE SUPPLIER",
+      "style": "stripe"
+    },
+    {
+      "bg": "#123060",
+      "acc": "#e62429",
+      "main": "APEX MOTORSPORT",
+      "sub": "INTERNATIONAL GRAND PRIX",
+      "style": "flag"
+    },
+    {
+      "bg": "#101216",
+      "acc": "#f2c300",
+      "main": "RACING CLUB",
+      "sub": "DRIVE TO THE LIMIT",
+      "style": "flag"
+    }
+  ],
+  "standingCrowds": [
+    {
+      "name": "Pelouse T1",
+      "s0": 649,
+      "s1": 727,
+      "side": 1,
+      "d0": 27.3,
+      "d1": 35.3,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T3",
+      "s0": 845,
+      "s1": 919,
+      "side": 1,
+      "d0": 29.3,
+      "d1": 37.3,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T5",
+      "s0": 1369,
+      "s1": 1447,
+      "side": -1,
+      "d0": 41.3,
+      "d1": 49.3,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T7",
+      "s0": 2281,
+      "s1": 2391,
+      "side": 1,
+      "d0": 29.3,
+      "d1": 37.3,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T9",
+      "s0": 2457,
+      "s1": 2515,
+      "side": 1,
+      "d0": 22.3,
+      "d1": 30.3,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T11",
+      "s0": 2809,
+      "s1": 2883,
+      "side": -1,
+      "d0": 57.8,
+      "d1": 65.8,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T13",
+      "s0": 3317,
+      "s1": 3411,
+      "side": 1,
+      "d0": 45.3,
+      "d1": 53.3,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T15",
+      "s0": 4089,
+      "s1": 4179,
+      "side": 1,
+      "d0": 45.3,
+      "d1": 53.3,
+      "density": 0.72
+    }
+  ],
+  "kerbColors": [
+    [
+      0.82,
+      0.1,
+      0.1
+    ],
+    [
+      0.94,
+      0.94,
+      0.94
+    ],
+    [
+      0.09,
+      0.52,
+      0.22
+    ]
+  ],
+  "fiaVergeColor": [
+    0.09,
+    0.48,
+    0.18
+  ],
+  "runoffAccentColors": [
+    [
+      0.12,
+      0.5,
+      0.22
+    ],
+    [
+      0.84,
+      0.14,
+      0.12
+    ]
+  ],
+  "caravanPark": {
+    "name": "Trackside Parking",
+    "source": "osm_way_116344282",
+    "side": 1,
+    "s0": 976,
+    "s1": 1124,
+    "d0": 42.2,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 20,
+    "perpendicular": true,
+    "tents": 0
+  },
+  "caravanParks": [
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_116344282",
+      "side": 1,
+      "s0": 976,
+      "s1": 1124,
+      "d0": 42.2,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 20,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_60890963",
+      "side": -1,
+      "s0": 2580,
+      "s1": 2868,
+      "d0": 16,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 38,
+      "perpendicular": true,
+      "tents": 0
+    }
+  ]
+}

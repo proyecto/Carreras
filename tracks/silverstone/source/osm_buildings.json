@@ -1,0 +1,273 @@
+[
+  {
+    "source": "osm_way_227342495",
+    "name": "International Paddock",
+    "building": "grandstand",
+    "kind": "grandstand",
+    "style": "covered_grandstand",
+    "s": 690.0,
+    "s0": 672.0,
+    "s1": 708.0,
+    "side": -1,
+    "d": 45.7,
+    "d0": 3.5,
+    "d1": 95.8,
+    "cx": -10.59,
+    "cz": -290.51,
+    "length": 103.37,
+    "width": 16.21,
+    "ux": -0.9992,
+    "uz": -0.0397,
+    "yawOffset": 1.1731,
+    "height": 11.0,
+    "roofShape": "skillion",
+    "area": 1243.9,
+    "footprint": [
+      [
+        -62.07,
+        -296.71
+      ],
+      [
+        -61.43,
+        -284.5
+      ],
+      [
+        24.36,
+        -281.01
+      ],
+      [
+        28.33,
+        -281.22
+      ],
+      [
+        40.91,
+        -284.83
+      ],
+      [
+        37.45,
+        -296.71
+      ],
+      [
+        24.45,
+        -293.27
+      ]
+    ],
+    "satArch": {
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
+  },
+  {
+    "source": "osm_way_298420868",
+    "name": "transportation",
+    "building": "transportation",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 970.0,
+    "s0": 968.0,
+    "s1": 972.0,
+    "side": -1,
+    "d": 65.8,
+    "d0": 61.6,
+    "d1": 70.0,
+    "cx": 315.36,
+    "cz": -314.97,
+    "length": 7.9,
+    "width": 3.07,
+    "ux": -0.7559,
+    "uz": 0.6547,
+    "yawOffset": 1.1078,
+    "height": 8.8,
+    "roofShape": "flat",
+    "area": 24.2,
+    "footprint": [
+      [
+        313.37,
+        -311.23
+      ],
+      [
+        319.34,
+        -316.39
+      ],
+      [
+        317.34,
+        -318.72
+      ],
+      [
+        311.37,
+        -313.54
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_169852620",
+    "name": "Workshop",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "concrete_office",
+    "s": 1170.0,
+    "s0": 1128.0,
+    "s1": 1212.0,
+    "side": -1,
+    "d": 10.5,
+    "d0": 4.9,
+    "d1": 33.1,
+    "cx": 291.73,
+    "cz": -105.36,
+    "length": 66.7,
+    "width": 41.3,
+    "ux": 0.1428,
+    "uz": -0.9898,
+    "yawOffset": 0.8509,
+    "height": 8.0,
+    "roofShape": "flat",
+    "area": 2279.1,
+    "footprint": [
+      [
+        276.05,
+        -141.32
+      ],
+      [
+        296.93,
+        -138.3
+      ],
+      [
+        293.57,
+        -114.99
+      ],
+      [
+        313.56,
+        -112.11
+      ],
+      [
+        307.4,
+        -69.41
+      ],
+      [
+        266.52,
+        -75.3
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_169852619",
+    "name": "Silverstone Experience Centre",
+    "building": "commercial",
+    "kind": "circuit_building",
+    "style": "modern_glass",
+    "s": 1218.0,
+    "s0": 1200.0,
+    "s1": 1236.0,
+    "side": -1,
+    "d": 19.8,
+    "d0": 0.5,
+    "d1": 39.3,
+    "cx": 279.74,
+    "cz": -54.39,
+    "length": 30.71,
+    "width": 24.55,
+    "ux": 0.9894,
+    "uz": 0.145,
+    "yawOffset": 0.7243,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 754.0,
+    "footprint": [
+      [
+        296.72,
+        -64.31
+      ],
+      [
+        293.15,
+        -40.01
+      ],
+      [
+        262.77,
+        -44.47
+      ],
+      [
+        266.33,
+        -68.76
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_436789622",
+    "name": "Stowe Complex",
+    "building": "commercial",
+    "kind": "circuit_building",
+    "style": "modern_glass",
+    "s": 1326.0,
+    "s0": 1276.0,
+    "s1": 1376.0,
+    "side": 1,
+    "d": 71.7,
+    "d0": 47.6,
+    "d1": 95.6,
+    "cx": 144.7,
+    "cz": -12.54,
+    "length": 105.26,
+    "width": 12.31,
+    "ux": 0.1138,
+    "uz": -0.9935,
+    "yawOffset": -0.3553,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 1268.2,
+    "footprint": [
+      [
+        144.83,
+        40.45
+      ],
+      [
+        156.79,
+        -64.05
+      ],
+      [
+        144.57,
+        -65.52
+      ],
+      [
+        133.11,
+        38.46
+      ]
+    ]
+  }
+]

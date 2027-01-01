@@ -1,0 +1,36 @@
+{
+  "source": "OSM + Esri World Imagery",
+  "grandstandsCount": 0,
+  "pitBuildingsCount": 1,
+  "pitBuildings": [
+    {
+      "name": "yes",
+      "length": 81.66,
+      "width": 9.08,
+      "upperFloors": 1,
+      "hTotal": 10.5,
+      "nBays": 12,
+      "roofColor": [
+        0.65,
+        0.63,
+        0.626
+      ],
+      "claddingColor": [
+        0.76,
+        0.78,
+        0.81
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": false,
+      "podiumOverhang": false,
+      "accentCores": null,
+      "satConfidence": "high"
+    }
+  ],
+  "grandstands": []
+}

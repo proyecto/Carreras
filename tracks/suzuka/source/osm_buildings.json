@@ -1,0 +1,325 @@
+[
+  {
+    "source": "osm_way_184410557",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 858.0,
+    "s0": 856.0,
+    "s1": 860.0,
+    "side": 1,
+    "d": 26.8,
+    "d0": 21.6,
+    "d1": 34.5,
+    "cx": -345.41,
+    "cz": -95.69,
+    "length": 15.72,
+    "width": 4.97,
+    "ux": -0.2347,
+    "uz": 0.9721,
+    "yawOffset": -0.883,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 78.2,
+    "footprint": [
+      [
+        -349.67,
+        -88.64
+      ],
+      [
+        -345.98,
+        -103.91
+      ],
+      [
+        -341.15,
+        -102.74
+      ],
+      [
+        -344.84,
+        -87.46
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_184410556",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 880.0,
+    "s0": 876.0,
+    "s1": 884.0,
+    "side": 1,
+    "d": 16.3,
+    "d0": 11.9,
+    "d1": 20.7,
+    "cx": -345.04,
+    "cz": -45.54,
+    "length": 8.5,
+    "width": 5.86,
+    "ux": -0.0852,
+    "uz": -0.9964,
+    "yawOffset": 0.4121,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 49.7,
+    "footprint": [
+      [
+        -347.59,
+        -41.07
+      ],
+      [
+        -348.32,
+        -49.52
+      ],
+      [
+        -342.48,
+        -50.01
+      ],
+      [
+        -341.75,
+        -41.56
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_184410555",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 886.0,
+    "s0": 884.0,
+    "s1": 888.0,
+    "side": 1,
+    "d": 18.9,
+    "d0": 14.0,
+    "d1": 23.5,
+    "cx": -342.1,
+    "cz": -37.13,
+    "length": 7.81,
+    "width": 5.41,
+    "ux": -0.9957,
+    "uz": 0.093,
+    "yawOffset": -0.8794,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 42.2,
+    "footprint": [
+      [
+        -338.47,
+        -40.19
+      ],
+      [
+        -337.96,
+        -34.8
+      ],
+      [
+        -345.73,
+        -34.07
+      ],
+      [
+        -346.24,
+        -39.46
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_184410553",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 890.0,
+    "s0": 888.0,
+    "s1": 892.0,
+    "side": 1,
+    "d": 12.8,
+    "d0": 8.9,
+    "d1": 16.5,
+    "cx": -334.29,
+    "cz": -37.81,
+    "length": 6.69,
+    "width": 3.76,
+    "ux": -0.9919,
+    "uz": 0.127,
+    "yawOffset": -0.9135,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 25.2,
+    "footprint": [
+      [
+        -331.21,
+        -40.1
+      ],
+      [
+        -330.74,
+        -36.37
+      ],
+      [
+        -337.37,
+        -35.52
+      ],
+      [
+        -337.84,
+        -39.25
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_184410552",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 912.0,
+    "s0": 908.0,
+    "s1": 916.0,
+    "side": 1,
+    "d": 28.6,
+    "d0": 26.4,
+    "d1": 31.0,
+    "cx": -324.35,
+    "cz": -9.7,
+    "length": 6.37,
+    "width": 3.32,
+    "ux": 0.924,
+    "uz": 0.3824,
+    "yawOffset": -0.2041,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 21.1,
+    "footprint": [
+      [
+        -320.77,
+        -10.02
+      ],
+      [
+        -322.05,
+        -6.95
+      ],
+      [
+        -327.93,
+        -9.39
+      ],
+      [
+        -326.66,
+        -12.45
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_184415313",
+    "name": "yes",
+    "building": "yes",
+    "kind": "circuit_building",
+    "style": "paddock_garage",
+    "s": 946.0,
+    "s0": 944.0,
+    "s1": 948.0,
+    "side": 1,
+    "d": 34.2,
+    "d0": 30.7,
+    "d1": 37.7,
+    "cx": -293.51,
+    "cz": 15.07,
+    "length": 5.77,
+    "width": 5.43,
+    "ux": -0.6943,
+    "uz": -0.7197,
+    "yawOffset": 0.3322,
+    "height": 5.5,
+    "roofShape": "flat",
+    "area": 31.3,
+    "footprint": [
+      [
+        -293.45,
+        19.03
+      ],
+      [
+        -297.46,
+        14.88
+      ],
+      [
+        -293.56,
+        11.11
+      ],
+      [
+        -289.55,
+        15.26
+      ]
+    ]
+  },
+  {
+    "source": "osm_way_184415311",
+    "name": "yes",
+    "building": "yes",
+    "kind": "pit_building",
+    "style": "modern_glass",
+    "s": 986.0,
+    "s0": 948.0,
+    "s1": 1024.0,
+    "side": 1,
+    "d": 48.3,
+    "d0": 28.2,
+    "d1": 70.1,
+    "cx": -258.52,
+    "cz": 44.46,
+    "length": 81.66,
+    "width": 9.08,
+    "ux": 0.7165,
+    "uz": 0.6976,
+    "yawOffset": 0.4579,
+    "height": 10.5,
+    "roofShape": "flat",
+    "area": 741.6,
+    "footprint": [
+      [
+        -226.1,
+        69.69
+      ],
+      [
+        -232.44,
+        76.19
+      ],
+      [
+        -290.94,
+        19.23
+      ],
+      [
+        -288.28,
+        16.51
+      ],
+      [
+        -284.61,
+        12.73
+      ]
+    ],
+    "satArch": {
+      "upperFloors": 1,
+      "hTotal": 10.5,
+      "nBays": 12,
+      "roofColor": [
+        0.65,
+        0.63,
+        0.626
+      ],
+      "claddingColor": [
+        0.76,
+        0.78,
+        0.81
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": false,
+      "podiumOverhang": false,
+      "accentCores": null,
+      "satConfidence": "high"
+    }
+  }
+]

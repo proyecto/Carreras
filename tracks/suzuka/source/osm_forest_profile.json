@@ -1,0 +1,38 @@
+{
+  "baseL": 0.14,
+  "baseR": 0.14,
+  "addL": [
+    {
+      "name": "OSM Forest 210..280",
+      "s0": 210,
+      "s1": 280,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 875..1225",
+      "s0": 875,
+      "s1": 1225,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearL": [],
+  "addR": [
+    {
+      "name": "OSM Forest 140..210",
+      "s0": 140,
+      "s1": 210,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 630..910",
+      "s0": 630,
+      "s1": 910,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearR": []
+}

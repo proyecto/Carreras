@@ -22,5 +22,29 @@
     "specs": "5.794 km · Importado automáticamente",
     "json": "models/tracks/monza_gp.json",
     "active": true
+  },
+  {
+    "id": "imola_gp",
+    "name": "Autodromo Enzo e Dino Ferrari",
+    "subtitle": "Imola GP · OSM + DEM",
+    "specs": "4.909 km · 19 curvas · Autodromo Enzo e Dino Ferrari",
+    "json": "models/tracks/imola_gp.json",
+    "active": true
+  },
+  {
+    "id": "suzuka_gp",
+    "name": "Suzuka International Racing Course",
+    "subtitle": "Suzuka Circuit · TUMFTM + DEM + OSM",
+    "specs": "5.807 km · 18 curvas · Figure-8 GP",
+    "json": "models/tracks/suzuka_gp.json",
+    "active": true
+  },
+  {
+    "id": "silverstone_gp",
+    "name": "Silverstone GP",
+    "subtitle": "Silverstone GP · TUMFTM + DEM + OSM",
+    "specs": "5.891 km · 18 curvas · GP Circuit",
+    "json": "models/tracks/silverstone_gp.json",
+    "active": true
   }
 ]

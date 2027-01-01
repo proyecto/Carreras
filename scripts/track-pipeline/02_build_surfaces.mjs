@@ -19,6 +19,7 @@ import { windowS } from "../lib/tracks/spline.mjs";
 import {
   applyBarrierAngles,
   clampBarriersAgainstTrack,
+  clampPitEntryBarriers,
   enforceSmoothBarriers,
 } from "./lib/barrier-geometry.mjs";
 import { computeOptimalAiLine } from "./lib/ai-line-builder.mjs";
@@ -443,6 +444,7 @@ export function buildSurfaces(trackDir) {
   // Segunda pasada anti-pliegue por si el suavizado elevó un vértice en chicane cerrada
   clampBarriersAgainstTrack(c1.points, roadL, roadR, barL, -1);
   clampBarriersAgainstTrack(c1.points, roadL, roadR, barR, 1);
+  if (pit) clampPitEntryBarriers(pit.side < 0 ? barL : barR, pit.side < 0 ? roadL : roadR, pit, ds);
 
   // Recalibrar gravL/gravR por si alguna barrera angular redujo o amplió barL/barR
   for (let i = 0; i < n; i++) {

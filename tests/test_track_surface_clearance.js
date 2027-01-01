@@ -104,7 +104,7 @@ function runTrackSurfaceClearanceSuite() {
 
       for (const d of [0, -rL * 0.85, rR * 0.85]) {
         ctx.trackPos(s, d, pOut);
-        const gy = ctx.hfAt(pOut[0], pOut[2]);
+        const gy = ctx.hfAt(pOut[0], pOut[2], i);
         const expectedMin = pOut[1] - bk * Math.abs(d);
         const sink = expectedMin - gy;
         if (sink > worstRoadSink) {

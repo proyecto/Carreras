@@ -1,0 +1,156 @@
+{
+  "runoffZonesL": [
+    {
+      "name": "OSM Gravel 320..560",
+      "s0": 320,
+      "s1": 560,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 960..980",
+      "s0": 960,
+      "s1": 980,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 1000..1020",
+      "s0": 1000,
+      "s1": 1020,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 1600..1780",
+      "s0": 1600,
+      "s1": 1780,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 2220..2500",
+      "s0": 2220,
+      "s1": 2500,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 3240..3340",
+      "s0": 3240,
+      "s1": 3340,
+      "ramp": 40,
+      "extra": 15.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 3900..4000",
+      "s0": 3900,
+      "s1": 4000,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    }
+  ],
+  "runoffZonesR": [
+    {
+      "name": "OSM Gravel 0..200",
+      "s0": 0,
+      "s1": 200,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 1700..1820",
+      "s0": 1700,
+      "s1": 1820,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 1840..1980",
+      "s0": 1840,
+      "s1": 1980,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 3180..3540",
+      "s0": 3180,
+      "s1": 3540,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 3800..4000",
+      "s0": 3800,
+      "s1": 4000,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 4140..4240",
+      "s0": 4140,
+      "s1": 4240,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 4820..4840",
+      "s0": 4820,
+      "s1": 4840,
+      "ramp": 40,
+      "extra": 15.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 4860..4904",
+      "s0": 4860,
+      "s1": 4904,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    }
+  ]
+}

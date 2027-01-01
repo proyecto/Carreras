@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "phase": 3,
+  "pit": null,
+  "startLightsS": null,
+  "pitBuildingModel": null,
+  "pitBuildingParams": null,
+  "crowdModels": [],
+  "standModel": "modular_tent_grandstand",
+  "standColors": null,
+  "streetLightModel": null,
+  "stand": {},
+  "stands": [
+    {
+      "name": "International Paddock",
+      "model": "standard_grandstand",
+      "s0": 638.32,
+      "s1": 741.68,
+      "d0": 43.54,
+      "d1": 59.75,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 1.1731,
+      "rows": 17,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    }
+  ],
+  "bridges": [
+    {
+      "name": "Pórtico Recta T7",
+      "model": "sponsor_gantry",
+      "s": 1556,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Pórtico Recta T19",
+      "model": "sponsor_gantry",
+      "s": 4556.6,
+      "bannerSlot": 1
+    }
+  ],
+  "catchFences": [
+    {
+      "model": "fia_catch_fence",
+      "s0": 632.32,
+      "s1": 747.68,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 584,
+      "s1": 816,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1060,
+      "s1": 1124,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 188,
+      "s1": 228,
+      "side": 1,
+      "withWall": false
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 2336,
+      "s1": 3360,
+      "side": 1,
+      "withWall": false
+    }
+  ],
+  "paddockProps": [],
+  "osmBuildings": [
+    {
+      "name": "Stowe Complex",
+      "style": "modern_glass",
+      "height": 10.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 144.7,
+      "cz": -12.54,
+      "length": 105.26,
+      "width": 12.31,
+      "ux": 0.1138,
+      "uz": -0.9935,
+      "s": 1326,
+      "side": 1,
+      "d0": 47.6,
+      "footprint": [
+        [
+          144.83,
+          40.45
+        ],
+        [
+          156.79,
+          -64.05
+        ],
+        [
+          144.57,
+          -65.52
+        ],
+        [
+          133.11,
+          38.46
+        ]
+      ]
+    }
+  ],
+  "marshalPosts": [
+    {
+      "name": "Puesto FIA Frenada T1",
+      "model": "fia_marshal_post",
+      "s": 346,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T8",
+      "model": "fia_marshal_post",
+      "s": 1950,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T13",
+      "model": "fia_marshal_post",
+      "s": 2986,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T20",
+      "model": "fia_marshal_post",
+      "s": 4962,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T21",
+      "model": "fia_marshal_post",
+      "s": 5466,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA T4",
+      "model": "fia_marshal_post",
+      "s": 640,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T6",
+      "model": "fia_marshal_post",
+      "s": 1044,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T10",
+      "model": "fia_marshal_post",
+      "s": 2456,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T15",
+      "model": "fia_marshal_post",
+      "s": 3612,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T18",
+      "model": "fia_marshal_post",
+      "s": 4024,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T24",
+      "model": "fia_marshal_post",
+      "s": 5784,
+      "side": -1,
+      "led": "green"
+    }
+  ],
+  "billboards": [
+    {
+      "model": "trackside_billboard",
+      "s": 240,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 977,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 1714,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2451,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 3
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3188,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3925,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 4662,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 5399,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 3
+    }
+  ],
+  "signageBanners": [
+    {
+      "bg": "#0d3d22",
+      "top": "#f2c300",
+      "bot": "#d41e24",
+      "title": "GT3 CHAMPIONSHIP",
+      "sub": "ENDURANCE WORLD SERIES",
+      "flag": true
+    },
+    {
+      "bg": "#10284e",
+      "top": "#28a9e0",
+      "bot": "#f2c300",
+      "title": "SECTOR 1",
+      "sub": "FIA GRADE 1 CIRCUIT",
+      "flag": false
+    },
+    {
+      "bg": "#1b1f26",
+      "top": "#d41e24",
+      "bot": "#f2f4f7",
+      "title": "OFFICIAL TIMING",
+      "sub": "TELEMETRY · LIVE",
+      "check": true
+    },
+    {
+      "bg": "#7a1216",
+      "top": "#f2c300",
+      "bot": "#14171c",
+      "title": "MOTORSPORT ARENA",
+      "sub": "300 KM/H · FULL THROTTLE",
+      "flag": true
+    }
+  ],
+  "signageBoards": [
+    {
+      "bg": "#0e4225",
+      "acc": "#f2c300",
+      "main": "GT3 WORLD SERIES",
+      "sub": "FIA GRADE 1 · ENDURANCE",
+      "style": "flag"
+    },
+    {
+      "bg": "#b5181e",
+      "acc": "#ffffff",
+      "main": "24H CHAMPIONSHIP",
+      "sub": "OFFICIAL RACING SERIES",
+      "style": "check"
+    },
+    {
+      "bg": "#14161a",
+      "acc": "#f5c800",
+      "main": "PIRELLO  P ZERO",
+      "sub": "OFFICIAL TYRE SUPPLIER",
+      "style": "stripe"
+    },
+    {
+      "bg": "#123060",
+      "acc": "#e62429",
+      "main": "APEX MOTORSPORT",
+      "sub": "INTERNATIONAL GRAND PRIX",
+      "style": "flag"
+    },
+    {
+      "bg": "#101216",
+      "acc": "#f2c300",
+      "main": "RACING CLUB",
+      "sub": "DRIVE TO THE LIMIT",
+      "style": "flag"
+    }
+  ],
+  "standingCrowds": [
+    {
+      "name": "Pelouse T5",
+      "s0": 845,
+      "s1": 943,
+      "side": -1,
+      "d0": 46.4,
+      "d1": 54.4,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T7",
+      "s0": 1205,
+      "s1": 1283,
+      "side": 1,
+      "d0": 42.8,
+      "d1": 50.8,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T9",
+      "s0": 2141,
+      "s1": 2251,
+      "side": -1,
+      "d0": 29.8,
+      "d1": 37.8,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T11",
+      "s0": 2521,
+      "s1": 2575,
+      "side": -1,
+      "d0": 26.9,
+      "d1": 34.9,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T13",
+      "s0": 3005,
+      "s1": 3067,
+      "side": -1,
+      "d0": 28.9,
+      "d1": 37,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T15",
+      "s0": 3581,
+      "s1": 3663,
+      "side": 1,
+      "d0": 27.7,
+      "d1": 35.7,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T17",
+      "s0": 3835,
+      "s1": 3945,
+      "side": 1,
+      "d0": 28.2,
+      "d1": 36.2,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T19",
+      "s0": 4169,
+      "s1": 4235,
+      "side": 1,
+      "d0": 23.2,
+      "d1": 31.2,
+      "density": 0.72
+    }
+  ],
+  "kerbColors": [
+    [
+      0.14,
+      0.15,
+      0.17
+    ],
+    [
+      0.94,
+      0.94,
+      0.94
+    ]
+  ],
+  "fiaVergeColor": [
+    0.1,
+    0.44,
+    0.18
+  ],
+  "runoffAccentColors": [
+    [
+      0.14,
+      0.15,
+      0.17
+    ],
+    [
+      0.86,
+      0.14,
+      0.14
+    ]
+  ],
+  "caravanPark": {
+    "name": "Trackside Parking",
+    "source": "osm_way_359397044",
+    "side": 1,
+    "s0": 192,
+    "s1": 380,
+    "d0": 15,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 25,
+    "perpendicular": true,
+    "tents": 0
+  },
+  "caravanParks": [
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_359397044",
+      "side": 1,
+      "s0": 192,
+      "s1": 380,
+      "d0": 15,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 25,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_359433467",
+      "side": -1,
+      "s0": 1092,
+      "s1": 1176,
+      "d0": 15,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 11,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_359397035",
+      "side": -1,
+      "s0": 1304,
+      "s1": 1360,
+      "d0": 39.7,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 7,
+      "perpendicular": true,
+      "tents": 0
+    }
+  ]
+}

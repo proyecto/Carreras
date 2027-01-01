@@ -1,0 +1,14 @@
+{
+  "baseMarginM": 4.2,
+  "maxBarrierStepM": 3.5,
+  "autoRules": {
+    "runoffs": true,
+    "kerbs": true
+  },
+  "pit": {
+    "entryWaypoints": []
+  },
+  "runoffZonesL": [],
+  "runoffZonesR": [],
+  "catchFences": []
+}

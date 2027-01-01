@@ -1,0 +1,23 @@
+[
+  {
+    "model": "fia_catch_fence",
+    "s0": 584.0,
+    "s1": 816.0,
+    "side": 1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 1060.0,
+    "s1": 1124.0,
+    "side": -1,
+    "withWall": true
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 188.0,
+    "s1": 228.0,
+    "side": 1,
+    "withWall": false
+  }
+]

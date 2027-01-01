@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_116344282",
+    "side": 1,
+    "s0": 976.0,
+    "s1": 1124.0,
+    "d0": 42.2,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 20,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_60890963",
+    "side": -1,
+    "s0": 2580.0,
+    "s1": 2868.0,
+    "d0": 16.0,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 38,
+    "perpendicular": true,
+    "tents": 0
+  }
+]

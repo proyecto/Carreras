@@ -169,11 +169,11 @@
       return out;
     };
 
-    globalThis.hfAtQ = function hfAtQ(q) {
+    globalThis.hfAtQ = function hfAtQ(q, hintS = -1) {
       if (!q) return;
       _tmpQ[0] = q[0];
       _tmpQ[1] = q[1];
-      globalThis.trackLocateQ(-1, _tmpQ);
+      globalThis.trackLocateQ(hintS >= 0 ? hintS : -1, _tmpQ);
       const i0 = _tmpQ[4] | 0;
       const f = _tmpQ[5];
       const i1 = (i0 + 1) % N;
@@ -293,10 +293,10 @@
       return false;
     };
 
-    globalThis.hfAt = function hfAt(qx, qz) {
+    globalThis.hfAt = function hfAt(qx, qz, hintS = -1) {
       _tmpQ[0] = qx;
       _tmpQ[1] = qz;
-      globalThis.hfAtQ(_tmpQ);
+      globalThis.hfAtQ(_tmpQ, hintS);
       return _tmpQ[6];
     };
 

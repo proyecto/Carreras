@@ -1,0 +1,46 @@
+{
+  "runoffZonesL": [
+    {
+      "name": "OSM Gravel 700..740",
+      "s0": 700,
+      "s1": 740,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 820..880",
+      "s0": 820,
+      "s1": 880,
+      "ramp": 40,
+      "extra": 30.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    }
+  ],
+  "runoffZonesR": [
+    {
+      "name": "OSM Gravel 580..600",
+      "s0": 580,
+      "s1": 600,
+      "ramp": 40,
+      "extra": 22.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    },
+    {
+      "name": "OSM Gravel 740..820",
+      "s0": 740,
+      "s1": 820,
+      "ramp": 40,
+      "extra": 10.0,
+      "style": "gravel",
+      "barrier": "tecpro",
+      "gravelOffset": 2.2
+    }
+  ]
+}

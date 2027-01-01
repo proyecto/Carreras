@@ -276,7 +276,7 @@ function groundQ(wi, veh = VEH) {
       }
     }
   } else {
-    hfAtQ(q);
+    hfAtQ(q, q[4] | 0);
     let e = (ad - (lim - 0.4)) / 1.2;
     e = e < 0 ? 0 : e > 1 ? 1 : e;
     y = ty + (q[6] - ty) * e;
