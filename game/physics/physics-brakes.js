@@ -68,8 +68,10 @@ function resolveWheelLongitudinal(
     }
   }
 
+  const brakeDmgEff =
+    typeof DamageSystem !== "undefined" ? DamageSystem.getBrakeEfficiency(V.damage) : 1.0;
   let bdem =
-    brake * P.m * g * 1.32 * brakeThermEff * (front ? effBrakeF : 1 - effBrakeF) * 0.5;
+    brake * P.m * g * 1.32 * brakeThermEff * brakeDmgEff * (front ? effBrakeF : 1 - effBrakeF) * 0.5;
 
   // Protección EBD trasera solo con ABS activo (permite trail braking real al bajar BB o con ABS OFF)
   if (!front && !hand && brake > 0 && absLvl > 0) {

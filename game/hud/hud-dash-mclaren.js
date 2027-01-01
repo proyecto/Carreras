@@ -196,6 +196,15 @@ function hudDrawMcLarenBoschDDU10(d, W, Hh) {
       txt("VOLTS", sx0 + 78, sy0 + 114, '700 6.5px "Helvetica Neue", Arial, sans-serif', "#c27803", "right");
       txt("13.8", sx0 + 78, sy0 + 126, '800 12px "Helvetica Neue", Arial, sans-serif', "#f8fafc", "right");
     }
+    // Aviso de daños mecánicos en el Bosch DDU (AERO / SUSP / ENG / BRK)
+    if (v && v.damage && typeof DamageSystem !== "undefined") {
+      const dmgAlerts = DamageSystem.getDduAlerts(v.damage);
+      if (dmgAlerts.length > 0) {
+        d.fillStyle = "rgba(220, 38, 38, 0.92)";
+        d.fillRect(sx0 + 94, sy0 + 118, 92, 14);
+        txt(`DMG: ${dmgAlerts.join(" ")}`, sx0 + 140, sy0 + 128, '800 7.5px "Helvetica Neue", Arial, sans-serif', "#fef08a", "center");
+      }
+    }
 
     // Columna derecha (RACE 1: Tyre Data + Fuel | RACE 2: Brake Temp + BB | QUALI: Pred + PSI)
     const rx = sx0 + sw - 8;

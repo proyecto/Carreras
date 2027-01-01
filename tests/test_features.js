@@ -216,6 +216,24 @@ function runFeaturesTestSuite() {
   ctx.LiveTelemetryHUD.sample({ throttle: 0.8, brake: 0.1, steer: -0.2 }, -0.35);
   assert(ctx.LiveTelemetryHUD.toggle(false) === false && ctx.LiveTelemetryHUD.toggle(true) === true, "LiveTelemetryHUD alternable en tiempo real");
 
+  // 6. Daños Mecánicos Progresivos y Reparación en Boxes (DamageSystem)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/physics/damage-system.js"), "utf8"),
+    ctx,
+  );
+  const DS = ctx.DamageSystem;
+  const dmg = { front: 0.5, rear: 0.2, suspL: 0.6, suspR: 0.0, engine: 0.4, brakes: 0.5, zones: [0.5, 0, 0, 0, 0, 0] };
+  const aero = DS.getAeroPenalties(dmg);
+  assert(aero.dragMult > 1.05 && aero.downforceMult < 0.9, "Daño aero incrementa drag y reduce downforce");
+  assert(DS.getSteeringBias(dmg) < -0.02, "Daño asimétrico de suspensión tuerce la dirección");
+  assert(DS.getBrakeEfficiency(dmg) < 0.85, "Daño de frenos reduce eficacia de frenada");
+  const repSec = DS.computeRepairSeconds(dmg);
+  assert(repSec >= 10 && repSec <= 26, `Tiempo realista de reparación en boxes (${repSec}s)`);
+  const alerts = DS.getDduAlerts(dmg);
+  assert(alerts.includes("AERO") && alerts.includes("SUSP") && alerts.includes("ENG") && alerts.includes("BRK"), "Alertas DDU completas");
+  DS.clearDamage(dmg);
+  assert(DS.computeRepairSeconds(dmg) === 0 && DS.getDduAlerts(dmg).length === 0, "clearDamage limpia todos los daños");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

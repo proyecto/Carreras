@@ -53,9 +53,12 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
       ? Math.max(-satLimit, Math.min(satLimit, Math.atan2(rearSlipLat, Math.max(speed, 4.0)) * satCoeff))
       : 0;
   const dmg = V.damage ? V.damage : null;
-  const dmgSteerPull = dmg
-    ? Math.max(-0.028, Math.min(0.028, ((dmg.suspR || 0) - (dmg.suspL || 0)) * 0.028))
-    : 0;
+  const dmgSteerPull =
+    typeof DamageSystem !== "undefined"
+      ? DamageSystem.getSteeringBias(dmg)
+      : dmg
+        ? Math.max(-0.028, Math.min(0.028, ((dmg.suspR || 0) - (dmg.suspL || 0)) * 0.028))
+        : 0;
   const sTgt = Math.max(-sMax, Math.min(sMax, sInProg * sMax + satGain + dmgSteerPull));
   const sRate =
     (keys & K_PADS

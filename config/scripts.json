@@ -123,6 +123,7 @@
     "game/driver-roster.js",
     "game/rival-factory.js",
     "game/physics/physics-state.js",
+    "game/physics/damage-system.js",
     "game/physics/physics-tyres.js",
     "game/physics/physics-aero.js",
     "game/physics/physics-suspension.js",

@@ -47,6 +47,7 @@ function _applyImpactDamage(V, impactSpeed, cornerIdx) {
   } else {
     V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * suspMult);
   }
+  V.damage.brakes = Math.min(1, (V.damage.brakes || 0) + sev * 0.35);
   // Daño localizado por zona [0:FL, 1:FR, 2:L, 3:R, 4:RL, 5:RR]
   if (!V.damage.zones || V.damage.zones.length !== 6) V.damage.zones = [0, 0, 0, 0, 0, 0];
   const zMap = [0, 1, 4, 5];

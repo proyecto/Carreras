@@ -293,12 +293,16 @@
           lap: Math.max(1, (veh.laps || 0) + 1),
         });
         if (veh.damage && veh.pitRepairDamage !== false) {
-          veh.damage.front = 0;
-          veh.damage.rear = 0;
-          veh.damage.suspL = 0;
-          veh.damage.suspR = 0;
-          veh.damage.engine = 0;
-          veh.damage.zones = [0, 0, 0, 0, 0, 0];
+          if (typeof DamageSystem !== "undefined") DamageSystem.clearDamage(veh.damage);
+          else {
+            veh.damage.front = 0;
+            veh.damage.rear = 0;
+            veh.damage.suspL = 0;
+            veh.damage.suspR = 0;
+            veh.damage.engine = 0;
+            veh.damage.brakes = 0;
+            veh.damage.zones = [0, 0, 0, 0, 0, 0];
+          }
         }
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("pit:service_done", {
@@ -341,9 +345,13 @@
           Math.max(veh.fuel || 0, desiredFuel),
         );
         const litersToAdd = Math.max(0, targetFuel - (veh.fuel || 0));
-        const dur = Math.min(7.5, Math.max(3.0, 2.8 + litersToAdd * 0.045));
+        const repairSec =
+          veh.pitRepairDamage !== false && typeof DamageSystem !== "undefined"
+            ? DamageSystem.computeRepairSeconds(veh.damage)
+            : 0;
+        const dur = Math.min(32.0, Math.max(3.0, 2.8 + litersToAdd * 0.045) + repairSec);
         veh.pitTargetFuel = targetFuel;
-        veh.pitRefuelRate = litersToAdd / Math.max(0.5, dur);
+        veh.pitRefuelRate = litersToAdd / Math.max(0.5, dur - repairSec);
         veh.pitTimer = dur;
         veh.pitDuration = dur;
       }
