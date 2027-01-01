@@ -8,7 +8,13 @@ fn vert(in: VIn) -> VSOut {
   var o: VSOut;
   let tc = P.camPos.xyz - in.pos; let th = normalize(vec3f(tc.x, 0.0, tc.z) + vec3f(1e-5, 0.0, 0.0));
   let right = vec3f(th.z, 0.0, -th.x);
-  o.wpos = in.pos + right * in.nrm.x + vec3f(0.0, in.nrm.y * 2.0, 0.0);
+  let seed = fract(sin(dot(in.pos.xz, vec2f(12.9898, 78.233))) * 43758.5453);
+  let hFrac = sat(in.nrm.y);
+  let dCar = length(in.pos.xz - F.carMat[3].xz);
+  let cheer = (1.0 - smoothstep(14.0, 48.0, dCar)) * smoothstep(5.0, 22.0, F.car.y);
+  let sway = sin(F.wind.w * (2.1 + seed * 1.5) + seed * 6.283) * (0.025 + cheer * 0.048) * hFrac;
+  let hop = abs(sin(F.wind.w * (6.4 + seed * 2.5) + seed * 12.0)) * cheer * 0.145 * hFrac;
+  o.wpos = in.pos + right * (in.nrm.x + sway) + vec3f(0.0, in.nrm.y * 2.0 + hop, 0.0);
   o.pwpos = o.wpos;
   // cuerpo redondeado: la normal gira de un lado a otro de la tarjeta (cilindro) y apunta un poco hacia arriba —
   // el sol bajo ilumina un lado de la figura y deja el otro en sombra
@@ -33,6 +39,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
   let fold = textureSample(tNoise, sLin, in.uv * vec2f(46.0, 21.0) + vec2f(matA(in.mat), matB(in.mat)) * 3.7);
   let cloth = smoothstep(0.3, 0.6, t.g) + smoothstep(0.3, 0.6, t.b) * 0.5;
   s.albedo = c * (0.1 + 1.05 * t.r * t.r) * (1.0 - cloth * (0.3 * fold.r + 0.14 * fold.b - 0.1)); s.rough = 0.9; s.ao = in.col.a * (0.55 + 0.45 * t.r); s.sss = 0.06;
+  // Flashes esporádicos de cámaras en las gradas
+  let flSeed = fract(sin(dot(floor(in.wpos.xz * 0.8), vec2f(12.9898, 78.233)) + floor(F.wind.w * 2.2)) * 43758.5453);
+  s.emissive = step(0.9965, flSeed) * step(0.55, in.uv.y) * 4.5;
   return s;
 }
 `;
@@ -44,7 +53,13 @@ fn vert(in: VIn) -> VSOut {
   var o: VSOut;
   let tc = P.camPos.xyz - in.pos; let th = normalize(vec3f(tc.x, 0.0, tc.z) + vec3f(1e-5, 0.0, 0.0));
   let right = vec3f(th.z, 0.0, -th.x);
-  o.wpos = in.pos + right * in.nrm.x + vec3f(0.0, in.nrm.y * 2.0, 0.0);
+  let seed = fract(sin(dot(in.pos.xz, vec2f(12.9898, 78.233))) * 43758.5453);
+  let hFrac = sat(in.nrm.y);
+  let dCar = length(in.pos.xz - F.carMat[3].xz);
+  let cheer = (1.0 - smoothstep(14.0, 48.0, dCar)) * smoothstep(5.0, 22.0, F.car.y);
+  let sway = sin(F.wind.w * (2.1 + seed * 1.5) + seed * 6.283) * (0.025 + cheer * 0.048) * hFrac;
+  let hop = abs(sin(F.wind.w * (6.4 + seed * 2.5) + seed * 12.0)) * cheer * 0.145 * hFrac;
+  o.wpos = in.pos + right * (in.nrm.x + sway) + vec3f(0.0, in.nrm.y * 2.0 + hop, 0.0);
   o.pwpos = o.wpos;
   o.nrm = normalize(th * 0.78 + right * sign(in.nrm.x) * 0.65 + vec3f(0.0, 0.35, 0.0));
   o.uv = in.uv; o.mat = in.mat.x | (in.mat.y << 8u) | (in.mat.z << 16u) | (in.mat.w << 24u); o.col = in.col; o.ext = vec4f(0.0);
@@ -63,6 +78,8 @@ fn surf(in: V2F, ff: bool) -> Surface {
   s.rough = 0.84;
   s.ao = in.col.a;
   s.sss = 0.04;
+  let flSeed = fract(sin(dot(floor(in.wpos.xz * 0.8), vec2f(12.9898, 78.233)) + floor(F.wind.w * 2.2)) * 43758.5453);
+  s.emissive = step(0.9968, flSeed) * 4.2;
   return s;
 }
 `;

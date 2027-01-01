@@ -12,8 +12,32 @@
 
 if (typeof WGSL !== "undefined") {
   WGSL["mat_pit_crew_3d"] = `
-#include mesh_vert
+struct VIn { @location(0) pos: vec3f, @location(1) nrm: vec4f, @location(2) uv: vec2f, @location(3) mat: vec4u, @location(4) col: vec4f }
 @group(3) @binding(0) var tCrew: texture_2d<f32>;
+
+fn vert(in: VIn) -> VSOut {
+  var o: VSOut;
+  let wp0 = (O.model * vec4f(in.pos, 1.0)).xyz;
+  let seed = fract(sin(dot(floor(wp0.xz * 0.5), vec2f(12.9898, 78.233))) * 43758.5453);
+  let hRel = sat((wp0.y - wmHeight(wp0.xz)) / 1.75);
+  let toCar = F.carMat[3].xyz - wp0;
+  let dCar = length(toCar.xz);
+  // Cuando el coche para en su cajón (d < 7.5 m y velocidad < 2 m/s), los mecánicos se agachan y operan activamente
+  let pitActive = (1.0 - smoothstep(4.5, 8.0, dCar)) * (1.0 - smoothstep(0.5, 2.5, F.car.y));
+  let idleSway = sin(F.wind.w * (1.9 + seed) + seed * 6.283) * 0.024 * hRel;
+  let workPulse = sin(F.wind.w * (7.5 + seed * 2.0) + seed * 9.0);
+  let leanDir = select(vec2f(0.0), normalize(toCar.xz), dCar > 0.2);
+  let crouchY = -0.22 * pitActive * hRel * (0.65 + 0.35 * workPulse);
+  let leanXZ = leanDir * (0.18 * pitActive * hRel * (0.7 + 0.3 * workPulse));
+  o.wpos = wp0 + vec3f(idleSway + leanXZ.x, crouchY, leanXZ.y);
+  o.pwpos = o.wpos;
+  o.nrm = normalize((O.model * vec4f(in.nrm.xyz, 0.0)).xyz);
+  o.uv = in.uv;
+  o.mat = in.mat.x | (in.mat.y << 8u) | (in.mat.z << 16u) | (in.mat.w << 24u);
+  o.col = in.col;
+  o.ext = vec4f(0.0);
+  return o;
+}
 
 fn surfAlpha(in: V2F) -> f32 {
   return textureSample(tCrew, sLin, in.uv).a;
