@@ -280,6 +280,15 @@ struct LOut { @location(0) col: vec4f }
         let attR = 1.0 / (1.0 + dfR * 0.055 + dfR * dfR * 0.0022);
         let rHl = vec3f(3.6, 3.9, 4.5) * bm * attR * headLightK * smoothstep(2.2, -0.4, dr.y);
         col += (diffC + spec * 0.55) * rHl * coatAtt;
+      } else if (lx < -1.5 && lx > -11.0) {
+        // Halo rojo de pilotos traseros y luz FIA de lluvia de los rivales sobre el asfalto
+        let dbR = -lx - 1.6;
+        let spB = dbR * 0.34 + 1.05;
+        let latB = exp(-(lz * lz) / (spB * spB * 0.5));
+        let rainPulseR = select(0.0, 0.45 * step(0.5, fract(F.misc.x * 4.0 + f32(ri) * 0.27)), isWet);
+        let attB = 1.0 / (1.0 + dbR * 0.24 + dbR * dbR * 0.07);
+        let rTl = vec3f(2.2, 0.06, 0.03) * latB * attB * (0.75 + rainPulseR) * headLightK * smoothstep(1.2, -0.2, dr.y);
+        col += diffC * rTl * coatAtt;
       }
     }
   }

@@ -155,6 +155,37 @@ function fitTorqueCurve(lut, redline, fallbackTorque) {
 }
 
 /**
+ * Parsea un vector 3D de AC ("x, y, z") y devuelve null si falta o es inválido.
+ * @param {Record<string, Record<string, string>>} ini - INI parseado.
+ * @param {string} section - Sección en mayúsculas.
+ * @param {string} key - Clave en mayúsculas.
+ * @returns {[number, number, number]|null} Vector [x, y, z] o null.
+ */
+function iniVec3(ini, section, key) {
+  const raw = ini && ini[section] ? ini[section][key] : undefined;
+  if (!raw) return null;
+  const parts = String(raw).split(",").map((s) => Number(s.trim()));
+  if (parts.length < 3 || !parts.slice(0, 3).every(Number.isFinite)) return null;
+  return [parts[0], parts[1], parts[2]];
+}
+
+/**
+ * Infiere arquitectura sonora y cilindros desde ui_car.json y presencia de turbo en engine.ini.
+ * @param {object} ui - Objeto ui_car.json.
+ * @param {boolean} hasTurbo - True si engine.ini declara TURBO_0.
+ * @returns {{ cylinders: number, architecture: string }} Arquitectura de audio compatible.
+ */
+function inferSoundArchitecture(ui, hasTurbo) {
+  const blob = `${ui.name || ""} ${ui.description || ""} ${(ui.tags || []).join(" ")}`.toLowerCase();
+  if (/\bv12\b/.test(blob)) return { cylinders: 12, architecture: "v12_na" };
+  if (/\bv10\b/.test(blob)) return { cylinders: 10, architecture: "v10_na" };
+  if (/flat[- ]?6|boxer[- ]?6|\b911\b|\bgt3 rs\b/.test(blob)) return { cylinders: 6, architecture: "flat6_na" };
+  if (/\bi6\b|inline[- ]?6|\bm4\b|\bsupra\b/.test(blob)) return { cylinders: 6, architecture: hasTurbo ? "i6_tt" : "i6_na" };
+  if (/\bv6\b|\bgt-?r\b|\b296\b/.test(blob)) return { cylinders: 6, architecture: hasTurbo ? "v6_tt" : "v6_na" };
+  return { cylinders: 8, architecture: hasTurbo ? "v8_tt" : "v8_na" };
+}
+
+/**
  * Construye una especificación completa de coche de Carreras a partir de los archivos de un mod de AC.
  * @param {object} input - Contenido textual/JSON de los archivos del mod.
  * @param {string} [input.id] - Identificador deseado.
@@ -166,6 +197,7 @@ function fitTorqueCurve(lut, redline, fallbackTorque) {
  * @param {string} [input.tyresIni] - Texto de data/tyres.ini.
  * @param {string} [input.aeroIni] - Texto de data/aero.ini.
  * @param {string} [input.suspensionsIni] - Texto de data/suspensions.ini.
+ * @param {string} [input.brakesIni] - Texto de data/brakes.ini.
  * @param {string} [input.modelPath] - Ruta relativa del modelo .glb.
  * @returns {object} Especificación JSON lista para models/cars/<id>.json.
  */
@@ -177,6 +209,7 @@ export function buildCarrerasCarSpec(input) {
   const tyrI = parseIni(input.tyresIni || "");
   const aerI = parseIni(input.aeroIni || "");
   const susI = parseIni(input.suspensionsIni || "");
+  const brkI = parseIni(input.brakesIni || "");
   const lut = parseLut(input.powerLut || "");
 
   const name = ui.name || input.id || "AC Imported Car";
@@ -213,9 +246,20 @@ export function buildCarrerasCarSpec(input) {
   // Motor, curva de par y turbo
   const revLimit = Math.max(5500, Math.min(18000, Math.round(iniNum(engI, "ENGINE_DATA", "LIMITER", 8000))));
   const idleRpm = Math.max(700, Math.min(3500, Math.round(iniNum(engI, "ENGINE_DATA", "MINIMUM", 1200))));
-  const turboBoost = iniNum(engI, "TURBO_0", "MAX_BOOST", 0);
+  const turboBoost = Math.max(iniNum(engI, "TURBO_0", "MAX_BOOST", 0), iniNum(engI, "TURBO_1", "MAX_BOOST", 0));
   const hasTurbo = turboBoost > 0.05;
   const tqFit = fitTorqueCurve(lut, revLimit, parseUiNum(uiSpecs.torque, 580));
+  const brakeF = Number(Math.max(0.5, Math.min(0.74, iniNum(brkI, "DATA", "FRONT_SHARE", 0.58))).toFixed(3));
+  const soundArch = inferSoundArchitecture(ui, hasTurbo);
+  // Mapeo de coordenadas AC DRIVEREYES (X lateral, Y vertical, Z longitudinal) -> Carreras (X longitudinal, Y vertical, Z lateral)
+  const acEyes = iniVec3(carI, "GRAPHICS", "DRIVEREYES");
+  const cockpitCam = acEyes
+    ? [
+        Number(Math.max(-0.7, Math.min(0.4, acEyes[2])).toFixed(3)),
+        Number(Math.max(0.72, Math.min(1.25, acEyes[1])).toFixed(3)),
+        Number(Math.max(-0.55, Math.min(0.55, -acEyes[0])).toFixed(3)),
+      ]
+    : [-0.2, 0.96, -0.34];
 
   // Aerodinámica (suma de alas WING_0..WING_4)
   let cdA = 0, clA = 0;
@@ -264,7 +308,7 @@ export function buildCarrerasCarSpec(input) {
     wheelbase: Number(wheelbase.toFixed(3)),
     trackF: Number(trackF.toFixed(3)),
     trackR: Number(trackR.toFixed(3)),
-    cockpitCam: [-0.2, 0.96, -0.34],
+    cockpitCam,
     physics: {
       m: Math.round(mass),
       Izz: Math.round(mass * wheelbase * 0.56),
@@ -297,7 +341,7 @@ export function buildCarrerasCarSpec(input) {
       turboDecayRate: hasTurbo ? 6.5 : 0,
       turboTorqueShare: hasTurbo ? 0.32 : 0,
       crr: 0.0125,
-      brakeF: 0.58,
+      brakeF,
       halfW: Number((Math.max(trackF, trackR) * 0.58).toFixed(2)),
       front: Number((a + 0.95).toFixed(2)),
       rear: Number((b + 0.92).toFixed(2)),
@@ -319,13 +363,13 @@ export function buildCarrerasCarSpec(input) {
       redlineRpm: Number((revLimit / 1000).toFixed(1)),
     },
     sound: {
-      cylinders: hasTurbo ? 6 : 8,
+      cylinders: soundArch.cylinders,
       redline: revLimit,
       idleRpm,
       intakeGain: 1.12,
       exhaustTone: 1.1,
       gearWhine: 0.42,
-      architecture: hasTurbo ? "v8_tt" : "v8_na",
+      architecture: soundArch.architecture,
       cDiv: 15,
       ...(hasTurbo
         ? { turbo: { baseHz: 2800, rpmSpan: 2200, maxRpm: revLimit, gain: 0.06, flutter: 0.7 } }
@@ -338,9 +382,9 @@ export function buildCarrerasCarSpec(input) {
     meshCount: 24,
     active: true,
     dash3d: {
-      x: 0.34,
-      y: 0.84,
-      z: -0.34,
+      x: Number((cockpitCam[0] + 0.54).toFixed(3)),
+      y: Number((cockpitCam[1] - 0.12).toFixed(3)),
+      z: cockpitCam[2],
       w: 0.145,
       h: 0.078,
       fixed: true,

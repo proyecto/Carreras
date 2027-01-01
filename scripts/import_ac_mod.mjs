@@ -71,38 +71,18 @@ export function validateGeneratedSpec(spec) {
 }
 
 /**
- * Ejecuta la importación de una carpeta de mod de Assetto Corsa.
- * @param {string[]} argv - Argumentos CLI (sin node ni script).
- * @returns {void}
+ * Importa una sola carpeta de coche de Assetto Corsa.
+ * @param {string} modDir - Ruta absoluta a la carpeta del coche.
+ * @param {{ customId: string|null, customModel: string|null, doRegister: boolean, dryRun: boolean }} opts - Opciones CLI.
+ * @returns {boolean} True si se importó correctamente.
  */
-function main(argv) {
-  if (!argv.length || argv.includes("--help") || argv.includes("-h")) {
-    console.log(
-      "Uso: node scripts/import_ac_mod.mjs <carpeta_mod_ac> [--id <slug>] [--model <ruta_glb>] [--register] [--dry-run]",
-    );
-    process.exit(0);
-  }
-  const modDir = path.resolve(argv[0]);
-  if (!fs.existsSync(modDir) || !fs.statSync(modDir).isDirectory()) {
-    console.error(`[import_ac_mod] Carpeta no encontrada: ${modDir}`);
-    process.exit(1);
-  }
-
-  const getFlag = (name) => {
-    const idx = argv.indexOf(name);
-    return idx >= 0 && idx + 1 < argv.length ? argv[idx + 1] : null;
-  };
-  const customId = getFlag("--id");
-  const customModel = getFlag("--model");
-  const doRegister = argv.includes("--register");
-  const dryRun = argv.includes("--dry-run");
-
+function importSingleCar(modDir, { customId, customModel, doRegister, dryRun }) {
   const uiCar = readOptionalJson(path.join(modDir, "ui", "ui_car.json"));
   const dataDir = path.join(modDir, "data");
   const hasUnpackedData = fs.existsSync(dataDir);
   if (!hasUnpackedData && fs.existsSync(path.join(modDir, "data.acd"))) {
     console.warn(
-      "[import_ac_mod] Aviso: se detectó data.acd empaquetado sin carpeta data/. Desempaquétalo con Content Manager para importar las curvas exactas; se usarán los datos de ui_car.json como respaldo.",
+      `[import_ac_mod] Aviso (${path.basename(modDir)}): data.acd empaquetado sin carpeta data/. Se usarán los datos de ui_car.json como respaldo.`,
     );
   }
 
@@ -122,23 +102,24 @@ function main(argv) {
     tyresIni: readOptional(path.join(dataDir, "tyres.ini")),
     aeroIni: readOptional(path.join(dataDir, "aero.ini")),
     suspensionsIni: readOptional(path.join(dataDir, "suspensions.ini")),
+    brakesIni: readOptional(path.join(dataDir, "brakes.ini")),
     modelPath: targetModelRel,
   });
 
   const errs = validateGeneratedSpec(spec);
   if (errs.length) {
-    console.error("[import_ac_mod] Errores de validación:\n - " + errs.join("\n - "));
-    process.exit(1);
+    console.error(`[import_ac_mod] Errores de validación (${id}):\n - ` + errs.join("\n - "));
+    return false;
   }
 
   const outJsonPath = path.join(ROOT, "models", "cars", `${spec.id}.json`);
-  console.log(`[import_ac_mod] Coche parseado: ${spec.name} (${spec.id})`);
+  console.log(`[import_ac_mod] Coche parseado: ${spec.name} (${spec.id}) [${spec.sound.architecture}]`);
   console.log(`  Specs: ${spec.specs}`);
-  console.log(`  Física: m=${spec.physics.m}kg, L=${spec.physics.L}m, mu=${spec.physics.mu}, clA=${spec.physics.clA}, gears=${spec.physics.gears.length}`);
+  console.log(`  Física: m=${spec.physics.m}kg, L=${spec.physics.L}m, mu=${spec.physics.mu}, brakeF=${spec.physics.brakeF}, clA=${spec.physics.clA}, gears=${spec.physics.gears.length}`);
 
   if (dryRun) {
     console.log(`[import_ac_mod] --dry-run activo. No se escribió ${outJsonPath}`);
-    return;
+    return true;
   }
 
   fs.writeFileSync(outJsonPath, JSON.stringify(spec, null, 2) + "\n", "utf8");
@@ -169,6 +150,57 @@ function main(argv) {
     else manifest.push(entry);
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
     console.log(`[import_ac_mod] Registrado en models/cars/manifest.json`);
+  }
+  return true;
+}
+
+/**
+ * Ejecuta la importación de una carpeta de mod de Assetto Corsa o en lote (--batch).
+ * @param {string[]} argv - Argumentos CLI (sin node ni script).
+ * @returns {void}
+ */
+function main(argv) {
+  if (!argv.length || argv.includes("--help") || argv.includes("-h")) {
+    console.log(
+      "Uso: node scripts/import_ac_mod.mjs <carpeta_mod_ac> [--id <slug>] [--model <ruta_glb>] [--batch] [--register] [--dry-run]",
+    );
+    process.exit(0);
+  }
+  const modDir = path.resolve(argv[0]);
+  if (!fs.existsSync(modDir) || !fs.statSync(modDir).isDirectory()) {
+    console.error(`[import_ac_mod] Carpeta no encontrada: ${modDir}`);
+    process.exit(1);
+  }
+
+  const getFlag = (name) => {
+    const idx = argv.indexOf(name);
+    return idx >= 0 && idx + 1 < argv.length ? argv[idx + 1] : null;
+  };
+  const customId = getFlag("--id");
+  const customModel = getFlag("--model");
+  const doRegister = argv.includes("--register");
+  const dryRun = argv.includes("--dry-run");
+  const isBatch = argv.includes("--batch");
+
+  if (isBatch) {
+    const subdirs = fs
+      .readdirSync(modDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(modDir, d.name, "ui", "ui_car.json")))
+      .map((d) => path.join(modDir, d.name));
+    if (!subdirs.length) {
+      console.error(`[import_ac_mod] No se encontraron mods con ui/ui_car.json dentro de ${modDir}`);
+      process.exit(1);
+    }
+    let ok = 0;
+    for (const dir of subdirs) {
+      if (importSingleCar(dir, { customId: null, customModel: null, doRegister, dryRun })) ok++;
+    }
+    console.log(`[import_ac_mod] Lote finalizado: ${ok}/${subdirs.length} coches importados.`);
+    return;
+  }
+
+  if (!importSingleCar(modDir, { customId, customModel, doRegister, dryRun })) {
+    process.exit(1);
   }
 }
 

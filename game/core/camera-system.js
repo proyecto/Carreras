@@ -242,22 +242,44 @@ class TvCameraStrategy {
 }
 
 class CockpitCameraStrategy {
+  constructor() {
+    this._headLon = 0;
+    this._headLat = 0;
+    this._lookApex = 0;
+  }
+
   update(gs, veh, dt, q, lb) {
     const B = gs.body;
     const activeCar =
       typeof CARS !== "undefined" && CARS.active ? CARS.active : null;
     const cam = activeCar && activeCar.cockpitCam ? activeCar.cockpitCam : null;
-    const gLong = Math.max(-0.045, Math.min(0.045, -(veh.ax || 0) * 0.0042));
-    const gLat = Math.max(-0.045, Math.min(0.045, -(veh.ay || 0) * 0.0045));
+    const kHead = 1 - Math.exp(-(dt || 1 / 60) * 11.0);
+    const tgtLon = Math.max(-0.045, Math.min(0.045, -(veh.ax || 0) * 0.0038));
+    const tgtLat = Math.max(-0.048, Math.min(0.048, -(veh.ay || 0) * 0.0042));
+    this._headLon += (tgtLon - this._headLon) * kHead;
+    this._headLat += (tgtLat - this._headLat) * kHead;
+
+    // Look-to-Apex sutil del casco (hasta ~7° hacia el vértice según giro y guiñada)
+    const tgtApex =
+      lb > 0
+        ? Math.max(-1.05, Math.min(1.05, (veh.steer || 0) * 1.45 + (veh.r || 0) * 0.35))
+        : 0;
+    this._lookApex += (tgtApex - this._lookApex) * (1 - Math.exp(-(dt || 1 / 60) * 7.5));
+
+    const flatPeak = veh.flatspot ? Math.max(veh.flatspot[0], veh.flatspot[1]) : 0;
+    const spdK = Math.min(1, (gs.speed || 0) / 25);
     const gVert =
-      ((veh.kerbJolt || 0) * 0.005 + (veh.bottoming || 0) * 0.008) *
+      ((veh.kerbJolt || 0) * 0.0055 +
+        (veh.bottoming || 0) * 0.008 +
+        flatPeak * 0.0052 * spdK) *
       Math.sin((veh.time || 0) * 48);
-    const ex = (cam ? cam[0] : -0.15) + gLong;
+
+    const ex = (cam ? cam[0] : -0.15) + this._headLon;
     const ey = (cam ? cam[1] : 0.96) + gVert;
-    const ez = (cam ? cam[2] : -0.34) + gLat;
+    const ez = (cam ? cam[2] : -0.34) + this._headLat;
     const tx = 8.0 * lb,
-      ty = ey - 0.11,
-      tz = ez;
+      ty = ey - 0.11 + gVert * 0.4,
+      tz = ez + this._lookApex;
     q[0] = B[0] * ex + B[4] * ey + B[8] * ez + B[12];
     q[1] = B[1] * ex + B[5] * ey + B[9] * ez + B[13];
     q[2] = B[2] * ex + B[6] * ey + B[10] * ez + B[14];
@@ -266,7 +288,8 @@ class CockpitCameraStrategy {
     q[5] = B[2] * tx + B[6] * ty + B[10] * tz + B[14];
     const hiFovBoost = gs.speed > 61.1 ? Math.min(0.075, (gs.speed - 61.1) * 0.003) : 0;
     q[6] = 1.05 + hiFovBoost;
-    q[7] = -(veh.gRoll + veh.roll);
+    // Lock-to-Horizon amortiguado: absorbe el 45% del balanceo de chasis como el oído interno
+    q[7] = -(veh.gRoll * 0.55 + veh.roll * 0.45) * lb;
   }
 }
 

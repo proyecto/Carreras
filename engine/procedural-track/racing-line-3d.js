@@ -29,12 +29,16 @@ fn shade(in: V2F, ff: bool) -> vec4f {
   let distFade = smoothstep(-10.0, 2.0, ds) * (1.0 - smoothstep(145.0, 225.0, ds));
 
   let vt = max(0.08, in.col.r);
-  let brakeZ = in.col.g;
+  let wet = clamp(O.p1.x, 0.0, 1.0);
+  let animT = O.p1.y;
+  // En lluvia/mojado la velocidad óptima cae y las frenadas se anticipan
+  let vtEff = vt * (1.0 - wet * 0.18);
+  let brakeZ = clamp(in.col.g * (1.0 + wet * 0.35), 0.0, 1.0);
   // Modo 1 = solo zonas de frenada
-  if (mode < 1.5 && brakeZ < 0.18) { discard; }
+  if (mode < 1.5 && brakeZ < 0.16) { discard; }
 
   // Relación velocidad real vs velocidad óptima del tramo
-  let over = (vNow - vt) / max(0.16, vt);
+  let over = (vNow - vtEff) / max(0.14, vtEff);
   let brakeNeed = clamp(max(brakeZ * 1.15, (over + 0.05) * 3.8), 0.0, 1.0);
   let colG = vec3f(0.10, 0.92, 0.36);
   let colY = vec3f(0.98, 0.76, 0.08);
@@ -45,10 +49,10 @@ fn shade(in: V2F, ff: bool) -> vec4f {
     brakeNeed > 0.5
   );
 
-  // Chevrons direccionales (>>>) cada 6 m + bordes suaves
+  // Chevrons direccionales animados (>>>) cada 6 m + bordes suaves
   let u = abs(in.uv.x - 0.5) * 2.0; // 0 centro .. 1 borde
   let edgeMask = 1.0 - smoothstep(0.62, 1.0, u);
-  let chevPhase = fract((in.uv.y - u * 1.8) / 6.0);
+  let chevPhase = fract((in.uv.y - animT * 6.5 - u * 1.8) / 6.0);
   let chev = smoothstep(0.08, 0.22, chevPhase) * (1.0 - smoothstep(0.58, 0.76, chevPhase));
   let alpha = edgeMask * (0.28 + 0.52 * chev) * distFade * select(1.0, smoothstep(0.16, 0.42, brakeZ), mode < 1.5);
   if (alpha < 0.02) { discard; }
@@ -83,10 +87,12 @@ const RacingLine3D = (() => {
    * @param {number} [brakeZone=0] - Intensidad de zona de frenada [0..1].
    * @returns {{ brakeNeed: number, color: string }} Nivel de frenada y etiqueta de color.
    */
-  function evaluateColor(playerMs, targetMs, brakeZone = 0) {
-    const vt = Math.max(7.2, targetMs || 30);
+  function evaluateColor(playerMs, targetMs, brakeZone = 0, wetness = 0) {
+    const wet = Math.max(0, Math.min(1, wetness || 0));
+    const vt = Math.max(7.2, (targetMs || 30) * (1 - wet * 0.18));
     const over = ((playerMs || 0) - vt) / vt;
-    const brakeNeed = Math.max(0, Math.min(1, Math.max(brakeZone * 1.15, (over + 0.05) * 3.8)));
+    const effBrakeZ = Math.min(1, brakeZone * (1 + wet * 0.35));
+    const brakeNeed = Math.max(0, Math.min(1, Math.max(effBrakeZ * 1.15, (over + 0.05) * 3.8)));
     const color = brakeNeed > 0.62 ? "red" : brakeNeed > 0.25 ? "amber" : "green";
     return { brakeNeed, color };
   }
@@ -242,15 +248,21 @@ const RacingLine3D = (() => {
    */
   function update(veh) {
     if (_mode === "off" || !veh) return;
-    if (!_mesh && typeof TRK !== "undefined" && TRK && TRK.N) build();
+    if (typeof TRK !== "undefined" && TRK && TRK.N && (!_mesh || _builtTrackId !== (TRK.id || "__trk__"))) {
+      build();
+    }
     if (_slot < 0 || typeof objParams !== "function") return;
     const p = objParams(_slot);
     if (!p) return;
     const spd = Math.hypot(veh.vx || 0, veh.vy || 0);
     p[0] = spd / 90.0;
-    p[1] = _mode === "full" ? 2.0 : _mode === "braking" ? 1.0 : 0.0;
+    p[1] = _mode === "full" ? 2.0 : 1.0;
     p[2] = veh.s || 0;
     p[3] = typeof TRK !== "undefined" && TRK && TRK.L ? TRK.L : 5000;
+    p[4] = typeof WeatherSystem !== "undefined" ? WeatherSystem.getWetness() : 0.0;
+    p[5] = (veh.time || 0) % 600.0;
+    p[6] = 0;
+    p[7] = 0;
   }
 
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {

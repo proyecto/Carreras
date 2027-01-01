@@ -34,6 +34,8 @@ const SolarCycle = (() => {
   let _baseSaved = false;
   const _baseSun = new Float32Array(3);
   const _baseSunCol = new Float32Array(3);
+  const _baseFogCol = new Float32Array(4);
+  let _baseFogDensity = 0.0005;
   let _baseNight = false;
 
   /**
@@ -63,6 +65,13 @@ const SolarCycle = (() => {
     _baseSunCol[0] = R.sunCol[0];
     _baseSunCol[1] = R.sunCol[1];
     _baseSunCol[2] = R.sunCol[2];
+    if (R.fogCol) {
+      _baseFogCol[0] = R.fogCol[0];
+      _baseFogCol[1] = R.fogCol[1];
+      _baseFogCol[2] = R.fogCol[2];
+      _baseFogCol[3] = R.fogCol[3];
+    }
+    if (R.fog) _baseFogDensity = R.fog[0];
     _baseNight = !!(typeof GAME !== "undefined" && GAME && GAME.night);
     _baseSaved = true;
   }
@@ -110,7 +119,7 @@ const SolarCycle = (() => {
    * @param {Float32Array} outCol - Vector salida [r, g, b] de color solar.
    * @returns {boolean} True si corresponde a fase nocturna (sol bajo el horizonte).
    */
-  function evaluateAtHour(hour, outDir, outCol) {
+  function evaluateAtHour(hour, outDir, outCol, outFogCol) {
     const h = ((hour % 24) + 24) % 24;
     // Elevación: pico 56° a las 13:00, horizonte a las 6:00 y 19:20
     const phase = ((h - 6.0) / 13.333) * Math.PI;
@@ -125,15 +134,26 @@ const SolarCycle = (() => {
       outCol[0] = 0.28;
       outCol[1] = 0.34;
       outCol[2] = 0.48;
+      if (outFogCol) {
+        outFogCol[0] = 0.0012;
+        outFogCol[1] = 0.0018;
+        outFogCol[2] = 0.0042;
+      }
       return true;
     }
-    // Curva cálida de transmitancia (dorada cerca del horizonte, blanca al mediodía)
+    // Curva cálida de transmitancia (dorada por debajo de ~30°, blanca al mediodía)
     const sinEl = Math.sin(el);
-    const warm = Math.max(0, Math.min(1, 1 - (sinEl - 0.06) / 0.38));
+    const warm = Math.max(0, Math.min(1, 1 - (sinEl - 0.06) / 0.46));
     const intensity = 10.5 + sinEl * 16.5;
     outCol[0] = intensity * (1.0 + warm * 0.28);
     outCol[1] = intensity * (0.94 - warm * 0.34);
     outCol[2] = intensity * (0.86 - warm * 0.56);
+    if (outFogCol) {
+      // Niebla atmosférica cálida en amanecer/hora dorada, azul cielo limpia al mediodía
+      outFogCol[0] = 0.42 + warm * 0.52;
+      outFogCol[1] = 0.52 + warm * 0.04;
+      outFogCol[2] = 0.68 - warm * 0.40;
+    }
     return false;
   }
 
@@ -153,6 +173,13 @@ const SolarCycle = (() => {
         R.sunCol[0] = _baseSunCol[0];
         R.sunCol[1] = _baseSunCol[1];
         R.sunCol[2] = _baseSunCol[2];
+        if (R.fogCol) {
+          R.fogCol[0] = _baseFogCol[0];
+          R.fogCol[1] = _baseFogCol[1];
+          R.fogCol[2] = _baseFogCol[2];
+          R.fogCol[3] = _baseFogCol[3];
+        }
+        if (R.fog) R.fog[0] = _baseFogDensity;
         if (typeof GAME !== "undefined" && GAME) GAME.night = _baseNight;
       }
       return;
@@ -160,7 +187,8 @@ const SolarCycle = (() => {
     if (_mode === "dynamic" && dt > 0 && dt < 0.5) {
       _solarHour = (_solarHour + dt * _cycleSpeedHPerSec) % 24;
     }
-    const isNight = evaluateAtHour(_solarHour, R.sun, R.sunCol);
+    const isNight = evaluateAtHour(_solarHour, R.sun, R.sunCol, R.fogCol || null);
+    if (R.fog) R.fog[0] = isNight ? 0.00018 : _baseFogDensity;
     if (typeof GAME !== "undefined" && GAME) GAME.night = isNight;
   }
 

@@ -38,16 +38,21 @@ const TyreTransient = (() => {
 
   /**
    * Aplica la ecuación diferencial de primer orden de longitud de relajación de carcasa (zero-allocation).
+   * Escala con la carga vertical Fz y la presión de neumático (carcasa más blanda a baja presión o alta carga).
    * @param {object} V - Vehículo.
    * @param {number} wheelIdx - Índice de rueda (0..3).
    * @param {number} rawAlpha - Ángulo de deriva cinemático instantáneo (rad).
    * @param {number} vl - Velocidad longitudinal en la rueda (m/s).
    * @param {number} dt - Paso fijo de simulación (s).
+   * @param {number} [fz=3500] - Carga vertical en la rueda (N).
    * @returns {number} Ángulo de deriva efectivo de la carcasa (rad).
    */
-  function relaxSlipAngle(V, wheelIdx, rawAlpha, vl, dt) {
+  function relaxSlipAngle(V, wheelIdx, rawAlpha, vl, dt, fz = 3500) {
     if (!V.slipAlphaEff || V.slipAlphaEff.length !== 4) V.slipAlphaEff = new Float32Array(4);
-    const Lr = wheelIdx < 2 ? RELAX_FRONT_M : RELAX_REAR_M;
+    const loadScale = Math.max(0.75, Math.min(1.45, (fz || 3500) / 3600));
+    const pressBar = V.tyrePressure ? V.tyrePressure[wheelIdx] || 1.8 : 1.8;
+    const pressScale = Math.max(0.82, Math.min(1.25, 1.85 / Math.max(1.2, pressBar)));
+    const Lr = (wheelIdx < 2 ? RELAX_FRONT_M : RELAX_REAR_M) * loadScale * pressScale;
     const rate = Math.max(4.5, Math.abs(vl)) / Lr;
     const blend = Math.min(1.0, rate * dt);
     const eff = V.slipAlphaEff[wheelIdx] + (rawAlpha - V.slipAlphaEff[wheelIdx]) * blend;
@@ -56,7 +61,8 @@ const TyreTransient = (() => {
   }
 
   /**
-   * Actualiza el plano de neumático (flatspot) por bloqueo de frenos y devuelve factor de agarre residual.
+   * Actualiza el plano de neumático (flatspot) por bloqueo de frenos, inyecta pico térmico superficial
+   * y aplica redondeo muy lento al rodar limpio. Devuelve factor de agarre residual.
    * @param {object} V - Vehículo.
    * @param {number} wheelIdx - Índice de rueda (0..3).
    * @param {boolean} isLocked - True si la rueda está bloqueada.
@@ -67,8 +73,14 @@ const TyreTransient = (() => {
   function stepFlatspot(V, wheelIdx, isLocked, speed, dt) {
     if (!V.flatspot || V.flatspot.length !== 4) V.flatspot = new Float32Array(4);
     if (isLocked && speed > 12.0) {
-      const rate = 0.085 * Math.min(2.0, speed / 45.0);
-      V.flatspot[wheelIdx] = Math.min(1.0, V.flatspot[wheelIdx] + rate * dt);
+      const spdK = Math.min(2.0, speed / 45.0);
+      V.flatspot[wheelIdx] = Math.min(1.0, V.flatspot[wheelIdx] + 0.085 * spdK * dt);
+      if (V.tyreSurfaceTemp && V.tyreSurfaceTemp.length === 4) {
+        V.tyreSurfaceTemp[wheelIdx] = Math.min(165, V.tyreSurfaceTemp[wheelIdx] + 26.0 * spdK * dt);
+      }
+    } else if (V.flatspot[wheelIdx] > 0 && speed > 22.0) {
+      // Rodaje limpio redondea muy lentamente planos leves
+      V.flatspot[wheelIdx] = Math.max(0, V.flatspot[wheelIdx] - 0.0012 * dt);
     }
     return 1.0 - V.flatspot[wheelIdx] * 0.14;
   }
@@ -103,16 +115,18 @@ const TyreTransient = (() => {
   }
 
   /**
-   * Calcula el par de autoalineamiento normalizado Mz [-1..1] en la columna de dirección para FFB.
+   * Calcula el par de autoalineamiento normalizado Mz [-1..1] en la columna de dirección para FFB,
+   * incluyendo kickback direccional al pisar pianos con una rueda delantera.
    * @param {number} fyFL - Fuerza lateral rueda delantera izquierda (N).
    * @param {number} fyFR - Fuerza lateral rueda delantera derecha (N).
    * @param {number} alphaF - Deriva delantera media (rad).
+   * @param {number} [kerbKick=0] - Impulso direccional de piano (-1 izq, +1 der) escalado por jolt.
    * @returns {number} Par de autoalineamiento normalizado [-1..1].
    */
-  function computeAligningTorque(fyFL, fyFR, alphaF) {
+  function computeAligningTorque(fyFL, fyFR, alphaF, kerbKick = 0) {
     // El trail neumático cae al superar el pico de deriva (sensación real de "volante ligero" en subviraje)
     const trailScale = Math.max(0.15, 1.0 - Math.max(0, Math.abs(alphaF) - 0.13) * 4.2);
-    const raw = ((fyFL + fyFR) * 0.5 * trailScale) / 9500;
+    const raw = ((fyFL + fyFR) * 0.5 * trailScale) / 9500 + (kerbKick || 0) * 0.28;
     return Math.max(-1, Math.min(1, raw));
   }
 

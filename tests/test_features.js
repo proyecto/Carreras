@@ -283,6 +283,7 @@ function runFeaturesTestSuite() {
   assert(RL.setMode("off") === "off" && RL.cycleMode() === "braking" && RL.cycleMode() === "full", "Ciclo de modos de RacingLine3D (off -> braking -> full)");
   assert(RL.evaluateColor(40, 60, 0).color === "green", "Velocidad inferior a la óptima se muestra en verde");
   assert(RL.evaluateColor(72, 50, 0.5).color === "red", "Exceso de velocidad en frenada se muestra en rojo");
+  assert(RL.evaluateColor(54, 60, 0.1, 0.9).brakeNeed > RL.evaluateColor(54, 60, 0.1, 0.0).brakeNeed, "En lluvia la trazada 3D anticipa la frenada");
 
   // 10. Neumático Transitorio, Flatspots, Micro-Baches y Par Mz (TyreTransient)
   vm.runInContext(
@@ -290,18 +291,19 @@ function runFeaturesTestSuite() {
     ctx,
   );
   const TT = ctx.TyreTransient;
-  const tv = { s: 100, d: 0, ax: -8, spin: new Float32Array(4) };
+  const tv = { s: 100, d: 0, ax: -8, spin: new Float32Array(4), tyreSurfaceTemp: new Float32Array(4).fill(80), tyrePressure: new Float32Array(4).fill(1.8) };
   TT.reset(tv);
-  const a1 = TT.relaxSlipAngle(tv, 0, 0.15, 25, 1 / 120);
-  const a2 = TT.relaxSlipAngle(tv, 0, 0.15, 25, 1 / 120);
+  const a1 = TT.relaxSlipAngle(tv, 0, 0.15, 25, 1 / 120, 4200);
+  const a2 = TT.relaxSlipAngle(tv, 0, 0.15, 25, 1 / 120, 4200);
   assert(a1 > 0 && a2 > a1 && a2 < 0.15, "Longitud de relajación suaviza la carga lateral de la carcasa");
   const gBefore = TT.stepFlatspot(tv, 0, false, 50, 0.1);
   for (let i = 0; i < 30; i++) TT.stepFlatspot(tv, 0, true, 55, 0.05);
   const gAfter = TT.stepFlatspot(tv, 0, false, 50, 0.05);
-  assert(gAfter < gBefore && tv.flatspot[0] > 0.1, "Bloqueo a alta velocidad genera flatspot y reduce agarre");
+  assert(gAfter < gBefore && tv.flatspot[0] > 0.1 && tv.tyreSurfaceTemp[0] > 95, "Bloqueo a alta velocidad genera flatspot, pico térmico y reduce agarre");
   TT.clearFlatspots(tv);
   assert(tv.flatspot[0] === 0, "Cambio de neumáticos en boxes elimina los flatspots");
-  assert(Math.abs(TT.computeAligningTorque(4000, 4000, 0.08)) > Math.abs(TT.computeAligningTorque(4000, 4000, 0.30)), "Par Mz cae en subviraje severo");
+  assert(Math.abs(TT.computeAligningTorque(4000, 4000, 0.08, 0)) > Math.abs(TT.computeAligningTorque(4000, 4000, 0.30, 0)), "Par Mz cae en subviraje severo");
+  assert(TT.computeAligningTorque(0, 0, 0, 0.8) > 0.15, "Kickback de piano se inyecta en el par Mz de dirección");
 
   // 11. Ciclo Solar Progresivo (SolarCycle)
   vm.runInContext(
@@ -309,11 +311,11 @@ function runFeaturesTestSuite() {
     ctx,
   );
   const SC = ctx.SolarCycle;
-  const sDir = new Float32Array(3), sCol = new Float32Array(3);
-  const nightNoon = SC.evaluateAtHour(12.8, sDir, sCol);
+  const sDir = new Float32Array(3), sCol = new Float32Array(3), sFog = new Float32Array(4);
+  const nightNoon = SC.evaluateAtHour(12.8, sDir, sCol, sFog);
   assert(!nightNoon && sDir[1] > 0.7, "Mediodía tiene sol alto y modo diurno");
-  const nightGolden = SC.evaluateAtHour(17.8, sDir, sCol);
-  assert(!nightGolden && sCol[0] > sCol[2] * 1.4, "Hora dorada produce iluminación cálida");
+  const nightGolden = SC.evaluateAtHour(17.8, sDir, sCol, sFog);
+  assert(!nightGolden && sCol[0] > sCol[2] * 1.4 && sFog[0] > sFog[2], "Hora dorada produce iluminación y niebla atmosférica cálidas");
   const nightMidnight = SC.evaluateAtHour(22.5, sDir, sCol);
   assert(nightMidnight === true, "Hora 22:30 activa iluminación nocturna y faros");
   SC.setMode("dynamic");
@@ -335,16 +337,18 @@ function runFeaturesTestSuite() {
       class: "race",
       specs: { bhp: "600 bhp", torque: "710 Nm", weight: "1250 kg", topspeed: "295 km/h" },
     },
-    carIni: "[BASIC]\nTOTALMASS=1340 ; con piloto\n",
+    carIni: "[BASIC]\nTOTALMASS=1340 ; con piloto\n[GRAPHICS]\nDRIVEREYES=0.33, 0.94, -0.18\n",
     engineIni: "[ENGINE_DATA]\nLIMITER=8000\nMINIMUM=1600\n[TURBO_0]\nMAX_BOOST=1.45\n",
     powerLut: "2000|420\n4500|690\n6000|710\n7800|580\n",
     drivetrainIni: "[TRACTION]\nTYPE=RWD\n[GEARS]\nCOUNT=6\nGEAR_R=-3.2\nGEAR_1=3.05\nGEAR_2=2.28\nGEAR_3=1.81\nGEAR_4=1.46\nGEAR_5=1.20\nGEAR_6=0.98\nFINAL=3.52\n",
     tyresIni: "[FRONT]\nRADIUS=0.342\nDX_REF=1.74\nDY_REF=1.70\n",
     suspensionsIni: "[BASIC]\nWHEELBASE=2.660\nCG_LOCATION=0.46\n[FRONT]\nTRACK=1.71\n[REAR]\nTRACK=1.70\n",
     aeroIni: "[WING_0]\nCHORD=1.0\nSPAN=1.9\nCD_GAIN=1.2\nCL_GAIN=1.4\n",
+    brakesIni: "[DATA]\nFRONT_SHARE=0.615\n",
   });
   assert(acSpec.id === "ferrari_296_gt3" && acSpec.physics.m === 1340, "Importador AC extrae id y masa real de car.ini");
-  assert(acSpec.physics.gears.length === 6 && acSpec.physics.turboBoostBar === 1.45, "Importador AC parsea 6 marchas y turbo boost");
+  assert(acSpec.physics.gears.length === 6 && acSpec.physics.turboBoostBar === 1.45 && acSpec.sound.architecture === "v6_tt", "Importador AC parsea 6 marchas, turbo boost y arquitectura V6 TT");
+  assert(acSpec.physics.brakeF === 0.615 && acSpec.cockpitCam[1] === 0.94 && acSpec.cockpitCam[2] === -0.33, "Importador AC calibra brakeF desde brakes.ini y cockpitCam desde DRIVEREYES");
   assert(acSpec.physics.revLimitRpm === 8000 && acSpec.hubs.length === 4 && acSpec.dash3d.render3d === true, "Importador AC calibra limitador, 4 hubs y dash3d");
 
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
