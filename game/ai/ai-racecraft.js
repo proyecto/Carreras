@@ -87,9 +87,13 @@ function aiRacecraft({
 
     if (sDiff > -5.6 && sDiff < 5.6) {
       if (dDiff < -0.1 && dDiff > -4.6) {
-        freeL = Math.max(freeL, o.d + 2.65);
+        freeL = Math.max(freeL, o.d + 2.75);
+        V.aiSideBySideT = 1.15;
+        V.aiSideBySideSide = 1;
       } else if (dDiff > 0.1 && dDiff < 4.6) {
-        freeR = Math.min(freeR, o.d - 2.65);
+        freeR = Math.min(freeR, o.d - 2.75);
+        V.aiSideBySideT = 1.15;
+        V.aiSideBySideSide = -1;
       }
     }
 
@@ -275,21 +279,47 @@ function aiRacecraft({
     V.aiDefendSide = 0;
   }
 
-  // Micro-errores humanos bajo presión (abrirse ligeramente en frenada si lleva perseguidor pegado <12m)
+  // Micro-errores humanos bajo presión (abrirse en frenada o breve bloqueo de rueda interior según consistencia)
   if (!isPlayer) {
+    const cons = typeof V.aiConsistency === "number" ? V.aiConsistency : 0.88;
+    if (V.aiSideBySideT > 0) {
+      V.aiSideBySideT = Math.max(0, V.aiSideBySideT - 1 / 60);
+      // Mantener el carril en paralelo durante 1-2 curvas sin cerrar la puerta al rival
+      wantOff = wantOff * 0.4 + (V.aiSideBySideSide || 0) * 1.45 * 0.6;
+    }
+    // Rebufo activo en recta: meterse detrás (18..42 m) y abrirse para adelantar (<16 m)
+    if (
+      blockingOther &&
+      curK < 0.004 &&
+      aheadK < 0.004 &&
+      speed > 42.0 &&
+      tLaunch > 4.0 &&
+      !(V.aiSideBySideT > 0.2)
+    ) {
+      if (blockingOther.sDiff > 18.0 && blockingOther.sDiff < 42.0 && Math.abs(blockingOther.dDiff) < 3.6) {
+        wantOff = clamp(blockingOther.d - targetD, -2.4, 2.4);
+      } else if (blockingOther.sDiff <= 18.0 && blockingOther.sDiff > 5.5 && speed >= blockingOther.spd + 0.35) {
+        const roomL = blockingOther.d - (-safeL);
+        const roomR = safeR - blockingOther.d;
+        const passSide = roomL > roomR ? -1 : 1;
+        wantOff = passSide * Math.min(3.1, Math.max(2.3, (safeL + safeR) * 0.26));
+        passingClean = true;
+      }
+    }
     if (V.aiMistakeCooldown > 0) V.aiMistakeCooldown = Math.max(0, V.aiMistakeCooldown - 1 / 60);
     if (V.aiMistakeT > 0) {
       V.aiMistakeT = Math.max(0, V.aiMistakeT - 1 / 60);
-      wantOff += (V.aiMistakeSide || 1) * 1.15;
-      aiSpeedCap = Math.min(aiSpeedCap, speed * 0.96);
-    } else if (chaserBehind && chaserBehind.backDist < 12.0 && t > 10.0) {
+      wantOff += (V.aiMistakeSide || 1) * 1.25;
+      aiSpeedCap = Math.min(aiSpeedCap, speed * 0.95);
+    } else if (chaserBehind && chaserBehind.backDist < 13.0 && t > 10.0) {
       V.aiPressureT = (V.aiPressureT || 0) + 1 / 60;
-      if (V.aiPressureT > 2.8 && (V.aiMistakeCooldown || 0) <= 0 && aheadK > 0.014) {
+      const errProb = Math.max(0.015, (0.045 + (1 - cons) * 0.14) * (1.15 - aggr * 0.3));
+      if (V.aiPressureT > 2.6 && (V.aiMistakeCooldown || 0) <= 0 && aheadK > 0.014) {
         const roll = Math.sin(t * 17.3 + (V.s || 0) * 0.13) * 43758.5453;
-        if (roll - Math.floor(roll) < 0.04 + (1 - aggr) * 0.03) {
-          V.aiMistakeT = 0.75;
-          V.aiMistakeSide = AI.kline[ia] > 0 ? -1 : 1; // Se abre hacia el exterior de la curva
-          V.aiMistakeCooldown = 18.0;
+        if (roll - Math.floor(roll) < errProb) {
+          V.aiMistakeT = 0.8;
+          V.aiMistakeSide = AI.kline[ia] > 0 ? -1 : 1; // Bloqueo / salida larga hacia el exterior
+          V.aiMistakeCooldown = 16.0;
           V.aiPressureT = 0;
         }
       }
