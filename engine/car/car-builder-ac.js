@@ -43,8 +43,11 @@ async function buildTexturedAcCar({ CAR, target, config, id, name, partUrls, bod
     return false;
   }
         try {
+          const cv = typeof window !== "undefined" && window.CACHE_VERSION ? window.CACHE_VERSION : "";
           const loadedParts = await Promise.all(
-            partUrls.map((u) => ACGlbRuntime.parseGlbFromUrl(u)),
+            partUrls.map((u) =>
+              ACGlbRuntime.parseGlbFromUrl(cv && !u.includes("?") ? `${u}?v=${cv}` : u),
+            ),
           );
           const hasUriTextures = loadedParts.some(
             (p) =>

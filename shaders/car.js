@@ -223,9 +223,9 @@ fn surf(in: V2F, ff: bool) -> Surface {
       paintCol = mix(paintCol, tinted, livK);
     }
     s.albedo = paintCol;
-    s.metal = select(0.22, clamp(texMet, 0.08, 0.92), hasPbr || hasMR);
-    s.rough = select(0.14, clamp(texRgh, 0.05, 0.42), hasPbr || hasMR);
-    s.coat = select(0.92, max(0.82, coatIn), hasPbr);
+    s.metal = select(0.08, clamp(texMet * 0.45, 0.02, 0.14), hasPbr || hasMR);
+    s.rough = select(0.34, clamp(max(texRgh, 0.32), 0.32, 0.58), hasPbr || hasMR);
+    s.coat = 0.08;
     s.ao = smoothstep(-0.02, 0.36, in.ext.y) * 0.30 + 0.70;
   } else if (id == 4u) {
     s.albedo = baseCol;

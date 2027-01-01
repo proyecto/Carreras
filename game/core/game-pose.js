@@ -11,6 +11,9 @@ function gamePose() {
     C = inShowroom ? SHOWROOM.carModel : carObj(),
     P = VP,
     al = GS.alpha;
+  if (!C || !Array.isArray(C.hubs) || C.hubs.length < 4 || typeof C.place !== "function") {
+    return;
+  }
   const x = V.px + (V.x - V.px) * al,
     z = V.pz + (V.z - V.pz) * al,
     y = V.py + (V.y - V.py) * al;
@@ -83,20 +86,22 @@ function gamePose() {
   C.inp[0] = inShowroom ? 0.22 : GS.steer;
   C.inp[1] = inShowroom ? 3.0 : GS.steer * 14;
   C.place(B, GS.spin, GS.susp);
-  const bp = objParams(C.slotBody),
+  const bp = C.slotBody !== undefined ? objParams(C.slotBody) : null,
     k = GS.keys;
-  bp[0] = (k & K_S && V.gear !== 0) || (k & K_W && V.gear === 0) ? 1 : 0;
-  bp[1] = V.gear === 0 ? 1 : 0;
-  bp[2] = 1;
-  bp[3] = 0;
-  if (typeof getCarLiveryTint === "function") {
-    const liv = getCarLiveryTint(C.id);
-    bp[4] = liv.rgb[0];
-    bp[5] = liv.rgb[1];
-    bp[6] = liv.rgb[2];
-    bp[7] = liv.strength;
-  } else {
-    bp[7] = 0;
+  if (bp) {
+    bp[0] = (k & K_S && V.gear !== 0) || (k & K_W && V.gear === 0) ? 1 : 0;
+    bp[1] = V.gear === 0 ? 1 : 0;
+    bp[2] = 1;
+    bp[3] = 0;
+    if (typeof getCarLiveryTint === "function") {
+      const liv = getCarLiveryTint(C.id);
+      bp[4] = liv.rgb[0];
+      bp[5] = liv.rgb[1];
+      bp[6] = liv.rgb[2];
+      bp[7] = liv.strength;
+    } else {
+      bp[7] = 0;
+    }
   }
   for (let i = 0; i < 4; i++) {
     const w = V.omega[i];

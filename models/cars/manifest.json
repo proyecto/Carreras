@@ -28,5 +28,55 @@
     "accent": "#00d2be",
     "json": "models/cars/mercedes_amg_gt3_evo.json",
     "active": true
+  },
+  {
+    "id": "ford_mustang_gt3",
+    "name": "Ford Mustang GT3 (2024)",
+    "brand": "Ford",
+    "subtitle": "Ford Performance · Mustang GT3 (Multimatic) · V8 5.4L Coyote NA RWD",
+    "specs": "1315kg · 545 CV · 625 Nm · V8 5.4L NA · 8200 RPM · RWD",
+    "accent": "#0057b8",
+    "json": "models/cars/ford_mustang_gt3.json",
+    "active": true
+  },
+  {
+    "id": "nissan_gtr_nismo_gt3",
+    "name": "Nissan GT-R NISMO GT3 (2018)",
+    "brand": "Nissan",
+    "subtitle": "NISMO · GT-R R35 GT3 · V6 3.8L VR38DETT Biturbo RWD",
+    "specs": "1285kg · 550 CV · 650 Nm · V6 3.8L Biturbo · 7200 RPM · RWD",
+    "accent": "#e11d48",
+    "json": "models/cars/nissan_gtr_nismo_gt3.json",
+    "active": true
+  },
+  {
+    "id": "bmw_m4_gt3",
+    "name": "BMW M4 GT3 (2022)",
+    "brand": "BMW",
+    "subtitle": "BMW M Motorsport · M4 GT3 (G82) · I6 3.0L P58 Biturbo RWD",
+    "specs": "1280kg · 590 CV · 700 Nm · I6 3.0L Biturbo · 7400 RPM · RWD",
+    "accent": "#1d4ed8",
+    "json": "models/cars/bmw_m4_gt3.json",
+    "active": true
+  },
+  {
+    "id": "porsche_992_gt3_rs",
+    "name": "Porsche 992 GT3 RS",
+    "brand": "Porsche",
+    "subtitle": "Porsche · 911 (992) GT3 RS · Boxer-6 4.0L NA 9000 RPM RWD",
+    "specs": "1450kg · 525 CV · 465 Nm · Flat-6 4.0L NA · 9000 RPM · RWD",
+    "accent": "#ef4444",
+    "json": "models/cars/porsche_992_gt3_rs.json",
+    "active": true
+  },
+  {
+    "id": "lamborghini_huracan_gt3_evo",
+    "name": "Lamborghini Huracán GT3 Evo",
+    "brand": "Lamborghini",
+    "subtitle": "Squadra Corse · Huracán GT3 Evo · V10 5.2L NA 8500 RPM RWD",
+    "specs": "1230kg · 585 CV · 560 Nm · V10 5.2L NA · 8500 RPM · RWD",
+    "accent": "#4ade80",
+    "json": "models/cars/lamborghini_huracan_gt3_evo.json",
+    "active": true
   }
 ]

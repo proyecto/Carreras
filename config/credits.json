@@ -14,7 +14,57 @@
           "modelUrl": "https://sketchfab.com/3d-models/mercedes-amg-gt3-evo-84fe56d07ff141cda7bc824c45b68a82",
           "license": "CC-BY-4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-          "notes": "Modelo 3D en un único GLB con texturas embebidas, ruedas y volante animados."
+          "notes": "Modelo 3D en un único GLB con texturas PBR WebP embebidas, ruedas y volante animados."
+        },
+        {
+          "name": "Ford Mustang GT3 (2024)",
+          "author": "vecarz",
+          "authorUrl": "https://sketchfab.com/heynic",
+          "source": "Sketchfab",
+          "modelUrl": "https://sketchfab.com/3d-models/ford-mustang-gt3-2024-wwwvecarzcom-edc0d377ada74c8d8dcf12f719f81c65",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "notes": "Modelo 3D optimizado en un único GLB con texturas PBR WebP, ruedas y volante animados."
+        },
+        {
+          "name": "2018 Nissan GT-R NISMO GT3",
+          "author": "Dave Love SketchFab",
+          "authorUrl": "https://sketchfab.com/Tyler_Dave",
+          "source": "Sketchfab",
+          "modelUrl": "https://sketchfab.com/3d-models/2018-nissan-gt-r-nismo-gt3-7497eb706fc046a2ab39a4af1ea57bb8",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "notes": "Modelo 3D optimizado en un único GLB WebP con ruedas y volante animados."
+        },
+        {
+          "name": "2022 BMW M4 GT3",
+          "author": "Ddiaz Design",
+          "authorUrl": "https://sketchfab.com/ddiaz-design",
+          "source": "Sketchfab",
+          "modelUrl": "https://sketchfab.com/3d-models/2022-bmw-m4-gt3-61695f14da8d4821beda6f0e376c2f73",
+          "license": "CC-BY-NC-SA-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "notes": "Modelo 3D optimizado de 4537 nodos a 21 lotes WebGPU con texturas PBR WebP y ruedas giratorias."
+        },
+        {
+          "name": "Porsche 992 GT3 RS",
+          "author": "Comunidad Sketchfab",
+          "authorUrl": "https://sketchfab.com/",
+          "source": "Sketchfab",
+          "modelUrl": "https://sketchfab.com/",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "notes": "Modelo 3D convertido a un único GLB WebP con texturas PBR y ruedas giratorias."
+        },
+        {
+          "name": "Lamborghini Huracán GT3 Evo",
+          "author": "Comunidad Sketchfab",
+          "authorUrl": "https://sketchfab.com/",
+          "source": "Sketchfab",
+          "modelUrl": "https://sketchfab.com/",
+          "license": "CC-BY-4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "notes": "Modelo 3D convertido desde OBJ a GLB con materiales PBR procedurales (Verde Mantis y carbono)."
         },
         {
           "name": "McLaren 720S GT3 EVO",
