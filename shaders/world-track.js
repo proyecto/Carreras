@@ -242,9 +242,11 @@ fn asphaltSurf(in: V2F) -> Surface {
   alb *= 1.0 + grain * 0.085 + (n3.b - 0.5) * 0.05;
   let cav = smoothstep(-0.3, 0.2, grain);                                   // cavidades entre los granos
   let pale = smoothstep(0.8, 0.94, n5.b) * smoothstep(0.5, 0.7, n6.b);      // escasas piedrecitas claras expuestas
+  let sparkle = smoothstep(0.86, 0.96, n5.r) * smoothstep(0.76, 0.92, n6.r) * near2; // micro-agregado mineral especular
   alb = mix(alb, alb * 1.5 + 0.01, pale * 0.35);
-  // rugosidad 0,76–0,9: árido pulido (manchas gastadas, piedras expuestas) brilla ligeramente bajo luz rasante
+  // rugosidad 0,74–0,88: árido pulido y micro-agregado mineral brillan bajo luz rasante
   var rough = 0.88 - 0.05 * stones - 0.05 * smoothstep(0.45, 0.75, n1.g) - 0.06 * stain + 0.02 * cav;
+  rough = mix(rough, 0.30, sparkle * 0.65);
   // ---- goma en la trazada ----
   let lineD = (in.col.r * 2.0 - 1.0) * TRK_HW; let dl = d - lineD;
   let streak = 0.55 + 0.45 * textureSample(tNoise, sLin, vec2f(d * 0.9, s * 0.012)).r;
@@ -259,7 +261,12 @@ fn asphaltSurf(in: V2F) -> Surface {
   let ruts = rutG * rint * streak;
   let rb = sat(rub * 1.05 + ruts * 0.5);
   alb = mix(alb, alb * vec3f(0.2, 0.2, 0.215), rb);
-  rough = mix(rough, 0.95, rb);
+  rough = mix(rough, 0.82, rb);
+  // virutas de goma (marbles) fuera de la trazada ideal en curvas
+  let offLineK = smoothstep(1.8, 3.8, abs(dl)) * smoothstep(0.18, 0.55, in.col.b) * (1.0 - smoothstep(TRK_HW - 0.5, TRK_HW, abs(d)));
+  let marbleSpeck = smoothstep(0.72, 0.88, n5.g * 0.6 + n4.a * 0.4) * smoothstep(0.45, 0.72, n3.r) * offLineK * near;
+  alb = mix(alb, vec3f(0.015, 0.015, 0.017), marbleSpeck * 0.78);
+  rough = mix(rough, 0.92, marbleSpeck * 0.5);
   // marcas de frenada antes de las curvas (byte a del material = intensidad): pares de trazos oscuros discontinuos
   let bz = matA(in.mat);
   if (bz > 0.01) {
@@ -273,8 +280,8 @@ fn asphaltSurf(in: V2F) -> Surface {
   // desgaste claro (pulido) fuera de la trazada
   let wear = smoothstep(0.5, 0.8, n2.b * 0.5 + n1.g * 0.6) * 0.22 * (1.0 - rb);
   alb = mix(alb, alb * 1.3 + 0.006, wear); rough = mix(rough, 0.77, wear);
-  // alquitrán de las juntas y grietas: gris oscuro, algo más liso
-  alb = mix(alb, alb * 0.38 + vec3f(0.004), tar); rough = mix(rough, 0.74, tar);
+  // alquitrán bituminoso de las juntas y grietas: negro brillante bajo luz rasante (tar snakes)
+  alb = mix(alb, alb * 0.24 + vec3f(0.002), tar); rough = mix(rough, 0.26, tar);
   {
     let dn = textureSample(tNoise, sLin, vec2f(s * 0.0037 + 0.21, d * 0.045)).g * 0.6 + n1.b * 0.4;
     let dampG = smoothstep(0.6, 0.74, dn) * (1.0 - smoothstep(0.0, 0.2, in.col.g));
