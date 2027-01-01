@@ -371,6 +371,12 @@ struct LOut { @location(0) col: vec4f }
   let nearD = min(dist, VOL_DIST); let Tn = exp(-fogOD(F.camPos.xyz, dir, nearD));
   let sunIn = fogSunCol(dir) * max(0.0, (1.0 - T) - (1.0 - Tn) * (1.0 - hv.g));
   col = col * T + fogAmbCol(dir) * (1.0 - T) + sunIn;
+  // Bruma de calor rasante sobre el asfalto en días soleados y secos
+  if (!isNight && !isWet && F.sunDir.y > 0.30 && dist > 45.0 && dist < 240.0) {
+    let shimmer = sin(wp.x * 0.55 + wp.z * 0.48 + F.wind.w * 7.5) * 0.5 + 0.5;
+    let heatMask = smoothstep(45.0, 130.0, dist) * (1.0 - smoothstep(170.0, 240.0, dist)) * smoothstep(0.18, 0.02, abs(dir.y)) * sat(N.y);
+    col = mix(col, fogAmbCol(dir) * 1.08 + F.sunCol.rgb * 0.012, heatMask * shimmer * 0.14);
+  }
   let horizonK = smoothstep(260.0, 1250.0, dist);
   if (horizonK > 0.001) {
     var skyRef = skyColor(dir);

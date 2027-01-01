@@ -351,6 +351,17 @@ function runFeaturesTestSuite() {
   assert(acSpec.physics.brakeF === 0.615 && acSpec.cockpitCam[1] === 0.94 && acSpec.cockpitCam[2] === -0.33, "Importador AC calibra brakeF desde brakes.ini y cockpitCam desde DRIVEREYES");
   assert(acSpec.physics.revLimitRpm === 8000 && acSpec.hubs.length === 4 && acSpec.dash3d.render3d === true, "Importador AC calibra limitador, 4 hubs y dash3d");
 
+  // 13. Lluvia en Parabrisas y Limpiaparabrisas Cockpit (WindshieldRainHUD)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/hud/hud-windshield-rain.js"), "utf8"),
+    ctx,
+  );
+  const WR = ctx.WindshieldRainHUD;
+  const angDry = WR.step(0.05, 0.0, 30);
+  const angWet1 = WR.step(0.15, 0.85, 50);
+  const angWet2 = WR.step(0.15, 0.85, 50);
+  assert(angDry < -1.0 && angWet1 !== angWet2, "Limpiaparabrisas en cockpit reposa en seco y barre dinámicamente en lluvia");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

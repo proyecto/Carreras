@@ -173,22 +173,47 @@ fn skyUV(d: vec3f) -> vec2f {
   let t = pow(sat((el - SKY_EL0) / SKY_ELR), 1.0 / 1.5);
   return vec2f(az / (2.0 * PI), 1.0 - t);
 }
+fn skyGrade(cIn: vec3f, d: vec3f, isNight: bool) -> vec3f {
+  var c = cIn;
+  let wetK = sat(F.car2.z);
+  if (isNight) {
+    let ndy = sat(d.y);
+    let nightBase = mix(vec3f(0.004, 0.005, 0.012), vec3f(0.0008, 0.0012, 0.0028), pow(ndy, 0.55));
+    return mix(nightBase, c * 0.06, 0.25);
+  }
+  // Gradación en tiempo real para Hora Dorada / Atardecer (SolarCycle)
+  let warmK = smoothstep(0.42, 0.07, F.sunDir.y);
+  let horiz = pow(1.0 - sat(d.y), 3.0);
+  if (warmK > 0.01) {
+    let goldGlow = vec3f(1.38, 0.62, 0.24) * (0.35 + 0.65 * horiz);
+    let twiZenith = vec3f(0.32, 0.42, 0.72);
+    c = mix(c, c * mix(twiZenith, goldGlow, horiz), warmK * 0.72);
+  }
+  // Cielo nublado denso / tormenta en lluvia dinámica (WeatherSystem)
+  if (wetK > 0.02) {
+    let luma = dot(c, vec3f(0.299, 0.587, 0.114));
+    let stormCol = vec3f(luma * 0.52, luma * 0.55, luma * 0.60) + vec3f(0.04, 0.045, 0.055);
+    c = mix(c, stormCol, wetK * 0.72);
+  }
+  return c;
+}
 fn skyColor(d: vec3f) -> vec3f {
   let uv = skyUV(d);
   // Gradientes explícitos para evitar costuras de atan2 en u = ±0.5
   let s = textureSampleLevel(tSky, sSky, uv, 0.0);
-  var c = s.rgb;
   let isNight = F.sunDir.w > 0.5;
+  var c = skyGrade(s.rgb, d, isNight);
   if (!isNight) {
+    let wetK = sat(F.car2.z);
     let cs = dot(d, F.sunDir.xyz);
-    // Disco solar con oscurecimiento hacia el limbo + halo (solo de día)
+    // Disco solar con oscurecimiento hacia el limbo + halo (atenuado bajo tormenta)
     let disc = smoothstep(0.99987, 0.99993, cs);
-    c += F.sunCol.rgb * (disc * 420.0 + pow(sat(cs), 900.0) * 6.0 + pow(sat(cs), 90.0) * 0.5) * s.a;
+    c += F.sunCol.rgb * (disc * 420.0 + pow(sat(cs), 900.0) * 6.0 + pow(sat(cs), 90.0) * 0.5) * s.a * (1.0 - wetK * 0.85);
   }
   return c;
 }
 `;
-WGSL["cubesky"] = `// Cielo en cubemap de entorno (sin disco solar directo).
+WGSL["cubesky"] = `// Cielo en cubemap de entorno (sin disco solar directo, sincronizado con SolarCycle y lluvia).
 #include fsq
 #include util
 @group(0) @binding(0) var<uniform> F: Frame;
@@ -202,9 +227,8 @@ struct CP { inv: mat4x4f }
   let w0 = P.inv * vec4f(in.uv.x * 2.0 - 1.0, 1.0 - in.uv.y * 2.0, 0.0, 1.0);
   let d = normalize(w.xyz / w.w - w0.xyz / w0.w);
   let uv = skyUV(d);
-  var c = textureSampleLevel(tSky, sSky, uv, 0.0).rgb;
-  // Bajo el horizonte: color medio del terreno (ciudad iluminada de noche o campo de día)
   let isNight = F.sunDir.w > 0.5;
+  var c = skyGrade(textureSampleLevel(tSky, sSky, uv, 0.0).rgb, d, isNight);
   let groundNight = vec3f(0.004, 0.005, 0.008) * F.sunCol.rgb + vec3f(0.002, 0.0025, 0.0035);
   let groundDay = vec3f(0.035, 0.05, 0.02) * F.sunCol.rgb * 0.6 + vec3f(0.01, 0.014, 0.02);
   c = mix(c, select(groundDay, groundNight, isNight), smoothstep(0.0, -0.05, d.y));
