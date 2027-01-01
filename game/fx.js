@@ -488,5 +488,13 @@ function fxStep() {
       }
     }
   }
+  // Humo de motor dañado (capó/vano motor cuando damage.engine > 0.55)
+  if (V.damage && V.damage.engine > 0.55 && fxRnd() < (V.damage.engine - 0.45) * 0.75 * 65536) {
+    const q = FX.pNext * 12, p = FX.p, K = 1 / 65536, c = Math.cos(V.yaw), s = Math.sin(V.yaw);
+    FX.pNext = (FX.pNext + 1) % PT_N;
+    p[q] = V.x + c * 1.15; p[q + 1] = V.y + 0.72; p[q + 2] = V.z + s * 1.15;
+    p[q + 3] = (V.vx * c - V.vy * s) * 0.25; p[q + 4] = 1.1 + fxRnd() * K * 0.6; p[q + 5] = (V.vx * s + V.vy * c) * 0.25;
+    p[q + 6] = 0; p[q + 7] = 1.1 + fxRnd() * K * 0.7; p[q + 8] = 0.22; p[q + 9] = fxRnd() * K * 6.28; p[q + 10] = 0; p[q + 11] = fxRnd() * K;
+  }
 }
 // Por frame: integra física de partículas y sube búferes modificados

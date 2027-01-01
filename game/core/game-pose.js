@@ -170,7 +170,11 @@ function gamePose() {
   f[o] = bp[0];
   f[o + 1] = GS.speed;
   f[o + 2] = GS.steer;
-  f[o + 3] = 0;
+  const dmgFront = V.damage ? V.damage.front || 0 : 0;
+  f[o + 3] = Math.min(
+    1.0,
+    (V.laps || 0) * 0.12 + (V.gravelTime || 0) * 0.24 + dmgFront * 0.65,
+  );
   const rs =
     typeof raceDirectorInstance !== "undefined"
       ? raceDirectorInstance

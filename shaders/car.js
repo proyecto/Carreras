@@ -63,10 +63,19 @@ fn surf(in: V2F, ff: bool) -> Surface {
       let tinted = O.p1.rgb * mix(1.0, clamp(baseLum * 1.65, 0.35, 1.35), select(0.25, 0.78, hasTex));
       paintCol = mix(paintCol, tinted, livK);
     }
+    // Suciedad progresiva de carrera (bajos y morro) + brillo húmedo en lluvia
+    let dirtK = sat(F.car.w);
+    let wetCar = sat(F.car2.z);
+    if (dirtK > 0.02 || wetCar > 0.05) {
+      let dn = textureSample(tNoise, sLin, p.xz * 2.8 + p.xy * 2.1).r;
+      let lowMask = (1.0 - smoothstep(0.18, 0.56, p.y)) + smoothstep(1.35, 2.05, p.x) * 0.45;
+      let splat = sat(lowMask * (0.45 + 0.75 * dn) * (dirtK * 0.78 + wetCar * 0.25));
+      paintCol = mix(paintCol, vec3f(0.11, 0.095, 0.075), splat * 0.62);
+    }
     s.albedo = paintCol;
-    s.metal = select(0.22, max(0.12, metIn), hasPbr);
-    s.rough = select(0.12, clamp(rghIn, 0.05, 0.18), hasPbr);
-    s.coat = select(0.95, max(0.85, coatIn), hasPbr);
+    s.metal = select(0.22, max(0.12, metIn), hasPbr) * (1.0 - dirtK * 0.25);
+    s.rough = clamp(select(0.12, clamp(rghIn, 0.05, 0.18), hasPbr) + dirtK * 0.22 - wetCar * 0.05, 0.04, 0.65);
+    s.coat = select(0.95, max(0.85, coatIn), hasPbr) * (1.0 - dirtK * 0.35);
     s.ao = smoothstep(-0.02, 0.36, p.y) * 0.32 + 0.68;
   } else if (id == 4u) {
     // Neumático slick / semi-slick de competición (respeta textura de flanco Pirelli/Michelin)
@@ -92,7 +101,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.albedo = mix(baseDisc, hotCol, glow * 0.88);
     s.metal = mix(0.84, 0.20, glow);
     s.rough = mix(0.26, 0.42, glow);
-    s.emissive = glow * glow * mix(1.6, 3.2, nightK);
+    s.emissive = glow * glow * mix(2.2, 4.2, nightK);
   } else if (id == 1u) {
     // Pinzas de freno Porsche PCCB / competición
     s.albedo = select(select(vec3f(0.85, 0.58, 0.02), in.col.rgb, hasPbr), baseCol, hasTex);
@@ -222,10 +231,18 @@ fn surf(in: V2F, ff: bool) -> Surface {
       let tinted = O.p1.rgb * clamp(baseLum * 1.65, 0.35, 1.35);
       paintCol = mix(paintCol, tinted, livK);
     }
+    let dirtK = sat(F.car.w);
+    let wetCar = sat(F.car2.z);
+    if (dirtK > 0.02 || wetCar > 0.05) {
+      let dn = textureSample(tNoise, sLin, in.ext.xz * 2.8 + in.ext.xy * 2.1).r;
+      let lowMask = (1.0 - smoothstep(0.18, 0.56, in.ext.y)) + smoothstep(1.35, 2.05, in.ext.x) * 0.45;
+      let splat = sat(lowMask * (0.45 + 0.75 * dn) * (dirtK * 0.72 + wetCar * 0.22));
+      paintCol = mix(paintCol, vec3f(0.11, 0.095, 0.075), splat * 0.58);
+    }
     s.albedo = paintCol;
     s.metal = select(0.08, clamp(texMet * 0.45, 0.02, 0.14), hasPbr || hasMR);
-    s.rough = select(0.34, clamp(max(texRgh, 0.32), 0.32, 0.58), hasPbr || hasMR);
-    s.coat = 0.08;
+    s.rough = clamp(select(0.34, clamp(max(texRgh, 0.32), 0.32, 0.58), hasPbr || hasMR) + dirtK * 0.18 - wetCar * 0.10, 0.08, 0.72);
+    s.coat = max(0.08, wetCar * 0.75) * (1.0 - dirtK * 0.35);
     s.ao = smoothstep(-0.02, 0.36, in.ext.y) * 0.30 + 0.70;
   } else if (id == 4u) {
     s.albedo = baseCol;
@@ -244,7 +261,7 @@ fn surf(in: V2F, ff: bool) -> Surface {
     s.albedo = mix(baseCol, hotCol, glow * 0.88);
     s.metal = mix(0.84, 0.20, glow);
     s.rough = mix(0.26, 0.42, glow);
-    s.emissive = glow * glow * mix(1.6, 3.2, nightK);
+    s.emissive = glow * glow * mix(2.2, 4.2, nightK);
   } else if (id == 9u || id == 25u) {
     s.albedo = baseCol;
     s.metal = select(0.14, clamp(texMet, 0.05, 0.45), hasMR);
