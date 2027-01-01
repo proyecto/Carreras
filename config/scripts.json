@@ -179,6 +179,7 @@
     "game/hud/hud-dash.js",
     "game/hud/hud-standings.js",
     "game/hud/hud-telemetry.js",
+    "game/hud/hud-live-telemetry.js",
     "game/hud/hud-digital.js",
     "game/hud/hud-gauges.js",
     "game/hud/hud-radar.js",

@@ -194,6 +194,28 @@ function runFeaturesTestSuite() {
   const wetOffLine = WS.getLocalWetness(100, 4.5);
   assert(wetOnLine < wetOffLine, `Carril seco menos mojado (${wetOnLine.toFixed(2)}) que exterior (${wetOffLine.toFixed(2)})`);
 
+  // 5. Telemetría en Directo y Post-Vuelta (MotecTelemetry + LiveTelemetryHUD)
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/telemetry-motec.js"), "utf8"),
+    ctx,
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(root, "game/hud/hud-live-telemetry.js"), "utf8"),
+    ctx,
+  );
+  const MT = ctx.MotecTelemetry;
+  MT.resetCurrent();
+  for (let i = 0; i < 12; i++) {
+    MT.recordStep({ lapS: i * 100, vx: 60 + i * 2, vy: 0, throttle: 0.9, brake: 0, gear: 5, steer: 0.1 }, i * 0.2);
+  }
+  MT.onLapComplete(92.5, false, [30.1, 31.2, 31.2]);
+  MT.onLapComplete(92.8, false, [29.8, 31.9, 31.1]);
+  const sum = MT.getSessionSummary();
+  assert(sum.topSpeedKmh >= 290, `Velocidad punta registrada (${sum.topSpeedKmh} km/h)`);
+  assert(Math.abs(sum.optimalLapTime - (29.8 + 31.2 + 31.1)) < 0.01, `Vuelta teórica óptima correcta (${sum.optimalLapTime.toFixed(2)}s)`);
+  ctx.LiveTelemetryHUD.sample({ throttle: 0.8, brake: 0.1, steer: -0.2 }, -0.35);
+  assert(ctx.LiveTelemetryHUD.toggle(false) === false && ctx.LiveTelemetryHUD.toggle(true) === true, "LiveTelemetryHUD alternable en tiempo real");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

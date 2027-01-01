@@ -205,6 +205,10 @@ function gameStep() {
   if (!isStartLocked && typeof ReplaySystem !== "undefined") {
     ReplaySystem.recordStep(VEH, PHYS_DT);
   }
+  if (!isStartLocked && typeof LiveTelemetryHUD !== "undefined") {
+    const deltaVal = typeof LAP !== "undefined" && Number.isFinite(LAP[4]) ? LAP[4] : 0;
+    LiveTelemetryHUD.sample(VEH, deltaVal);
+  }
   // Clima dinámico y secado progresivo de la trazada (Dry Line)
   if (!isStartLocked && typeof WeatherSystem !== "undefined") {
     const activeRivals =
