@@ -120,6 +120,9 @@ const WeekendManager = (() => {
       p.set("rival", "1");
       p.set("rivals", String(rCount));
       p.set("play", "1");
+      if (typeof ChampionshipManager !== "undefined" && ChampionshipManager.isActive()) {
+        p.set("championship", "1");
+      }
       location.search = "?" + p.toString();
     } else if (typeof gameRestart === "function") {
       gameRestart();
@@ -137,7 +140,14 @@ const WeekendManager = (() => {
     const info = el.querySelector("#wb-info");
     const btn = el.querySelector("#wb-go-race");
     if (mode === "quali") {
-      if (pill) pill.textContent = "⏱️ CLASIFICACIÓN";
+      const champ = typeof ChampionshipManager !== "undefined" && ChampionshipManager.isActive()
+        ? ChampionshipManager.loadState()
+        : null;
+      if (pill) {
+        pill.textContent = champ
+          ? `🏆 RONDA ${(champ.currentRound || 0) + 1}/${champ.rounds.length} · CLASIF.`
+          : "⏱️ CLASIFICACIÓN";
+      }
       const best = typeof LAP !== "undefined" && LAP[2] > 0 ? `${LAP[2].toFixed(2)}s` : "Sin tiempo";
       if (info) info.textContent = `Mejor: ${best} · 2 vueltas rápidas`;
       if (btn) btn.style.display = "";

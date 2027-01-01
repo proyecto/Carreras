@@ -349,6 +349,21 @@ function uiShowRaceFinish(payload) {
   }
 
   el.style.display = "flex";
+  if (typeof ChampionshipManager !== "undefined" && ChampionshipManager.isActive()) {
+    const cState = ChampionshipManager.recordRaceResults(rows);
+    const champBtn = $("rf-btn-championship");
+    if (champBtn && cState) {
+      champBtn.style.display = "";
+      champBtn.textContent =
+        cState.phase === "finished"
+          ? "🏆 Podio Final de Temporada"
+          : `🏆 Siguiente Ronda (${cState.currentRound + 1}/${cState.rounds.length}) →`;
+      champBtn.onclick = () => {
+        if (cState.phase === "finished") ChampionshipManager.openModal();
+        else ChampionshipManager.launchCurrentRound();
+      };
+    }
+  }
   const btn = $("rf-btn-finish");
   if (btn) btn.focus();
 }
