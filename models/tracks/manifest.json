@@ -46,5 +46,13 @@
     "specs": "5.891 km · 18 curvas · GP Circuit",
     "json": "models/tracks/silverstone_gp.json",
     "active": true
+  },
+  {
+    "id": "paul_ricard_gp",
+    "name": "Circuit Paul Ricard",
+    "subtitle": "Le Castellet · GP 1C-V2 · OSM + DEM",
+    "specs": "5.846 km · 15 curvas · Chicane Nord · Mistral Straight",
+    "json": "models/tracks/paul_ricard_gp.json",
+    "active": true
   }
 ]

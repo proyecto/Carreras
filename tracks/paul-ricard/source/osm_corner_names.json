@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Stand",
+    "s0": 16.0,
+    "s1": 5844.0,
+    "sMid": 360.0
+  },
+  {
+    "name": "Ligne droite des stands",
+    "s0": 268.0,
+    "s1": 5780.0,
+    "sMid": 516.0
+  },
+  {
+    "name": "Pinede",
+    "s0": 432.0,
+    "s1": 2552.0,
+    "sMid": 2536.0
+  },
+  {
+    "name": "\"S\" de la Verrerie",
+    "s0": 516.0,
+    "s1": 844.0,
+    "sMid": 708.0
+  },
+  {
+    "name": "Circuit Paul Ricard",
+    "s0": 844.0,
+    "s1": 5400.0,
+    "sMid": 1776.0
+  },
+  {
+    "name": "Virage de l'hotel",
+    "s0": 1180.0,
+    "s1": 1360.0,
+    "sMid": 1284.0
+  },
+  {
+    "name": "Virage du camp",
+    "s0": 1360.0,
+    "s1": 1488.0,
+    "sMid": 1432.0
+  },
+  {
+    "name": "Virage de la Sainte-Baume",
+    "s0": 1488.0,
+    "s1": 1680.0,
+    "sMid": 1580.0
+  },
+  {
+    "name": "Ligne droite du Mistral",
+    "s0": 1844.0,
+    "s1": 3772.0,
+    "sMid": 2528.0
+  },
+  {
+    "name": "Chicane Nord",
+    "s0": 2756.0,
+    "s1": 3228.0,
+    "sMid": 2896.0
+  },
+  {
+    "name": "Courbe de Signes",
+    "s0": 3772.0,
+    "s1": 3968.0,
+    "sMid": 3868.0
+  },
+  {
+    "name": "Double droite du Beausset",
+    "s0": 4168.0,
+    "s1": 4540.0,
+    "sMid": 4332.0
+  },
+  {
+    "name": "Virage de Bendor",
+    "s0": 4704.0,
+    "s1": 4832.0,
+    "sMid": 4780.0
+  },
+  {
+    "name": "Courbe du Garlaban",
+    "s0": 4832.0,
+    "s1": 5168.0,
+    "sMid": 4996.0
+  },
+  {
+    "name": "Virage du Lac",
+    "s0": 5168.0,
+    "s1": 5360.0,
+    "sMid": 5276.0
+  },
+  {
+    "name": "Virage du Pont",
+    "s0": 5400.0,
+    "s1": 5488.0,
+    "sMid": 5440.0
+  }
+]

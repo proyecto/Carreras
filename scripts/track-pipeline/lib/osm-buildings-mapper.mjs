@@ -237,13 +237,23 @@ export function mapOsmBuildingsToFurniture(osmBuildingsRaw, osmBridgesRaw, c2, d
     }
 
     if (kind === "tent") {
-      paddockProps.push({
-        name: b.name || "Hospitality Pavilion",
-        model: "paddock_tent",
-        s: b.s,
-        side: b.side < 0 ? -1 : 1,
-        d: round2(Math.max(b.d || 32, b.d0 + 4.5)),
+      const tSide = b.side < 0 ? -1 : 1;
+      const tD = round2(Math.max(b.d || 32, b.d0 + 4.5));
+      const overlapsTent = paddockProps.some((p) => {
+        if (p.model !== "paddock_tent" || p.side !== tSide) return false;
+        let dsT = Math.abs(p.s - b.s);
+        if (dsT > totalL * 0.5) dsT = totalL - dsT;
+        return dsT < 20 && Math.abs(p.d - tD) < 16;
       });
+      if (!overlapsTent) {
+        paddockProps.push({
+          name: b.name || "Hospitality Pavilion",
+          model: "paddock_tent",
+          s: b.s,
+          side: tSide,
+          d: tD,
+        });
+      }
       continue;
     }
 

@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Paddock",
+    "source": "osm_way_159006098",
+    "side": 1,
+    "s0": 2812.0,
+    "s1": 2872.0,
+    "d0": 38.2,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 8,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_158010850",
+    "side": 1,
+    "s0": 4828.0,
+    "s1": 5212.0,
+    "d0": 37.7,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 48,
+    "perpendicular": true,
+    "tents": 0
+  }
+]

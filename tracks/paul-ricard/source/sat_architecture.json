@@ -1,0 +1,364 @@
+{
+  "source": "OSM + Esri World Imagery",
+  "grandstandsCount": 6,
+  "pitBuildingsCount": 3,
+  "pitBuildings": [
+    {
+      "name": "yes",
+      "length": 92.74,
+      "width": 13.13,
+      "upperFloors": 1,
+      "hTotal": 10.5,
+      "nBays": 12,
+      "roofColor": [
+        0.88,
+        0.88,
+        0.9
+      ],
+      "claddingColor": [
+        0.76,
+        0.78,
+        0.81
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": false,
+      "podiumOverhang": false,
+      "accentCores": null,
+      "satConfidence": "high"
+    },
+    {
+      "name": "Bâtiment principal",
+      "length": 260.5,
+      "width": 53.21,
+      "upperFloors": 2,
+      "hTotal": 14.2,
+      "nBays": 31,
+      "roofColor": [
+        0.88,
+        0.89,
+        0.91
+      ],
+      "claddingColor": [
+        0.86,
+        0.87,
+        0.89
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": true,
+      "podiumOverhang": false,
+      "accentCores": null,
+      "satConfidence": "high"
+    },
+    {
+      "name": "roof",
+      "length": 226.23,
+      "width": 17.18,
+      "upperFloors": 2,
+      "hTotal": 14.2,
+      "nBays": 27,
+      "roofColor": [
+        0.647,
+        0.65,
+        0.629
+      ],
+      "claddingColor": [
+        0.76,
+        0.78,
+        0.81
+      ],
+      "upperPillarColor": [
+        0.9,
+        0.91,
+        0.93
+      ],
+      "gableRoof": false,
+      "slantedFacade": false,
+      "podiumOverhang": false,
+      "accentCores": {
+        "everyBays": 8,
+        "color": [
+          0.852,
+          0.661,
+          0.533
+        ]
+      },
+      "satConfidence": "high"
+    }
+  ],
+  "grandstands": [
+    {
+      "name": "Tribunes des Stands",
+      "length": 46.52,
+      "width": 4.63,
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.42,
+        0.58,
+        0.298
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    },
+    {
+      "name": "Tribunes du Pont",
+      "length": 67.57,
+      "width": 12.88,
+      "covered": true,
+      "roofStyle": "tent",
+      "model": "modular_tent_grandstand",
+      "withRoof": true,
+      "tentRoof": true,
+      "openBack": true,
+      "roofColor": [
+        0.88,
+        0.88,
+        0.9
+      ],
+      "fasciaColor": [
+        0.613,
+        0.427,
+        0.379
+      ],
+      "seatColors": [
+        [
+          0.613,
+          0.427,
+          0.379
+        ],
+        [
+          0.873,
+          0.827,
+          0.815
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.76,
+        0.78,
+        0.82
+      ],
+      "satConfidence": "high"
+    },
+    {
+      "name": "Tribunes du Pont",
+      "length": 79.6,
+      "width": 14.74,
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.749,
+        0.44,
+        0.456
+      ],
+      "seatColors": [
+        [
+          0.749,
+          0.44,
+          0.456
+        ],
+        [
+          0.907,
+          0.83,
+          0.834
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    },
+    {
+      "name": "Tribunes du Pont",
+      "length": 79.83,
+      "width": 14.47,
+      "covered": true,
+      "roofStyle": "tent",
+      "model": "modular_tent_grandstand",
+      "withRoof": true,
+      "tentRoof": true,
+      "openBack": true,
+      "roofColor": [
+        0.88,
+        0.88,
+        0.9
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.76,
+        0.78,
+        0.82
+      ],
+      "satConfidence": "high"
+    },
+    {
+      "name": "Tribunes des Stands",
+      "length": 99.44,
+      "width": 19.26,
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.418,
+        0.519,
+        0.348
+      ],
+      "seatColors": [
+        [
+          0.418,
+          0.519,
+          0.348
+        ],
+        [
+          0.825,
+          0.85,
+          0.807
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    },
+    {
+      "name": "Tribunes des Stands",
+      "length": 157.95,
+      "width": 4.2,
+      "covered": false,
+      "roofStyle": "open",
+      "model": "modular_open_grandstand",
+      "withRoof": false,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.566,
+        0.58,
+        0.562
+      ],
+      "fasciaColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "seatColors": [
+        [
+          0.22,
+          0.38,
+          0.62
+        ],
+        [
+          0.76,
+          0.78,
+          0.81
+        ]
+      ],
+      "concreteColor": [
+        0.68,
+        0.7,
+        0.72
+      ],
+      "structureColor": [
+        0.58,
+        0.6,
+        0.64
+      ],
+      "satConfidence": "high"
+    }
+  ]
+}

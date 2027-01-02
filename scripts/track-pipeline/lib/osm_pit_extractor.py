@@ -42,13 +42,13 @@ def _find_pit_way(elements):
         name = str(tags.get("name", "")).lower()
         service = str(tags.get("service", "")).lower()
         sport = str(tags.get("sport", "")).lower()
-        if "kart" in name or "kart" in sport:
+        if "kart" in name or "kart" in sport or "ligne droite" in name:
             continue
-        if "pit" in name or "boxen" in name or "stands" in name or service == "pit_lane":
+        if "pit" in name or "boxen" in name or "stands" in name or name == "stand" or service == "pit_lane":
             score = 100
             if "support" in name or "old" in name or "endurance" in name:
                 score -= 50
-            if name in ("pit lane", "pitlane", "boxengasse"):
+            if name in ("pit lane", "pitlane", "boxengasse", "stand"):
                 score += 20
             candidates.append((score, len(e.get("nodes", [])), e))
     if not candidates:

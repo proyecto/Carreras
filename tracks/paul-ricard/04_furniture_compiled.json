@@ -1,0 +1,1205 @@
+{
+  "schemaVersion": 1,
+  "phase": 3,
+  "pit": {
+    "bldS0": -208,
+    "bldS1": 52,
+    "bldD0": 25.2,
+    "bldD1": 49.2,
+    "nBays": 31
+  },
+  "startLightsS": null,
+  "pitBuildingModel": "standard_pit_building",
+  "pitBuildingParams": {
+    "upperFloors": 2,
+    "hTotal": 14.2,
+    "roofColor": [
+      0.88,
+      0.89,
+      0.91
+    ],
+    "claddingColor": [
+      0.86,
+      0.87,
+      0.89
+    ],
+    "upperPillarColor": [
+      0.9,
+      0.91,
+      0.93
+    ],
+    "slantedFacade": true
+  },
+  "crowdModels": [],
+  "standModel": "modular_tent_grandstand",
+  "standColors": null,
+  "streetLightModel": null,
+  "stand": {},
+  "stands": [
+    {
+      "name": "Tribunes des Stands",
+      "model": "modular_open_grandstand",
+      "s0": 72,
+      "s1": 120,
+      "d0": 24.7,
+      "d1": 34.7,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0067,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.42,
+          0.58,
+          0.298
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    },
+    {
+      "name": "Tribunes du Pont",
+      "model": "modular_tent_grandstand",
+      "s0": 5390.22,
+      "s1": 5457.78,
+      "d0": 55.7,
+      "d1": 68.58,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.508,
+      "rows": 14,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": true,
+        "openBack": true,
+        "roofColor": [
+          0.88,
+          0.88,
+          0.9
+        ],
+        "fasciaColor": [
+          0.613,
+          0.427,
+          0.379
+        ],
+        "seatColors": [
+          [
+            0.613,
+            0.427,
+            0.379
+          ],
+          [
+            0.873,
+            0.827,
+            0.815
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.76,
+          0.78,
+          0.82
+        ]
+      }
+    },
+    {
+      "name": "Tribunes du Pont",
+      "model": "standard_grandstand",
+      "s0": 5404.2,
+      "s1": 5483.8,
+      "d0": 55.7,
+      "d1": 70.44,
+      "side": -1,
+      "straight": true,
+      "yawOffset": -0.0492,
+      "rows": 16,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.749,
+          0.44,
+          0.456
+        ],
+        "seatColors": [
+          [
+            0.749,
+            0.44,
+            0.456
+          ],
+          [
+            0.907,
+            0.83,
+            0.834
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    },
+    {
+      "name": "Tribunes du Pont",
+      "model": "modular_tent_grandstand",
+      "s0": 5456,
+      "s1": 5532,
+      "d0": 56.2,
+      "d1": 70.67,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0637,
+      "rows": 15,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": true,
+        "openBack": true,
+        "roofColor": [
+          0.88,
+          0.88,
+          0.9
+        ],
+        "fasciaColor": [
+          0.2,
+          0.4,
+          0.66
+        ],
+        "seatColors": [
+          [
+            0.2,
+            0.4,
+            0.66
+          ],
+          [
+            0.88,
+            0.89,
+            0.91
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.76,
+          0.78,
+          0.82
+        ]
+      }
+    },
+    {
+      "name": "Tribunes des Stands",
+      "model": "standard_grandstand",
+      "s0": 5640,
+      "s1": 5740,
+      "d0": 26,
+      "d1": 45.26,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0093,
+      "rows": 20,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": true,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.22,
+          0.24,
+          0.27
+        ],
+        "fasciaColor": [
+          0.418,
+          0.519,
+          0.348
+        ],
+        "seatColors": [
+          [
+            0.418,
+            0.519,
+            0.348
+          ],
+          [
+            0.825,
+            0.85,
+            0.807
+          ]
+        ],
+        "concreteColor": [
+          0.64,
+          0.66,
+          0.68
+        ],
+        "structureColor": [
+          0.18,
+          0.2,
+          0.23
+        ]
+      }
+    },
+    {
+      "name": "Tribunes des Stands",
+      "model": "modular_open_grandstand",
+      "s0": -96,
+      "s1": 60,
+      "d0": 25.4,
+      "d1": 35.4,
+      "side": -1,
+      "straight": true,
+      "yawOffset": 0.0031,
+      "rows": 11,
+      "rowDepth": 0.95,
+      "rowRise": 0.42,
+      "baseY": 1.2,
+      "params": {
+        "withRoof": false,
+        "tentRoof": false,
+        "openBack": true,
+        "roofColor": [
+          0.566,
+          0.58,
+          0.562
+        ],
+        "fasciaColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "seatColors": [
+          [
+            0.22,
+            0.38,
+            0.62
+          ],
+          [
+            0.76,
+            0.78,
+            0.81
+          ]
+        ],
+        "concreteColor": [
+          0.68,
+          0.7,
+          0.72
+        ],
+        "structureColor": [
+          0.58,
+          0.6,
+          0.64
+        ]
+      }
+    }
+  ],
+  "bridges": [
+    {
+      "name": "Passerelle Sud",
+      "model": "fia_pedestrian_bridge",
+      "s": 208,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Passerelle Pinède",
+      "model": "fia_pedestrian_bridge",
+      "s": 348,
+      "bannerSlot": 1
+    },
+    {
+      "name": "Passerelle Nord",
+      "model": "fia_pedestrian_bridge",
+      "s": 2704,
+      "bannerSlot": 2
+    },
+    {
+      "name": "Pórtico Recta T8",
+      "model": "sponsor_gantry",
+      "s": 2244.2,
+      "bannerSlot": 0
+    },
+    {
+      "name": "Pórtico Recta T13",
+      "model": "sponsor_gantry",
+      "s": 3481.2,
+      "bannerSlot": 1
+    }
+  ],
+  "catchFences": [
+    {
+      "model": "fia_catch_fence",
+      "s0": 66,
+      "s1": 126,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5384.22,
+      "s1": 5463.78,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 5398.2,
+      "s1": 5489.8,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": -102,
+      "s1": 66,
+      "side": -1
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 1132,
+      "s1": 1200,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3204,
+      "s1": 3616,
+      "side": -1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 188,
+      "s1": 380,
+      "side": 1,
+      "withWall": true
+    },
+    {
+      "model": "fia_catch_fence",
+      "s0": 3604,
+      "s1": 3732,
+      "side": 1,
+      "withWall": false
+    }
+  ],
+  "paddockProps": [
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 42,
+      "side": 1,
+      "d": 33.8
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 3542,
+      "side": 1,
+      "d": 60.4
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 3542,
+      "side": 1,
+      "d": 43.2
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 3542,
+      "side": 1,
+      "d": 76.6
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 3542,
+      "side": 1,
+      "d": 97.6
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 3542,
+      "side": 1,
+      "d": 114
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 5094,
+      "side": 1,
+      "d": 82.3
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 5100,
+      "side": 1,
+      "d": 98.7
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 5110,
+      "side": 1,
+      "d": 65.2
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 5438,
+      "side": -1,
+      "d": 72.3
+    },
+    {
+      "name": "roof",
+      "model": "paddock_tent",
+      "s": 5654,
+      "side": 1,
+      "d": 56.7
+    }
+  ],
+  "osmBuildings": [
+    {
+      "name": "yes",
+      "style": "paddock_garage",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -56.95,
+      "cz": 193.35,
+      "length": 15.27,
+      "width": 12.33,
+      "ux": 0.7687,
+      "uz": 0.6396,
+      "s": 24,
+      "side": -1,
+      "d0": 69.5,
+      "footprint": [
+        [
+          -66.76,
+          193.21
+        ],
+        [
+          -58.88,
+          183.73
+        ],
+        [
+          -47.14,
+          193.49
+        ],
+        [
+          -55.03,
+          202.97
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -397.08,
+      "cz": -55.72,
+      "length": 25.02,
+      "width": 10.77,
+      "ux": 0.8097,
+      "uz": 0.5868,
+      "s": 446,
+      "side": -1,
+      "d0": 77.5,
+      "footprint": [
+        [
+          -404.04,
+          -67.41
+        ],
+        [
+          -383.79,
+          -52.73
+        ],
+        [
+          -390.12,
+          -44.02
+        ],
+        [
+          -410.37,
+          -58.7
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -407.04,
+      "cz": -86.68,
+      "length": 40.08,
+      "width": 18.08,
+      "ux": 0.5775,
+      "uz": -0.8164,
+      "s": 474,
+      "side": -1,
+      "d0": 44.4,
+      "footprint": [
+        [
+          -402.85,
+          -108.26
+        ],
+        [
+          -388.09,
+          -97.82
+        ],
+        [
+          -394.79,
+          -88.34
+        ],
+        [
+          -399.96,
+          -91.99
+        ],
+        [
+          -416.4,
+          -68.75
+        ],
+        [
+          -425.99,
+          -75.55
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": -472.14,
+      "cz": -67.38,
+      "length": 42.36,
+      "width": 18.51,
+      "ux": 0.5817,
+      "uz": -0.8134,
+      "s": 632,
+      "side": -1,
+      "d0": 55.1,
+      "footprint": [
+        [
+          -467.35,
+          -89.99
+        ],
+        [
+          -452.3,
+          -79.23
+        ],
+        [
+          -476.94,
+          -44.77
+        ],
+        [
+          -491.99,
+          -55.54
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 321.4,
+      "cz": 37.52,
+      "length": 36.17,
+      "width": 23.11,
+      "ux": 0.9441,
+      "uz": 0.3296,
+      "s": 3228,
+      "side": 1,
+      "d0": 20.6,
+      "footprint": [
+        [
+          342.28,
+          32.57
+        ],
+        [
+          308.77,
+          21.53
+        ],
+        [
+          300.52,
+          42.46
+        ],
+        [
+          334.59,
+          54.36
+        ]
+      ]
+    },
+    {
+      "name": "yes",
+      "style": "concrete_office",
+      "height": 5.5,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 406.42,
+      "cz": 69.21,
+      "length": 23.75,
+      "width": 20.94,
+      "ux": 0.3421,
+      "uz": -0.9396,
+      "s": 3316,
+      "side": 1,
+      "d0": 20.7,
+      "footprint": [
+        [
+          392.52,
+          76.78
+        ],
+        [
+          400.65,
+          54.46
+        ],
+        [
+          420.18,
+          62.02
+        ],
+        [
+          412.19,
+          83.84
+        ]
+      ]
+    },
+    {
+      "name": "Winfield Racing",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 502.56,
+      "cz": 112.08,
+      "length": 37.46,
+      "width": 16.61,
+      "ux": -0.9366,
+      "uz": -0.3505,
+      "s": 3422,
+      "side": 1,
+      "d0": 30.6,
+      "footprint": [
+        [
+          489,
+          98.13
+        ],
+        [
+          482.11,
+          113.29
+        ],
+        [
+          516.48,
+          125.67
+        ],
+        [
+          523.02,
+          110.86
+        ]
+      ]
+    },
+    {
+      "name": "retail",
+      "style": "concrete_office",
+      "height": 8,
+      "roofShape": "flat",
+      "wallColor": null,
+      "roofColor": null,
+      "cx": 335.97,
+      "cz": 457.67,
+      "length": 90.81,
+      "width": 32.69,
+      "ux": 0.9931,
+      "uz": -0.1175,
+      "s": 5444,
+      "side": -1,
+      "d0": 60.5,
+      "footprint": [
+        [
+          294.57,
+          448.32
+        ],
+        [
+          315.87,
+          454.07
+        ],
+        [
+          353.07,
+          449.66
+        ],
+        [
+          373.35,
+          436.78
+        ],
+        [
+          380.71,
+          449.37
+        ],
+        [
+          362.39,
+          460.91
+        ],
+        [
+          342.58,
+          472.1
+        ],
+        [
+          337.13,
+          473.99
+        ],
+        [
+          331.99,
+          473.11
+        ],
+        [
+          293.42,
+          462.03
+        ],
+        [
+          290.7,
+          461.5
+        ]
+      ]
+    }
+  ],
+  "marshalPosts": [
+    {
+      "name": "Puesto FIA Frenada T1",
+      "model": "fia_marshal_post",
+      "s": 510,
+      "side": 1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T4",
+      "model": "fia_marshal_post",
+      "s": 1166,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T9",
+      "model": "fia_marshal_post",
+      "s": 2722,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA Frenada T17",
+      "model": "fia_marshal_post",
+      "s": 4166,
+      "side": -1,
+      "led": "amber"
+    },
+    {
+      "name": "Puesto FIA T7",
+      "model": "fia_marshal_post",
+      "s": 1536,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T12",
+      "model": "fia_marshal_post",
+      "s": 3060,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T14",
+      "model": "fia_marshal_post",
+      "s": 3796,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T18",
+      "model": "fia_marshal_post",
+      "s": 4456,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T19",
+      "model": "fia_marshal_post",
+      "s": 4776,
+      "side": 1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T20",
+      "model": "fia_marshal_post",
+      "s": 5096,
+      "side": -1,
+      "led": "green"
+    },
+    {
+      "name": "Puesto FIA T22",
+      "model": "fia_marshal_post",
+      "s": 5432,
+      "side": -1,
+      "led": "green"
+    }
+  ],
+  "billboards": [
+    {
+      "model": "trackside_billboard",
+      "s": 240,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 971,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 1702,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 2433,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 3
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3164,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 0
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 3895,
+      "side": -1,
+      "length": 14,
+      "bannerSlot": 1
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 4626,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 2
+    },
+    {
+      "model": "trackside_billboard",
+      "s": 5357,
+      "side": 1,
+      "length": 14,
+      "bannerSlot": 3
+    }
+  ],
+  "signageBanners": [
+    {
+      "bg": "#0d3d22",
+      "top": "#f2c300",
+      "bot": "#d41e24",
+      "title": "GT3 CHAMPIONSHIP",
+      "sub": "ENDURANCE WORLD SERIES",
+      "flag": true
+    },
+    {
+      "bg": "#10284e",
+      "top": "#28a9e0",
+      "bot": "#f2c300",
+      "title": "SECTOR 1",
+      "sub": "FIA GRADE 1 CIRCUIT",
+      "flag": false
+    },
+    {
+      "bg": "#1b1f26",
+      "top": "#d41e24",
+      "bot": "#f2f4f7",
+      "title": "OFFICIAL TIMING",
+      "sub": "TELEMETRY · LIVE",
+      "check": true
+    },
+    {
+      "bg": "#7a1216",
+      "top": "#f2c300",
+      "bot": "#14171c",
+      "title": "MOTORSPORT ARENA",
+      "sub": "300 KM/H · FULL THROTTLE",
+      "flag": true
+    }
+  ],
+  "signageBoards": [
+    {
+      "bg": "#0e4225",
+      "acc": "#f2c300",
+      "main": "GT3 WORLD SERIES",
+      "sub": "FIA GRADE 1 · ENDURANCE",
+      "style": "flag"
+    },
+    {
+      "bg": "#b5181e",
+      "acc": "#ffffff",
+      "main": "24H CHAMPIONSHIP",
+      "sub": "OFFICIAL RACING SERIES",
+      "style": "check"
+    },
+    {
+      "bg": "#14161a",
+      "acc": "#f5c800",
+      "main": "PIRELLO  P ZERO",
+      "sub": "OFFICIAL TYRE SUPPLIER",
+      "style": "stripe"
+    },
+    {
+      "bg": "#123060",
+      "acc": "#e62429",
+      "main": "APEX MOTORSPORT",
+      "sub": "INTERNATIONAL GRAND PRIX",
+      "style": "flag"
+    },
+    {
+      "bg": "#101216",
+      "acc": "#f2c300",
+      "main": "RACING CLUB",
+      "sub": "DRIVE TO THE LIMIT",
+      "style": "flag"
+    }
+  ],
+  "standingCrowds": [
+    {
+      "name": "Pelouse T1",
+      "s0": 493,
+      "s1": 587,
+      "side": 1,
+      "d0": 41.5,
+      "d1": 49.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T3",
+      "s0": 733,
+      "s1": 795,
+      "side": -1,
+      "d0": 22.5,
+      "d1": 30.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T5",
+      "s0": 1265,
+      "s1": 1375,
+      "side": 1,
+      "d0": 27.5,
+      "d1": 35.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T7",
+      "s0": 1549,
+      "s1": 1659,
+      "side": -1,
+      "d0": 57.8,
+      "d1": 65.8,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T9",
+      "s0": 2733,
+      "s1": 2795,
+      "side": -1,
+      "d0": 27.5,
+      "d1": 35.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T11",
+      "s0": 2941,
+      "s1": 3035,
+      "side": -1,
+      "d0": 27.5,
+      "d1": 35.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T13",
+      "s0": 3201,
+      "s1": 3255,
+      "side": 1,
+      "d0": 22.5,
+      "d1": 30.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T15",
+      "s0": 3841,
+      "s1": 3915,
+      "side": -1,
+      "d0": 26.5,
+      "d1": 34.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T17",
+      "s0": 4161,
+      "s1": 4239,
+      "side": -1,
+      "d0": 29.5,
+      "d1": 37.5,
+      "density": 0.72
+    },
+    {
+      "name": "Pelouse T19",
+      "s0": 4687,
+      "s1": 4797,
+      "side": 1,
+      "d0": 29.5,
+      "d1": 37.5,
+      "density": 0.72
+    }
+  ],
+  "kerbColors": [
+    [
+      0.84,
+      0.14,
+      0.14
+    ],
+    [
+      0.95,
+      0.95,
+      0.95
+    ]
+  ],
+  "fiaVergeColor": [
+    0.08,
+    0.36,
+    0.76
+  ],
+  "runoffAccentColors": [
+    [
+      0.08,
+      0.36,
+      0.76
+    ],
+    [
+      0.84,
+      0.14,
+      0.14
+    ]
+  ],
+  "caravanPark": {
+    "name": "Paddock",
+    "source": "osm_way_159006098",
+    "side": 1,
+    "s0": 2812,
+    "s1": 2872,
+    "d0": 38.2,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 8,
+    "perpendicular": true,
+    "tents": 0
+  },
+  "caravanParks": [
+    {
+      "name": "Paddock",
+      "source": "osm_way_159006098",
+      "side": 1,
+      "s0": 2812,
+      "s1": 2872,
+      "d0": 38.2,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 8,
+      "perpendicular": true,
+      "tents": 0
+    },
+    {
+      "name": "Trackside Parking",
+      "source": "osm_way_158010850",
+      "side": 1,
+      "s0": 4828,
+      "s1": 5212,
+      "d0": 37.7,
+      "rows": 3,
+      "rowSpacing": 11.5,
+      "countPerRow": 48,
+      "perpendicular": true,
+      "tents": 0
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Passerelle Sud",
+    "model": "fia_pedestrian_bridge",
+    "s": 208.0,
+    "source": "osm_way_242947741"
+  },
+  {
+    "name": "Passerelle Pinède",
+    "model": "fia_pedestrian_bridge",
+    "s": 348.0,
+    "source": "osm_way_1107731474"
+  },
+  {
+    "name": "Passerelle Nord",
+    "model": "fia_pedestrian_bridge",
+    "s": 2704.0,
+    "source": "osm_way_686698872"
+  }
+]
