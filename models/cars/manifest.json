@@ -158,5 +158,15 @@
     "accent": "#2563eb",
     "json": "models/cars/maserati_gt3.json",
     "active": true
+  },
+  {
+    "id": "toyota_gr_gt3",
+    "name": "Toyota GR GT3",
+    "brand": "Toyota",
+    "subtitle": "TOYOTA GAZOO Racing · GR GT3 · V8 4.0L Biturbo Delantero-Central RWD",
+    "specs": "1280kg · 570 CV · 660 Nm · V8 4.0L Biturbo · 7800 RPM · RWD",
+    "accent": "#eb0a1e",
+    "json": "models/cars/toyota_gr_gt3.json",
+    "active": true
   }
 ]
