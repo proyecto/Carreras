@@ -362,6 +362,52 @@ function runFeaturesTestSuite() {
   const angWet2 = WR.step(0.15, 0.85, 50);
   assert(angDry < -1.0 && angWet1 !== angWet2, "Limpiaparabrisas en cockpit reposa en seco y barre dinámicamente en lluvia");
 
+  // 14. PilotProfile Cloud-Ready (Licencia, SR, Incidentes, Récords, Export/Import)
+  vm.runInContext(fs.readFileSync(path.join(root, "game/profile-store.js"), "utf8"), ctx);
+  const PP = ctx.PilotProfile;
+  PP.updateIdentity({ callsign: "RAFAEL", number: 44, country: "ES" });
+  assert(PP.getProfile().identity.callsign === "RAFAEL" && PP.getProfile().identity.number === 44, "PilotProfile actualiza identidad");
+  PP.resetSessionIncidents();
+  const sr0 = PP.getProfile().ratings.safetyRating;
+  PP.recordIncident(4, "Contacto");
+  assert(PP.getSessionIncidents() === 4 && PP.getProfile().ratings.safetyRating < sr0, "Incidente 4x reduce Safety Rating");
+  const isPb = PP.recordLap("spa_ardennes_basic", "mclaren_720s_gt3", 138450, [42000, 61000, 35450], "dry", true);
+  assert(isPb && PP.getBestRecord("spa_ardennes_basic", "mclaren_720s_gt3").bestLapMs === 138450, "PilotProfile guarda récords personales por (circuito, coche)");
+  assert(PP.importJson(PP.exportJson()) === true, "PilotProfile exporta e importa JSON");
+
+  // 15. MfdRelativeHUD (Relative iRacing + MFD Boxes/Electrónica)
+  vm.runInContext(fs.readFileSync(path.join(root, "game/hud/hud-mfd-relative.js"), "utf8"), ctx);
+  const MFD = ctx.MfdRelativeHUD;
+  const relRows = MFD.computeRelative(
+    { s: 500, vx: 50, vy: 0, laps: 2 },
+    [
+      { driver: { name: "Líder" }, veh: { s: 620, laps: 2 } },
+      { driver: { name: "Perseguidor" }, veh: { s: 440, laps: 2 } },
+    ],
+    5000,
+  );
+  assert(relRows.length === 3 && relRows[0].name === "Líder" && relRows[1].isPlayer && relRows[2].name === "Perseguidor", "Relative ordena coches físicamente delante y detrás");
+  assert(MFD.setPage("pit") === "pit" && MFD.cyclePage() === "electronics", "MFD cicla páginas pit -> electronics");
+
+  // 16. VoiceEngineer, SetupModal, TrackState y PedalCalibration
+  vm.runInContext(fs.readFileSync(path.join(root, "game/audio/voice-engineer.js"), "utf8"), ctx);
+  assert(ctx.VoiceEngineer.toggle(true) === true && ctx.VoiceEngineer.speak("Coche a la izquierda", true) === true, "VoiceEngineer emite avisos de radio");
+
+  vm.runInContext(fs.readFileSync(path.join(root, "game/ui/setup-modal.js"), "utf8"), ctx);
+  const wetStp = ctx.SetupModal.applyPreset("wet", "spa_ardennes_basic", "mclaren_720s_gt3");
+  assert(wetStp.compound === "wet" && ctx.SetupModal.estimateMetrics(wetStp).df250Kg > 900, "SetupModal aplica preset Lluvia y estima carga aerodinámica");
+
+  vm.runInContext(fs.readFileSync(path.join(root, "game/track-state.js"), "utf8"), ctx);
+  ctx.WeatherSystem.reset("dry");
+  ctx.TrackState.reset("green");
+  const gGreen = ctx.TrackState.getGrip();
+  for (let i = 0; i < 60; i++) ctx.TrackState.step(5.0, 12);
+  assert(ctx.TrackState.getGrip() > gGreen && ctx.TrackState.getAsphaltTempC() > 15, "TrackState evoluciona el agarre de GREEN hacia FAST/OPTIMUM");
+
+  vm.runInContext(fs.readFileSync(path.join(root, "game/ui/pedal-calibration.js"), "utf8"), ctx);
+  ctx.PedalCalibration.setConfig({ brakeGamma: 2.0, pedalDeadzone: 0.02 });
+  assert(ctx.PedalCalibration.shapeBrake(0.01) === 0 && ctx.PedalCalibration.shapeBrake(0.5) < 0.35, "PedalCalibration aplica zona muerta y curva Load-Cell gamma");
+
   console.log(`Resultado Gameplay: ${passed} aserciones correctas, ${failed} fallos.`);
   return { passed, failed };
 }

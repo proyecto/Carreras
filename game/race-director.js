@@ -134,6 +134,7 @@ class RaceDirector {
           } else {
             veh.vx = 0;
             veh.vy = 0;
+            veh.vz = 0;
             veh.r = 0;
           }
         }

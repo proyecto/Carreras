@@ -164,6 +164,7 @@
     "game/track-state.js",
     "game/ui/setup-modal.js",
     "game/ui/pedal-calibration.js",
+    "game/ui/paddock-launcher.js",
     "game/weather-system.js",
     "game/telemetry-motec.js",
     "game/replay-system.js",
