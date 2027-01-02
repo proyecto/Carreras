@@ -57,6 +57,9 @@ class RaceDirector {
     const doneEx = _rdC.doneExtraS ? _rdC.doneExtraS.value : 1.8;
     this.goTime = lTot + minP + Math.random() * spanP;
     this.doneTime = this.goTime + doneEx;
+    if (typeof PilotProfile !== "undefined" && PilotProfile.resetSessionIncidents) {
+      PilotProfile.resetSessionIncidents();
+    }
 
     if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
       Patterns.EventBusSingleton.emit("race:countdown_start", {
@@ -116,13 +119,22 @@ class RaceDirector {
           Patterns.EventBusSingleton.emit("race:lights_out", { time: this.t });
         }
       } else {
-        // Launch Control: Bloqueo de velocidad en parrilla durante la cuenta atrás
+        // Launch Control (parada) o Salida Lanzada GT3 (Rolling Start a 80 km/h en formación)
+        const isRolling = typeof GAME !== "undefined" && !!GAME.rollingStart;
+        const rollSpeedMs = 22.2; // 80 km/h
         for (let i = 0; i < vehicles.length; i++) {
-          const v = vehicles[i];
-          if (v) {
-            v.vx = 0;
-            v.vy = 0;
-            v.vz = 0;
+          const veh = vehicles[i];
+          if (!veh) continue;
+          if (isRolling) {
+            veh.vx = rollSpeedMs;
+            veh.vy = 0;
+            veh.r = 0;
+            veh.gear = Math.max(2, veh.gear || 2);
+            veh.rpm = Math.max(4200, veh.rpm || 4200);
+          } else {
+            veh.vx = 0;
+            veh.vy = 0;
+            veh.r = 0;
           }
         }
       }

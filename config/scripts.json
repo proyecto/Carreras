@@ -160,6 +160,7 @@
     "game/ghost-system.js",
     "game/weekend-manager.js",
     "game/championship-manager.js",
+    "game/profile-store.js",
     "game/weather-system.js",
     "game/telemetry-motec.js",
     "game/replay-system.js",
