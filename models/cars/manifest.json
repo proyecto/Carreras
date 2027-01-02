@@ -20,6 +20,16 @@
     "active": true
   },
   {
+    "id": "mclaren_650s_gt3",
+    "name": "McLaren 650S GT3 (2015)",
+    "brand": "McLaren Automotive",
+    "subtitle": "McLaren GT · 650S GT3 · V8 3.8L M838T Biturbo Motor Central RWD",
+    "specs": "1240kg · 500 CV · 580 Nm · V8 3.8L Biturbo · 8000 RPM · RWD",
+    "accent": "#f97316",
+    "json": "models/cars/mclaren_650s_gt3.json",
+    "active": true
+  },
+  {
     "id": "mercedes_amg_gt3_evo",
     "name": "Mercedes-AMG GT3 Evo",
     "brand": "Mercedes-AMG",
