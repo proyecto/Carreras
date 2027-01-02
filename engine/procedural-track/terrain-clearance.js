@@ -88,6 +88,43 @@ function collectTerrainClearanceCorridors(trk, n) {
 }
 
 /**
+ * Recolecta en un array plano [x, z, r, y, ...] los discos de los corredores 3D de entrada/salida de boxes
+ * con su cota exacta `y` para garantizar que la malla DEM nunca atraviese el asfalto del pit.
+ * @param {object} trk - Especificación hidratada del circuito.
+ * @returns {Array<number>} Cuádruplas planas [x, z, radioMetros, cotaY].
+ */
+function collectPitCorridorClearance(trk) {
+  const pts = [];
+  if (!trk || !trk.pit) return pts;
+  for (const [pwps, wM] of [
+    [trk.pit.entryWaypoints, trk.pit.entryRoadWidth || 9.5],
+    [trk.pit.exitWaypoints, trk.pit.exitRoadWidth || 8.5],
+  ]) {
+    if (!Array.isArray(pwps) || pwps.length < 2) continue;
+    const clearR = wM * 0.5 + 11.0;
+    for (let i = 0; i < pwps.length - 1; i++) {
+      const a = pwps[i];
+      const b = pwps[i + 1];
+      if (!Number.isFinite(a[2]) || !Number.isFinite(b[2])) continue;
+      for (let k = 0; k < 4; k++) {
+        const t = k / 4;
+        pts.push(
+          a[0] + (b[0] - a[0]) * t,
+          a[1] + (b[1] - a[1]) * t,
+          clearR,
+          a[2] + (b[2] - a[2]) * t,
+        );
+      }
+    }
+    const lastP = pwps[pwps.length - 1];
+    if (Number.isFinite(lastP[2])) {
+      pts.push(lastP[0], lastP[1], clearR, lastP[2]);
+    }
+  }
+  return pts;
+}
+
+/**
  * Interpola bilinealmente una elevación sobre la malla DEM horneada del circuito.
  * @param {object | null} tGrid - Rejilla DEM `{ x0, z0, cell, w, h, y }`.
  * @param {number} x - Coordenada X en mundo (metros).

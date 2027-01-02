@@ -193,6 +193,19 @@ function buildProceduralBarriers(ctx, mb, set = null) {
           const b1 = Math.max(trk.pit.bldS0, trk.pit.bldS1) + 2;
           if (sMid >= b0 && sMid <= b1) continue;
         }
+        // Si la entrada de boxes usa entryWaypoints en coordenadas de mundo, omitir el muro gris
+        // envejecido redundante (buildWorldPitEntry ya construye el muro exterior blanco real).
+        if (
+          Array.isArray(trk.pit.entryWaypoints) &&
+          trk.pit.entryWaypoints.length >= 2 &&
+          Number.isFinite(trk.pit.entryS) &&
+          Number.isFinite(trk.pit.laneS0)
+        ) {
+          const enStart = Number.isFinite(trk.pit.entrySplitS) ? trk.pit.entrySplitS : trk.pit.entryS;
+          const enSpan = (((trk.pit.laneS0 - enStart) % trackLength) + trackLength) % trackLength;
+          const enOff = (((sMid - enStart) % trackLength) + trackLength) % trackLength;
+          if (enOff <= enSpan + 4) continue;
+        }
         // Si la salida de boxes usa exitWaypoints en coordenadas de mundo, omitir el muro (s, d)
         // en la horquilla para evitar pliegues (buildWorldPitExit construye el muro exterior real).
         if (

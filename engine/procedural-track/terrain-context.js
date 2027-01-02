@@ -271,6 +271,10 @@ function createProceduralTrackContext(trk) {
     typeof collectTerrainClearanceCorridors === "function"
       ? collectTerrainClearanceCorridors(trk, n)
       : [];
+  const pitCorridorPts =
+    typeof collectPitCorridorClearance === "function"
+      ? collectPitCorridorClearance(trk)
+      : [];
   const tGrid = trk.terrainGrid && Array.isArray(trk.terrainGrid.y) && trk.terrainGrid.w > 1 ? trk.terrainGrid : null;
   const sampleBakedDem = (x, z) =>
     typeof sampleBakedDemGrid === "function" ? sampleBakedDemGrid(tGrid, x, z) : NaN;
@@ -324,9 +328,29 @@ function createProceduralTrackContext(trk) {
     const hillBlend = smoothstep01(clearEdge + 18, clearEdge + 135, effDist);
     const roadCap = baseY - roadClearance;
     const capBlend = inCorridor ? 0 : 1 - smoothstep01(clearEdge, clearEdge + 26, effDist);
-    const outY = hasDem
+    let outY = hasDem
       ? Math.min(demY - (inCorridor ? 0.12 : roadClearance * 0.35), demY * (1 - capBlend) + Math.min(demY, roadCap) * capBlend)
       : roadCap + naturalHillAt(x, z) * hillBlend;
+    // Rebajar explícitamente el terreno bajo los corredores 3D de entrada/salida de boxes
+    // para que ningún triángulo DEM atraviese el asfalto ni la línea amarilla.
+    if (pitCorridorPts.length > 0) {
+      let bestPitD = Infinity;
+      let bestPitR = 1;
+      let bestPitY = 0;
+      for (let p = 0; p < pitCorridorPts.length; p += 4) {
+        const pd = Math.hypot(x - pitCorridorPts[p], z - pitCorridorPts[p + 1]);
+        if (pd < pitCorridorPts[p + 2] && pd < bestPitD) {
+          bestPitD = pd;
+          bestPitR = pitCorridorPts[p + 2];
+          bestPitY = pitCorridorPts[p + 3];
+        }
+      }
+      if (bestPitD < Infinity) {
+        const pitFade = 1 - smoothstep01(bestPitR * 0.55, bestPitR, bestPitD);
+        const pitCeiling = bestPitY - 0.55 * pitFade;
+        if (outY > pitCeiling) outY = pitCeiling;
+      }
+    }
     return { y: outY, dist, barMax: bestBar, embMask: inCorridor ? smoothstep01(4, 16, effDist) : 1 };
   };
   const sampleTerrain = (x, z) => {
