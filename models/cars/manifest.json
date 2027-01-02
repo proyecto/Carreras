@@ -98,5 +98,35 @@
     "accent": "#0284c7",
     "json": "models/cars/alpine_a110_gt4.json",
     "active": true
+  },
+  {
+    "id": "bentley_continental_gt3",
+    "name": "Bentley Continental GT3 (2020)",
+    "brand": "Bentley",
+    "subtitle": "Bentley Motorsport (M-Sport) · Continental GT3 · V8 4.0L Biturbo RWD",
+    "specs": "1300kg · 550 CV · 680 Nm · V8 4.0L Biturbo · 7200 RPM · RWD",
+    "accent": "#16a34a",
+    "json": "models/cars/bentley_continental_gt3.json",
+    "active": true
+  },
+  {
+    "id": "audi_r8_lms_gt3",
+    "name": "Audi R8 LMS GT3 Evo (2019)",
+    "brand": "Audi",
+    "subtitle": "Audi Sport · R8 LMS GT3 Evo · V10 5.2L FSI Atmosférico Motor Central RWD",
+    "specs": "1235kg · 585 CV · 550 Nm · V10 5.2L NA · 8500 RPM · RWD",
+    "accent": "#dc2626",
+    "json": "models/cars/audi_r8_lms_gt3.json",
+    "active": true
+  },
+  {
+    "id": "aston_martin_vantage_gte",
+    "name": "Aston Martin Vantage GTE (2020)",
+    "brand": "Aston Martin",
+    "subtitle": "Aston Martin Racing · Vantage AMR GTE · V8 4.0L Biturbo Le Mans RWD",
+    "specs": "1245kg · 535 CV · 700 Nm · V8 4.0L Biturbo · 7200 RPM · RWD",
+    "accent": "#84cc16",
+    "json": "models/cars/aston_martin_vantage_gte.json",
+    "active": true
   }
 ]
