@@ -65,8 +65,10 @@ const GamepadFFB = (() => {
     const mzLoad = Math.min(0.65, Math.abs(veh.steerMz || 0) * 0.55);
     const flatPeak = veh.flatspot ? Math.max(veh.flatspot[0], veh.flatspot[1]) : 0;
     const flatPulse = flatPeak > 0.05 && veh.spin ? flatPeak * Math.max(0, Math.sin(veh.spin[0] || 0)) * 0.65 : 0;
-    const strong = Math.min(1, Math.max(kerb, bot, locked * 0.8, flatPulse) * _cfg.gain);
-    const weak = Math.min(1, Math.max(us, locked, kerb * 0.6, mzLoad, flatPulse * 0.8) * _cfg.gain);
+    const calGain = typeof PedalCalibration !== "undefined" ? PedalCalibration.getConfig().ffbGain : 1.0;
+    const effGain = _cfg.gain * (Number.isFinite(calGain) ? calGain : 1.0);
+    const strong = Math.min(1, Math.max(kerb, bot, locked * 0.8, flatPulse) * effGain);
+    const weak = Math.min(1, Math.max(us, locked, kerb * 0.6, mzLoad, flatPulse * 0.8) * effGain);
     if (strong < 0.04 && weak < 0.04) return;
     try {
       gp.vibrationActuator.playEffect("dual-rumble", {
