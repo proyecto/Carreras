@@ -144,7 +144,13 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
           ? Math.pow(throttle, 1.45)
           : throttle;
   let Tdrive = thrEff * eT * ratio * P.eff;
-  if (dmg && dmg.engine > 0) Tdrive *= 1 - Math.min(0.18, dmg.engine * 0.18);
+  if (dmg) {
+    const pwrMult =
+      typeof DamageSystem !== "undefined"
+        ? DamageSystem.getEnginePowerMult(dmg, V.waterTemp, V.oilTemp)
+        : 1 - Math.min(0.18, (dmg.engine || 0) * 0.18);
+    Tdrive *= pwrMult;
+  }
 
   // Consumo real de gasolina y masa dinámica
   const _pf = (_phC && _phC.fuel) || {};
@@ -198,21 +204,26 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
   if (!Number.isFinite(V.oilTemp)) V.oilTemp = 82.0;
   const maxRpmT = P.maxRpm || 9000;
   const rpmNorm = Math.max(0.1, Math.min(1.15, (V.rpm || 1800) / maxRpmT));
-  const radDmg = V.damage ? Math.min(0.85, (V.damage.front || 0) * 0.75) : 0;
+  const radDmg =
+    typeof DamageSystem !== "undefined"
+      ? DamageSystem.getCoolingLoss(V.damage)
+      : V.damage
+        ? Math.min(0.82, (V.damage.cooling || 0) * 0.82 + (V.damage.front || 0) * 0.18)
+        : 0;
   // Electroventilador activo en parado/boxes (mín. 0.44): un radiador sano nunca hierve en una recta normal
   const airFlow = (0.44 + Math.min(1.0, speed / 55) * 0.56) * (1 - aero.wake * 0.16) * (1 - radDmg);
   const heatLoad = (0.16 + throttle * 0.84) * (0.45 + rpmNorm * 0.85) + (rpmNorm > 0.97 ? 0.18 : 0);
-  const targetWater = 76 + (heatLoad / Math.max(0.20, airFlow)) * 15;
-  V.waterTemp = Math.max(25, Math.min(140, V.waterTemp + (targetWater - V.waterTemp) * Math.min(1, dt * 0.085)));
-  const targetOil = V.waterTemp + 5 + heatLoad * 9.5;
-  V.oilTemp = Math.max(25, Math.min(150, V.oilTemp + (targetOil - V.oilTemp) * Math.min(1, dt * 0.045)));
+  const targetWater = 76 + (heatLoad / Math.max(0.16, airFlow)) * 16;
+  V.waterTemp = Math.max(25, Math.min(140, V.waterTemp + (targetWater - V.waterTemp) * Math.min(1, dt * 0.095)));
+  const targetOil = V.waterTemp + 5 + heatLoad * 10.5;
+  V.oilTemp = Math.max(25, Math.min(150, V.oilTemp + (targetOil - V.oilTemp) * Math.min(1, dt * 0.052)));
   const engDmg = V.damage ? V.damage.engine || 0 : 0;
   const viscDrop = Math.max(0, (V.oilTemp - 115) * 0.025);
   V.oilPress = Math.max(0.4, (1.4 + rpmNorm * 4.4 - viscDrop) * (1 - engDmg * 0.45));
-  V.waterPress = Math.max(0.4, 0.4 + Math.max(0, (V.waterTemp - 25) / 85) * 1.35);
-  if (isPlayerVeh && V.damage && (V.waterTemp > 118 || V.oilTemp > 130)) {
-    const overH = Math.max(0, (V.waterTemp - 118) / 22, (V.oilTemp - 130) / 22);
-    V.damage.engine = Math.min(1.0, (V.damage.engine || 0) + overH * 0.012 * dt);
+  V.waterPress = Math.max(0.4, (0.4 + Math.max(0, (V.waterTemp - 25) / 85) * 1.35) * (1 - radDmg * 0.35));
+  // Desgaste por abuso mecánico/térmico y averías espontáneas sin impacto
+  if (typeof DamageSystem !== "undefined" && typeof DamageSystem.stepReliability === "function") {
+    DamageSystem.stepReliability(V, P, dt, speed, throttle, brake, isPlayerVeh);
   }
 
   // --- Fuerzas de neumáticos (longitudinal + Pacejka lateral + scrubbing)

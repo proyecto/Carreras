@@ -65,7 +65,18 @@ const PitMfd = (() => {
   function _hasDamage() {
     if (typeof VEH === "undefined" || !VEH || !VEH.damage) return false;
     const d = VEH.damage;
-    return (d.front || 0) + (d.rear || 0) + (d.suspL || 0) + (d.suspR || 0) + (d.engine || 0) > 0.05;
+    return (
+      (d.bodywork || 0) +
+        (d.front || 0) +
+        (d.rear || 0) +
+        (d.cooling || 0) +
+        (d.suspL || 0) +
+        (d.suspR || 0) +
+        (d.engine || 0) +
+        (d.brakes || 0) +
+        (d.gearbox || 0) >
+      0.05
+    );
   }
 
   function _render() {

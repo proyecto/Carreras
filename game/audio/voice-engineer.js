@@ -28,6 +28,8 @@ const VoiceEngineer = (() => {
   let _rainWarned = false;
   let _tyreWarned = false;
   let _fuelWarned = false;
+  let _lastDmgSeq = 0;
+  let _overheatWarned = false;
   let _lastMsg = "";
 
   /**
@@ -137,6 +139,30 @@ const VoiceEngineer = (() => {
       speak("Combustible bajo, box en esta vuelta", false);
     } else if (Number.isFinite(VEH.fuel) && VEH.fuel > 15) {
       _fuelWarned = false;
+    }
+
+    // 5. Avisos específicos de subsistemas dañados y averías espontáneas
+    if (VEH.damage && VEH.damage.lastEventSeq && VEH.damage.lastEventSeq !== _lastDmgSeq) {
+      _lastDmgSeq = VEH.damage.lastEventSeq;
+      const ev = VEH.damage.lastEvent;
+      if (ev === "BODYWORK") speak("Solo daño de chapa, pierdes algo de punta pero la dirección está bien", false);
+      else if (ev === "RADIATOR") speak("Radiador tocado, vigila agua y aceite, haz lift and coast", true);
+      else if (ev === "SUSP") speak("Daño en suspensión, cuidado con la dirección en frenada", true);
+      else if (ev === "AERO") speak("Daño aerodinámico, menos carga en curva rápida", false);
+      else if (ev === "GEARBOX") speak("Caja de cambios tocada, suaviza las reducciones", true);
+      else if (ev === "ENGINE") speak("Daño de motor, pérdida de potencia", true);
+      else if (ev === "FAIL_RADIATOR") speak("Avería mecánica: fuga en el radiador, controla la temperatura", true);
+      else if (ev === "FAIL_GEARBOX") speak("Avería mecánica en la caja de cambios, cambios más lentos", true);
+      else if (ev === "FAIL_BRAKES") speak("Avería en los frenos, anticipa las frenadas", true);
+      else if (ev === "FAIL_ENGINE") speak("Avería de motor detectada, pérdida de potencia, valora entrar a boxes", true);
+    }
+    if ((VEH.waterTemp || 80) > 113 || (VEH.oilTemp || 85) > 125) {
+      if (!_overheatWarned) {
+        _overheatWarned = true;
+        speak("Temperaturas críticas de agua y aceite, sal del rebufo y haz lift and coast", true);
+      }
+    } else if ((VEH.waterTemp || 80) < 104 && (VEH.oilTemp || 85) < 116) {
+      _overheatWarned = false;
     }
   }
 

@@ -142,7 +142,23 @@ function createVehicleState() {
     trackLimitToastTimer: 0,
     activeFlag: 0,
     retired: false,
-    damage: { front: 0, rear: 0, suspL: 0, suspR: 0, engine: 0, brakes: 0, zones: [0, 0, 0, 0, 0, 0] },
+    damage: {
+      bodywork: 0,
+      front: 0,
+      rear: 0,
+      cooling: 0,
+      suspL: 0,
+      suspR: 0,
+      engine: 0,
+      brakes: 0,
+      gearbox: 0,
+      stress: 0,
+      runTime: 0,
+      nextCheckS: 110,
+      lastEvent: "",
+      lastEventSeq: 0,
+      zones: [0, 0, 0, 0, 0, 0],
+    },
     ctl: new Float32Array(2), // Salida de audio: acelerador y freno efectivos del último paso
     // Estado anterior para interpolación de render
     px: 0,
@@ -360,13 +376,23 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
     V.trackLimitToastTimer = 0;
     V.retired = false;
     if (V.damage) {
-      V.damage.front = 0;
-      V.damage.rear = 0;
-      V.damage.suspL = 0;
-      V.damage.suspR = 0;
-      V.damage.engine = 0;
-      V.damage.brakes = 0;
-      V.damage.zones = [0, 0, 0, 0, 0, 0];
+      if (typeof DamageSystem !== "undefined") DamageSystem.clearDamage(V.damage);
+      else {
+        V.damage.bodywork = 0;
+        V.damage.front = 0;
+        V.damage.rear = 0;
+        V.damage.cooling = 0;
+        V.damage.suspL = 0;
+        V.damage.suspR = 0;
+        V.damage.engine = 0;
+        V.damage.brakes = 0;
+        V.damage.gearbox = 0;
+        V.damage.stress = 0;
+        V.damage.lastEvent = "";
+        V.damage.zones = [0, 0, 0, 0, 0, 0];
+      }
+      V.damage.runTime = 0;
+      V.damage.nextCheckS = 110;
     }
     V.waterTemp = 78.0;
     V.oilTemp = 82.0;

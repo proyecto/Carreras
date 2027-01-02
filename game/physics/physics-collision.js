@@ -23,45 +23,21 @@ function _colV(path, fb) {
     : fb;
 }
 
-// Daños mecánicos/aerodinámicos por impactos fuertes (aplicados por igual a jugador y bots)
+// Daños mecánicos/aerodinámicos por impactos (delegados a DamageSystem para separar chapa, radiador, aero y suspensión)
 function _applyImpactDamage(V, impactSpeed, cornerIdx) {
   if (!V || !V.damage) return;
+  const isBot = typeof VEH !== "undefined" && V !== VEH;
+  if (typeof DamageSystem !== "undefined" && typeof DamageSystem.applyImpact === "function") {
+    DamageSystem.applyImpact(V, impactSpeed, cornerIdx, isBot);
+    return;
+  }
   const minSpd = _colV("collision.damage.minImpactSpeedMs", 6.5);
   if (!(impactSpeed > minSpd)) return;
-  const sevDiv = _colV("collision.damage.severityDivisorMs", 36.0);
-  const maxHit = _colV("collision.damage.maxSingleHit", 0.45);
-  const engMin = _colV("collision.damage.engineImpactMinMs", 15.0);
-  const isBot = typeof VEH !== "undefined" && V !== VEH;
-  const sev = Math.min(maxHit, (impactSpeed - minSpd) / Math.max(1, sevDiv)) * (isBot ? 0.65 : 1.0);
-  if (cornerIdx < 2) {
-    V.damage.front = Math.min(1, (V.damage.front || 0) + sev * _colV("collision.damage.frontMult", 1.15));
-    if (impactSpeed > engMin) {
-      V.damage.engine = Math.min(1, (V.damage.engine || 0) + sev * _colV("collision.damage.engineMult", 0.45));
-    }
-  } else {
-    V.damage.rear = Math.min(1, (V.damage.rear || 0) + sev * _colV("collision.damage.rearMult", 1.0));
-  }
-  const suspMult = _colV("collision.damage.suspMult", 0.85);
-  if (cornerIdx === 0 || cornerIdx === 2) {
-    V.damage.suspL = Math.min(1, (V.damage.suspL || 0) + sev * suspMult);
-  } else {
-    V.damage.suspR = Math.min(1, (V.damage.suspR || 0) + sev * suspMult);
-  }
-  V.damage.brakes = Math.min(1, (V.damage.brakes || 0) + sev * 0.35);
-  // Daño localizado por zona [0:FL, 1:FR, 2:L, 3:R, 4:RL, 5:RR]
+  const sev = Math.min(0.45, (impactSpeed - minSpd) / 36.0) * (isBot ? 0.65 : 1.0);
+  V.damage.bodywork = Math.min(1, (V.damage.bodywork || 0) + sev * 0.9);
   if (!V.damage.zones || V.damage.zones.length !== 6) V.damage.zones = [0, 0, 0, 0, 0, 0];
-  const zMap = [0, 1, 4, 5];
-  const zCorner = zMap[cornerIdx & 3];
-  const zSide = cornerIdx === 0 || cornerIdx === 2 ? 2 : 3;
-  V.damage.zones[zCorner] = Math.min(1, V.damage.zones[zCorner] + sev * 1.15);
-  V.damage.zones[zSide] = Math.min(1, V.damage.zones[zSide] + sev * 0.45);
-
-  // Punto de no retorno (siniestro total / DNF): motor destruido o daño estructural extremo
-  const avgZone =
-    (V.damage.zones[0] + V.damage.zones[1] + V.damage.zones[2] + V.damage.zones[3] + V.damage.zones[4] + V.damage.zones[5]) / 6;
-  if ((V.damage.engine || 0) >= 0.92 || avgZone >= 0.82) {
-    V.retired = true;
-  }
+  const zCorner = cornerIdx === 0 ? 0 : cornerIdx === 1 ? 1 : cornerIdx === 2 ? 4 : 5;
+  V.damage.zones[zCorner] = Math.min(1, V.damage.zones[zCorner] + sev * 1.1);
 }
 
 function vehicleCollide(veh = VEH) {

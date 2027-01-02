@@ -300,14 +300,19 @@
           const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
           if (dmgSys) dmgSys.clearDamage(veh.damage);
           else {
+            veh.damage.bodywork = 0;
             veh.damage.front = 0;
             veh.damage.rear = 0;
+            veh.damage.cooling = 0;
             veh.damage.suspL = 0;
             veh.damage.suspR = 0;
             veh.damage.engine = 0;
             veh.damage.brakes = 0;
+            veh.damage.gearbox = 0;
             veh.damage.zones = [0, 0, 0, 0, 0, 0];
           }
+          veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
+          veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
         }
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("pit:service_done", {

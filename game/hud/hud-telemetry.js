@@ -301,7 +301,17 @@ function hudUpdateTelemetry(d, rpm) {
     let fiaText = "";
     const dmg = VEH.damage;
     const dmgMax = dmg
-      ? Math.max(dmg.front || 0, dmg.rear || 0, dmg.suspL || 0, dmg.suspR || 0, dmg.engine || 0)
+      ? Math.max(
+          dmg.bodywork || 0,
+          dmg.front || 0,
+          dmg.rear || 0,
+          dmg.cooling || 0,
+          dmg.suspL || 0,
+          dmg.suspR || 0,
+          dmg.engine || 0,
+          dmg.brakes || 0,
+          dmg.gearbox || 0,
+        )
       : 0;
     if (VEH.retired || VEH.beached) {
       fiaState = "penalty";
@@ -322,12 +332,20 @@ function hudUpdateTelemetry(d, rpm) {
     } else if (dmgMax >= 0.12) {
       fiaState = "damage";
       const pct = Math.min(100, Math.round(dmgMax * 100));
-      const aeroDirMax = dmg ? Math.max(dmg.front || 0, dmg.rear || 0, dmg.suspL || 0, dmg.suspR || 0) : 0;
-      const engD = (dmg && dmg.engine) || 0;
-      const dmgKind = engD >= 0.12 && aeroDirMax < 0.12 ? "MOTOR/TEMP" : engD >= 0.12 && aeroDirMax >= 0.12 ? "AERO/MOTOR" : "AERO/DIR";
-      fiaText = _t("hud_damage_pit", "🔧 DAÑO {pct}% (AERO/DIR) · REPARA EN BOXES")
-        .replace("{pct}", String(pct))
-        .replace("AERO/DIR", dmgKind);
+      const critTags = [];
+      if ((dmg.cooling || 0) >= 0.14) critTags.push("RADIADOR");
+      if ((dmg.engine || 0) >= 0.12) critTags.push("MOTOR");
+      if ((dmg.suspL || 0) >= 0.16 || (dmg.suspR || 0) >= 0.16) critTags.push("DIR/SUSP");
+      if ((dmg.gearbox || 0) >= 0.14) critTags.push("CAJA");
+      if ((dmg.brakes || 0) >= 0.14) critTags.push("FRENOS");
+      if ((dmg.front || 0) >= 0.14 || (dmg.rear || 0) >= 0.14) critTags.push("AERO");
+      if (critTags.length === 0) {
+        fiaText = `🔧 CHAPA TOCADA ${pct}% (VEL. PUNTA) · DIRECCIÓN OK`;
+      } else if (critTags.length === 1 && critTags[0] === "RADIADOR") {
+        fiaText = `🌡️ RADIADOR ${Math.round((dmg.cooling || 0) * 100)}% · VIGILA AGUA/ACEITE (LIFT & COAST)`;
+      } else {
+        fiaText = `🔧 DAÑO ${pct}% (${critTags.slice(0, 3).join("/")}) · REPARA EN BOXES`;
+      }
     }
     const fiaKey = fiaState + "|" + fiaText;
     if (d.lastFiaKey !== fiaKey) {
