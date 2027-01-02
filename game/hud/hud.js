@@ -376,21 +376,23 @@ function hudLayout() {
   );
   H.K.fill(-9);
 
-  // HUD de curva y telemetría pegado justo debajo del retrovisor (mismo ancho y alto: 630x100)
+  // HUD de curva y telemetría (572x100) alineado a la izquierda bajo el retrovisor (680x100),
+  // dejando un hueco exacto de 100x100 a la derecha (+8px de margen) para el radar de proximidad
   if (H.cm) {
-    const mirrorW = 630;
+    const mirrorW = 680;
     const mirrorH = 100;
-    const mW = Math.round(mirrorW * dpr),
+    const panelW = 572;
+    const mW = Math.round(panelW * dpr),
       mH = Math.round(mirrorH * dpr);
     H.cm.width = mW;
     H.cm.height = mH;
-    H.cm.style.width = mirrorW + "px";
+    H.cm.style.width = panelW + "px";
     H.cm.style.height = mirrorH + "px";
     H.cm.style.top = `calc(1.6vh + ${mirrorH + 4}px)`;
-    H.cm.style.left = "50%";
+    H.cm.style.left = `calc(50% - ${mirrorW * 0.5}px)`;
     H.cm.style.right = "auto";
     H.cm.style.bottom = "auto";
-    H.cm.style.transform = "translateX(-50%)";
+    H.cm.style.transform = "none";
     hudBuildMap(mW, mH, r);
   }
 

@@ -98,11 +98,14 @@ const CockpitMirrorHUD = (() => {
     if (_radarWrap || typeof document === "undefined" || !document.body) return;
     _radarWrap = document.createElement("div");
     _radarWrap.id = "hud-acc-radar";
+    // Encajado en el hueco derecho (100x100) bajo el retrovisor ampliado (680px), junto al panel de próxima curva (572px)
     _radarWrap.style.cssText =
-      "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11;" +
-      "width:136px;height:136px;pointer-events:none;display:none;";
+      "position:fixed;left:calc(50% + 240px);top:calc(1.6vh + 104px);z-index:11;" +
+      "width:100px;height:100px;pointer-events:none;display:none;" +
+      "border-radius:10px;background:rgba(6,10,18,0.78);border:1px solid rgba(255,255,255,0.16);" +
+      "box-shadow:0 8px 20px rgba(0,0,0,0.52);box-sizing:border-box;";
     _radarWrap.innerHTML =
-      `<canvas id="hud-acc-radar-cv" width="136" height="136" style="display:block;width:136px;height:136px;"></canvas>`;
+      `<canvas id="hud-acc-radar-cv" width="100" height="100" style="display:block;width:100px;height:100px;"></canvas>`;
     document.body.appendChild(_radarWrap);
     _radarCv = _radarWrap.querySelector("#hud-acc-radar-cv");
     _radarCtx = _radarCv ? _radarCv.getContext("2d") : null;
@@ -210,40 +213,40 @@ const CockpitMirrorHUD = (() => {
 
     _radarWrap.style.display = "block";
     const ctx = _radarCtx;
-    const W = 136,
-      H = 136,
-      cx = 68,
-      cyC = 68;
+    const W = 100,
+      H = 100,
+      cx = 50,
+      cyC = 50;
     ctx.clearRect(0, 0, W, H);
 
-    // Anillo translúcido estilo ACC
+    // Anillo translúcido estilo ACC adaptado al módulo superior de 100x100
     ctx.beginPath();
-    ctx.arc(cx, cyC, 62, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(6, 10, 18, 0.42)";
+    ctx.arc(cx, cyC, 42, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(8, 13, 24, 0.55)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     // Arcos laterales de aviso de punto ciego (izquierda / derecha)
     if (prox.left) {
       ctx.beginPath();
-      ctx.arc(cx, cyC, 60, Math.PI * 0.65, Math.PI * 1.35);
+      ctx.arc(cx, cyC, 40, Math.PI * 0.65, Math.PI * 1.35);
       ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.stroke();
     }
     if (prox.right) {
       ctx.beginPath();
-      ctx.arc(cx, cyC, 60, -Math.PI * 0.35, Math.PI * 0.35);
+      ctx.arc(cx, cyC, 40, -Math.PI * 0.35, Math.PI * 0.35);
       ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.stroke();
     }
 
     // Coche del jugador en el centro
     ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(cx - 5, cyC - 11, 10, 22);
+    ctx.fillRect(cx - 4, cyC - 8, 8, 16);
 
     // Rivales cercanos proyectados en coordenadas locales del coche
     const px = VEH.x || 0,
@@ -251,7 +254,7 @@ const CockpitMirrorHUD = (() => {
       yaw = VEH.yaw || 0;
     const cYaw = Math.cos(yaw),
       sYaw = Math.sin(yaw);
-    const scale = 3.6; // px/m
+    const scale = 2.65; // px/m
     for (let i = 0; i < rivals.length; i++) {
       const rv = rivals[i] && rivals[i].veh;
       if (!rv) continue;
@@ -264,7 +267,7 @@ const CockpitMirrorHUD = (() => {
       const ry = cyC - fwd * scale;
       const isCrit = Math.abs(fwd) < 5.4 && Math.abs(lat) < 3.8;
       ctx.fillStyle = isCrit ? "#ef4444" : "#f59e0b";
-      ctx.fillRect(rx - 5, ry - 11, 10, 22);
+      ctx.fillRect(rx - 4, ry - 8, 8, 16);
     }
   }
 

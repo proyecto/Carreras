@@ -177,11 +177,11 @@ function _syncMirrorTo3D(el, isCockpit) {
 function _resetCenterScreenHudStyle(el) {
   if (!el || !el._in3D) return;
   el._in3D = false;
-  el.style.left = "50%";
+  el.style.left = "calc(50% - 340px)";
   el.style.top = "calc(1.6vh + 104px)";
-  el.style.width = "630px";
+  el.style.width = "572px";
   el.style.height = "100px";
-  el.style.transform = "translateX(-50%)";
+  el.style.transform = "none";
   el.style.borderRadius = "";
   el.style.border = "";
   el.style.boxShadow = "";
