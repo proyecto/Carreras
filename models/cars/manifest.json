@@ -88,5 +88,15 @@
     "accent": "#eab308",
     "json": "models/cars/lotus_emira_gt4.json",
     "active": true
+  },
+  {
+    "id": "alpine_a110_gt4",
+    "name": "Alpine A110 GT4",
+    "brand": "Alpine",
+    "subtitle": "Signatech Alpine · A110 GT4 · I4 1.8L Turbo Motor Central Ultraligero RWD",
+    "specs": "1080kg · 360 CV · 420 Nm · I4 1.8L Turbo · 7000 RPM · RWD",
+    "accent": "#0284c7",
+    "json": "models/cars/alpine_a110_gt4.json",
+    "active": true
   }
 ]
