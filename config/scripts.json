@@ -190,6 +190,8 @@
     "game/hud/hud-live-telemetry.js",
     "game/hud/hud-cockpit-mirror.js",
   "game/hud/hud-windshield-rain.js",
+  "game/hud/hud-mfd-relative.js",
+  "game/audio/voice-engineer.js",
     "game/hud/hud-digital.js",
     "game/hud/hud-gauges.js",
     "game/hud/hud-radar.js",
