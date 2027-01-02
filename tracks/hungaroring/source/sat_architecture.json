@@ -1,0 +1,52 @@
+{
+  "source": "OSM + Esri World Imagery",
+  "grandstandsCount": 1,
+  "pitBuildingsCount": 0,
+  "pitBuildings": [],
+  "grandstands": [
+    {
+      "name": "Hungaroring",
+      "length": 269.04,
+      "width": 36.06,
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    }
+  ]
+}

@@ -62,5 +62,13 @@
     "specs": "5.299 km · 16 curvas · Circuito Semi-Urbano · Lago Albert Park",
     "json": "models/tracks/albert_park_gp.json",
     "active": true
+  },
+  {
+    "id": "hungaroring_gp",
+    "name": "Hungaroring",
+    "subtitle": "Mogyoród · Hungarian GP · TUMFTM + DEM + OSM",
+    "specs": "4.366 km · 14 curvas · Circuito técnico · Budapest",
+    "json": "models/tracks/hungaroring_gp.json",
+    "active": true
   }
 ]

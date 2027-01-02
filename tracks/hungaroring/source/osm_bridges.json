@@ -1,0 +1,14 @@
+[
+  {
+    "name": "OSM Footbridge",
+    "model": "fia_pedestrian_bridge",
+    "s": 272.0,
+    "source": "osm_way_493519980"
+  },
+  {
+    "name": "OSM Footbridge",
+    "model": "fia_pedestrian_bridge",
+    "s": 976.0,
+    "source": "osm_way_54843543"
+  }
+]

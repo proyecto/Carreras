@@ -1,0 +1,41 @@
+[
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_231344939",
+    "side": -1,
+    "s0": -64.0,
+    "s1": 264.0,
+    "d0": 54.3,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 44,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Paddock",
+    "source": "osm_way_231305725",
+    "side": 1,
+    "s0": -32.0,
+    "s1": 292.0,
+    "d0": 40.7,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 43,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "RING kemping",
+    "source": "osm_way_891514359",
+    "side": -1,
+    "s0": 1788.0,
+    "s1": 2032.0,
+    "d0": 20.1,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 33,
+    "perpendicular": true,
+    "tents": 0
+  }
+]

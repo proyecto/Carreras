@@ -1,0 +1,66 @@
+{
+  "baseL": 0.14,
+  "baseR": 0.14,
+  "addL": [
+    {
+      "name": "OSM Forest 280..490",
+      "s0": 280,
+      "s1": 490,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 1050..1120",
+      "s0": 1050,
+      "s1": 1120,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 1225..1400",
+      "s0": 1225,
+      "s1": 1400,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 1470..1645",
+      "s0": 1470,
+      "s1": 1645,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 1855..2065",
+      "s0": 1855,
+      "s1": 2065,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearL": [],
+  "addR": [
+    {
+      "name": "OSM Forest 1190..1260",
+      "s0": 1190,
+      "s1": 1260,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 1435..1680",
+      "s0": 1435,
+      "s1": 1680,
+      "ramp": 40,
+      "weight": 0.9
+    },
+    {
+      "name": "OSM Forest 2555..2975",
+      "s0": 2555,
+      "s1": 2975,
+      "ramp": 40,
+      "weight": 0.9
+    }
+  ],
+  "clearR": []
+}
