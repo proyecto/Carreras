@@ -17,16 +17,36 @@
   "accent": "#16a34a",
   "skin": "Bentley Team M-Sport",
   "hubs": [
-    [1.518, 0.348, -0.805],
-    [1.518, 0.348, 0.805],
-    [-1.213, 0.348, -0.805],
-    [-1.213, 0.348, 0.805]
+    [
+      1.518,
+      0.348,
+      -0.805
+    ],
+    [
+      1.518,
+      0.348,
+      0.805
+    ],
+    [
+      -1.213,
+      0.348,
+      -0.805
+    ],
+    [
+      -1.213,
+      0.348,
+      0.805
+    ]
   ],
   "wheelR": 0.348,
   "wheelbase": 2.731,
-  "trackF": 1.610,
-  "trackR": 1.610,
-  "cockpitCam": [-0.22, 1.03, 0.36],
+  "trackF": 1.61,
+  "trackR": 1.61,
+  "cockpitCam": [
+    -0.22,
+    1.03,
+    0.36
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
@@ -37,7 +57,7 @@
     "z": 0.36,
     "w": 0.115,
     "h": 0.068,
-    "tilt": 0.10
+    "tilt": 0.1
   },
   "mirror3d": {
     "x": 0.45,
@@ -48,8 +68,8 @@
   },
   "leftMirror3d": {
     "x": 0.48,
-    "y0": 0.90,
-    "y1": 1.00,
+    "y0": 0.9,
+    "y1": 1.0,
     "z0": -0.99,
     "z1": -0.84
   },
@@ -59,22 +79,29 @@
     "L": 2.731,
     "a": 1.365,
     "b": 1.366,
-    "tw": 1.610,
+    "tw": 1.61,
     "h": 0.41,
     "R": 0.348,
     "mu": 1.84,
     "B": 11.3,
     "C": 1.48,
     "driveF": 0,
-    "gears": [2.98, 2.22, 1.75, 1.42, 1.18, 0.98],
+    "gears": [
+      2.98,
+      2.22,
+      1.75,
+      1.42,
+      1.18,
+      0.98
+    ],
     "final": 3.38,
-    "rev": 3.00,
+    "rev": 3.0,
     "eff": 0.92,
     "cdA": 0.78,
     "clA": 2.82,
     "aeroSplitF": 0.44,
     "aeroPitchSens": 1.38,
-    "aeroHeaveSens": 1.70,
+    "aeroHeaveSens": 1.7,
     "diffLock": 0.75,
     "diffPreloadNm": 45,
     "diffFrictionFaces": 12,
@@ -88,7 +115,7 @@
     "turboTorqueShare": 0.36,
     "crr": 0.0125,
     "brakeF": 0.56,
-    "halfW": 1.00,
+    "halfW": 1.0,
     "front": 2.43,
     "rear": 2.43,
     "torqueBase": 450,
@@ -109,15 +136,71 @@
     "redlineRpm": 7.2
   },
   "sound": {
-    "cylinders": 8,
-    "redline": 7200,
-    "idleRpm": 1350,
-    "intakeGain": 1.22,
-    "exhaustTone": 0.88,
-    "gearWhine": 0.45,
     "architecture": "v8_tt",
-    "cDiv": 14,
-    "turbo": { "baseHz": 2300, "rpmSpan": 2000, "maxRpm": 7200, "gain": 0.062, "flutter": 0.76 }
+    "cylinders": 8,
+    "cDiv": 15,
+    "redline": 7200,
+    "idleRpm": 1300,
+    "freq": [
+      66,
+      142,
+      295,
+      650,
+      1420
+    ],
+    "q": [
+      2.0,
+      2.7,
+      3.3,
+      2.8,
+      2.2
+    ],
+    "cylGains": [
+      1.0,
+      0.76,
+      0.98,
+      0.72,
+      1.04,
+      0.74,
+      0.96,
+      0.78
+    ],
+    "firingIntervals": [
+      0.86,
+      1.14,
+      0.93,
+      1.07,
+      0.86,
+      1.14,
+      0.93,
+      1.07
+    ],
+    "orders": [
+      0.4,
+      0.64,
+      0.28,
+      0.14
+    ],
+    "exhaustTone": 0.86,
+    "intakeGain": 1.18,
+    "intakeHz": 1140,
+    "rasp": 0.3,
+    "drvBase": 1.72,
+    "turbo": {
+      "baseHz": 2200,
+      "rpmSpan": 1950,
+      "maxRpm": 7200,
+      "gain": 0.064,
+      "flutter": 0.76,
+      "wastegate": 0.24
+    },
+    "supercharger": null,
+    "gearWhine": 0.44,
+    "gearWhineHz": 385,
+    "backfireGain": 1.0,
+    "backfireFreq": 108,
+    "limiterHz": 19,
+    "rivalFilterMul": 2.1
   },
   "model": "models/cars/models/bentley_continental_gt3.glb",
   "models": [

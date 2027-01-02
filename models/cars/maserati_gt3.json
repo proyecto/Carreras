@@ -17,17 +17,41 @@
   "accent": "#2563eb",
   "skin": "Maserati Corse Factory",
   "hubs": [
-    [1.257, 0.333, -0.822],
-    [1.257, 0.333, 0.822],
-    [-1.407, 0.333, -0.822],
-    [-1.407, 0.333, 0.822]
+    [
+      1.257,
+      0.333,
+      -0.822
+    ],
+    [
+      1.257,
+      0.333,
+      0.822
+    ],
+    [
+      -1.407,
+      0.333,
+      -0.822
+    ],
+    [
+      -1.407,
+      0.333,
+      0.822
+    ]
   ],
   "wheelR": 0.333,
   "wheelbase": 2.664,
   "trackF": 1.644,
   "trackR": 1.644,
-  "cockpitCam": [-0.14, 0.945, -0.315],
-  "steerPivot": [0.264, 0.731, -0.315],
+  "cockpitCam": [
+    -0.14,
+    0.945,
+    -0.315
+  ],
+  "steerPivot": [
+    0.264,
+    0.731,
+    -0.315
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
@@ -38,7 +62,7 @@
     "z": -0.315,
     "w": 0.135,
     "h": 0.078,
-    "tilt": 0.10
+    "tilt": 0.1
   },
   "mirror3d": {
     "x": 0.48,
@@ -58,7 +82,7 @@
     "m": 1440,
     "Izz": 2180,
     "L": 2.664,
-    "a": 1.460,
+    "a": 1.46,
     "b": 1.204,
     "tw": 1.644,
     "h": 0.39,
@@ -67,8 +91,15 @@
     "B": 11.6,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.02, 2.26, 1.78, 1.44, 1.19, 0.98],
-    "final": 3.40,
+    "gears": [
+      3.02,
+      2.26,
+      1.78,
+      1.44,
+      1.19,
+      0.98
+    ],
+    "final": 3.4,
     "rev": 3.05,
     "eff": 0.92,
     "cdA": 0.75,
@@ -79,7 +110,7 @@
     "diffLock": 0.75,
     "diffPreloadNm": 44,
     "diffFrictionFaces": 12,
-    "rollSplitF": 0.50,
+    "rollSplitF": 0.5,
     "damperStiff": 1.06,
     "damperDamp": 1.05,
     "throttleMap": 1,
@@ -90,8 +121,8 @@
     "crr": 0.0124,
     "brakeF": 0.57,
     "halfW": 1.06,
-    "front": 2.40,
-    "rear": 2.40,
+    "front": 2.4,
+    "rear": 2.4,
     "torqueBase": 460,
     "torquePeak": 240,
     "torqueDrop": 75,
@@ -110,15 +141,67 @@
     "redlineRpm": 8.0
   },
   "sound": {
+    "architecture": "v6_tt",
     "cylinders": 6,
+    "cDiv": 20,
     "redline": 8000,
     "idleRpm": 1400,
-    "intakeGain": 1.26,
+    "freq": [
+      118,
+      250,
+      520,
+      1140,
+      2360
+    ],
+    "q": [
+      2.5,
+      3.2,
+      3.8,
+      3.2,
+      2.7
+    ],
+    "cylGains": [
+      1.0,
+      0.9,
+      0.96,
+      1.03,
+      0.89,
+      0.95
+    ],
+    "firingIntervals": [
+      0.92,
+      1.08,
+      0.92,
+      1.08,
+      0.92,
+      1.08
+    ],
+    "orders": [
+      0.18,
+      0.58,
+      0.4,
+      0.26
+    ],
     "exhaustTone": 1.06,
+    "intakeGain": 1.26,
+    "intakeHz": 1480,
+    "rasp": 0.52,
+    "drvBase": 1.62,
+    "turbo": {
+      "baseHz": 2550,
+      "rpmSpan": 2400,
+      "maxRpm": 8000,
+      "gain": 0.066,
+      "flutter": 0.78,
+      "wastegate": 0.25
+    },
+    "supercharger": null,
     "gearWhine": 0.46,
-    "architecture": "v6_tt",
-    "cDiv": 13,
-    "turbo": { "baseHz": 2550, "rpmSpan": 2400, "maxRpm": 8000, "gain": 0.066, "flutter": 0.78 }
+    "gearWhineHz": 420,
+    "backfireGain": 0.98,
+    "backfireFreq": 144,
+    "limiterHz": 23,
+    "rivalFilterMul": 2.8
   },
   "model": "models/cars/models/maserati_gt3.glb",
   "models": [

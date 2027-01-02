@@ -17,30 +17,50 @@
   "accent": "#84cc16",
   "skin": "Aston Martin Racing WEC #97",
   "hubs": [
-    [1.303, 0.328, -0.804],
-    [1.303, 0.328, 0.804],
-    [-1.339, 0.328, -0.804],
-    [-1.339, 0.328, 0.804]
+    [
+      1.303,
+      0.328,
+      -0.804
+    ],
+    [
+      1.303,
+      0.328,
+      0.804
+    ],
+    [
+      -1.339,
+      0.328,
+      -0.804
+    ],
+    [
+      -1.339,
+      0.328,
+      0.804
+    ]
   ],
   "wheelR": 0.328,
   "wheelbase": 2.642,
   "trackF": 1.608,
   "trackR": 1.608,
-  "cockpitCam": [-0.36, 0.93, -0.35],
+  "cockpitCam": [
+    -0.36,
+    0.93,
+    -0.35
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
     "style": "mclaren",
     "theme": "mclaren_bosch_ddu10",
     "x": 0.28,
-    "y": 0.80,
+    "y": 0.8,
     "z": -0.35,
     "w": 0.115,
     "h": 0.068,
-    "tilt": 0.10
+    "tilt": 0.1
   },
   "mirror3d": {
-    "x": 0.30,
+    "x": 0.3,
     "y0": 0.97,
     "y1": 1.02,
     "z0": -0.09,
@@ -48,8 +68,8 @@
   },
   "leftMirror3d": {
     "x": 0.35,
-    "y0": 0.80,
-    "y1": 0.90,
+    "y0": 0.8,
+    "y1": 0.9,
     "z0": -1.04,
     "z1": -0.86
   },
@@ -57,7 +77,7 @@
     "m": 1425,
     "Izz": 2290,
     "L": 2.642,
-    "a": 1.320,
+    "a": 1.32,
     "b": 1.322,
     "tw": 1.608,
     "h": 0.39,
@@ -66,9 +86,16 @@
     "B": 11.6,
     "C": 1.49,
     "driveF": 0,
-    "gears": [3.00, 2.24, 1.76, 1.42, 1.18, 0.97],
+    "gears": [
+      3.0,
+      2.24,
+      1.76,
+      1.42,
+      1.18,
+      0.97
+    ],
     "final": 3.35,
-    "rev": 3.00,
+    "rev": 3.0,
     "eff": 0.92,
     "cdA": 0.74,
     "clA": 2.95,
@@ -109,15 +136,71 @@
     "redlineRpm": 7.2
   },
   "sound": {
+    "architecture": "v8_tt",
     "cylinders": 8,
+    "cDiv": 15,
     "redline": 7200,
     "idleRpm": 1350,
+    "freq": [
+      72,
+      154,
+      325,
+      730,
+      1580
+    ],
+    "q": [
+      2.2,
+      2.9,
+      3.5,
+      3.0,
+      2.4
+    ],
+    "cylGains": [
+      1.0,
+      0.78,
+      0.98,
+      0.74,
+      1.04,
+      0.76,
+      0.96,
+      0.8
+    ],
+    "firingIntervals": [
+      0.88,
+      1.12,
+      0.94,
+      1.06,
+      0.88,
+      1.12,
+      0.94,
+      1.06
+    ],
+    "orders": [
+      0.34,
+      0.62,
+      0.34,
+      0.18
+    ],
+    "exhaustTone": 0.94,
     "intakeGain": 1.24,
-    "exhaustTone": 0.90,
-    "gearWhine": 0.46,
-    "architecture": "v8_tt",
-    "cDiv": 14,
-    "turbo": { "baseHz": 2380, "rpmSpan": 2150, "maxRpm": 7200, "gain": 0.065, "flutter": 0.78 }
+    "intakeHz": 1240,
+    "rasp": 0.42,
+    "drvBase": 1.74,
+    "turbo": {
+      "baseHz": 2380,
+      "rpmSpan": 2150,
+      "maxRpm": 7200,
+      "gain": 0.066,
+      "flutter": 0.8,
+      "wastegate": 0.26
+    },
+    "supercharger": null,
+    "gearWhine": 0.48,
+    "gearWhineHz": 405,
+    "backfireGain": 1.04,
+    "backfireFreq": 116,
+    "limiterHz": 20,
+    "rivalFilterMul": 2.3
   },
   "model": "models/cars/models/aston_martin_vantage_gte.glb",
   "models": [

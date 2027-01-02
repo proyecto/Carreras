@@ -122,14 +122,60 @@
     "redlineRpm": 9.4
   },
   "sound": {
-    "cylinders": 6,
-    "redline": 9400,
-    "idleRpm": 1800,
-    "intakeGain": 1.22,
-    "exhaustTone": 1.1,
-    "gearWhine": 0.45,
     "architecture": "flat6",
-    "cDiv": 20
+    "cylinders": 6,
+    "cDiv": 20,
+    "redline": 9200,
+    "idleRpm": 1400,
+    "freq": [
+      166,
+      348,
+      715,
+      1540,
+      3080
+    ],
+    "q": [
+      2.8,
+      3.7,
+      4.4,
+      3.8,
+      3.2
+    ],
+    "cylGains": [
+      1.0,
+      0.95,
+      0.89,
+      1.05,
+      0.93,
+      0.87
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.06,
+      0.48,
+      0.5,
+      0.42
+    ],
+    "exhaustTone": 1.2,
+    "intakeGain": 1.42,
+    "intakeHz": 1780,
+    "rasp": 0.78,
+    "drvBase": 1.7,
+    "turbo": null,
+    "supercharger": null,
+    "gearWhine": 0.56,
+    "gearWhineHz": 450,
+    "backfireGain": 0.9,
+    "backfireFreq": 172,
+    "limiterHz": 27,
+    "rivalFilterMul": 3.4
   },
   "model": "models/cars/models/munich_sports_nachtfalke_gt3_r_part01.glb",
   "models": [
@@ -141,7 +187,7 @@
   "meshCount": 17,
   "active": true,
   "dash3d": {
-    "x": 0.170,
+    "x": 0.17,
     "y": 0.793,
     "z": -0.34,
     "w": 0.114,
@@ -149,7 +195,7 @@
   },
   "mirror3d": {
     "x": 0.383,
-    "y0": 1.100,
+    "y0": 1.1,
     "y1": 1.142,
     "z0": -0.091,
     "z1": 0.091
@@ -169,7 +215,7 @@
     "z1": 0.148
   },
   "chronoDelta3d": {
-    "x": 0.530,
+    "x": 0.53,
     "y0": 0.744,
     "y1": 0.818,
     "z0": -0.037,

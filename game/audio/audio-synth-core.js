@@ -112,7 +112,10 @@ function sndCore(sr, cfg) {
     BFCD = 78,
     TFL = 79,
     TFP = 80,
-    TBST = 81;
+    TBST = 81,
+    OPH = 82,
+    SPH = 83,
+    LPH = 84;
   // estado inicial (também usado para zerar o sintetizador depois do aquecimento)
   // estado inicial (también usado para reiniciar el sintetizador tras el calentamiento)
   function reset() {
@@ -139,12 +142,24 @@ function sndCore(sr, cfg) {
     q: _dcs.q || [2.2, 3.0, 3.5, 3.0, 2.5],
     cDiv: _dcs.cDiv != null ? _dcs.cDiv : 30,
     nCyl: _dcs.nCyl != null ? _dcs.nCyl : 4,
+    redline: _dcs.redline || 7600,
+    idleRpm: _dcs.idleRpm || 1200,
     cylGains: _dcs.cylGains || [1.0, 0.8, 0.92, 0.74],
+    firingIntervals: _dcs.firingIntervals || null,
+    orders: _dcs.orders || [0.20, 0.58, 0.36, 0.20],
+    exhaustTone: _dcs.exhaustTone != null ? _dcs.exhaustTone : 1.0,
+    intakeGain: _dcs.intakeGain != null ? _dcs.intakeGain : 1.2,
+    intakeHz: _dcs.intakeHz || 1400,
+    rasp: _dcs.rasp != null ? _dcs.rasp : 0.4,
     drvBase: _dcs.drvBase != null ? _dcs.drvBase : 1.4,
     turbo: _dcs.turbo || null,
+    supercharger: _dcs.supercharger || null,
     hybridWhine: !!_dcs.hybridWhine,
     gearWhine: _dcs.gearWhine != null ? _dcs.gearWhine : 0.35,
+    gearWhineHz: _dcs.gearWhineHz || 400,
     backfireGain: _dcs.backfireGain != null ? _dcs.backfireGain : 0.85,
+    backfireFreq: _dcs.backfireFreq || 130,
+    limiterHz: _dcs.limiterHz || 21,
   };
   function setCarSound(s) {
     if (!s) return;
@@ -152,13 +167,28 @@ function sndCore(sr, cfg) {
     if (s.q) carSound.q = s.q;
     if (s.cDiv != null) carSound.cDiv = s.cDiv;
     if (s.nCyl != null) carSound.nCyl = s.nCyl;
+    if (s.redline != null) carSound.redline = s.redline;
+    if (s.idleRpm != null) carSound.idleRpm = s.idleRpm;
     if (s.cylGains) carSound.cylGains = s.cylGains;
+    carSound.firingIntervals = s.firingIntervals || null;
+    if (s.orders) carSound.orders = s.orders;
+    if (s.exhaustTone != null) carSound.exhaustTone = s.exhaustTone;
+    if (s.intakeGain != null) carSound.intakeGain = s.intakeGain;
+    if (s.intakeHz != null) carSound.intakeHz = s.intakeHz;
+    if (s.rasp != null) carSound.rasp = s.rasp;
     if (s.drvBase != null) carSound.drvBase = s.drvBase;
     carSound.turbo = s.turbo || null;
+    carSound.supercharger = s.supercharger || null;
     carSound.hybridWhine = !!s.hybridWhine;
     if (s.gearWhine != null) carSound.gearWhine = s.gearWhine;
+    if (s.gearWhineHz != null) carSound.gearWhineHz = s.gearWhineHz;
     if (s.backfireGain != null) carSound.backfireGain = s.backfireGain;
+    if (s.backfireFreq != null) carSound.backfireFreq = s.backfireFreq;
+    if (s.limiterHz != null) carSound.limiterHz = s.limiterHz;
     for (let k = 0; k < 5; k++) fset(k + 1, carSound.freq[k], carSound.q[k], 1);
+    fset(6, carSound.intakeHz, 1.35, 1);
+    fset(34, carSound.backfireFreq, 1.9, 1);
+    fset(35, Math.min(620, carSound.backfireFreq * 2.35), 1.0, 1);
   }
   const trackAmbient = { foliage: 1.0, cicadas: 1.0, birds: 1.0, crowd: 1.0 };
   function setTrackAmbient(a) {
@@ -273,7 +303,7 @@ function sndCore(sr, cfg) {
     wA, wB, ex, ni, tk, eg, cb, sL, sR, t1, t2, oL, oR,
     L2, R2, L4, R4, L5, R5, VG, carSound, trackAmbient,
     rnd16, svf, birdStart, birdNote, K8, K20, K50, K200, K30,
-    idx: { MG, RP, LD, FP, AMP, CYL, GP, SHT, DG, DP, SPD, SQ, SQP, SQJ, LSP, GUST, LOO, KRB, KPH, CRW, CPN, HIT, HITE, CLK, TM, CRE, VGS, NEXT, BV, FOL, SQA, SQW, CART, TPH, EPH, GPH, PLD, BFT, BFN, BFE, BFCD, TFL, TFP, TBST },
+    idx: { MG, RP, LD, FP, AMP, CYL, GP, SHT, DG, DP, SPD, SQ, SQP, SQJ, LSP, GUST, LOO, KRB, KPH, CRW, CPN, HIT, HITE, CLK, TM, CRE, VGS, NEXT, BV, FOL, SQA, SQW, CART, TPH, EPH, GPH, PLD, BFT, BFN, BFE, BFCD, TFL, TFP, TBST, OPH, SPH, LPH },
     dp: 1, dist: 0, dg: 1, spd: 0,
   };
   function chunk(m) {

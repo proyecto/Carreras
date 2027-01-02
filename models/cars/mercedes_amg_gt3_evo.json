@@ -17,17 +17,41 @@
   "accent": "#00d2be",
   "skin": "AMG Customer Racing Evo",
   "hubs": [
-    [1.404, 0.342, -0.86],
-    [1.404, 0.342, 0.86],
-    [-1.226, 0.342, -0.863],
-    [-1.226, 0.342, 0.863]
+    [
+      1.404,
+      0.342,
+      -0.86
+    ],
+    [
+      1.404,
+      0.342,
+      0.86
+    ],
+    [
+      -1.226,
+      0.342,
+      -0.863
+    ],
+    [
+      -1.226,
+      0.342,
+      0.863
+    ]
   ],
   "wheelR": 0.34,
   "wheelbase": 2.63,
   "trackF": 1.72,
   "trackR": 1.726,
-  "cockpitCam": [-0.48, 0.955, -0.398],
-  "steerPivot": [-0.09, 0.714, -0.398],
+  "cockpitCam": [
+    -0.48,
+    0.955,
+    -0.398
+  ],
+  "steerPivot": [
+    -0.09,
+    0.714,
+    -0.398
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
@@ -52,7 +76,14 @@
     "B": 11.4,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.02, 2.26, 1.78, 1.45, 1.20, 0.99],
+    "gears": [
+      3.02,
+      2.26,
+      1.78,
+      1.45,
+      1.2,
+      0.99
+    ],
     "final": 3.42,
     "rev": 3.02,
     "eff": 0.92,
@@ -91,14 +122,64 @@
     "redlineRpm": 7.4
   },
   "sound": {
-    "cylinders": 8,
-    "redline": 7400,
-    "idleRpm": 1450,
-    "intakeGain": 1.28,
-    "exhaustTone": 0.88,
-    "gearWhine": 0.44,
     "architecture": "v8_cross",
-    "cDiv": 14
+    "cylinders": 8,
+    "cDiv": 15,
+    "redline": 7400,
+    "idleRpm": 1300,
+    "freq": [
+      58,
+      124,
+      255,
+      560,
+      1220
+    ],
+    "q": [
+      2.0,
+      2.7,
+      3.3,
+      2.8,
+      2.1
+    ],
+    "cylGains": [
+      1.0,
+      0.7,
+      0.98,
+      0.66,
+      1.06,
+      0.68,
+      0.96,
+      0.72
+    ],
+    "firingIntervals": [
+      0.8,
+      1.2,
+      0.9,
+      1.1,
+      0.8,
+      1.2,
+      0.9,
+      1.1
+    ],
+    "orders": [
+      0.48,
+      0.66,
+      0.28,
+      0.12
+    ],
+    "exhaustTone": 0.82,
+    "intakeGain": 1.32,
+    "intakeHz": 1060,
+    "rasp": 0.42,
+    "drvBase": 1.82,
+    "turbo": null,
+    "supercharger": null,
+    "gearWhine": 0.46,
+    "gearWhineHz": 380,
+    "backfireGain": 1.15,
+    "backfireFreq": 102,
+    "limiterHz": 19,
+    "rivalFilterMul": 2.0
   },
   "model": "models/cars/models/mercedes_amg_gt3_evo.glb",
   "models": [

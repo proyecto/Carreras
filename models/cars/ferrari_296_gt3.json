@@ -17,38 +17,62 @@
   "accent": "#dc2626",
   "skin": "Verstappen.com Racing #33",
   "hubs": [
-    [1.139, 0.327, -0.810],
-    [1.139, 0.327, 0.810],
-    [-1.371, 0.327, -0.804],
-    [-1.371, 0.327, 0.804]
+    [
+      1.139,
+      0.327,
+      -0.81
+    ],
+    [
+      1.139,
+      0.327,
+      0.81
+    ],
+    [
+      -1.371,
+      0.327,
+      -0.804
+    ],
+    [
+      -1.371,
+      0.327,
+      0.804
+    ]
   ],
   "wheelR": 0.327,
-  "wheelbase": 2.510,
-  "trackF": 1.620,
+  "wheelbase": 2.51,
+  "trackF": 1.62,
   "trackR": 1.608,
-  "cockpitCam": [-0.10, 0.865, -0.307],
-  "steerPivot": [0.367, 0.628, -0.307],
+  "cockpitCam": [
+    -0.1,
+    0.865,
+    -0.307
+  ],
+  "steerPivot": [
+    0.367,
+    0.628,
+    -0.307
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
     "style": "mclaren",
     "theme": "mclaren_bosch_ddu10",
-    "x": 0.630,
-    "y": 0.690,
+    "x": 0.63,
+    "y": 0.69,
     "z": -0.306,
     "w": 0.142,
     "h": 0.084,
-    "tilt": 0.10
+    "tilt": 0.1
   },
   "mirror3d": {
-    "x": 0.50,
+    "x": 0.5,
     "y0": 0.94,
     "y1": 0.99,
     "z0": -0.09,
     "z1": 0.09
   },
   "leftMirror3d": {
-    "x": 0.50,
+    "x": 0.5,
     "y0": 0.75,
     "y1": 0.85,
     "z0": -1.12,
@@ -57,9 +81,9 @@
   "physics": {
     "m": 1430,
     "Izz": 2120,
-    "L": 2.510,
-    "a": 1.390,
-    "b": 1.120,
+    "L": 2.51,
+    "a": 1.39,
+    "b": 1.12,
     "tw": 1.614,
     "h": 0.38,
     "R": 0.327,
@@ -67,7 +91,14 @@
     "B": 11.7,
     "C": 1.49,
     "driveF": 0,
-    "gears": [3.04, 2.27, 1.78, 1.44, 1.19, 0.98],
+    "gears": [
+      3.04,
+      2.27,
+      1.78,
+      1.44,
+      1.19,
+      0.98
+    ],
     "final": 3.42,
     "rev": 3.05,
     "eff": 0.92,
@@ -79,7 +110,7 @@
     "diffLock": 0.75,
     "diffPreloadNm": 44,
     "diffFrictionFaces": 12,
-    "rollSplitF": 0.50,
+    "rollSplitF": 0.5,
     "damperStiff": 1.07,
     "damperDamp": 1.06,
     "throttleMap": 1,
@@ -110,15 +141,67 @@
     "redlineRpm": 8.0
   },
   "sound": {
+    "architecture": "v6_120_tt",
     "cylinders": 6,
+    "cDiv": 20,
     "redline": 8000,
     "idleRpm": 1450,
+    "freq": [
+      150,
+      320,
+      660,
+      1420,
+      2860
+    ],
+    "q": [
+      2.7,
+      3.5,
+      4.1,
+      3.5,
+      2.9
+    ],
+    "cylGains": [
+      1.0,
+      0.97,
+      0.99,
+      0.98,
+      1.0,
+      0.96
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.09,
+      0.54,
+      0.48,
+      0.34
+    ],
+    "exhaustTone": 1.14,
     "intakeGain": 1.28,
-    "exhaustTone": 1.10,
+    "intakeHz": 1640,
+    "rasp": 0.64,
+    "drvBase": 1.64,
+    "turbo": {
+      "baseHz": 2750,
+      "rpmSpan": 2500,
+      "maxRpm": 8000,
+      "gain": 0.068,
+      "flutter": 0.8,
+      "wastegate": 0.26
+    },
+    "supercharger": null,
     "gearWhine": 0.48,
-    "architecture": "v6_tt",
-    "cDiv": 13,
-    "turbo": { "baseHz": 2600, "rpmSpan": 2500, "maxRpm": 8000, "gain": 0.068, "flutter": 0.80 }
+    "gearWhineHz": 435,
+    "backfireGain": 0.9,
+    "backfireFreq": 165,
+    "limiterHz": 24,
+    "rivalFilterMul": 3.1
   },
   "model": "models/cars/models/ferrari_296_gt3.glb",
   "models": [

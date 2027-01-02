@@ -17,16 +17,36 @@
   "accent": "#f59e0b",
   "skin": "VeilSide Tomo's VFS90R",
   "hubs": [
-    [1.151, 0.328, -0.817],
-    [1.151, 0.328, 0.817],
-    [-1.258, 0.328, -0.850],
-    [-1.258, 0.328, 0.850]
+    [
+      1.151,
+      0.328,
+      -0.817
+    ],
+    [
+      1.151,
+      0.328,
+      0.817
+    ],
+    [
+      -1.258,
+      0.328,
+      -0.85
+    ],
+    [
+      -1.258,
+      0.328,
+      0.85
+    ]
   ],
   "wheelR": 0.328,
   "wheelbase": 2.409,
   "trackF": 1.634,
-  "trackR": 1.700,
-  "cockpitCam": [-0.38, 0.94, -0.34],
+  "trackR": 1.7,
+  "cockpitCam": [
+    -0.38,
+    0.94,
+    -0.34
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
@@ -37,11 +57,11 @@
     "z": -0.34,
     "w": 0.115,
     "h": 0.068,
-    "tilt": 0.10
+    "tilt": 0.1
   },
   "mirror3d": {
-    "x": 0.30,
-    "y0": 1.00,
+    "x": 0.3,
+    "y0": 1.0,
     "y1": 1.05,
     "z0": -0.09,
     "z1": 0.09
@@ -66,7 +86,14 @@
     "B": 11.3,
     "C": 1.46,
     "driveF": 0,
-    "gears": [3.05, 2.25, 1.76, 1.42, 1.17, 0.97],
+    "gears": [
+      3.05,
+      2.25,
+      1.76,
+      1.42,
+      1.17,
+      0.97
+    ],
     "final": 3.46,
     "rev": 3.05,
     "eff": 0.92,
@@ -74,13 +101,13 @@
     "clA": 1.78,
     "aeroSplitF": 0.43,
     "aeroPitchSens": 1.28,
-    "aeroHeaveSens": 1.50,
-    "diffLock": 0.70,
+    "aeroHeaveSens": 1.5,
+    "diffLock": 0.7,
     "diffPreloadNm": 40,
     "diffFrictionFaces": 10,
     "rollSplitF": 0.54,
-    "damperStiff": 1.00,
-    "damperDamp": 1.00,
+    "damperStiff": 1.0,
+    "damperDamp": 1.0,
     "throttleMap": 1,
     "turboBoostBar": 1.42,
     "turboSpoolRate": 5.3,
@@ -109,15 +136,67 @@
     "redlineRpm": 7.2
   },
   "sound": {
+    "architecture": "i6_tt",
     "cylinders": 6,
+    "cDiv": 20,
     "redline": 7200,
     "idleRpm": 1150,
+    "freq": [
+      110,
+      236,
+      495,
+      1080,
+      2240
+    ],
+    "q": [
+      2.4,
+      3.1,
+      3.7,
+      3.2,
+      2.6
+    ],
+    "cylGains": [
+      1.0,
+      0.94,
+      0.98,
+      0.93,
+      1.0,
+      0.94
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.18,
+      0.6,
+      0.38,
+      0.22
+    ],
+    "exhaustTone": 1.0,
     "intakeGain": 1.22,
-    "exhaustTone": 1.00,
-    "gearWhine": 0.42,
-    "architecture": "i6_tt",
-    "cDiv": 14,
-    "turbo": { "baseHz": 2500, "rpmSpan": 2200, "maxRpm": 7200, "gain": 0.066, "flutter": 0.80 }
+    "intakeHz": 1400,
+    "rasp": 0.46,
+    "drvBase": 1.56,
+    "turbo": {
+      "baseHz": 2500,
+      "rpmSpan": 2200,
+      "maxRpm": 7200,
+      "gain": 0.068,
+      "flutter": 0.84,
+      "wastegate": 0.24
+    },
+    "supercharger": null,
+    "gearWhine": 0.28,
+    "gearWhineHz": 380,
+    "backfireGain": 0.94,
+    "backfireFreq": 132,
+    "limiterHz": 20,
+    "rivalFilterMul": 2.6
   },
   "model": "models/cars/models/toyota_gr_supra_vfs90r.glb",
   "models": [

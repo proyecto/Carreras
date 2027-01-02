@@ -17,17 +17,41 @@
   "accent": "#1d4ed8",
   "skin": "BMW M Motorsport Works",
   "hubs": [
-    [1.57, 0.342, -0.856],
-    [1.57, 0.342, 0.856],
-    [-1.344, 0.342, -0.844],
-    [-1.344, 0.342, 0.844]
+    [
+      1.57,
+      0.342,
+      -0.856
+    ],
+    [
+      1.57,
+      0.342,
+      0.856
+    ],
+    [
+      -1.344,
+      0.342,
+      -0.844
+    ],
+    [
+      -1.344,
+      0.342,
+      0.844
+    ]
   ],
   "wheelR": 0.342,
   "wheelbase": 2.913,
   "trackF": 1.712,
   "trackR": 1.688,
-  "cockpitCam": [-0.34, 0.985, -0.311],
-  "steerPivot": [0.053, 0.773, -0.311],
+  "cockpitCam": [
+    -0.34,
+    0.985,
+    -0.311
+  ],
+  "steerPivot": [
+    0.053,
+    0.773,
+    -0.311
+  ],
   "steerMeshPattern": "Textured2A_Material_13",
   "dash3d": {
     "render3d": true,
@@ -38,14 +62,14 @@
     "y": 0.825,
     "z": -0.311,
     "w": 0.124,
-    "h": 0.080,
+    "h": 0.08,
     "tilt": 0.12
   },
   "physics": {
     "m": 1460,
     "Izz": 2440,
     "L": 2.913,
-    "a": 1.40,
+    "a": 1.4,
     "b": 1.513,
     "tw": 1.712,
     "h": 0.395,
@@ -54,7 +78,14 @@
     "B": 11.5,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.04, 2.27, 1.79, 1.45, 1.20, 0.99],
+    "gears": [
+      3.04,
+      2.27,
+      1.79,
+      1.45,
+      1.2,
+      0.99
+    ],
     "final": 3.42,
     "rev": 3.04,
     "eff": 0.93,
@@ -93,15 +124,67 @@
     "redlineRpm": 7.4
   },
   "sound": {
+    "architecture": "i6_tt",
     "cylinders": 6,
+    "cDiv": 20,
     "redline": 7400,
-    "idleRpm": 1450,
-    "intakeGain": 1.22,
-    "exhaustTone": 1.04,
-    "gearWhine": 0.43,
-    "architecture": "v6_tt",
-    "cDiv": 14,
-    "turbo": { "baseHz": 2550, "rpmSpan": 1950, "maxRpm": 7400, "gain": 0.058, "flutter": 0.68 }
+    "idleRpm": 1350,
+    "freq": [
+      122,
+      262,
+      555,
+      1220,
+      2480
+    ],
+    "q": [
+      2.6,
+      3.4,
+      4.0,
+      3.5,
+      2.9
+    ],
+    "cylGains": [
+      1.0,
+      0.95,
+      0.98,
+      0.94,
+      1.0,
+      0.93
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.14,
+      0.56,
+      0.44,
+      0.3
+    ],
+    "exhaustTone": 1.08,
+    "intakeGain": 1.24,
+    "intakeHz": 1500,
+    "rasp": 0.64,
+    "drvBase": 1.64,
+    "turbo": {
+      "baseHz": 2580,
+      "rpmSpan": 2250,
+      "maxRpm": 7400,
+      "gain": 0.064,
+      "flutter": 0.78,
+      "wastegate": 0.24
+    },
+    "supercharger": null,
+    "gearWhine": 0.48,
+    "gearWhineHz": 415,
+    "backfireGain": 1.02,
+    "backfireFreq": 138,
+    "limiterHz": 21,
+    "rivalFilterMul": 2.8
   },
   "model": "models/cars/models/bmw_m4_gt3.glb",
   "models": [

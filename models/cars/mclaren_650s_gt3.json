@@ -17,17 +17,41 @@
   "accent": "#f97316",
   "skin": "McLaren GT Factory #58",
   "hubs": [
-    [1.159, 0.346, -0.865],
-    [1.159, 0.346, 0.865],
-    [-1.513, 0.346, -0.842],
-    [-1.513, 0.346, 0.842]
+    [
+      1.159,
+      0.346,
+      -0.865
+    ],
+    [
+      1.159,
+      0.346,
+      0.865
+    ],
+    [
+      -1.513,
+      0.346,
+      -0.842
+    ],
+    [
+      -1.513,
+      0.346,
+      0.842
+    ]
   ],
   "wheelR": 0.346,
   "wheelbase": 2.672,
-  "trackF": 1.730,
+  "trackF": 1.73,
   "trackR": 1.684,
-  "cockpitCam": [-0.08, 0.90, -0.318],
-  "steerPivot": [0.414, 0.668, -0.318],
+  "cockpitCam": [
+    -0.08,
+    0.9,
+    -0.318
+  ],
+  "steerPivot": [
+    0.414,
+    0.668,
+    -0.318
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
@@ -41,7 +65,7 @@
     "tilt": 0.08
   },
   "mirror3d": {
-    "x": 0.50,
+    "x": 0.5,
     "y0": 0.97,
     "y1": 1.02,
     "z0": -0.09,
@@ -58,7 +82,7 @@
     "m": 1420,
     "Izz": 2160,
     "L": 2.672,
-    "a": 1.480,
+    "a": 1.48,
     "b": 1.192,
     "tw": 1.707,
     "h": 0.39,
@@ -67,14 +91,21 @@
     "B": 11.5,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.05, 2.28, 1.79, 1.45, 1.20, 0.99],
+    "gears": [
+      3.05,
+      2.28,
+      1.79,
+      1.45,
+      1.2,
+      0.99
+    ],
     "final": 3.45,
     "rev": 3.05,
     "eff": 0.92,
     "cdA": 0.76,
     "clA": 2.84,
     "aeroSplitF": 0.44,
-    "aeroPitchSens": 1.40,
+    "aeroPitchSens": 1.4,
     "aeroHeaveSens": 1.72,
     "diffLock": 0.74,
     "diffPreloadNm": 42,
@@ -83,7 +114,7 @@
     "damperStiff": 1.05,
     "damperDamp": 1.04,
     "throttleMap": 1,
-    "turboBoostBar": 1.40,
+    "turboBoostBar": 1.4,
     "turboSpoolRate": 5.2,
     "turboDecayRate": 6.5,
     "turboTorqueShare": 0.35,
@@ -110,15 +141,71 @@
     "redlineRpm": 8.0
   },
   "sound": {
+    "architecture": "v8_flat",
     "cylinders": 8,
+    "cDiv": 15,
     "redline": 8000,
     "idleRpm": 1400,
-    "intakeGain": 1.24,
-    "exhaustTone": 1.04,
-    "gearWhine": 0.46,
-    "architecture": "v8_tt",
-    "cDiv": 14,
-    "turbo": { "baseHz": 2450, "rpmSpan": 2250, "maxRpm": 8000, "gain": 0.064, "flutter": 0.78 }
+    "freq": [
+      126,
+      268,
+      560,
+      1320,
+      2820
+    ],
+    "q": [
+      2.6,
+      3.3,
+      3.9,
+      3.3,
+      2.8
+    ],
+    "cylGains": [
+      1.0,
+      0.96,
+      1.0,
+      0.95,
+      1.0,
+      0.97,
+      1.0,
+      0.96
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.1,
+      0.54,
+      0.46,
+      0.34
+    ],
+    "exhaustTone": 1.12,
+    "intakeGain": 1.26,
+    "intakeHz": 1580,
+    "rasp": 0.6,
+    "drvBase": 1.64,
+    "turbo": {
+      "baseHz": 2550,
+      "rpmSpan": 2300,
+      "maxRpm": 8000,
+      "gain": 0.064,
+      "flutter": 0.78,
+      "wastegate": 0.26
+    },
+    "supercharger": null,
+    "gearWhine": 0.5,
+    "gearWhineHz": 425,
+    "backfireGain": 0.98,
+    "backfireFreq": 148,
+    "limiterHz": 23,
+    "rivalFilterMul": 3.0
   },
   "model": "models/cars/models/mclaren_650s_gt3.glb",
   "models": [

@@ -17,17 +17,41 @@
   "accent": "#e11d48",
   "skin": "NISMO Factory GT3",
   "hubs": [
-    [1.414, 0.338, -0.827],
-    [1.414, 0.338, 0.827],
-    [-1.365, 0.338, -0.836],
-    [-1.365, 0.338, 0.836]
+    [
+      1.414,
+      0.338,
+      -0.827
+    ],
+    [
+      1.414,
+      0.338,
+      0.827
+    ],
+    [
+      -1.365,
+      0.338,
+      -0.836
+    ],
+    [
+      -1.365,
+      0.338,
+      0.836
+    ]
   ],
   "wheelR": 0.338,
   "wheelbase": 2.779,
   "trackF": 1.654,
   "trackR": 1.672,
-  "cockpitCam": [-0.36, 1.045, -0.381],
-  "steerPivot": [0.026, 0.852, -0.381],
+  "cockpitCam": [
+    -0.36,
+    1.045,
+    -0.381
+  ],
+  "steerPivot": [
+    0.026,
+    0.852,
+    -0.381
+  ],
   "steerMeshPattern": "EXT_Rim_Decals_(32_34|33_35|34_36)",
   "dash3d": {
     "render3d": true,
@@ -35,9 +59,9 @@
     "style": "mclaren",
     "theme": "mclaren_bosch_ddu10",
     "x": 0.332,
-    "y": 0.900,
+    "y": 0.9,
     "z": -0.377,
-    "w": 0.110,
+    "w": 0.11,
     "h": 0.068,
     "tilt": 0.08
   },
@@ -62,20 +86,27 @@
     "a": 1.414,
     "b": 1.365,
     "tw": 1.663,
-    "h": 0.40,
+    "h": 0.4,
     "R": 0.338,
     "mu": 1.85,
     "B": 11.4,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.00, 2.24, 1.76, 1.43, 1.19, 0.98],
-    "final": 3.40,
-    "rev": 3.00,
+    "gears": [
+      3.0,
+      2.24,
+      1.76,
+      1.43,
+      1.19,
+      0.98
+    ],
+    "final": 3.4,
+    "rev": 3.0,
     "eff": 0.92,
     "cdA": 0.77,
     "clA": 2.78,
     "aeroSplitF": 0.44,
-    "aeroPitchSens": 1.40,
+    "aeroPitchSens": 1.4,
     "aeroHeaveSens": 1.72,
     "diffLock": 0.76,
     "diffPreloadNm": 45,
@@ -111,15 +142,67 @@
     "redlineRpm": 7.2
   },
   "sound": {
+    "architecture": "v6_tt",
     "cylinders": 6,
+    "cDiv": 20,
     "redline": 7200,
     "idleRpm": 1400,
-    "intakeGain": 1.20,
-    "exhaustTone": 0.96,
+    "freq": [
+      92,
+      198,
+      420,
+      920,
+      1960
+    ],
+    "q": [
+      2.3,
+      3.0,
+      3.5,
+      3.0,
+      2.5
+    ],
+    "cylGains": [
+      1.0,
+      0.88,
+      0.96,
+      1.04,
+      0.86,
+      0.94
+    ],
+    "firingIntervals": [
+      0.95,
+      1.05,
+      0.95,
+      1.05,
+      0.95,
+      1.05
+    ],
+    "orders": [
+      0.26,
+      0.6,
+      0.34,
+      0.18
+    ],
+    "exhaustTone": 0.94,
+    "intakeGain": 1.22,
+    "intakeHz": 1320,
+    "rasp": 0.38,
+    "drvBase": 1.6,
+    "turbo": {
+      "baseHz": 2400,
+      "rpmSpan": 2250,
+      "maxRpm": 7200,
+      "gain": 0.072,
+      "flutter": 0.86,
+      "wastegate": 0.28
+    },
+    "supercharger": null,
     "gearWhine": 0.44,
-    "architecture": "v6_tt",
-    "cDiv": 14,
-    "turbo": { "baseHz": 2400, "rpmSpan": 2100, "maxRpm": 7200, "gain": 0.065, "flutter": 0.78 }
+    "gearWhineHz": 400,
+    "backfireGain": 0.96,
+    "backfireFreq": 124,
+    "limiterHz": 20,
+    "rivalFilterMul": 2.5
   },
   "model": "models/cars/models/nissan_gtr_nismo_gt3.glb",
   "models": [

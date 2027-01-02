@@ -17,16 +17,36 @@
   "accent": "#ff5a00",
   "skin": "Papaya Spark Metallic & Exposed Carbon EVO",
   "hubs": [
-    [1.378, 0.345, -0.855],
-    [1.378, 0.345, 0.855],
-    [-1.318, 0.345, -0.845],
-    [-1.318, 0.345, 0.845]
+    [
+      1.378,
+      0.345,
+      -0.855
+    ],
+    [
+      1.378,
+      0.345,
+      0.855
+    ],
+    [
+      -1.318,
+      0.345,
+      -0.845
+    ],
+    [
+      -1.318,
+      0.345,
+      0.845
+    ]
   ],
   "wheelR": 0.345,
   "wheelbase": 2.696,
   "trackF": 1.71,
   "trackR": 1.69,
-  "cockpitCam": [-0.22, 0.945, -0.35],
+  "cockpitCam": [
+    -0.22,
+    0.945,
+    -0.35
+  ],
   "physics": {
     "m": 1494,
     "Izz": 2260,
@@ -40,7 +60,14 @@
     "B": 11.6,
     "C": 1.49,
     "driveF": 0,
-    "gears": [3.08, 2.32, 1.84, 1.48, 1.22, 1.0],
+    "gears": [
+      3.08,
+      2.32,
+      1.84,
+      1.48,
+      1.22,
+      1.0
+    ],
     "final": 3.48,
     "rev": 3.08,
     "eff": 0.92,
@@ -102,15 +129,71 @@
     "redlineRpm": 8.0
   },
   "sound": {
+    "architecture": "v8_flat",
     "cylinders": 8,
-    "redline": 8000,
-    "idleRpm": 1805,
-    "intakeGain": 1.18,
-    "exhaustTone": 1.15,
-    "gearWhine": 0.48,
-    "architecture": "v8_tt",
     "cDiv": 15,
-    "turbo": { "baseHz": 2900, "rpmSpan": 2200, "maxRpm": 8000, "gain": 0.062, "flutter": 0.72 }
+    "redline": 8000,
+    "idleRpm": 1400,
+    "freq": [
+      118,
+      252,
+      525,
+      1240,
+      2680
+    ],
+    "q": [
+      2.5,
+      3.2,
+      3.8,
+      3.2,
+      2.7
+    ],
+    "cylGains": [
+      1.0,
+      0.97,
+      1.0,
+      0.96,
+      1.0,
+      0.98,
+      1.0,
+      0.97
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.12,
+      0.56,
+      0.44,
+      0.32
+    ],
+    "exhaustTone": 1.08,
+    "intakeGain": 1.24,
+    "intakeHz": 1520,
+    "rasp": 0.56,
+    "drvBase": 1.62,
+    "turbo": {
+      "baseHz": 2650,
+      "rpmSpan": 2200,
+      "maxRpm": 8000,
+      "gain": 0.06,
+      "flutter": 0.72,
+      "wastegate": 0.24
+    },
+    "supercharger": null,
+    "gearWhine": 0.48,
+    "gearWhineHz": 420,
+    "backfireGain": 0.94,
+    "backfireFreq": 142,
+    "limiterHz": 23,
+    "rivalFilterMul": 2.9
   },
   "model": "models/cars/models/mclaren_720s_gt3.glb",
   "models": [
@@ -125,7 +208,7 @@
     "y": 0.832,
     "z": -0.35,
     "w": 0.148,
-    "h": 0.080,
+    "h": 0.08,
     "fixed": true,
     "render3d": true,
     "theme": "mclaren_bosch_ddu10"
@@ -148,9 +231,13 @@
     "x": 0.348,
     "y0": 0.792,
     "y1": 0.872,
-    "z0": -0.200,
-    "z1": -0.010,
+    "z0": -0.2,
+    "z1": -0.01,
     "render3d": true
   },
-  "steerPivot": [0.185, 0.72, -0.35]
+  "steerPivot": [
+    0.185,
+    0.72,
+    -0.35
+  ]
 }

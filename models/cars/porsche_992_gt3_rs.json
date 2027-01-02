@@ -17,24 +17,48 @@
   "accent": "#ef4444",
   "skin": "Weissach Package",
   "hubs": [
-    [1.242, 0.349, -0.798],
-    [1.242, 0.349, 0.798],
-    [-1.211, 0.349, -0.752],
-    [-1.211, 0.349, 0.752]
+    [
+      1.242,
+      0.349,
+      -0.798
+    ],
+    [
+      1.242,
+      0.349,
+      0.798
+    ],
+    [
+      -1.211,
+      0.349,
+      -0.752
+    ],
+    [
+      -1.211,
+      0.349,
+      0.752
+    ]
   ],
   "wheelR": 0.349,
   "wheelbase": 2.453,
   "trackF": 1.596,
   "trackR": 1.504,
-  "cockpitCam": [-0.10, 0.975, -0.340],
-  "steerPivot": [0.371, 0.751, -0.340],
+  "cockpitCam": [
+    -0.1,
+    0.975,
+    -0.34
+  ],
+  "steerPivot": [
+    0.371,
+    0.751,
+    -0.34
+  ],
   "dash3d": {
     "render3d": true,
     "fixed": true,
     "style": "porsche",
     "x": 0.455,
     "y": 0.828,
-    "z": -0.340,
+    "z": -0.34,
     "w": 0.145,
     "h": 0.082,
     "tilt": 0.14
@@ -46,15 +70,22 @@
     "a": 1.49,
     "b": 0.963,
     "tw": 1.596,
-    "h": 0.40,
+    "h": 0.4,
     "R": 0.349,
     "mu": 1.84,
     "B": 11.4,
     "C": 1.48,
     "driveF": 0,
-    "gears": [3.75, 2.38, 1.72, 1.34, 1.11, 0.96],
+    "gears": [
+      3.75,
+      2.38,
+      1.72,
+      1.34,
+      1.11,
+      0.96
+    ],
     "final": 3.55,
-    "rev": 3.50,
+    "rev": 3.5,
     "eff": 0.93,
     "cdA": 0.78,
     "clA": 2.65,
@@ -91,14 +122,60 @@
     "redlineRpm": 9.0
   },
   "sound": {
-    "cylinders": 6,
-    "redline": 9000,
-    "idleRpm": 1400,
-    "intakeGain": 1.35,
-    "exhaustTone": 1.18,
-    "gearWhine": 0.36,
     "architecture": "flat6",
-    "cDiv": 14
+    "cylinders": 6,
+    "cDiv": 20,
+    "redline": 9000,
+    "idleRpm": 1200,
+    "freq": [
+      160,
+      335,
+      690,
+      1480,
+      2960
+    ],
+    "q": [
+      2.8,
+      3.6,
+      4.3,
+      3.8,
+      3.1
+    ],
+    "cylGains": [
+      1.0,
+      0.96,
+      0.9,
+      1.04,
+      0.94,
+      0.88
+    ],
+    "firingIntervals": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "orders": [
+      0.06,
+      0.5,
+      0.48,
+      0.4
+    ],
+    "exhaustTone": 1.16,
+    "intakeGain": 1.48,
+    "intakeHz": 1750,
+    "rasp": 0.74,
+    "drvBase": 1.66,
+    "turbo": null,
+    "supercharger": null,
+    "gearWhine": 0.36,
+    "gearWhineHz": 430,
+    "backfireGain": 0.72,
+    "backfireFreq": 178,
+    "limiterHz": 26,
+    "rivalFilterMul": 3.3
   },
   "model": "models/cars/models/porsche_992_gt3_rs.glb",
   "models": [

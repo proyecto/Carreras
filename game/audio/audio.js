@@ -41,32 +41,58 @@ function sndResolveCarSound(carModel) {
   const base = archs[key] || archs.v8_cross || {
     nCyl: 8,
     cDiv: 15,
-    freq: [66, 138, 280, 610, 1350],
+    redline: 7600,
+    idleRpm: 1350,
+    freq: [64, 136, 278, 610, 1340],
     q: [2.1, 2.8, 3.4, 2.9, 2.2],
     cylGains: [1.0, 0.72, 0.98, 0.68, 1.05, 0.7, 0.96, 0.74],
+    firingIntervals: [0.84, 1.16, 0.92, 1.08, 0.84, 1.16, 0.92, 1.08],
+    orders: [0.42, 0.64, 0.30, 0.14],
+    exhaustTone: 0.92,
+    intakeGain: 1.2,
+    intakeHz: 1200,
+    rasp: 0.4,
     drvBase: 1.75,
     turbo: null,
+    supercharger: null,
     hybridWhine: false,
     gearWhine: 0.44,
+    gearWhineHz: 390,
     backfireGain: 0.95,
+    backfireFreq: 125,
+    limiterHz: 21,
     rivalFilterMul: 2.4,
   };
+  const nCyl = cs.cylinders || base.nCyl || 8;
+  const bfBase = cs.backfireGain != null ? cs.backfireGain : (base.backfireGain != null ? base.backfireGain : 0.88);
   const prof = {
     architecture: key,
-    freq: base.freq,
-    q: base.q,
-    cDiv: cs.cDiv != null ? cs.cDiv : base.cDiv,
-    nCyl: base.nCyl,
-    cylGains: base.cylGains,
-    drvBase: base.drvBase,
-    turbo: cs.turbo || base.turbo || null,
-    hybridWhine: !!base.hybridWhine,
+    freq: Array.isArray(cs.freq) && cs.freq.length === 5 ? cs.freq : base.freq,
+    q: Array.isArray(cs.q) && cs.q.length === 5 ? cs.q : base.q,
+    cDiv: cs.cDiv != null ? cs.cDiv : (base.cDiv != null ? base.cDiv : Math.round(120 / nCyl)),
+    nCyl,
+    redline: cs.redline || base.redline || 7600,
+    idleRpm: cs.idleRpm || base.idleRpm || 1300,
+    cylGains: Array.isArray(cs.cylGains) && cs.cylGains.length >= nCyl ? cs.cylGains : base.cylGains,
+    firingIntervals:
+      Array.isArray(cs.firingIntervals) && cs.firingIntervals.length >= nCyl
+        ? cs.firingIntervals
+        : base.firingIntervals || null,
+    orders: Array.isArray(cs.orders) && cs.orders.length === 4 ? cs.orders : (base.orders || [0.2, 0.58, 0.38, 0.22]),
+    exhaustTone: cs.exhaustTone != null ? cs.exhaustTone : (base.exhaustTone != null ? base.exhaustTone : 1.0),
+    intakeGain: cs.intakeGain != null ? cs.intakeGain : (base.intakeGain != null ? base.intakeGain : 1.2),
+    intakeHz: cs.intakeHz != null ? cs.intakeHz : (base.intakeHz != null ? base.intakeHz : 1380),
+    rasp: cs.rasp != null ? cs.rasp : (base.rasp != null ? base.rasp : 0.42),
+    drvBase: cs.drvBase != null ? cs.drvBase : base.drvBase,
+    turbo: cs.turbo !== undefined ? cs.turbo : (base.turbo || null),
+    supercharger: cs.supercharger !== undefined ? cs.supercharger : (base.supercharger || null),
+    hybridWhine: cs.hybridWhine != null ? !!cs.hybridWhine : !!base.hybridWhine,
     gearWhine: cs.gearWhine != null ? cs.gearWhine : base.gearWhine,
-    backfireGain:
-      base.backfireGain != null
-        ? base.backfireGain * _auV("backfires.masterGain", 0.95)
-        : 0.85,
-    rivalFilterMul: base.rivalFilterMul || 2.6,
+    gearWhineHz: cs.gearWhineHz != null ? cs.gearWhineHz : (base.gearWhineHz || 400),
+    backfireGain: bfBase * _auV("backfires.masterGain", 0.95),
+    backfireFreq: cs.backfireFreq != null ? cs.backfireFreq : (base.backfireFreq || 135),
+    limiterHz: cs.limiterHz != null ? cs.limiterHz : (base.limiterHz || 21),
+    rivalFilterMul: cs.rivalFilterMul != null ? cs.rivalFilterMul : (base.rivalFilterMul || 2.6),
   };
   if (carModel) carModel._soundProfile = prof;
   return prof;
