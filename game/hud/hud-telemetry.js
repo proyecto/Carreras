@@ -313,13 +313,26 @@ function hudUpdateTelemetry(d, rpm) {
           dmg.gearbox || 0,
         )
       : 0;
+    const puncIdx =
+      dmg && typeof DamageSystem !== "undefined" ? DamageSystem.getPuncturedWheel(dmg) : -1;
     if (VEH.retired || VEH.beached) {
       fiaState = "penalty";
       const isPrac = typeof GAME !== "undefined" && GAME.sessionMode === "practice";
-      const reason = VEH.beached ? "EMPANZADO EN GRAVA" : "DAÑO IRREPARABLE";
+      const reason = VEH.dsqReason || (VEH.beached ? "EMPANZADO EN GRAVA" : "DAÑO IRREPARABLE");
       fiaText = isPrac
         ? `⛔ ABANDONO (DNF) — ${reason} · PULSA R PARA VOLVER A PISTA`
         : `⛔ ABANDONO (DNF) — ${reason} · CARRERA TERMINADA, SIMULANDO RESULTADOS...`;
+    } else if (puncIdx >= 0) {
+      fiaState = "penalty";
+      const wLbl = ["FL", "FR", "RL", "RR"][puncIdx];
+      const isBlow = dmg.puncture[puncIdx] >= 2;
+      fiaText = isBlow
+        ? `🛞 REVENTÓN ${wLbl} · VUELVE DESPACIO A BOXES (CAMBIO DE GOMAS)`
+        : `🛞 PINCHAZO LENTO ${wLbl} · PRESIÓN CAYENDO · ENTRA A BOXES`;
+    } else if (dmg && dmg.meatball) {
+      fiaState = "penalty";
+      const left = Math.max(1, dmg.meatballLaps || 1);
+      fiaText = `🟠⚫ BANDERA MEATBALL · DAÑO MECÁNICO OBLIGATORIO · BOX EN ${left} VUELTA${left > 1 ? "S" : ""}`;
     } else if (VEH.activeFlag === 1) {
       fiaState = "yellow";
       fiaText = _t("hud_flag_yellow", "⚠ BANDERA AMARILLA · PELIGRO EN PISTA");

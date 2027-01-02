@@ -155,6 +155,11 @@ const VoiceEngineer = (() => {
       else if (ev === "FAIL_GEARBOX") speak("Avería mecánica en la caja de cambios, cambios más lentos", true);
       else if (ev === "FAIL_BRAKES") speak("Avería en los frenos, anticipa las frenadas", true);
       else if (ev === "FAIL_ENGINE") speak("Avería de motor detectada, pérdida de potencia, valora entrar a boxes", true);
+      else if (ev === "MEATBALL") speak("Bandera meatball por daño mecánico, tienes tres vueltas para entrar a boxes", true);
+      else if (ev === "MEATBALL_REMIND") speak("Recuerda la bandera meatball, debes entrar a boxes a reparar", true);
+      else if (ev === "MEATBALL_DSQ") speak("Descalificados por ignorar la bandera meatball", true);
+      else if (ev && ev.startsWith("PUNCTURE_")) speak("Pinchazo lento detectado, la presión está cayendo, entra a boxes", true);
+      else if (ev && ev.startsWith("BLOWOUT_")) speak("Reventón de neumático, reduce velocidad y vuelve despacio a boxes", true);
     }
     if ((VEH.waterTemp || 80) > 113 || (VEH.oilTemp || 85) > 125) {
       if (!_overheatWarned) {

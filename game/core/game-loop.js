@@ -303,6 +303,9 @@ function lapCross() {
       }
     }
     V.lapInvalid = false;
+    if (typeof DamageSystem !== "undefined" && typeof DamageSystem.onLapCross === "function") {
+      DamageSystem.onLapCross(V);
+    }
     LAP[0] = t;
     LAP[3] = 1;
     GS.lapMax = V.laps;

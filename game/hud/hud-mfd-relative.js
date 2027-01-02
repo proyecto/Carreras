@@ -126,7 +126,11 @@ const MfdRelativeHUD = (() => {
         const curF = Number.isFinite(VEH.pitTargetFuel) ? VEH.pitTargetFuel : Math.round(VEH.fuelMax || 80);
         VEH.pitTargetFuel = Math.max(0, Math.min(VEH.fuelMax || 100, curF + dir * 5));
       } else {
-        VEH.pitRepairEnabled = VEH.pitRepairEnabled === false;
+        const modes = ["ALL", "MECH", "NONE"];
+        const curM = modes.indexOf(VEH.pitRepairMode || (VEH.pitRepairDamage === false ? "NONE" : "ALL"));
+        const nextM = modes[(curM + (dir > 0 ? 1 : 2)) % 3];
+        VEH.pitRepairMode = nextM;
+        VEH.pitRepairDamage = nextM !== "NONE";
       }
     } else if (page === "electronics") {
       if (_rowCursor === 0) {
@@ -208,11 +212,13 @@ const MfdRelativeHUD = (() => {
       _titleEl.textContent = "MFD · BOXES [↑↓←→]";
       const comp = (VEH.pitTargetCompound || "medium").toUpperCase();
       const fuel = Number.isFinite(VEH.pitTargetFuel) ? VEH.pitTargetFuel : Math.round(VEH.fuelMax || 80);
-      const rep = VEH.pitRepairEnabled !== false ? "SÍ" : "NO";
+      const rMode = VEH.pitRepairMode || (VEH.pitRepairDamage === false ? "NONE" : "ALL");
+      const rSec = typeof DamageSystem !== "undefined" ? DamageSystem.computeRepairSeconds(VEH.damage, rMode) : 0;
+      const repLbl = rMode === "ALL" ? `TODO (+${rSec.toFixed(0)}s)` : rMode === "MECH" ? `MECÁNICA (+${rSec.toFixed(0)}s)` : "NO";
       const items = [
         ["Compuesto", comp],
         ["Combustible", `${fuel} L`],
-        ["Reparar daños", rep],
+        ["Reparación", repLbl],
       ];
       _bodyEl.innerHTML = items
         .map(

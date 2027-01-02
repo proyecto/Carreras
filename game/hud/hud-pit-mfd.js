@@ -8,11 +8,13 @@
 const PitMfd = (() => {
   const COMPOUNDS = ["soft", "medium", "hard", "wet"];
   const COMP_LABEL = { soft: "SOFT", medium: "MED", hard: "HARD", wet: "WET" };
+  const REPAIR_MODES = ["ALL", "MECH", "NONE"];
+  const REPAIR_LABEL = { ALL: "TODO", MECH: "SOLO MEC.", NONE: "NO" };
   let _open = false;
-  let _row = 0; // 0 = compuesto, 1 = litros, 2 = reparar daños
+  let _row = 0; // 0 = compuesto, 1 = litros, 2 = modo reparación
   let _el = null;
   let _fuelAdd = 25;
-  let _repair = true;
+  let _repairMode = "ALL";
 
   function _ensureDOM() {
     if (_el || typeof document === "undefined" || !document.head || !document.body) return _el;
@@ -59,7 +61,8 @@ const PitMfd = (() => {
     if (typeof VEH === "undefined" || !VEH) return;
     if (!VEH.pitTargetCompound) VEH.pitTargetCompound = VEH.tyreCompound || "medium";
     VEH.pitTargetFuelAdd = _fuelAdd;
-    VEH.pitRepairDamage = _repair;
+    VEH.pitRepairMode = _repairMode;
+    VEH.pitRepairDamage = _repairMode !== "NONE";
   }
 
   function _hasDamage() {
@@ -95,8 +98,14 @@ const PitMfd = (() => {
     const eEl = el.querySelector("#pm-est");
     if (cEl) cEl.textContent = COMP_LABEL[comp] || comp.toUpperCase();
     if (fEl) fEl.textContent = `+${_fuelAdd} L`;
-    if (rEl) rEl.textContent = _repair ? "SÍ" : "NO";
-    const est = 2.8 + _fuelAdd * 0.065 + (_repair && _hasDamage() ? 3.5 : 0);
+    if (rEl) rEl.textContent = REPAIR_LABEL[_repairMode] || "TODO";
+    const repSec =
+      typeof DamageSystem !== "undefined" && typeof VEH !== "undefined" && VEH
+        ? DamageSystem.computeRepairSeconds(VEH.damage, _repairMode)
+        : _repairMode !== "NONE" && _hasDamage()
+          ? 3.5
+          : 0;
+    const est = 2.8 + _fuelAdd * 0.065 + repSec;
     if (eEl) eEl.textContent = `${est.toFixed(1)} s`;
   }
 
@@ -109,7 +118,8 @@ const PitMfd = (() => {
     } else if (_row === 1) {
       _fuelAdd = Math.max(0, Math.min(80, _fuelAdd + dir * 5));
     } else if (_row === 2) {
-      _repair = !_repair;
+      const idx = Math.max(0, REPAIR_MODES.indexOf(_repairMode));
+      _repairMode = REPAIR_MODES[(idx + dir + REPAIR_MODES.length) % REPAIR_MODES.length];
     }
     _render();
   }

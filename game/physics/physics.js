@@ -274,7 +274,8 @@ function vehicleStep(keys, veh = VEH, vin = VIN) {
         ? GAME.trackGrip
         : 1.0;
     const flatspotGripMult = V.flatspot ? 1.0 - Math.min(0.16, V.flatspot[i] * 0.16) : 1.0;
-    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * flatspotGripMult * fzSafe;
+    const puncGripMult = typeof DamageSystem !== "undefined" ? DamageSystem.getWheelGripMult(dmg, i) : 1.0;
+    const cap = P.mu * (ZMU[zone] || 1) * trackGripMult * loadSens * axleMu * setupGripMult * wearMult * tyreCondMult * dirtyMuMult * flatspotGripMult * puncGripMult * fzSafe;
 
     if (isPlayerVeh && V.tyreWear && speed > 2.0) {
       V.tyreWear[i] = Math.min(1.0, V.tyreWear[i] + (wearBase + V.slip[i] * wearSlip) * tyreWearRate * Math.min(2.0, speed / 45) * dt);

@@ -296,23 +296,10 @@
           compound,
           lap: Math.max(1, (veh.laps || 0) + 1),
         });
-        if (veh.damage && veh.pitRepairDamage !== false) {
+        if (veh.damage) {
           const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
-          if (dmgSys) dmgSys.clearDamage(veh.damage);
-          else {
-            veh.damage.bodywork = 0;
-            veh.damage.front = 0;
-            veh.damage.rear = 0;
-            veh.damage.cooling = 0;
-            veh.damage.suspL = 0;
-            veh.damage.suspR = 0;
-            veh.damage.engine = 0;
-            veh.damage.brakes = 0;
-            veh.damage.gearbox = 0;
-            veh.damage.zones = [0, 0, 0, 0, 0, 0];
-          }
-          veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
-          veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
+          if (dmgSys && dmgSys.applyPitRepair) dmgSys.applyPitRepair(veh);
+          else if (dmgSys && veh.pitRepairDamage !== false) dmgSys.clearDamage(veh.damage);
         }
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
           Patterns.EventBusSingleton.emit("pit:service_done", {
@@ -356,10 +343,9 @@
         );
         const litersToAdd = Math.max(0, targetFuel - (veh.fuel || 0));
         const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
-        const repairSec =
-          veh.pitRepairDamage !== false && dmgSys
-            ? dmgSys.computeRepairSeconds(veh.damage)
-            : 0;
+        const repairSec = dmgSys
+          ? dmgSys.computeRepairSeconds(veh.damage, dmgSys.getRepairMode(veh))
+          : 0;
         const dur = Math.min(32.0, Math.max(3.0, 2.8 + litersToAdd * 0.045) + repairSec);
         veh.pitTargetFuel = targetFuel;
         veh.pitRefuelRate = litersToAdd / Math.max(0.5, dur - repairSec);

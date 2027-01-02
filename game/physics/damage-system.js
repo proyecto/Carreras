@@ -1,18 +1,19 @@
 "use strict";
 /**
  * game/physics/damage-system.js
- * Modelo progresivo de daños mecánicos por subsistema y fiabilidad mecánica sin impacto.
+ * Modelo progresivo de daños mecánicos por subsistema, pinchazos, bandera Meatball y fiabilidad sin impacto.
  *
  * Responsabilidad Única (SRP):
- * - Separar impactos por severidad entre chapa cosmética (bodywork), aero (front/rear),
- *   radiadores (cooling), suspensión/dirección (suspL/suspR), frenos (brakes), motor (engine) y caja (gearbox).
- * - Simular averías mecánicas espontáneas y desgaste por abuso térmico/mecánico sin colisión (zero-allocation).
- * - Calcular penalizaciones físicas, tiempo realista de reparación en boxes y alertas para DDU/HUD/Radio.
+ * - Separar impactos entre chapa (bodywork), aero (front/rear), radiadores (cooling), suspensión (suspL/suspR),
+ *   frenos (brakes), motor (engine), caja (gearbox) y pinchazos/reventones por rueda (puncture[4]).
+ * - Gestionar desgaste por abuso, averías espontáneas, bandera negra con círculo naranja (Meatball, 3 vueltas)
+ *   y reparaciones selectivas en boxes ("ALL" / "MECH" / "NONE") en modo zero-allocation.
  */
 
 const DamageSystem = (() => {
   const _aeroOut = { dragMult: 1, downforceMult: 1 };
   const _alerts = [];
+  const _WHEEL_NAMES = ["FL", "FR", "RL", "RR"];
 
   /**
    * Inicializa o asegura todos los campos del objeto de daños de un vehículo.
@@ -33,32 +34,75 @@ const DamageSystem = (() => {
     if (d.stress === undefined) d.stress = 0;
     if (d.runTime === undefined) d.runTime = 0;
     if (d.nextCheckS === undefined) d.nextCheckS = 110;
+    if (d.meatball === undefined) d.meatball = false;
+    if (d.meatballLaps === undefined) d.meatballLaps = 0;
     if (d.lastEvent === undefined) d.lastEvent = "";
     if (d.lastEventSeq === undefined) d.lastEventSeq = 0;
+    if (!Array.isArray(d.puncture) || d.puncture.length !== 4) d.puncture = [0, 0, 0, 0];
     if (!Array.isArray(d.zones) || d.zones.length !== 6) d.zones = [0, 0, 0, 0, 0, 0];
     return d;
   }
 
-  /**
-   * Registra un evento de daño o avería para notificar a HUD y Radio del Ingeniero sin asignar memoria.
-   * @param {object} dmg - Objeto V.damage.
-   * @param {string} code - Código del evento ("BODYWORK", "RADIATOR", "SUSP", "AERO", "BRAKES", "GEARBOX", "ENGINE", "FAIL_*").
-   * @returns {void}
-   */
   function _emitEvent(dmg, code) {
     dmg.lastEvent = code;
     dmg.lastEventSeq = ((dmg.lastEventSeq || 0) + 1) & 0x7fffffff;
   }
 
+  /** @param {object|null} dmg @returns {number} Índice de la primera rueda pinchada o -1. */
+  function getPuncturedWheel(dmg) {
+    if (!dmg || !Array.isArray(dmg.puncture)) return -1;
+    for (let i = 0; i < 4; i++) if (dmg.puncture[i] > 0) return i;
+    return -1;
+  }
+
+  /** @param {object|null} dmg @returns {boolean} True si el daño obliga a mostrar bandera Meatball. */
+  function needsMeatball(dmg) {
+    if (!dmg) return false;
+    return (
+      (dmg.cooling || 0) >= 0.42 ||
+      (dmg.engine || 0) >= 0.45 ||
+      Math.max(dmg.suspL || 0, dmg.suspR || 0) >= 0.48 ||
+      getPuncturedWheel(dmg) >= 0
+    );
+  }
+
+  function _checkMeatball(dmg, isBot) {
+    if (isBot || dmg.meatball) return;
+    if (needsMeatball(dmg)) {
+      dmg.meatball = true;
+      dmg.meatballLaps = 3;
+      _emitEvent(dmg, "MEATBALL");
+    }
+  }
+
+  /**
+   * Provoca un pinchazo lento (1) o reventón (2) en la rueda indicada.
+   * @param {object} dmg - Objeto V.damage.
+   * @param {number} wheelIdx - Rueda (0:FL, 1:FR, 2:RL, 3:RR).
+   * @param {number} level - 1 = pinchazo lento, 2 = reventón.
+   * @param {boolean} [isBot=false] - True si es rival IA.
+   * @returns {void}
+   */
+  function triggerPuncture(dmg, wheelIdx, level, isBot) {
+    const d = ensureDamage(dmg);
+    const wi = wheelIdx & 3;
+    if (d.puncture[wi] >= level) return;
+    d.puncture[wi] = level;
+    if (!isBot) {
+      _emitEvent(d, (level >= 2 ? "BLOWOUT_" : "PUNCTURE_") + _WHEEL_NAMES[wi]);
+      if (!d.meatball) {
+        d.meatball = true;
+        d.meatballLaps = 3;
+      }
+    }
+  }
+
   /**
    * Aplica daño progresivo realista según velocidad de impacto y esquina (0:FL, 1:FR, 2:RL, 3:RR).
-   * - Golpes leves (5.5..11.5 m/s): principalmente chapa (drag) y aero leve; NO tuercen la dirección.
-   * - Golpes medios (11.5..18.5 m/s): pueden perforar radiadores, dañar aero/frenos y tocar levemente suspensión.
-   * - Golpes fuertes (>18.5 m/s): daño estructural en suspensión, motor, caja y radiadores.
    * @param {object} V - Estado del vehículo.
    * @param {number} impactSpeed - Velocidad normal del impacto en m/s.
    * @param {number} cornerIdx - Esquina impactada (0:FL, 1:FR, 2:RL, 3:RR).
-   * @param {boolean} [isBot=false] - True si es un rival IA.
+   * @param {boolean} [isBot=false] - True si es rival IA.
    * @returns {void}
    */
   function applyImpact(V, impactSpeed, cornerIdx, isBot) {
@@ -71,74 +115,63 @@ const DamageSystem = (() => {
     const isFront = cornerIdx < 2;
     const isLeft = cornerIdx === 0 || cornerIdx === 2;
 
-    // 1. Chapa / carrocería: siempre absorbe el primer toque (solo reduce velocidad punta)
     dmg.bodywork = Math.min(1, dmg.bodywork + sev * 0.95);
     let eventCode = "BODYWORK";
 
-    // 2. Aerodinámica (splitter delantero / difusor-alerón trasero) desde impactos > 8.0 m/s
     if (impactSpeed > 8.0) {
       const aeroSev = Math.min(0.40, (impactSpeed - 8.0) / 34.0) * botScale;
       if (isFront) dmg.front = Math.min(1, dmg.front + aeroSev * 0.90);
       else dmg.rear = Math.min(1, dmg.rear + aeroSev * 0.85);
       if (aeroSev > 0.10) eventCode = "AERO";
     }
-
-    // 3. Radiadores / refrigeración: impactos frontales > 9.5 m/s o laterales fuertes > 13.5 m/s
     if ((isFront && impactSpeed > 9.5) || (!isFront && impactSpeed > 15.0)) {
       const radSev = Math.min(0.45, (impactSpeed - (isFront ? 9.5 : 15.0)) / 26.0) * botScale;
       dmg.cooling = Math.min(1, dmg.cooling + radSev * (isFront ? 0.85 : 0.35));
       if (dmg.cooling > 0.16) eventCode = "RADIATOR";
     }
-
-    // 4. Suspensión / dirección: SOLO en impactos reales sobre rueda (> 13.0 m/s)
     if (impactSpeed > 13.0) {
       const suspSev = Math.min(0.42, (impactSpeed - 13.0) / 28.0) * botScale;
       if (isLeft) dmg.suspL = Math.min(1, dmg.suspL + suspSev * 0.85);
       else dmg.suspR = Math.min(1, dmg.suspR + suspSev * 0.85);
       if (suspSev > 0.10) eventCode = "SUSP";
     }
-
-    // 5. Frenos: solo impactos medios/fuertes en esquina (> 12.5 m/s)
     if (impactSpeed > 12.5) {
-      const brkSev = Math.min(0.32, (impactSpeed - 12.5) / 34.0) * botScale;
-      dmg.brakes = Math.min(1, dmg.brakes + brkSev * 0.45);
+      dmg.brakes = Math.min(1, dmg.brakes + Math.min(0.32, (impactSpeed - 12.5) / 34.0) * botScale * 0.45);
     }
-
-    // 6. Motor (frontal muy fuerte > 17.5 m/s) y Caja de cambios (trasero fuerte > 16.5 m/s)
     if (isFront && impactSpeed > 17.5) {
-      const engSev = Math.min(0.38, (impactSpeed - 17.5) / 28.0) * botScale;
-      dmg.engine = Math.min(1, dmg.engine + engSev * 0.55);
+      dmg.engine = Math.min(1, dmg.engine + Math.min(0.38, (impactSpeed - 17.5) / 28.0) * botScale * 0.55);
       if (dmg.engine > 0.18) eventCode = "ENGINE";
     } else if (!isFront && impactSpeed > 16.5) {
-      const gbxSev = Math.min(0.36, (impactSpeed - 16.5) / 28.0) * botScale;
-      dmg.gearbox = Math.min(1, dmg.gearbox + gbxSev * 0.55);
+      dmg.gearbox = Math.min(1, dmg.gearbox + Math.min(0.36, (impactSpeed - 16.5) / 28.0) * botScale * 0.55);
       if (dmg.gearbox > 0.18) eventCode = "GEARBOX";
     }
+    // Golpe fuerte en rueda (> 16 m/s) puede causar pinchazo lento
+    if (!isBot && impactSpeed > 16.0 && Math.random() < 0.32) {
+      triggerPuncture(dmg, cornerIdx & 3, 1, false);
+    }
 
-    // 7. Zonas visuales cenitales [0:FL, 1:FR, 2:L, 3:R, 4:RL, 5:RR]
     const zCorner = cornerIdx === 0 ? 0 : cornerIdx === 1 ? 1 : cornerIdx === 2 ? 4 : 5;
     const zSide = isLeft ? 2 : 3;
     dmg.zones[zCorner] = Math.min(1, dmg.zones[zCorner] + sev * 1.10);
     dmg.zones[zSide] = Math.min(1, dmg.zones[zSide] + sev * 0.40);
 
-    if (!isBot) _emitEvent(dmg, eventCode);
-
-    // 8. Siniestro total (DNF): motor destruido o daño estructural extremo
-    const avgZone = (dmg.zones[0] + dmg.zones[1] + dmg.zones[2] + dmg.zones[3] + dmg.zones[4] + dmg.zones[5]) / 6;
-    if (dmg.engine >= 0.92 || avgZone >= 0.85) {
-      V.retired = true;
+    if (!isBot) {
+      if (!dmg.meatball && needsMeatball(dmg)) _checkMeatball(dmg, false);
+      else _emitEvent(dmg, eventCode);
     }
+    const avgZone = (dmg.zones[0] + dmg.zones[1] + dmg.zones[2] + dmg.zones[3] + dmg.zones[4] + dmg.zones[5]) / 6;
+    if (dmg.engine >= 0.92 || avgZone >= 0.85) V.retired = true;
   }
 
   /**
-   * Simula desgaste por abuso mecánico y averías mecánicas espontáneas SIN impacto (zero-allocation).
+   * Simula desgaste por abuso, pinchazos por piano/vida 0% y averías espontáneas (zero-allocation).
    * @param {object} V - Estado del vehículo.
    * @param {object} P - Parámetros físicos del coche.
    * @param {number} dt - Paso de tiempo en segundos.
    * @param {number} speed - Velocidad actual en m/s.
    * @param {number} throttle - Acelerador [0..1].
    * @param {number} brake - Freno [0..1].
-   * @param {boolean} isPlayer - True si es el vehículo del jugador.
+   * @param {boolean} isPlayer - True si es el jugador.
    * @returns {void}
    */
   function stepReliability(V, P, dt, speed, throttle, brake, isPlayer) {
@@ -149,17 +182,11 @@ const DamageSystem = (() => {
     const maxRpm = P.maxRpm || 8500;
     const revLim = P.revLimitRpm || maxRpm * 0.95;
     const rpm = V.rpm || 0;
-
-    // 1. Abuso de revoluciones (ir pegado al corte o reducción pasada de vueltas)
-    if (rpm > revLim * 0.985 && throttle > 0.7) {
-      dmg.stress += dt * 0.018;
-    }
+    if (rpm > revLim * 0.985 && throttle > 0.7) dmg.stress += dt * 0.018;
     if (rpm > maxRpm * 0.992) {
       dmg.engine = Math.min(1, dmg.engine + dt * 0.008);
       dmg.gearbox = Math.min(1, dmg.gearbox + dt * 0.012);
     }
-
-    // 2. Abuso térmico de frenos (freír discos > 780 °C provoca degradación permanente)
     if (V.brakeTemp && brake > 0.4) {
       const maxBT = Math.max(V.brakeTemp[0], V.brakeTemp[1], V.brakeTemp[2], V.brakeTemp[3]);
       if (maxBT > 780) {
@@ -167,18 +194,32 @@ const DamageSystem = (() => {
         dmg.stress += dt * 0.015;
       }
     }
-
-    // 3. Abuso térmico de refrigeración (agua > 116 °C o aceite > 128 °C degrada motor)
     if ((V.waterTemp || 80) > 116 || (V.oilTemp || 85) > 128) {
       const overH = Math.max(0, ((V.waterTemp || 80) - 116) / 22, ((V.oilTemp || 85) - 128) / 22);
       dmg.engine = Math.min(1, dmg.engine + overH * 0.011 * dt);
       dmg.stress += overH * 0.025 * dt;
     }
 
-    // 4. Comprobación periódica de avería mecánica espontánea (sin golpe, tras rodar > 110 s)
+    // Pinchazos: goma agotada al 0% -> reventón; sausage kerb violento -> pinchazo lento; desinflado progresivo
+    for (let i = 0; i < 4; i++) {
+      if (V.tyreWear && V.tyreWear[i] >= 0.995 && dmg.puncture[i] < 2) {
+        triggerPuncture(dmg, i, 2, false);
+      }
+      if (dmg.puncture[i] === 1 && V.tyrePressure) {
+        V.tyrePressure[i] = Math.max(0.35, V.tyrePressure[i] - 0.055 * dt);
+        if (V.tyrePressure[i] <= 0.65) triggerPuncture(dmg, i, 2, false);
+      } else if (dmg.puncture[i] === 2 && V.tyrePressure) {
+        V.tyrePressure[i] = Math.min(V.tyrePressure[i], 0.35);
+      }
+    }
+    if ((V.kerbJolt || 0) > 0.28 && speed > 28 && Math.random() < dt * 0.40) {
+      const kSide = (V.d || 0) < 0 ? 0 : 1;
+      triggerPuncture(dmg, kSide, 1, false);
+    }
+
+    // Avería mecánica espontánea periódica (sin golpe, tras > 110 s)
     if (dmg.runTime >= dmg.nextCheckS) {
       dmg.nextCheckS = dmg.runTime + 75 + Math.random() * 55;
-      // Probabilidad base baja (~7%) que sube si el piloto ha maltratado el coche (stress)
       const failChance = Math.min(0.42, 0.07 + dmg.stress * 0.14);
       if (Math.random() < failChance) {
         const roll = Math.random();
@@ -198,13 +239,28 @@ const DamageSystem = (() => {
         dmg.stress *= 0.35;
       }
     }
+    _checkMeatball(dmg, false);
   }
 
   /**
-   * Calcula penalizaciones aerodinámicas: chapa solo suma drag; aero (front/rear) resta downforce y suma drag.
-   * @param {object|null} dmg - Objeto V.damage del vehículo.
-   * @returns {{ dragMult: number, downforceMult: number }} Multiplicadores zero-allocation.
+   * Actualiza la cuenta atrás de la bandera Meatball al cruzar meta sin reparar.
+   * @param {object} V - Estado del vehículo del jugador.
+   * @returns {void}
    */
+  function onLapCross(V) {
+    if (!V || !V.damage || !V.damage.meatball || V.retired) return;
+    V.damage.meatballLaps = Math.max(0, (V.damage.meatballLaps | 0) - 1);
+    const isPractice = typeof GAME !== "undefined" && GAME.sessionMode === "practice";
+    if (V.damage.meatballLaps <= 0 && !isPractice) {
+      V.retired = true;
+      V.dsqReason = "DESCALIFICADO (BANDERA MEATBALL IGNORADA)";
+      _emitEvent(V.damage, "MEATBALL_DSQ");
+    } else {
+      _emitEvent(V.damage, "MEATBALL_REMIND");
+    }
+  }
+
+  /** @param {object|null} dmg @returns {{ dragMult: number, downforceMult: number }} */
   function getAeroPenalties(dmg) {
     if (!dmg) {
       _aeroOut.dragMult = 1;
@@ -214,89 +270,130 @@ const DamageSystem = (() => {
     const body = Math.max(0, Math.min(1, dmg.bodywork || 0));
     const front = Math.max(0, Math.min(1, dmg.front || 0));
     const rear = Math.max(0, Math.min(1, dmg.rear || 0));
-    const aeroAvg = (front + rear) * 0.5;
-    _aeroOut.dragMult = 1 + body * 0.16 + aeroAvg * 0.22;
+    let pDrag = 0;
+    if (Array.isArray(dmg.puncture)) {
+      for (let i = 0; i < 4; i++) pDrag += dmg.puncture[i] === 2 ? 0.38 : dmg.puncture[i] === 1 ? 0.10 : 0;
+    }
+    _aeroOut.dragMult = 1 + body * 0.16 + (front + rear) * 0.11 + pDrag;
     _aeroOut.downforceMult = Math.max(0.58, 1 - front * 0.22 - rear * 0.20);
     return _aeroOut;
   }
 
-  /**
-   * Devuelve la desviación de dirección en radianes con zona muerta para rozaduras leves.
-   * @param {object|null} dmg - Objeto V.damage.
-   * @returns {number} Sesgo de dirección en radianes.
-   */
-  function getSteeringBias(dmg) {
-    if (!dmg) return 0;
-    const diff = (dmg.suspR || 0) - (dmg.suspL || 0);
-    const absDiff = Math.abs(diff);
-    if (absDiff <= 0.16) return 0;
-    const eff = Math.min(1, (absDiff - 0.16) / 0.84);
-    return Math.sign(diff) * Math.pow(eff, 1.35) * 0.055;
+  /** @param {object|null} dmg @param {number} i @returns {number} Multiplicador de agarre de la rueda `i`. */
+  function getWheelGripMult(dmg, i) {
+    if (!dmg || !Array.isArray(dmg.puncture)) return 1.0;
+    const p = dmg.puncture[i] || 0;
+    return p >= 2 ? 0.42 : p === 1 ? 0.74 : 1.0;
   }
 
-  /**
-   * Devuelve la reducción de eficiencia de refrigeración [0..0.82] por daño de radiadores.
-   * @param {object|null} dmg - Objeto V.damage.
-   * @returns {number} Factor de pérdida de refrigeración.
-   */
+  /** @param {object|null} dmg @returns {number} Sesgo de dirección en radianes. */
+  function getSteeringBias(dmg) {
+    if (!dmg) return 0;
+    let bias = 0;
+    const diff = (dmg.suspR || 0) - (dmg.suspL || 0);
+    if (Math.abs(diff) > 0.16) {
+      const eff = Math.min(1, (Math.abs(diff) - 0.16) / 0.84);
+      bias += Math.sign(diff) * Math.pow(eff, 1.35) * 0.055;
+    }
+    if (Array.isArray(dmg.puncture)) {
+      const pL = dmg.puncture[0] === 2 ? 0.042 : dmg.puncture[0] === 1 ? 0.018 : 0;
+      const pR = dmg.puncture[1] === 2 ? 0.042 : dmg.puncture[1] === 1 ? 0.018 : 0;
+      bias += pR - pL;
+    }
+    return Math.max(-0.085, Math.min(0.085, bias));
+  }
+
+  /** @param {object|null} dmg @returns {number} Pérdida de refrigeración [0..0.82]. */
   function getCoolingLoss(dmg) {
     if (!dmg) return 0;
     return Math.min(0.82, (dmg.cooling || 0) * 0.82 + (dmg.front || 0) * 0.18);
   }
 
-  /**
-   * Devuelve la eficiencia residual de frenado [0.58..1.0] por daño en frenos.
-   * @param {object|null} dmg - Objeto V.damage.
-   * @returns {number} Multiplicador de potencia de frenada.
-   */
+  /** @param {object|null} dmg @returns {number} Eficiencia residual de frenada [0.58..1.0]. */
   function getBrakeEfficiency(dmg) {
     if (!dmg || !(dmg.brakes > 0)) return 1.0;
     return Math.max(0.58, 1.0 - Math.min(1, dmg.brakes) * 0.42);
   }
 
-  /**
-   * Devuelve el multiplicador de potencia [0.50..1.0] combinando daño de motor, caja y recorte térmico.
-   * @param {object|null} dmg - Objeto V.damage.
-   * @param {number} [waterTemp=85] - Temperatura actual del agua (°C).
-   * @param {number} [oilTemp=90] - Temperatura actual del aceite (°C).
-   * @returns {number} Multiplicador de par/potencia.
-   */
+  /** @param {object|null} dmg @param {number} [waterTemp] @param {number} [oilTemp] @returns {number} */
   function getEnginePowerMult(dmg, waterTemp, oilTemp) {
     let mult = 1.0;
     if (dmg && dmg.engine > 0) mult -= Math.min(1, dmg.engine) * 0.42;
     if (dmg && dmg.gearbox > 0.15) mult -= Math.min(0.14, (dmg.gearbox - 0.15) * 0.16);
-    // Protección térmica (limp mode recuperable si el piloto enfría el motor con lift & coast)
-    if (Number.isFinite(waterTemp) && waterTemp > 112) {
-      mult -= Math.min(0.22, ((waterTemp - 112) / 24) * 0.22);
-    }
-    if (Number.isFinite(oilTemp) && oilTemp > 124) {
-      mult -= Math.min(0.18, ((oilTemp - 124) / 24) * 0.18);
-    }
+    if (Number.isFinite(waterTemp) && waterTemp > 112) mult -= Math.min(0.22, ((waterTemp - 112) / 24) * 0.22);
+    if (Number.isFinite(oilTemp) && oilTemp > 124) mult -= Math.min(0.18, ((oilTemp - 124) / 24) * 0.18);
     return Math.max(0.48, mult);
   }
 
   /**
-   * Calcula los segundos realistas adicionales para reparar todos los subsistemas en boxes.
-   * @param {object|null} dmg - Objeto V.damage.
-   * @returns {number} Tiempo extra de parada en segundos (0..28 s).
+   * Devuelve el modo de reparación configurado en el MFD del vehículo ("ALL", "MECH", "NONE").
+   * @param {object|null} veh - Vehículo.
+   * @returns {"ALL"|"MECH"|"NONE"} Modo de reparación en boxes.
    */
-  function computeRepairSeconds(dmg) {
-    if (!dmg) return 0;
-    const raw =
-      (dmg.bodywork || 0) * 3.0 +
-      (dmg.front || 0) * 5.5 +
-      (dmg.rear || 0) * 4.8 +
+  function getRepairMode(veh) {
+    if (!veh) return "ALL";
+    if (veh.pitRepairMode === "ALL" || veh.pitRepairMode === "MECH" || veh.pitRepairMode === "NONE") {
+      return veh.pitRepairMode;
+    }
+    return veh.pitRepairDamage === false ? "NONE" : "ALL";
+  }
+
+  /**
+   * Calcula los segundos adicionales para reparar según el modo seleccionado ("ALL", "MECH", "NONE").
+   * @param {object|null} dmg - Objeto V.damage.
+   * @param {string} [mode="ALL"] - Modo de reparación.
+   * @returns {number} Tiempo extra de parada en segundos.
+   */
+  function computeRepairSeconds(dmg, mode = "ALL") {
+    if (!dmg || mode === "NONE") return 0;
+    const mech =
       (dmg.cooling || 0) * 7.0 +
       ((dmg.suspL || 0) + (dmg.suspR || 0)) * 7.5 +
       (dmg.engine || 0) * 9.5 +
       (dmg.gearbox || 0) * 8.0 +
       (dmg.brakes || 0) * 4.5;
-    if (raw < 0.25) return 0;
-    return Math.min(28.0, Math.round(raw * 10) / 10);
+    const body =
+      mode === "ALL" ? (dmg.bodywork || 0) * 3.0 + (dmg.front || 0) * 5.5 + (dmg.rear || 0) * 4.8 : 0;
+    const raw = mech + body;
+    return raw < 0.25 ? 0 : Math.min(28.0, Math.round(raw * 10) / 10);
   }
 
   /**
-   * Reinicia todos los subsistemas de daño tras una reparación completa en boxes.
+   * Aplica la reparación en boxes según `pitRepairMode` ("ALL" / "MECH" / "NONE").
+   * @param {object} veh - Vehículo al finalizar la parada.
+   * @returns {void}
+   */
+  function applyPitRepair(veh) {
+    if (!veh || !veh.damage) return;
+    const dmg = ensureDamage(veh.damage);
+    const mode = getRepairMode(veh);
+    // El cambio de gomas siempre repara pinchazos
+    dmg.puncture[0] = dmg.puncture[1] = dmg.puncture[2] = dmg.puncture[3] = 0;
+    if (mode === "ALL") {
+      clearDamage(dmg);
+      veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
+      veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
+    } else if (mode === "MECH") {
+      dmg.cooling = 0;
+      dmg.suspL = 0;
+      dmg.suspR = 0;
+      dmg.engine = 0;
+      dmg.brakes = 0;
+      dmg.gearbox = 0;
+      dmg.stress = 0;
+      dmg.meatball = false;
+      dmg.meatballLaps = 0;
+      dmg.lastEvent = "";
+      veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
+      veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
+    } else if (!needsMeatball(dmg)) {
+      dmg.meatball = false;
+      dmg.meatballLaps = 0;
+    }
+  }
+
+  /**
+   * Reinicia todos los subsistemas de daño de un vehículo.
    * @param {object|null} dmg - Objeto V.damage a limpiar.
    * @returns {void}
    */
@@ -312,19 +409,21 @@ const DamageSystem = (() => {
     dmg.brakes = 0;
     dmg.gearbox = 0;
     dmg.stress = 0;
+    dmg.meatball = false;
+    dmg.meatballLaps = 0;
     dmg.lastEvent = "";
+    if (Array.isArray(dmg.puncture)) dmg.puncture.fill(0);
+    else dmg.puncture = [0, 0, 0, 0];
     if (Array.isArray(dmg.zones)) dmg.zones.fill(0);
     else dmg.zones = [0, 0, 0, 0, 0, 0];
   }
 
-  /**
-   * Devuelve códigos de alerta cortos para el Bosch DDU 3D ("RAD", "BODY", "AERO", "SUSP", "ENG", "BRK", "GBX").
-   * @param {object|null} dmg - Objeto V.damage.
-   * @returns {Array<string>} Array reutilizable de códigos activos.
-   */
+  /** @param {object|null} dmg @returns {Array<string>} Códigos cortos para el Bosch DDU 3D. */
   function getDduAlerts(dmg) {
     _alerts.length = 0;
     if (!dmg) return _alerts;
+    if (getPuncturedWheel(dmg) >= 0) _alerts.push("PUNC");
+    if (dmg.meatball) _alerts.push("BOX");
     if ((dmg.cooling || 0) > 0.14) _alerts.push("RAD");
     if ((dmg.engine || 0) > 0.12) _alerts.push("ENG");
     if ((dmg.suspL || 0) > 0.16 || (dmg.suspR || 0) > 0.16) _alerts.push("SUSP");
@@ -337,14 +436,21 @@ const DamageSystem = (() => {
 
   return {
     ensureDamage,
+    triggerPuncture,
+    getPuncturedWheel,
+    needsMeatball,
     applyImpact,
     stepReliability,
+    onLapCross,
     getAeroPenalties,
+    getWheelGripMult,
     getSteeringBias,
     getCoolingLoss,
     getBrakeEfficiency,
     getEnginePowerMult,
+    getRepairMode,
     computeRepairSeconds,
+    applyPitRepair,
     clearDamage,
     getDduAlerts,
   };
