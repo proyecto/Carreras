@@ -280,7 +280,7 @@ function buildProceduralPitLane(trk, set) {
     }
   }
 
-  if (Number.isFinite(pit.commitS)) {
+  if (!hasWorldEntry && Number.isFinite(pit.commitS)) {
     const commitProgress = span(pit.entryS, pit.commitS);
     if (commitProgress <= laneSpan) {
       const stripeHalfLength = 0.18;

@@ -202,6 +202,91 @@ function buildWorldPitEntry(pit, set, ctx) {
     { pit, joinS: pit.laneS0, atStart: false },
   );
 
+  // Explanada asfaltada continua cosiendo el borde de la pista principal con el borde interior de entryWaypoints
+  // (elimina el hueco verde/triángulos del terreno entre la chicane y el carril de entrada a boxes).
+  const wPts = pit.entryWaypoints;
+  const trkRef = typeof TRK !== "undefined" && TRK && TRK.L > 0 ? TRK : null;
+  if (
+    trkRef &&
+    typeof trackPos === "function" &&
+    Number.isFinite(pit.laneS0) &&
+    (Number.isFinite(pit.entrySplitS) || Number.isFinite(pit.entryS))
+  ) {
+    const useSurfTex = typeof addTexturedProceduralBatch === "function" && !!set;
+    const mbApron = new MeshBuilder(1024);
+    mbApron.mat(useSurfTex ? 1 : 5, 244, 0, 0).color(
+      useSurfTex ? 0.175 : 0.15,
+      useSurfTex ? 0.182 : 0.158,
+      useSurfTex ? 0.190 : 0.168,
+      1,
+    );
+    const sStart = Number.isFinite(pit.entrySplitS) ? pit.entrySplitS : pit.entryS;
+    const sEnd = pit.laneS0;
+    const L = trkRef.L;
+    const ds = trkRef.ds || 4;
+    const spanS = (((sEnd - sStart) % L) + L) % L;
+    const defaultHalfW = (pit.entryRoadWidth || 9.5) * 0.5;
+    const pBuf = new Float64Array(5);
+    const roadArr = side < 0 ? trkRef.roadL : trkRef.roadR;
+    const trkEdges = [];
+    const pitInEdges = [];
+    let bestSOff = 0;
+
+    for (let i = 0; i < wPts.length; i++) {
+      const pPrev = wPts[Math.max(0, i - 1)];
+      const pNext = wPts[Math.min(wPts.length - 1, i + 1)];
+      const dx = pNext[0] - pPrev[0];
+      const dz = pNext[1] - pPrev[1];
+      const len = Math.hypot(dx, dz) || 1;
+      const nx = (-dz / len) * side;
+      const nz = (dx / len) * side;
+      const inW = Number.isFinite(wPts[i][3]) ? wPts[i][3] : defaultHalfW;
+      const yi = Number.isFinite(wPts[i][2]) ? wPts[i][2] : 0;
+      const pix = wPts[i][0] - nx * inW;
+      const piz = wPts[i][1] - nz * inW;
+
+      // Buscar monotónicamente el punto más cercano de la pista principal en [sStart..sEnd]
+      let curBest = bestSOff;
+      let curD2 = Infinity;
+      const searchMax = Math.min(spanS, bestSOff + 48);
+      for (let off = bestSOff; off <= searchMax; off += 2) {
+        const sCand = (sStart + off) % L;
+        trackPos(sCand, 0, pBuf);
+        const d2 = (pBuf[0] - wPts[i][0]) ** 2 + (pBuf[2] - wPts[i][1]) ** 2;
+        if (d2 < curD2) {
+          curD2 = d2;
+          curBest = off;
+        }
+      }
+      bestSOff = curBest;
+      const sNear = (sStart + bestSOff) % L;
+      const idxN = ((Math.round(sNear / ds) % trkRef.N) + trkRef.N) % trkRef.N;
+      const rEdge = roadArr && Number.isFinite(roadArr[idxN]) ? roadArr[idxN] : trkRef.hw || 6.5;
+      trackPos(sNear, side * (rEdge - 0.15), pBuf);
+      trkEdges.push([pBuf[0], pBuf[1] + 0.018, pBuf[2]]);
+      pitInEdges.push([pix, yi + 0.036, piz]);
+    }
+
+    for (let i = 0; i < trkEdges.length - 1; i++) {
+      const aT = trkEdges[i];
+      const bT = trkEdges[i + 1];
+      const aP = pitInEdges[i];
+      const bP = pitInEdges[i + 1];
+      const wA = Math.hypot(aP[0] - aT[0], aP[2] - aT[2]);
+      const wB = Math.hypot(bP[0] - bT[0], bP[2] - bT[2]);
+      if (wA < 0.3 && wB < 0.3) continue;
+      const v0 = i * 0.8;
+      const v1 = (i + 1) * 0.8;
+      addUpTriWorld(mbApron, aT, bT, bP, [0, v0], [0, v1], [wB / 4.2, v1]);
+      addUpTriWorld(mbApron, aT, bP, aP, [0, v0], [wB / 4.2, v1], [wA / 4.2, v0]);
+    }
+    if (useSurfTex && mbApron.ni > 0) {
+      addTexturedProceduralBatch(mbApron, "asphalt", 7, 1e9, set);
+    } else if (mbApron.ni > 0) {
+      set.add(mbApron.upload(), 0, 5);
+    }
+  }
+
   const mbDet = new MeshBuilder(256);
   const yOf = (p) => (Number.isFinite(p[2]) ? p[2] : typeof ctx.hfAt === "function" ? ctx.hfAt(p[0], p[1]) : 0);
 
