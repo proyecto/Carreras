@@ -138,5 +138,15 @@
     "accent": "#84cc16",
     "json": "models/cars/aston_martin_vantage_gte.json",
     "active": true
+  },
+  {
+    "id": "ferrari_296_gt3",
+    "name": "Ferrari 296 GT3 (2025)",
+    "brand": "Ferrari",
+    "subtitle": "Verstappen.com Racing · 296 GT3 · V6 3.0L 120° Biturbo Motor Central RWD",
+    "specs": "1250kg · 575 CV · 710 Nm · V6 3.0L Biturbo · 8000 RPM · RWD",
+    "accent": "#dc2626",
+    "json": "models/cars/ferrari_296_gt3.json",
+    "active": true
   }
 ]
