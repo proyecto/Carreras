@@ -1,0 +1,25 @@
+{
+  "baseMarginM": 4.2,
+  "maxBarrierStepM": 3.5,
+  "autoRules": {
+    "runoffs": true,
+    "kerbs": true
+  },
+  "pit": {
+    "side": 1,
+    "entryS": 4920,
+    "commitS": 5000,
+    "wallStartS": 5040,
+    "laneS0": 5060,
+    "laneS1": 180,
+    "wallEndS": 200,
+    "exitS": 310,
+    "wallD": 9.0,
+    "commitD": 11.5,
+    "outerD": 23.0,
+    "entryWaypoints": []
+  },
+  "runoffZonesL": [],
+  "runoffZonesR": [],
+  "catchFences": []
+}

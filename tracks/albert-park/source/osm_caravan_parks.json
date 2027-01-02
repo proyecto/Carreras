@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_1011330729",
+    "side": -1,
+    "s0": -180.0,
+    "s1": 44.0,
+    "d0": 15.0,
+    "rows": 1,
+    "rowSpacing": 11.5,
+    "countPerRow": 30,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_154881964",
+    "side": -1,
+    "s0": 908.0,
+    "s1": 1000.0,
+    "d0": 15.0,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 12,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_15867265",
+    "side": 1,
+    "s0": 1176.0,
+    "s1": 1412.0,
+    "d0": 15.0,
+    "rows": 3,
+    "rowSpacing": 11.5,
+    "countPerRow": 31,
+    "perpendicular": true,
+    "tents": 0
+  },
+  {
+    "name": "Trackside Parking",
+    "source": "osm_way_45121650",
+    "side": -1,
+    "s0": 1536.0,
+    "s1": 1876.0,
+    "d0": 46.6,
+    "rows": 1,
+    "rowSpacing": 11.5,
+    "countPerRow": 45,
+    "perpendicular": true,
+    "tents": 0
+  }
+]

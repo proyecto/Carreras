@@ -1,0 +1,96 @@
+{
+  "source": "OSM + Esri World Imagery",
+  "grandstandsCount": 2,
+  "pitBuildingsCount": 0,
+  "pitBuildings": [],
+  "grandstands": [
+    {
+      "name": "grandstand",
+      "length": 96.02,
+      "width": 24.56,
+      "covered": true,
+      "roofStyle": "cantilever",
+      "model": "standard_grandstand",
+      "withRoof": true,
+      "tentRoof": false,
+      "openBack": true,
+      "roofColor": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.18,
+        0.2,
+        0.23
+      ],
+      "satConfidence": "high"
+    },
+    {
+      "name": "grandstand",
+      "length": 105.6,
+      "width": 11.58,
+      "covered": true,
+      "roofStyle": "tent",
+      "model": "modular_tent_grandstand",
+      "withRoof": true,
+      "tentRoof": true,
+      "openBack": true,
+      "roofColor": [
+        0.757,
+        0.757,
+        0.777
+      ],
+      "fasciaColor": [
+        0.2,
+        0.4,
+        0.66
+      ],
+      "seatColors": [
+        [
+          0.2,
+          0.4,
+          0.66
+        ],
+        [
+          0.88,
+          0.89,
+          0.91
+        ]
+      ],
+      "concreteColor": [
+        0.64,
+        0.66,
+        0.68
+      ],
+      "structureColor": [
+        0.76,
+        0.78,
+        0.82
+      ],
+      "satConfidence": "high"
+    }
+  ]
+}

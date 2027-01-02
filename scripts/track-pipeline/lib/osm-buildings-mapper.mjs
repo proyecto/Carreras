@@ -58,7 +58,21 @@ function maxBarBetween(barArr, ds, s0, s1) {
  */
 function isOutsideBarriers(b, c2, ds) {
   const barArr = b.side < 0 ? c2.barL : c2.barR;
-  const maxBar = maxBarBetween(barArr, ds, b.s0, b.s1);
+  let maxBar = maxBarBetween(barArr, ds, b.s0, b.s1);
+  const pit = c2 && c2.pit;
+  if (pit && Number.isFinite(pit.outerD) && (pit.side < 0 ? -1 : 1) === (b.side < 0 ? -1 : 1)) {
+    const totalL = barArr.length * ds;
+    const pStart = Number.isFinite(pit.entryS) ? pit.entryS : pit.laneS0;
+    const pEnd = Number.isFinite(pit.exitS) ? pit.exitS : pit.laneS1;
+    if (Number.isFinite(pStart) && Number.isFinite(pEnd)) {
+      const pSpan = (((pEnd - pStart) % totalL) + totalL) % totalL;
+      const dMid = (((b.s - pStart) % totalL) + totalL) % totalL;
+      const halfL = Math.max(10, (b.length || 0) * 0.5);
+      if (dMid <= pSpan + halfL || dMid >= totalL - halfL) {
+        maxBar = Math.max(maxBar, Math.abs(pit.outerD));
+      }
+    }
+  }
   return Number.isFinite(b.d0) && b.d0 >= maxBar + 1.2;
 }
 

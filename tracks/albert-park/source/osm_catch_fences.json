@@ -1,0 +1,51 @@
+[
+  {
+    "model": "fia_catch_fence",
+    "s0": 1644.0,
+    "s1": 1700.0,
+    "side": 1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 788.0,
+    "s1": 824.0,
+    "side": -1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 4824.0,
+    "s1": 4848.0,
+    "side": 1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 2252.0,
+    "s1": 2328.0,
+    "side": -1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 824.0,
+    "s1": 876.0,
+    "side": -1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 2472.0,
+    "s1": 2512.0,
+    "side": -1,
+    "withWall": false
+  },
+  {
+    "model": "fia_catch_fence",
+    "s0": 1532.0,
+    "s1": 1568.0,
+    "side": 1,
+    "withWall": false
+  }
+]
