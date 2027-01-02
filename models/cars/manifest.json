@@ -78,5 +78,15 @@
     "accent": "#4ade80",
     "json": "models/cars/lamborghini_huracan_gt3_evo.json",
     "active": true
+  },
+  {
+    "id": "lotus_emira_gt4",
+    "name": "Lotus Emira GT4 (2023)",
+    "brand": "Lotus",
+    "subtitle": "Lotus Racing · Emira GT4 · V6 3.5L Supercharged Motor Central RWD",
+    "specs": "1360kg · 455 CV · 500 Nm · V6 3.5L Compresor · 7200 RPM · RWD",
+    "accent": "#eab308",
+    "json": "models/cars/lotus_emira_gt4.json",
+    "active": true
   }
 ]
