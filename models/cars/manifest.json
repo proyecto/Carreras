@@ -168,5 +168,15 @@
     "accent": "#eb0a1e",
     "json": "models/cars/toyota_gr_gt3.json",
     "active": true
+  },
+  {
+    "id": "toyota_gr_supra_vfs90r",
+    "name": "Toyota GR Supra VeilSide VFS90R (2025)",
+    "brand": "Toyota",
+    "subtitle": "VeilSide · TOM'S GR Supra VFS90R · I6 3.0L B58 Turbo Widebody RWD",
+    "specs": "1340kg · 480 CV · 620 Nm · I6 3.0L Turbo · 7200 RPM · RWD",
+    "accent": "#f59e0b",
+    "json": "models/cars/toyota_gr_supra_vfs90r.json",
+    "active": true
   }
 ]
