@@ -142,6 +142,7 @@ function createVehicleState() {
     trackLimitToastTimer: 0,
     activeFlag: 0,
     retired: false,
+    fastRepairsLeft: 1,
     damage: {
       bodywork: 0,
       front: 0,
@@ -378,6 +379,8 @@ function vehicleReset(s, d, heading, veh = VEH, vin = VIN, resetTyres = true) {
     V.trackLimitToast = "";
     V.trackLimitToastTimer = 0;
     V.retired = false;
+    V.dsqReason = "";
+    V.fastRepairsLeft = 1;
     if (V.damage) {
       if (typeof DamageSystem !== "undefined") DamageSystem.clearDamage(V.damage);
       else {

@@ -267,7 +267,13 @@
         veh.fuel = Math.min(veh.pitTargetFuel, veh.fuel + rate * dt);
       }
       veh.pitTimer = Math.max(0, (veh.pitTimer || 0) - dt);
-      if (veh.pitTimer <= 0) {
+      const optSec = veh.pitOptionalSec || 0;
+      const earlyExit =
+        optSec > 0.1 && veh.pitTimer > 0 && veh.pitTimer <= optSec && veh.ctl && veh.ctl[0] > 0.75;
+      if (veh.pitTimer <= 0 || earlyExit) {
+        const optFrac = earlyExit ? Math.max(0, Math.min(1, 1 - veh.pitTimer / optSec)) : 1.0;
+        veh.pitTimer = 0;
+        veh.pitOptionalSec = 0;
         veh.pitState = "DONE";
         veh.pitStops = (veh.pitStops || 0) + 1;
         const compound = veh.pitTargetCompound || veh.tyreCompound || "medium";
@@ -298,7 +304,7 @@
         });
         if (veh.damage) {
           const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
-          if (dmgSys && dmgSys.applyPitRepair) dmgSys.applyPitRepair(veh);
+          if (dmgSys && dmgSys.applyPitRepair) dmgSys.applyPitRepair(veh, optFrac);
           else if (dmgSys && veh.pitRepairDamage !== false) dmgSys.clearDamage(veh.damage);
         }
         if (typeof Patterns !== "undefined" && Patterns.EventBusSingleton) {
@@ -343,10 +349,11 @@
         );
         const litersToAdd = Math.max(0, targetFuel - (veh.fuel || 0));
         const dmgSys = /** @type {any} */ (globalThis).DamageSystem;
-        const repairSec = dmgSys
-          ? dmgSys.computeRepairSeconds(veh.damage, dmgSys.getRepairMode(veh))
-          : 0;
+        const rMode = dmgSys ? dmgSys.getRepairMode(veh) : "ALL";
+        const repairSec = dmgSys ? dmgSys.computeRepairSeconds(veh.damage, rMode) : 0;
+        const mechSec = dmgSys && rMode === "ALL" ? dmgSys.computeRepairSeconds(veh.damage, "MECH") : repairSec;
         const dur = Math.min(32.0, Math.max(3.0, 2.8 + litersToAdd * 0.045) + repairSec);
+        veh.pitOptionalSec = rMode === "ALL" ? Math.max(0, repairSec - mechSec) : 0;
         veh.pitTargetFuel = targetFuel;
         veh.pitRefuelRate = litersToAdd / Math.max(0.5, dur - repairSec);
         veh.pitTimer = dur;

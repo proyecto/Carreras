@@ -170,10 +170,12 @@ function gamePose() {
   f[o] = bp[0];
   f[o + 1] = GS.speed;
   f[o + 2] = GS.steer;
-  const dmgFront = V.damage ? V.damage.front || 0 : 0;
+  const dmgScuff = V.damage
+    ? (V.damage.bodywork || 0) * 0.5 + (V.damage.front || 0) * 0.4 + (V.damage.rear || 0) * 0.3
+    : 0;
   f[o + 3] = Math.min(
     1.0,
-    (V.laps || 0) * 0.12 + (V.gravelTime || 0) * 0.24 + dmgFront * 0.65,
+    (V.laps || 0) * 0.12 + (V.gravelTime || 0) * 0.24 + dmgScuff,
   );
   const rs =
     typeof raceDirectorInstance !== "undefined"
@@ -245,7 +247,10 @@ function gamePose() {
       : typeof GAME !== "undefined" && GAME.weather === "wet"
         ? 1.0
         : 0.0;
-  f[o2 + 3] = Math.min(1.0, Math.max(V.bottoming || 0, V.backfire || 0));
+  const hlMask =
+    (V.damage && V.damage.headlightL ? 1 : 0) +
+    (V.damage && V.damage.headlightR ? 2 : 0);
+  f[o2 + 3] = Math.min(0.95, Math.max(V.bottoming || 0, V.backfire || 0)) + hlMask * 2.0;
   const POSE_CFG =
     (typeof window !== "undefined" && window.__CFG_GAME_CORE_GAME_POSE) ||
     (typeof require === "function"

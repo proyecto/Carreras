@@ -103,9 +103,14 @@ class ChaseCameraStrategy {
     const baseEyeH = _chaseC.eyeHeight
       ? Math.max(1.72, _chaseC.eyeHeight.value)
       : 1.72;
+    const whlVib =
+      typeof DamageSystem !== "undefined" && typeof DamageSystem.getWheelVibration === "function"
+        ? DamageSystem.getWheelVibration(veh) * Math.min(1, (gs.speed || 0) / 14)
+        : 0;
     const suspShake =
       ((veh.kerbJolt || 0) * 0.009 + (veh.bottoming || 0) * 0.014) *
-      Math.sin((veh.time || 0) * 48);
+        Math.sin((veh.time || 0) * 48) +
+      whlVib * 0.014;
     let ey = gs.chaseY + baseEyeH + climbLift + suspShake;
 
     const minClr = Math.max(
@@ -268,11 +273,16 @@ class CockpitCameraStrategy {
 
     const flatPeak = veh.flatspot ? Math.max(veh.flatspot[0], veh.flatspot[1]) : 0;
     const spdK = Math.min(1, (gs.speed || 0) / 25);
+    const whlVib =
+      typeof DamageSystem !== "undefined" && typeof DamageSystem.getWheelVibration === "function"
+        ? DamageSystem.getWheelVibration(veh) * Math.min(1, (gs.speed || 0) / 12)
+        : 0;
     const gVert =
       ((veh.kerbJolt || 0) * 0.0055 +
         (veh.bottoming || 0) * 0.008 +
         flatPeak * 0.0052 * spdK) *
-      Math.sin((veh.time || 0) * 48);
+        Math.sin((veh.time || 0) * 48) +
+      whlVib * 0.011;
 
     const ex = (cam ? cam[0] : -0.15) + this._headLon;
     const ey = (cam ? cam[1] : 0.96) + gVert;

@@ -126,9 +126,9 @@ const MfdRelativeHUD = (() => {
         const curF = Number.isFinite(VEH.pitTargetFuel) ? VEH.pitTargetFuel : Math.round(VEH.fuelMax || 80);
         VEH.pitTargetFuel = Math.max(0, Math.min(VEH.fuelMax || 100, curF + dir * 5));
       } else {
-        const modes = ["ALL", "MECH", "NONE"];
-        const curM = modes.indexOf(VEH.pitRepairMode || (VEH.pitRepairDamage === false ? "NONE" : "ALL"));
-        const nextM = modes[(curM + (dir > 0 ? 1 : 2)) % 3];
+        const modes = (VEH.fastRepairsLeft || 0) > 0 ? ["ALL", "MECH", "FAST", "NONE"] : ["ALL", "MECH", "NONE"];
+        const curM = Math.max(0, modes.indexOf(VEH.pitRepairMode || (VEH.pitRepairDamage === false ? "NONE" : "ALL")));
+        const nextM = modes[(curM + (dir > 0 ? 1 : modes.length - 1)) % modes.length];
         VEH.pitRepairMode = nextM;
         VEH.pitRepairDamage = nextM !== "NONE";
       }
@@ -214,7 +214,14 @@ const MfdRelativeHUD = (() => {
       const fuel = Number.isFinite(VEH.pitTargetFuel) ? VEH.pitTargetFuel : Math.round(VEH.fuelMax || 80);
       const rMode = VEH.pitRepairMode || (VEH.pitRepairDamage === false ? "NONE" : "ALL");
       const rSec = typeof DamageSystem !== "undefined" ? DamageSystem.computeRepairSeconds(VEH.damage, rMode) : 0;
-      const repLbl = rMode === "ALL" ? `TODO (+${rSec.toFixed(0)}s)` : rMode === "MECH" ? `MECÁNICA (+${rSec.toFixed(0)}s)` : "NO";
+      const repLbl =
+        rMode === "FAST"
+          ? `FAST (${VEH.fastRepairsLeft || 0})`
+          : rMode === "ALL"
+            ? `TODO (+${rSec.toFixed(0)}s)`
+            : rMode === "MECH"
+              ? `MECÁNICA (+${rSec.toFixed(0)}s)`
+              : "NO";
       const items = [
         ["Compuesto", comp],
         ["Combustible", `${fuel} L`],

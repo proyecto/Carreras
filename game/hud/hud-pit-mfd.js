@@ -8,8 +8,8 @@
 const PitMfd = (() => {
   const COMPOUNDS = ["soft", "medium", "hard", "wet"];
   const COMP_LABEL = { soft: "SOFT", medium: "MED", hard: "HARD", wet: "WET" };
-  const REPAIR_MODES = ["ALL", "MECH", "NONE"];
-  const REPAIR_LABEL = { ALL: "TODO", MECH: "SOLO MEC.", NONE: "NO" };
+  const REPAIR_MODES = ["ALL", "MECH", "FAST", "NONE"];
+  const REPAIR_LABEL = { ALL: "TODO", MECH: "SOLO MEC.", FAST: "FAST (0s)", NONE: "NO" };
   let _open = false;
   let _row = 0; // 0 = compuesto, 1 = litros, 2 = modo reparación
   let _el = null;
@@ -118,8 +118,9 @@ const PitMfd = (() => {
     } else if (_row === 1) {
       _fuelAdd = Math.max(0, Math.min(80, _fuelAdd + dir * 5));
     } else if (_row === 2) {
-      const idx = Math.max(0, REPAIR_MODES.indexOf(_repairMode));
-      _repairMode = REPAIR_MODES[(idx + dir + REPAIR_MODES.length) % REPAIR_MODES.length];
+      const avail = (VEH.fastRepairsLeft || 0) > 0 ? REPAIR_MODES : ["ALL", "MECH", "NONE"];
+      const idx = Math.max(0, avail.indexOf(_repairMode));
+      _repairMode = avail[(idx + dir + avail.length) % avail.length];
     }
     _render();
   }

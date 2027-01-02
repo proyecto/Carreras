@@ -244,8 +244,11 @@ struct LOut { @location(0) col: vec4f }
         // Haz ancho de cruce + núcleo largo de carretera
         let spreadW = dFwd * 0.24 + 0.95;
         let spreadN = dFwd * 0.11 + 0.45;
-        let beamL = exp(-(dLatL * dLatL) / (spreadW * spreadW * 0.5)) * 0.7 + exp(-(dLatL * dLatL) / (spreadN * spreadN * 0.5)) * 0.85;
-        let beamR = exp(-(dLatR * dLatR) / (spreadW * spreadW * 0.5)) * 0.7 + exp(-(dLatR * dLatR) / (spreadN * spreadN * 0.5)) * 0.85;
+        let hlBits = u32(floor(F.car2.w * 0.5 + 0.01));
+        let hlOkL = select(1.0, 0.0, (hlBits & 1u) != 0u);
+        let hlOkR = select(1.0, 0.0, (hlBits & 2u) != 0u);
+        let beamL = (exp(-(dLatL * dLatL) / (spreadW * spreadW * 0.5)) * 0.7 + exp(-(dLatL * dLatL) / (spreadN * spreadN * 0.5)) * 0.85) * hlOkL;
+        let beamR = (exp(-(dLatR * dLatR) / (spreadW * spreadW * 0.5)) * 0.7 + exp(-(dLatR * dLatR) / (spreadN * spreadN * 0.5)) * 0.85) * hlOkR;
         let vMask = smoothstep(2.4, -0.5, dVert) * smoothstep(-2.0, -0.1, pCar.y);
         let atten = 1.0 / (1.0 + dFwd * 0.036 + dFwd * dFwd * 0.0012);
         let ndl = sat(dot(N, normalize(-carFwd + vec3f(0.0, 0.42, 0.0))) * 0.75 + 0.25);
@@ -292,8 +295,8 @@ struct LOut { @location(0) col: vec4f }
       }
     }
   }
-  // Destello cálido sobre el asfalto por chispas del fondo plano o llamarada de escape (F.car2.w)
-  let fxFlash = sat(F.car2.w);
+  // Destello cálido sobre el asfalto por chispas del fondo plano o llamarada de escape (parte fraccional de F.car2.w)
+  let fxFlash = sat(fract(F.car2.w));
   if (fxFlash > 0.02) {
     let pCarF = (F.carInv * vec4f(wp, 1.0)).xyz;
     if (pCarF.x < -0.6 && pCarF.x > -7.5 && abs(pCarF.z) < 4.5 && pCarF.y < 1.0 && pCarF.y > -0.6) {

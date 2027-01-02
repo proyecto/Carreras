@@ -22,22 +22,11 @@ const DamageSystem = (() => {
    */
   function ensureDamage(dmg) {
     const d = dmg || {};
-    if (d.bodywork === undefined) d.bodywork = 0;
-    if (d.front === undefined) d.front = 0;
-    if (d.rear === undefined) d.rear = 0;
-    if (d.cooling === undefined) d.cooling = 0;
-    if (d.suspL === undefined) d.suspL = 0;
-    if (d.suspR === undefined) d.suspR = 0;
-    if (d.engine === undefined) d.engine = 0;
-    if (d.brakes === undefined) d.brakes = 0;
-    if (d.gearbox === undefined) d.gearbox = 0;
-    if (d.stress === undefined) d.stress = 0;
-    if (d.runTime === undefined) d.runTime = 0;
+    const numKeys = ["bodywork", "front", "rear", "cooling", "suspL", "suspR", "engine", "brakes", "gearbox", "stress", "runTime", "meatballLaps", "headlightL", "headlightR", "windshield", "lastEventSeq"];
+    for (let i = 0; i < numKeys.length; i++) if (d[numKeys[i]] === undefined) d[numKeys[i]] = 0;
     if (d.nextCheckS === undefined) d.nextCheckS = 110;
     if (d.meatball === undefined) d.meatball = false;
-    if (d.meatballLaps === undefined) d.meatballLaps = 0;
     if (d.lastEvent === undefined) d.lastEvent = "";
-    if (d.lastEventSeq === undefined) d.lastEventSeq = 0;
     if (!Array.isArray(d.puncture) || d.puncture.length !== 4) d.puncture = [0, 0, 0, 0];
     if (!Array.isArray(d.zones) || d.zones.length !== 6) d.zones = [0, 0, 0, 0, 0, 0];
     return d;
@@ -148,6 +137,15 @@ const DamageSystem = (() => {
     // Golpe fuerte en rueda (> 16 m/s) puede causar pinchazo lento
     if (!isBot && impactSpeed > 16.0 && Math.random() < 0.32) {
       triggerPuncture(dmg, cornerIdx & 3, 1, false);
+    }
+    // Rotura de faros delanteros (> 11.5 m/s) y grietas en parabrisas (> 15.5 m/s) + escombros en pista
+    if (isFront && impactSpeed > 11.5) {
+      if (isLeft) dmg.headlightL = 1;
+      else dmg.headlightR = 1;
+      if (impactSpeed > 15.5) dmg.windshield = Math.min(1, (dmg.windshield || 0) + sev * 1.15);
+    }
+    if (typeof DebrisSystem !== "undefined" && impactSpeed > 11.0) {
+      DebrisSystem.spawnFromImpact(V, impactSpeed, cornerIdx);
     }
 
     const zCorner = cornerIdx === 0 ? 0 : cornerIdx === 1 ? 1 : cornerIdx === 2 ? 4 : 5;
@@ -332,6 +330,7 @@ const DamageSystem = (() => {
    */
   function getRepairMode(veh) {
     if (!veh) return "ALL";
+    if (veh.pitRepairMode === "FAST" && (veh.fastRepairsLeft || 0) > 0) return "FAST";
     if (veh.pitRepairMode === "ALL" || veh.pitRepairMode === "MECH" || veh.pitRepairMode === "NONE") {
       return veh.pitRepairMode;
     }
@@ -339,13 +338,13 @@ const DamageSystem = (() => {
   }
 
   /**
-   * Calcula los segundos adicionales para reparar según el modo seleccionado ("ALL", "MECH", "NONE").
+   * Calcula los segundos adicionales para reparar según el modo seleccionado ("ALL", "MECH", "FAST", "NONE").
    * @param {object|null} dmg - Objeto V.damage.
    * @param {string} [mode="ALL"] - Modo de reparación.
    * @returns {number} Tiempo extra de parada en segundos.
    */
   function computeRepairSeconds(dmg, mode = "ALL") {
-    if (!dmg || mode === "NONE") return 0;
+    if (!dmg || mode === "NONE" || mode === "FAST") return 0;
     const mech =
       (dmg.cooling || 0) * 7.0 +
       ((dmg.suspL || 0) + (dmg.suspR || 0)) * 7.5 +
@@ -359,21 +358,29 @@ const DamageSystem = (() => {
   }
 
   /**
-   * Aplica la reparación en boxes según `pitRepairMode` ("ALL" / "MECH" / "NONE").
+   * Aplica la reparación en boxes según `pitRepairMode` ("ALL" / "MECH" / "FAST" / "NONE").
+   * Si `optFrac < 1`, aplica reparación parcial de chapa/aero (salida anticipada de boxes).
    * @param {object} veh - Vehículo al finalizar la parada.
+   * @param {number} [optFrac=1.0] - Fracción [0..1] de reparación opcional completada.
    * @returns {void}
    */
-  function applyPitRepair(veh) {
+  function applyPitRepair(veh, optFrac = 1.0) {
     if (!veh || !veh.damage) return;
     const dmg = ensureDamage(veh.damage);
     const mode = getRepairMode(veh);
-    // El cambio de gomas siempre repara pinchazos
+    const f = Math.max(0, Math.min(1, Number.isFinite(optFrac) ? optFrac : 1.0));
     dmg.puncture[0] = dmg.puncture[1] = dmg.puncture[2] = dmg.puncture[3] = 0;
-    if (mode === "ALL") {
+    if (mode === "FAST" && (veh.fastRepairsLeft || 0) > 0) {
+      veh.fastRepairsLeft--;
+      veh.pitRepairMode = "ALL";
       clearDamage(dmg);
       veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
       veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
-    } else if (mode === "MECH") {
+    } else if (mode === "ALL" && f >= 0.99) {
+      clearDamage(dmg);
+      veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
+      veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
+    } else if (mode === "MECH" || (mode === "ALL" && f < 0.99)) {
       dmg.cooling = 0;
       dmg.suspL = 0;
       dmg.suspR = 0;
@@ -383,7 +390,17 @@ const DamageSystem = (() => {
       dmg.stress = 0;
       dmg.meatball = false;
       dmg.meatballLaps = 0;
+      dmg.headlightL = 0;
+      dmg.headlightR = 0;
+      dmg.windshield = 0;
       dmg.lastEvent = "";
+      if (mode === "ALL" && f > 0) {
+        const rem = 1 - f;
+        dmg.bodywork *= rem;
+        dmg.front *= rem;
+        dmg.rear *= rem;
+        for (let z = 0; z < 6; z++) dmg.zones[z] *= rem;
+      }
       veh.waterTemp = Math.min(veh.waterTemp || 84, 84);
       veh.oilTemp = Math.min(veh.oilTemp || 88, 88);
     } else if (!needsMeatball(dmg)) {
@@ -393,29 +410,42 @@ const DamageSystem = (() => {
   }
 
   /**
+   * Calcula vibración física ligada a la frecuencia exacta de giro de cada rueda (`veh.spin[i]`).
+   * @param {object|null} veh - Vehículo.
+   * @returns {number} Amplitud instantánea de vibración [-1..1] para cámara y FFB.
+   */
+  function getWheelVibration(veh) {
+    if (!veh || !veh.damage || !veh.spin) return 0;
+    const dmg = veh.damage;
+    let vib = 0;
+    const punc = Array.isArray(dmg.puncture) ? dmg.puncture : null;
+    const flat = veh.flatspot || null;
+    const sL = dmg.suspL || 0;
+    const sR = dmg.suspR || 0;
+    for (let i = 0; i < 4; i++) {
+      const pAmp = punc ? (punc[i] >= 2 ? 0.55 : punc[i] === 1 ? 0.22 : 0) : 0;
+      const fAmp = flat ? (flat[i] || 0) * 0.24 : 0;
+      const sAmp = (i === 0 || i === 2 ? sL : sR) > 0.22 ? ((i === 0 || i === 2 ? sL : sR) - 0.22) * 0.28 : 0;
+      const tot = pAmp + fAmp + sAmp;
+      if (tot > 0.005) vib += Math.sin(veh.spin[i] || 0) * tot;
+    }
+    return Math.max(-1, Math.min(1, vib));
+  }
+
+  /**
    * Reinicia todos los subsistemas de daño de un vehículo.
    * @param {object|null} dmg - Objeto V.damage a limpiar.
    * @returns {void}
    */
   function clearDamage(dmg) {
     if (!dmg) return;
-    dmg.bodywork = 0;
-    dmg.front = 0;
-    dmg.rear = 0;
-    dmg.cooling = 0;
-    dmg.suspL = 0;
-    dmg.suspR = 0;
-    dmg.engine = 0;
-    dmg.brakes = 0;
-    dmg.gearbox = 0;
-    dmg.stress = 0;
+    dmg.bodywork = dmg.front = dmg.rear = dmg.cooling = dmg.suspL = dmg.suspR = 0;
+    dmg.engine = dmg.brakes = dmg.gearbox = dmg.stress = dmg.meatballLaps = 0;
+    dmg.headlightL = dmg.headlightR = dmg.windshield = 0;
     dmg.meatball = false;
-    dmg.meatballLaps = 0;
     dmg.lastEvent = "";
-    if (Array.isArray(dmg.puncture)) dmg.puncture.fill(0);
-    else dmg.puncture = [0, 0, 0, 0];
-    if (Array.isArray(dmg.zones)) dmg.zones.fill(0);
-    else dmg.zones = [0, 0, 0, 0, 0, 0];
+    if (Array.isArray(dmg.puncture)) dmg.puncture.fill(0); else dmg.puncture = [0, 0, 0, 0];
+    if (Array.isArray(dmg.zones)) dmg.zones.fill(0); else dmg.zones = [0, 0, 0, 0, 0, 0];
   }
 
   /** @param {object|null} dmg @returns {Array<string>} Códigos cortos para el Bosch DDU 3D. */
@@ -451,6 +481,7 @@ const DamageSystem = (() => {
     getRepairMode,
     computeRepairSeconds,
     applyPitRepair,
+    getWheelVibration,
     clearDamage,
     getDduAlerts,
   };

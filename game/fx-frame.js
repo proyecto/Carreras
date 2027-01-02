@@ -61,14 +61,22 @@ function fxFrame() {
         ? p[q + 8] * (1 - t * 0.55)
         : kind === 5
           ? p[q + 8] * (1 + t * 0.8)
-          : p[q + 8] * (1 + Math.sqrt(t) * (kind === 0 ? 3.4 : 3.2));
+          : kind === 6
+            ? p[q + 8]
+            : p[q + 8] * (1 + Math.sqrt(t) * (kind === 7 ? 3.8 : kind === 0 ? 3.4 : 3.2));
     const a =
       isEmissiveFx
         ? Math.max(0, 1 - t * t)
-        : kind === 4
-          ? (Math.min(1, t * 28) * Math.pow(1 - t, 1.5) * 0.36) / (1 + t * 1.6)
-          : (Math.min(1, t * 45) * Math.pow(1 - t, 1.6) * (kind === 0 ? 0.5 : 0.42)) /
-            (1 + t * 2.2);
+        : kind === 6
+          ? 0.92
+          : kind === 7
+            ? (Math.min(1, t * 35) * Math.pow(1 - t, 1.3) * 0.72) / (1 + t * 1.4)
+            : kind === 8
+              ? (Math.min(1, t * 35) * Math.pow(1 - t, 1.4) * 0.65) / (1 + t * 1.5)
+              : kind === 4
+                ? (Math.min(1, t * 28) * Math.pow(1 - t, 1.5) * 0.36) / (1 + t * 1.6)
+                : (Math.min(1, t * 45) * Math.pow(1 - t, 1.6) * (kind === 0 ? 0.5 : 0.42)) /
+                  (1 + t * 2.2);
     if (kind === 3) {
       o[w + 4] = 1.0;
       o[w + 5] = 0.72 - t * 0.35;
@@ -78,6 +86,21 @@ function fxFrame() {
       o[w + 4] = 0.55 + t * 0.45;
       o[w + 5] = 0.65 - t * 0.25;
       o[w + 6] = 1.0 - t * 0.9;
+    } else if (kind === 6) {
+      // Escombro de carbono / chapa oscura sobre el asfalto
+      o[w + 4] = 0.12;
+      o[w + 5] = 0.13;
+      o[w + 6] = 0.15;
+    } else if (kind === 7) {
+      // Vapor blanco denso de radiador
+      o[w + 4] = 0.95;
+      o[w + 5] = 0.97;
+      o[w + 6] = 1.0;
+    } else if (kind === 8) {
+      // Humo azulado-gris de aceite/motor
+      o[w + 4] = 0.36;
+      o[w + 5] = 0.42;
+      o[w + 6] = 0.54;
     } else if (kind === 4) {
       // Spray de agua traslúcido en pista mojada
       o[w + 4] = 0.72;

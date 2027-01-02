@@ -115,7 +115,10 @@ const WindshieldRainHUD = (() => {
           ? 0.8
           : 0.0;
 
-    if (!isCockpit || isPhoto || rain < 0.04) {
+    const wsCrack =
+      typeof VEH !== "undefined" && VEH && VEH.damage ? VEH.damage.windshield || 0 : 0;
+
+    if (!isCockpit || isPhoto || (rain < 0.04 && wsCrack < 0.15)) {
       if (_canvas && _canvas.style.display !== "none") _canvas.style.display = "none";
       return;
     }
@@ -150,18 +153,48 @@ const WindshieldRainHUD = (() => {
       ctx.stroke();
     }
 
-    // Brazo limpiaparabrisas central estilo GT3
-    const pivX = W * 0.5;
-    const pivY = H * 1.04;
-    const armLen = H * 0.78;
-    const tipX = pivX + Math.sin(wiperAng) * armLen;
-    const tipY = pivY - Math.cos(wiperAng) * armLen;
-    ctx.strokeStyle = "rgba(12,14,18,0.88)";
-    ctx.lineWidth = Math.max(5, W * 0.0045);
-    ctx.beginPath();
-    ctx.moveTo(pivX, pivY);
-    ctx.lineTo(tipX, tipY);
-    ctx.stroke();
+    // Brazo limpiaparabrisas central estilo GT3 (solo bajo lluvia)
+    if (rain >= 0.04) {
+      const pivX = W * 0.5;
+      const pivY = H * 1.04;
+      const armLen = H * 0.78;
+      const tipX = pivX + Math.sin(wiperAng) * armLen;
+      const tipY = pivY - Math.cos(wiperAng) * armLen;
+      ctx.strokeStyle = "rgba(12,14,18,0.88)";
+      ctx.lineWidth = Math.max(5, W * 0.0045);
+      ctx.beginPath();
+      ctx.moveTo(pivX, pivY);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+    }
+
+    // Grietas en el parabrisas en vista cabina tras impacto frontal severo (se limpian al reparar en boxes)
+    if (wsCrack >= 0.15) {
+      ctx.save();
+      const ox = W * 0.32;
+      const oy = H * 0.30;
+      const rays = wsCrack > 0.5 ? 11 : 7;
+      const rad = Math.min(W, H) * (0.14 + wsCrack * 0.24);
+      ctx.strokeStyle = `rgba(226, 238, 255, ${(0.28 + wsCrack * 0.42).toFixed(2)})`;
+      ctx.lineWidth = 1.25;
+      for (let r = 0; r < rays; r++) {
+        const ang = (r / rays) * Math.PI * 2 + 0.35;
+        const len = rad * (0.55 + ((r * 37) % 10) * 0.06);
+        const mx = ox + Math.cos(ang + 0.12) * len * 0.52;
+        const my = oy + Math.sin(ang + 0.12) * len * 0.52;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+      if (wsCrack > 0.4) {
+        ctx.beginPath();
+        ctx.arc(ox, oy, rad * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   return { step, draw };
