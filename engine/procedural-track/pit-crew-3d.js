@@ -12,6 +12,8 @@
 
 if (typeof WGSL !== "undefined") {
   WGSL["mat_pit_crew_3d"] = `
+struct Obj { model: mat4x4f, prevModel: mat4x4f, p0: vec4f, p1: vec4f, p2: vec4f, p3: vec4f }
+@group(2) @binding(0) var<uniform> O: Obj; // @dyn
 struct VIn { @location(0) pos: vec3f, @location(1) nrm: vec4f, @location(2) uv: vec2f, @location(3) mat: vec4u, @location(4) col: vec4f }
 @group(3) @binding(0) var tCrew: texture_2d<f32>;
 
@@ -26,7 +28,7 @@ fn vert(in: VIn) -> VSOut {
   let pitActive = (1.0 - smoothstep(4.5, 8.0, dCar)) * (1.0 - smoothstep(0.5, 2.5, F.car.y));
   let idleSway = sin(F.wind.w * (1.9 + seed) + seed * 6.283) * 0.024 * hRel;
   let workPulse = sin(F.wind.w * (7.5 + seed * 2.0) + seed * 9.0);
-  let leanDir = select(vec2f(0.0), normalize(toCar.xz), dCar > 0.2);
+  let leanDir = toCar.xz / max(dCar, 0.25);
   let crouchY = -0.22 * pitActive * hRel * (0.65 + 0.35 * workPulse);
   let leanXZ = leanDir * (0.18 * pitActive * hRel * (0.7 + 0.3 * workPulse));
   o.wpos = wp0 + vec3f(idleSway + leanXZ.x, crouchY, leanXZ.y);
