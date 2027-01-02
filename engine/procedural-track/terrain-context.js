@@ -388,11 +388,13 @@ function createProceduralTrackContext(trk) {
     const distance = (to - from) % trackLength;
     return distance < 0 ? distance + trackLength : distance;
   };
+  const pitSpanStart =
+    hasPitLane && Number.isFinite(pit.entrySplitS) ? pit.entrySplitS : hasPitLane ? pit.entryS : 0;
   const pitLaneSpan = hasPitLane
-    ? wrapDistance(pit.entryS, pit.exitS)
+    ? wrapDistance(pitSpanStart, pit.exitS)
     : 0;
   const isInPitSpan = (s) =>
-    hasPitLane && wrapDistance(pit.entryS, s) <= pitLaneSpan;
+    hasPitLane && wrapDistance(pitSpanStart, s) <= pitLaneSpan;
 
   const barOffsetSmoothAt = (s, side) => {
     const dsVal = trk.ds || 4;
@@ -410,7 +412,7 @@ function createProceduralTrackContext(trk) {
   const railDistanceAt = (s, side) => {
     const baseOffset = barOffsetSmoothAt(s, side);
     if (!hasPitLane || side !== pitSide) return baseOffset;
-    const progress = wrapDistance(pit.entryS, s);
+    const progress = wrapDistance(pitSpanStart, s);
     if (progress <= pitLaneSpan) return Math.max(baseOffset, pitOuterLimitAt(s) + 1.5);
 
     const transition = 24;
