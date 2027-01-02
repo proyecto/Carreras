@@ -49,6 +49,7 @@ function showroomSetCarVisible(carModel, vis) {
   if (!carModel) return;
   const ownSlots = new Set();
   if (carModel.slotBody > 0) ownSlots.add(carModel.slotBody);
+  if (carModel.slotSteer > 0) ownSlots.add(carModel.slotSteer);
   if (Array.isArray(carModel.slotWheel)) {
     for (let i = 0; i < 4; i++) {
       if (carModel.slotWheel[i] > 0) ownSlots.add(carModel.slotWheel[i]);
@@ -75,6 +76,7 @@ function showroomSetCarVisible(carModel, vis) {
       }
     };
     hideSlot(carModel.slotBody);
+    hideSlot(carModel.slotSteer);
     if (Array.isArray(carModel.slotWheel)) {
       for (let i = 0; i < 4; i++) hideSlot(carModel.slotWheel[i]);
     }

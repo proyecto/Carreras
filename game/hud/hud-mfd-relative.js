@@ -165,9 +165,10 @@ const MfdRelativeHUD = (() => {
     if (typeof document === "undefined") return;
     const inRace =
       typeof UI === "undefined" || (typeof ST !== "undefined" && UI.state === ST.RACE);
+    const inShowroom = typeof SHOWROOM !== "undefined" && !!SHOWROOM.active;
     const isPhoto = typeof ReplaySystem !== "undefined" && ReplaySystem.isPhotoMode();
     const page = PAGES[_pageIdx];
-    if (!inRace || isPhoto || page === "off" || typeof VEH === "undefined") {
+    if (!inRace || inShowroom || isPhoto || page === "off" || typeof VEH === "undefined") {
       if (_wrap) _wrap.style.display = "none";
       return;
     }

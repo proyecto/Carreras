@@ -406,6 +406,7 @@ let _srPreloadTimer = null;
  * durante ratos inactivos para que el cambio entre marcas sea instantáneo.
  * @returns {void}
  */
+const _srPreloading = new Set();
 function showroomSchedulePreload() {
   if (_srPreloadTimer) clearTimeout(_srPreloadTimer);
   if (typeof SHOWROOM === "undefined" || !SHOWROOM.active || !Array.isArray(SHOWROOM.brands)) return;
@@ -414,31 +415,34 @@ function showroomSchedulePreload() {
   const nextBrand = SHOWROOM.brands[(SHOWROOM.brandIdx + 1) % n];
   const prevBrand = SHOWROOM.brands[(SHOWROOM.brandIdx - 1 + n) % n];
   const targets = [nextBrand && nextBrand.cars[0], prevBrand && prevBrand.cars[0]].filter(
-    (e) => e && e.id && !SHOWROOM.cache.has(e.id),
+    (e) => e && e.id && e.json && !SHOWROOM.cache.has(e.id) && !_srPreloading.has(e.id),
   );
   if (!targets.length) return;
   _srPreloadTimer = setTimeout(async () => {
     _srPreloadTimer = null;
     if (!SHOWROOM.active) return;
     const entry = targets[0];
+    if (SHOWROOM.cache.has(entry.id) || _srPreloading.has(entry.id)) return;
+    _srPreloading.add(entry.id);
     try {
-      let model =
-        typeof CARS !== "undefined" && Array.isArray(CARS.list)
-          ? CARS.list.find((c) => c && c.id === entry.id)
-          : null;
-      if (!model && typeof CarFactory !== "undefined" && typeof CarFactory.loadFromManifest === "function") {
-        model = await CarFactory.loadFromManifest(entry);
-      }
-      if (model && !model.built && typeof model.build === "function") {
-        model.build();
+      const model = await CarFactory.loadFromJSON(entry.json, { autoRegister: false });
+      if (model && typeof model.build === "function") {
+        await model.build();
+        if (typeof R !== "undefined" && Array.isArray(R.pending) && R.pending.length) {
+          await Promise.all(R.pending);
+        }
         model.built = true;
       }
       if (model) {
         SHOWROOM.cache.set(entry.id, model);
-        if (SHOWROOM.carModel !== model) showroomSetCarVisible(model, false);
+        if (SHOWROOM.carModel !== model) {
+          showroomSetCarVisible(model, false);
+        }
       }
     } catch {
       /* precarga oportunista: no bloquea la UI */
+    } finally {
+      _srPreloading.delete(entry.id);
     }
-  }, 240);
+  }, 320);
 }
