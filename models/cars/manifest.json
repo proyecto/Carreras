@@ -148,5 +148,15 @@
     "accent": "#dc2626",
     "json": "models/cars/ferrari_296_gt3.json",
     "active": true
+  },
+  {
+    "id": "maserati_gt3",
+    "name": "Maserati MC20 GT3",
+    "brand": "Maserati",
+    "subtitle": "Maserati Corse · MC20 GT3 · V6 3.0L Nettuno Biturbo Motor Central RWD",
+    "specs": "1260kg · 590 CV · 700 Nm · V6 3.0L Nettuno Biturbo · 8000 RPM · RWD",
+    "accent": "#2563eb",
+    "json": "models/cars/maserati_gt3.json",
+    "active": true
   }
 ]
