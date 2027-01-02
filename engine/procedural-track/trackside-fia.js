@@ -62,14 +62,9 @@ function buildProceduralFiaTrackside(ctx, set) {
   // 1. Paneles LED digitales de bandera FIA cada ~260 m (siempre tras la barrera de seguridad)
   const panelStepM = 260;
   const panelCount = Math.max(4, Math.floor(L / panelStepM));
-  const { hasPitLane, pitSide, isInPitSpan } = ctx || {};
   for (let p = 0; p < panelCount; p++) {
     const s = (p + 0.35) * (L / panelCount);
-    let side = p % 2 === 0 ? -1 : 1;
-    // Nunca colocar un panel LED en el lado de boxes dentro de la zona de entrada/pit/salida
-    if (hasPitLane && typeof isInPitSpan === "function" && side === pitSide && isInPitSpan(s)) {
-      side = -pitSide;
-    }
+    const side = p % 2 === 0 ? -1 : 1;
     const barD =
       typeof railDistanceAt === "function"
         ? railDistanceAt(s, side)
